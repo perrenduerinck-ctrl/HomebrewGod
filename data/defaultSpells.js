@@ -673,7 +673,7 @@ const normalizeDetailedSpell = (rawSpell) => {
 
   const components = normalizeSpellComponents(raw);
   const isSrdSpell =
-    SRD_SPELL_DETAILS.includes(raw);
+    SRD_SPELL_DETAILS.includes(rawSpell);
   const metadata = getLegacy2014Metadata(
     "spell",
     id,

@@ -48,3 +48,7 @@ test('summoning places a point and custom spell copies retain its controls and c
  for(const id of ['summon-elemental','summon-aberration','summon-construct','summon-draconic-spirit','grasping-vine']){const s=getDefaultSpellById(id),instruction=createSpellTemplateInstruction(s);assert.equal(instruction.placementOnly,true,id);assert.equal(instruction.singleTarget,false,id);assert.equal(instruction.sourceTargetType,'point',id);}
  const copy=normalizeHomebrewSpell(getDefaultSpellById('summon-draconic-spirit'));assert.equal(copy.materialCostGp,500);assert.equal(copy.materialConsumed,false);assert.equal(copy.placementOnly,true);assert.equal(copy.mechanicsEdition,'2024');assert.ok(copy.summonForms.length);assert.match(copy.resolutionNotes,/Rend/);
 });
+
+test('catalog repairs preserve original SRD provenance instead of turning copied records into supplements',()=>{
+ const srd=DEFAULT_SPELLS.filter(s=>s.sourceType==='srd');assert.equal(srd.length,319);for(const id of ['fireball','hypnotic-pattern','spirit-guardians','flame-strike']){const s=getDefaultSpellById(id);assert.equal(s.sourceType,'srd',id);assert.match(s.sourceLabel,/SRD 5\.1/,id);}assert.equal(DEFAULT_SPELLS.filter(s=>s.sourceType==='legacy-non-srd').length,21);assert.equal(DEFAULT_SPELLS.filter(s=>s.sourceType==='custom').length,28);
+});
