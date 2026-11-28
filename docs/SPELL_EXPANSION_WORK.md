@@ -4,7 +4,7 @@ The five requested follow-up areas now have shared implementations and represent
 
 ## Catalog and immediate outcomes
 
-Reviewed catalog repairs fix targeting shapes, Primal Savagery's target, Disintegrate's slot damage, and separate Meteor Swarm damage types. Flame Strike now separates fire and radiant damage and saves one extra upcast roll; the DM chooses its damage type before saves and defenses are applied.
+Catalog repairs preserve original SRD provenance; the browser self-tests check the reviewed save/damage totals. Reviewed repairs fix targeting shapes, Primal Savagery's target, Disintegrate's slot damage, and separate Meteor Swarm damage types. Flame Strike now separates fire and radiant damage and saves one extra upcast roll; the DM chooses its damage type before saves and defenses are applied.
 
 Additional direct-damage recipes include Primal Savagery, Sword Burst, Thunderclap, Word of Radiance, Hellish Rebuke, Circle of Death, and Sapping Sting. Shared creature selection supports Mass Healing Word, Prayer of Healing and upcast Longstrider. Prayer of Healing creates its outcome only after casting completes, atomically with its single slot expenditure.
 

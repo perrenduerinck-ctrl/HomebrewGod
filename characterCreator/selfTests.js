@@ -9166,7 +9166,8 @@ export function runCharacterCreatorSelfTests(context) {
       {
         spellAttacks: 19,
         weaponAttacks: 2,
-        savingThrows: 114
+        // Flaming Sphere and Spirit Guardians now carry their missing saves.
+        savingThrows: 116
       }
     );
 
@@ -9208,7 +9209,8 @@ export function runCharacterCreatorSelfTests(context) {
           ).length
       },
       {
-        damageSpells: 96,
+        // Spirit Guardians now has structured damage rather than text alone.
+        damageSpells: 97,
         scaled: true,
         characterScaling: 24
       }
