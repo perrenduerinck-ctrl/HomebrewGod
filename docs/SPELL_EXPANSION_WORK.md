@@ -1,34 +1,37 @@
-# Expansion work in progress
+# Spell preset expansion
 
-Requested scope: complete the five follow-up areas from the shared preset refactor.
-The full request is not complete and this branch has not been published.
+The five requested follow-up areas now have shared implementations and representative catalog recipes. Coverage is 57 supported result recipes out of 368 categorized spells; 311 spell rule sets remain explicitly manual. Supported results do not imply every special rule of a spell is automatic.
 
-## Checkpoint 1 — implemented and checked
+## Catalog and immediate outcomes
 
-- Shared catalog repairs for Hypnotic Pattern, Major Image, Create Bonfire,
-  Flaming Sphere, Primal Savagery, Disintegrate, Meteor Swarm, and Spirit Guardians.
-- Additional immediate damage and Fear condition recipes.
-- Timed AC/speed buffs: Shield of Faith, Barkskin, Longstrider. Shared buff editor,
-  source tracking, same-spell stacking suppression, concentration/duration cleanup.
-- Cloudkill turn/entry damage, scaling, ten-minute lifetime and once-per-caster-turn
-  drift. Heavy obscurity, wind dispersal, sinking, and path detection are still DM work.
-- Catalog coverage is now 52 supported result recipes / 316 manual spell rule sets.
+Reviewed catalog repairs fix targeting shapes, Primal Savagery's target, Disintegrate's slot damage, and separate Meteor Swarm damage types. Flame Strike now separates fire and radiant damage and saves one extra upcast roll; the DM chooses its damage type before saves and defenses are applied.
 
-Checks: pnpm test passed (output/expand-full-checks2.log); 18 outcome tests,
-10 area tests, preset tests, 11 Spell Creator browser tests, 10 Firestore outcome
-permission tests, and the renamed library-to-character cast browser test passed.
+Additional direct-damage recipes include Primal Savagery, Sword Burst, Thunderclap, Word of Radiance, Hellish Rebuke, Circle of Death, and Sapping Sting. Shared creature selection supports Mass Healing Word, Prayer of Healing and upcast Longstrider. Prayer of Healing creates its outcome only after casting completes, atomically with its single slot expenditure.
 
-## Remaining authorized work
+## Conditions and buffs
 
-- Expand immediate healing and mixed damage choices (Flame Strike upcasting chooses
-  fire or radiant; do not invent a fixed choice). Other special damage rules remain.
-- Additional condition endings and buffs, area entry/exit and moving auras.
-- Summon stat-block selection, token creation, initiative/control and cleanup.
-- Transformation stat blocks, separate form HP, overflow/reversion and cleanup.
-- Full multiplayer release checks, commit/review, publishing, and live checks after
-  the complete scope is ready. Existing user authorization to publish persists.
+Shield of Faith, Barkskin and Longstrider use timed numeric modifiers. Same-spell bonuses do not stack; another caster's remaining effect resumes when the newer one ends. Conditions track their source and concentration. Fear offers its conditional end-turn/out-of-sight save; Entangle offers its action-based Strength escape check. Damage-ending conditions and ordinary repeat saves retain their shared handling. Conditional checks require the DM to confirm that the stated trigger occurred.
 
-Existing vfx/tokenAutomation.js and tokens/index.js support summon creation and
-appearance-only transforms. The latter is NOT mechanical polymorph: do not claim
-it handles statistics or form HP. No additional automation for those types has
-been enabled at this checkpoint.
+## Areas and moving auras
+
+Cloudkill supports poison damage, slot scaling, duration and once-per-caster-turn drift. Spirit Guardians follows position and elevation, remembers excluded creatures (including linked aliases), chooses radiant/necrotic damage, halves affected speed and shares start/entry receipts per turn. Moving the aura onto a creature does not deal entry damage.
+
+Committed token movement into or through a stationary area queues entry damage while the DM is connected. The observed segment is checked against area geometry, token footprint, elevation and floor. Reconnection establishes a fresh movement baseline; unseen historical movement is not invented. The entry control remains available for paths or movement the client did not observe. Saves and damage application remain DM-confirmed.
+
+## Summons and transformations
+
+Conjure Animals creates independent copies of a chosen eligible beast stat block, public creature tokens and grouped initiative entries. Upcasting supports the full count multipliers through 32 creatures. Template records are never edited. Dismissal, lost concentration, expiry and zero HP clean up the created tokens, monster records and initiative entries.
+
+Polymorph validates beast type, challenge rating, target level/CR and positive authoritative target HP. Its independent form supplies actual HP, AC, movement and monster actions. The original actor retains body HP and concentration; damage checks use the full damage source and excess damage carries back to the original. Reversion restores original links/statistics and current body HP without resetting map position. A deleted form token also clears the original form marker. Original spellcasting is blocked, and the original character sheet labels and disables its reserved HP controls while transformed. The DM controls form/summon combat.
+
+Minute/hour spell durations and new saved areas use the campaign clock, which advances six seconds per completed combat round; adding summons does not shorten them by changing the turn count. Turn-specific conditions retain their explicit turn ending.
+
+Room permissions are unchanged. Entity creation and outcome completion are transactional and idempotent. No production test-room data is written.
+
+## Remaining limits
+
+Other catalog spells remain manual until they have reviewed recipes. Examples include Meteor Swarm's four areas, Disintegrate's special destruction rules, Flame Sphere ram/proximity, resurrection sequences, most weapon-hit riders, illusions, terrain creation and other summon/form variants. Wind/obscurity/sinking in Cloudkill, visibility and alignment choices, creature AI, verbal orders and unlisted special rules remain DM adjudication. Automation still requires the DM online for area triggers and cleanup.
+
+## Verification and release
+
+Focused checks cover mixed damage, selection boundaries, timed completion, moving auras, exclusions, same-spell modifier stacking, pass-through entry, beast CR restrictions, form overflow, concentration, self-transformation, monster forms, token deletion, expiry, 32-creature upcasting and multiplayer/browser reload behavior. Full regression and publishing results are recorded in the release PR.

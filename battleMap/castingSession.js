@@ -1,4 +1,4 @@
-import {getPresetProjectileProfile} from '../spells/spellBehaviorPresets.js';
+import {getPresetProjectileProfile,getPresetTargetCount,getSpellBehavior} from '../spells/spellBehaviorPresets.js';
 import {
   createSpellTemplateInstruction
 } from "./spellTemplates.js?v=map-single-target-20260829";
@@ -222,6 +222,7 @@ export function createCastResolution({
     ),
     projectiles: Object.freeze(projectiles.map((entry) => Object.freeze({...entry}))),
     projectileProfile,
+    extraDamageChoice:(()=>{const p=getSpellBehavior(spell).damagePool;if(!p||slotLevel<=p.baseLevel)return null;return {formula:((slotLevel-p.baseLevel)*p.dicePerSlot)+'d'+p.die,choices:[...p.choices]};})(),
     save: save
       ? Object.freeze({
           ability: cleanText(save.ability),
@@ -261,6 +262,7 @@ export function createSpellCastingSession({
   let spellcastingModifier = null;
   let characterLevel = 1;
   let projectileTargetIds = [];
+  let creatureTargetIds = null;
 
   function getState() {
     return Object.freeze({
@@ -323,6 +325,7 @@ export function createSpellCastingSession({
     characterLevel = finiteInteger(config.characterLevel, 1, 1);
     target = null;
     projectileTargetIds = [];
+    creatureTargetIds = null;
     resolution = null;
     confirmationError = "";
     phase = "previewing";
@@ -423,7 +426,9 @@ export function createSpellCastingSession({
     return getState();
   }
 
+  function setCreatureTargets(ids=[]){if(['confirming','confirmed','cancelled','idle'].includes(phase))return getState();creatureTargetIds=[...new Set(ids.map(id=>cleanText(id)))];confirmationError='';return getState();}
   function resolvedTarget(slot) {
+    const count=getPresetTargetCount(spell,slot.level);if(count){const ids=creatureTargetIds??target?.affectedTokens?.map(t=>t.id)??[];const available=target?.availableTokens||[];return {...target,projectiles:[],targetSelection:{max:count,ids,valid:ids.length>0&&ids.length<=count&&ids.every(id=>available.some(t=>t.id===id))},affectedTokens:available.filter(t=>ids.includes(t.id))};}
     const profile = getSpellProjectileProfile(spell, slot.level, characterLevel);
     if (!profile) return {...target, projectiles: []};
     const available = target?.availableTokens || [];
@@ -439,7 +444,7 @@ export function createSpellCastingSession({
   function preview(selection = {}) {
     const slot = findSlot(selection);
     if (!slot) return null;
-    return createCastResolution({
+    return {...createCastResolution({
       spell,
       slotLevel: slot.level,
       characterLevel,
@@ -451,7 +456,7 @@ export function createSpellCastingSession({
       resourceKind: slot.kind,
       castingSourceId: slot.castingSourceId,
       castingSourceName: slot.castingSourceName
-    });
+    }),targetSelection:resolvedTarget(slot).targetSelection};
   }
 
   async function confirm(selection = {}) {
@@ -476,6 +481,7 @@ export function createSpellCastingSession({
     }
 
     const castTarget = resolvedTarget(slot);
+    if(castTarget.targetSelection&&!castTarget.targetSelection.valid){confirmationError='Choose one to '+castTarget.targetSelection.max+' available creatures in range.';return Object.freeze({ok:false,error:confirmationError,state:getState()});}
     if (castTarget.projectiles.some((entry) => !entry.valid)) {
       confirmationError = "Choose an available creature in range for every projectile before confirming.";
       return Object.freeze({ok: false, error: confirmationError, state: getState()});
@@ -596,6 +602,7 @@ export function createSpellCastingSession({
     preview,
     reset,
     setProjectileTargets,
+    setCreatureTargets,
     updateTarget
   });
 }

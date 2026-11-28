@@ -1,11 +1,13 @@
 // Reviewed corrections applied before canonical spell normalization.
 export function repairSpellCatalogData(source){
  const id=source.id;const fixes={
+  'conjure-animals':{targetType:'point',placementOnly:true},
   'hypnotic-pattern':{areaOfEffect:{type:'cube',size:30},targetType:'point'},
   'major-image':{areaOfEffect:{type:'cube',size:20},targetType:'point'},
   'create-bonfire':{areaOfEffect:{type:'cube',size:5},targetType:'point'},
   'flaming-sphere':{areaOfEffect:{type:'sphere',size:2.5},targetType:'point',saveAbility:'dex',saveSuccess:'half'},
   'primal-savagery':{range:'Touch',targetType:'creature'},
+  'flame-strike':{damage:[{damageType:'fire',atSlotLevel:{5:'4d6'}},{damageType:'radiant',atSlotLevel:{5:'4d6'}}]},
   disintegrate:{areaOfEffect:null,targetType:'creature',damage:[{damageType:'force',atSlotLevel:{6:'10d6 + 40',7:'13d6 + 40',8:'16d6 + 40',9:'19d6 + 40'}}]},
   'meteor-swarm':{damage:[{damageType:'fire',atSlotLevel:{9:'20d6'}},{damageType:'bludgeoning',atSlotLevel:{9:'20d6'}}]},
   'spirit-guardians':{areaOfEffect:{type:'sphere',size:15},saveAbility:'wis',saveSuccess:'half',damage:[{damageType:'radiant',atSlotLevel:{3:'3d8',4:'4d8',5:'5d8',6:'6d8',7:'7d8',8:'8d8',9:'9d8'}}]}

@@ -19,7 +19,7 @@ import {
 } from "../combat/movementSystem.js";
 import { applyInitiativeCommand, combatantFromToken } from "../combat/initiativeSystem.js";
 import { buildInitiativeRoomTransition } from "../combat/initiativeTimeIntegration.js";
-import { createTokenSystem } from "../tokens/index.js";
+import { createTokenSystem,getTokenCharacterLink } from "../tokens/index.js";
 
 function initiative(tokenId = "hero", roundNumber = 1, baseSpeed = 30) {
   return {
@@ -425,4 +425,10 @@ test("integration remains modular and Firestore validates meaningful confirmed w
   assert.match(rules, /linkedCharacterRevision/);
   assert.match(rules, /movementRemaining[\s\S]*< previous\.get\('movementRemaining'/);
   assert.match(html, /data-movement-action="confirm"/);
+});
+
+test('monster stat-block links and transformed forms never normalize into character sheet links',()=>{
+ assert.equal(getTokenCharacterLink({linkedMonsterId:'wolf',linkedMonster:{id:'wolf'},sheetId:'wolf'}),null);
+ assert.equal(getTokenCharacterLink({linkedCharacterId:null,linkedCharacter:{id:'original'},linkedMonsterId:'form-wolf',sheetId:'form-wolf',spellForm:{id:'form-wolf'}}),null);
+ assert.equal(getTokenCharacterLink({sheetId:'hero'}),'hero');
 });

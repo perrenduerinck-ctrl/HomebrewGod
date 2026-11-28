@@ -30,9 +30,9 @@ test('spell dice accept bounded formulas, preserve rolls, and reject unsupported
 });
 
 test('all supported built-in spells build valid persisted outcomes across slot levels and cantrip tiers',()=>{
- const supported=DEFAULT_SPELLS.filter(s=>getSpellOutcomeSupport(s).supported&&!getSpellOutcomeSupport(s).area);assert.equal(supported.length,49);
+ const supported=DEFAULT_SPELLS.filter(s=>getSpellOutcomeSupport(s).supported&&!getSpellOutcomeSupport(s).area&&!getSpellOutcomeSupport(s).entity);assert.equal(supported.length,51);
  for(const s of supported)for(const level of [Math.max(1,s.level),9])for(const characterLevel of [1,5,11,17]){
-  const r=makeRequest(s.id,{slot:{level,spellcastingModifier:-1,spellSaveDc:12,spellAttackBonus:4},characterLevel});assert.ok(r,s.id);assert.doesNotThrow(()=>getSpellTargetAmounts(r,'target',{target:{outcome:r.attack?'hit':r.save?'failed-save':'automatic'}}),s.id);
+  const r=makeRequest(s.id,{slot:{level,spellcastingModifier:-1,spellSaveDc:12,spellAttackBonus:4},characterLevel});assert.ok(r,s.id);assert.doesNotThrow(()=>getSpellTargetAmounts(r,'target',{target:{outcome:r.attack?'hit':r.save?'failed-save':'automatic'},...(r.damagePool?{$spell:{damageType:r.damagePool.choices[0]}}:{})}),s.id);
  }
  assert.equal(Boolean(getSpellOutcomeSupport(spell('hunger-of-hadar')).area),true);assert.equal(getSpellOutcomeSupport(spell('mass-heal')).supported,false);
 });
@@ -132,4 +132,13 @@ test('barkskin uses an AC floor and longstrider uses a speed bonus rather than o
 test('same-spell buffs from different casters suppress rather than stack and resume after removal',()=>{
  const effect=(id,time)=>({id,type:'buff',createdAtMillis:time,spell:{id:'shield-of-faith'},modifiers:[{kind:'ac',mode:'bonus',value:2}]});
  const first=effect('first',1),second=effect('second',2);assert.equal(calculateEffectModifiers({base:{ac:14},effects:[first,second]}).ac,16);assert.equal(calculateEffectModifiers({base:{ac:14},effects:[first]}).ac,16);
+});
+
+test('Flame Strike keeps fire and radiant separate, rolls extra damage once and applies it to the chosen type before saves and defenses',()=>{
+ const r=makeRequest('flame-strike',{slot:{level:7,spellSaveDc:15}});assert.deepEqual(r.damage.map(d=>[d.damageType,d.total]),[['fire',16],['radiant',16]]);assert.equal(r.damagePool.total,8);assert.throws(()=>getSpellTargetAmounts(r,'target',{target:{outcome:'failed-save'}}),/Choose the damage type/);
+ assert.equal(getSpellTargetAmounts(r,'target',{$spell:{damageType:'fire'},target:{outcome:'failed-save'}},{damageImmunities:['fire']}).damage,16);assert.equal(getSpellTargetAmounts(r,'target',{$spell:{damageType:'radiant'},target:{outcome:'failed-save'}},{damageImmunities:['fire']}).damage,24);assert.equal(getSpellTargetAmounts(r,'target',{$spell:{damageType:'radiant'},target:{outcome:'saved'}},{damageResistances:['radiant']}).damage,14);assert.equal(makeRequest('flame-strike').damagePool,undefined);
+});
+
+test('timed spell conditions and buffs keep their duration when summons change the initiative size',async()=>{
+ for(const id of ['shield-of-faith','hold-person']){const r=makeRequest(id,{castingContext:{worldTime:100,initiative:{combatActive:true,turnCounter:1,currentCombatantId:'caster',initiativeOrder:[{tokenId:'caster'},{tokenId:'target'}]}}}),f=fixture(r);await f.apply();const effect=normalizeEffectInstance(f.effects()[0]);assert.equal(effect.duration.mode,'world-time');assert.equal(getEffectExpirationReason(effect,{worldTime:106,initiative:{combatActive:true,turnCounter:1000}}),'');assert.equal(getEffectExpirationReason(effect,{worldTime:id==='hold-person'?160:700,initiative:{combatActive:true,turnCounter:1000}}),'world-time-expired');}
 });

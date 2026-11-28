@@ -126,7 +126,8 @@ export function applyLongCastingCommand(actor = {}, command = {}, context = {}) 
   }
   if (action === "complete") {
     if (current.status !== "ready" || (!elapsed && (round !== current.lastRound || Number(context.initiative.turnCounter || 0) !== current.lastTurnCounter))) throw new Error("Spend this turn's casting action and finish the required casting time before confirming.");
-    next = kind === "monster" ? applyConfirmedMonsterSpellCast(next, current.reference, current.spell, current.selection, { completingTrackedCast: true }) : applyConfirmedSpellCast(next, current.spell, current.selection, { completingTrackedCast: true });
+    const selection={...current.selection,...(command.outcomeRequest?{outcomeRequest:command.outcomeRequest}:{})};
+    next = kind === "monster" ? applyConfirmedMonsterSpellCast(next, current.reference, current.spell, selection, { completingTrackedCast: true }) : applyConfirmedSpellCast(next, current.spell, selection, { completingTrackedCast: true });
     state = stateOn(next, kind);
     if (state.concentration?.spellId === concentrationId(current)) state.concentration = null;
     clearConcentrationChecks(state);

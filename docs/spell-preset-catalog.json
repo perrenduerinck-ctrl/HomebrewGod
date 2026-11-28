@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 52,
-  "manual": 316,
+  "supportedResults": 57,
+  "manual": 311,
   "groups": [
     {
       "id": "direct-damage",
       "label": "Immediate damage",
       "total": 49,
-      "supported": 30
+      "supported": 31
     },
     {
       "id": "weapon-rider",
@@ -20,7 +20,7 @@
       "id": "recurring-area",
       "label": "Persistent areas and turn triggers",
       "total": 25,
-      "supported": 5
+      "supported": 6
     },
     {
       "id": "recurring-action",
@@ -32,7 +32,7 @@
       "id": "healing-restoration",
       "label": "Healing and restoration",
       "total": 14,
-      "supported": 6
+      "supported": 7
     },
     {
       "id": "temporary-hp",
@@ -80,13 +80,13 @@
       "id": "summon",
       "label": "Summons and companions",
       "total": 20,
-      "supported": 0
+      "supported": 1
     },
     {
       "id": "transformation",
       "label": "Creature transformations",
       "total": 8,
-      "supported": 0
+      "supported": 1
     },
     {
       "id": "illusion",
@@ -2711,7 +2711,7 @@
       "duration": "1 hour",
       "concentration": false,
       "scaling": [
-        "fixed / text rules"
+        "slot level"
       ],
       "classes": [
         "bard",
@@ -4437,7 +4437,7 @@
       "familyLabel": "Healing and restoration",
       "shape": "creature",
       "triggers": [
-        "cast / ongoing effect"
+        "automatic"
       ],
       "outcomes": [
         "healing"
@@ -4451,10 +4451,10 @@
         "cleric"
       ],
       "presets": [
-        "manual"
+        "healing"
       ],
-      "coverage": "manual",
-      "remaining": "Needs healing/restoration choices, pools, consumption, or special recovery rules.",
+      "coverage": "supported-results",
+      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
       "warnings": []
     },
     {
@@ -5087,9 +5087,9 @@
       "level": 3,
       "family": "summon",
       "familyLabel": "Summons and companions",
-      "shape": "creature",
+      "shape": "point",
       "triggers": [
-        "placement / creature lifecycle"
+        "automatic"
       ],
       "outcomes": [
         "summons and companions"
@@ -5097,17 +5097,17 @@
       "duration": "Up to 1 hour",
       "concentration": true,
       "scaling": [
-        "fixed / text rules"
+        "slot level"
       ],
       "classes": [
         "druid",
         "ranger"
       ],
       "presets": [
-        "manual"
+        "summon"
       ],
-      "coverage": "manual",
-      "remaining": "Needs creature selection, tokens, stat blocks, initiative, control, and cleanup.",
+      "coverage": "supported-results",
+      "remaining": "Independent chosen stat blocks, tokens, duration and concentration cleanup are supported. Summons gain grouped initiative; transformations use form HP and overflow/reversion. The DM controls creature combat.",
       "warnings": []
     },
     {
@@ -5565,7 +5565,7 @@
         "condition-on-save"
       ],
       "coverage": "supported-results",
-      "remaining": "Cube targeting and conditions are supported. Harm/wake-up and other ending rules need adjudication.",
+      "remaining": "Cube targeting and conditions are supported; damage ends both conditions. Wake-up actions and unlisted ending rules need DM adjudication.",
       "warnings": []
     },
     {
@@ -6053,7 +6053,8 @@
       "familyLabel": "Persistent areas and turn triggers",
       "shape": "sphere",
       "triggers": [
-        "area entry / turn / exit"
+        "start",
+        "enter"
       ],
       "outcomes": [
         "damage"
@@ -6067,10 +6068,10 @@
         "cleric"
       ],
       "presets": [
-        "manual"
+        "recurring-area"
       ],
-      "coverage": "manual",
-      "remaining": "Damage, save, and aura shape are structured. Damage-type choice, exclusions, and moving-aura effects still need implementation.",
+      "coverage": "supported-results",
+      "remaining": "Follows the caster, remembers exclusions, chooses radiant/necrotic damage, halves affected speed, and resolves start/entry triggers. Choose the type allowed by alignment.",
       "warnings": []
     },
     {
@@ -7122,7 +7123,7 @@
       "familyLabel": "Creature transformations",
       "shape": "creature",
       "triggers": [
-        "cast / form lifecycle"
+        "save"
       ],
       "outcomes": [
         "creature transformations"
@@ -7139,10 +7140,10 @@
         "wizard"
       ],
       "presets": [
-        "manual"
+        "transform-save"
       ],
-      "coverage": "manual",
-      "remaining": "Needs replacement/restoration of statistics and form-specific options.",
+      "coverage": "supported-results",
+      "remaining": "Independent chosen stat blocks, tokens, duration and concentration cleanup are supported. Summons gain grouped initiative; transformations use form HP and overflow/reversion. The DM controls creature combat.",
       "warnings": []
     },
     {
@@ -7972,7 +7973,7 @@
       "familyLabel": "Immediate damage",
       "shape": "cylinder",
       "triggers": [
-        "saving throw"
+        "save"
       ],
       "outcomes": [
         "damage"
@@ -7986,10 +7987,10 @@
         "cleric"
       ],
       "presets": [
-        "manual"
+        "save-damage"
       ],
-      "coverage": "manual",
-      "remaining": "Fire and radiant components need separate structured amounts.",
+      "coverage": "supported-results",
+      "remaining": "Separate fire/radiant components are supported; choose which type receives the extra slot damage.",
       "warnings": []
     },
     {

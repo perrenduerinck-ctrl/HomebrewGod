@@ -38,6 +38,11 @@ import {
   tokenIsDmOnly
 } from "./tokenPrivacy.js?v=secure-token-privacy-20261021";
 
+export function getTokenCharacterLink(token={}) {
+  if(token.spellForm||token.linkedMonsterId||token.linkedMonster?.id)return null;
+  return token.linkedCharacterId||token.linkedCharacter?.id||token.sheetId||null;
+}
+
 export function isMatchingAutomationSummon(token, effectId) {
   return token?.automation?.kind === "summon" &&
     String(token.automation.effectId || "") === String(effectId || "") &&
@@ -1556,11 +1561,7 @@ export function createTokenSystem(options) {
         null,
       elevation,
       elevationFeet: elevation,
-      linkedCharacterId:
-        token.linkedCharacterId ||
-        token.linkedCharacter?.id ||
-        token.sheetId ||
-        null,
+      linkedCharacterId: getTokenCharacterLink(token),
       mapMode: token.mapMode || "single",
       tileKey: token.tileKey || null,
       sceneId: String(token.sceneId || "").trim() || null,
@@ -3126,6 +3127,7 @@ export function createTokenSystem(options) {
     );
 
     tokenCache = tokenCache.map((token) => {
+      if(token.spellForm||token.linkedMonsterId||token.linkedMonster?.id)return token;
       if (!isDm && !writableTokenIds.has(String(token?.id || ""))) {
         return token;
       }

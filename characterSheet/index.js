@@ -4362,6 +4362,8 @@ function renderCombatStats(character, summary) {
 }
 
 function renderHitPointControls(character, canTrack, printMode = false) {
+  const transformed=Boolean(character?.combat?.activeSpellForm);
+  if(transformed)canTrack=false;
   const combat = isRecord(character?.combat)
     ? character.combat
     : {};
@@ -4395,6 +4397,7 @@ function renderHitPointControls(character, canTrack, printMode = false) {
   return `
     <article class="hg-sheet-card hg-sheet-survival-card">
       <h2>Hit Points &amp; Survival</h2>
+      ${transformed?'<p role="status">Currently transformed. Use the creature token on the battle map for form statistics and HP. These original hit points are kept for reversion.</p>':''}
       <div class="hg-sheet-vitals-layout">
         <div>
           <div class="hg-sheet-hp-display">

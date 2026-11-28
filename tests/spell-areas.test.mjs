@@ -17,7 +17,7 @@ function fixture(id='moonbeam',level=3){
  }};
  const state=()=>store.get('rooms/R/characters/source').combat;
  const transition=(counter,tokenId)=>Object.assign(store.get('rooms/R').initiativeState,{turnCounter:counter,currentCombatantId:tokenId});
- return {store,deps,state,request,transition,place:()=>applySpellOutcome({...deps,requestId:'cast'}),advance:extra=>advanceSpellArea({...deps,areaId:'cast',random:()=>.5,...extra}),apply:(requestId,decisions={})=>applySpellOutcome({...deps,requestId,decisions})};
+ return {store,deps,state,request,transition,place:(decisions={})=>applySpellOutcome({...deps,requestId:'cast',decisions}),advance:extra=>advanceSpellArea({...deps,areaId:'cast',random:()=>.5,...extra}),apply:(requestId,decisions={})=>applySpellOutcome({...deps,requestId,decisions})};
 }
 
 test('area coordinates survive map resize, include token footprints, and reject other floors and elevations',()=>{
@@ -67,4 +67,24 @@ test('pending area damage cannot apply after expiry and invalid area metadata is
 
 test('Cloudkill uses a ten-minute zone, scales poison damage, and drifts only once on caster turn',async()=>{
  const f=fixture('cloudkill',6);await f.place();const zone=f.state().spellAreas[0];assert.equal(zone.expiresAtWorldTime,700);assert.equal(spellAreaTrigger(zone,'start').formula,'6d8');f.transition(5,'target');await f.advance();f.transition(6,'caster');await f.advance();const moved=f.state().spellAreas[0].area.x;assert(moved>50);await f.advance();assert.equal(f.state().spellAreas[0].area.x,moved);
+});
+
+import {followSpellArea,spellAuraEffects,observedSpellAreaEntry} from '../spells/spellAreas.js';
+import {calculateEffectModifiers} from '../effects/effectModifiers.js';
+test('Spirit Guardians follows source position and elevation without dealing movement damage, remembers exclusions and chooses its damage type',async()=>{
+ const f=fixture('spirit-guardians',4);Object.assign(f.store.get('rooms/R/tokens/caster'),{x:50,y:50});await assert.rejects(f.place(),/damage type/);await f.place({$spell:{damageType:'necrotic'}});let zone=f.state().spellAreas[0];assert(zone.excludedTargets.includes('caster'));assert.equal(spellAreaTrigger(zone,'start').formula,'4d8');assert.equal(spellAreaTrigger(zone,'start').damageType,'necrotic');
+ Object.assign(f.store.get('rooms/R/tokens/caster'),{x:70,y:50,elevation:10});Object.assign(f.store.get('rooms/R/tokens/target'),{x:70,y:50,elevation:10});assert.deepEqual(await f.advance(),[]);zone=f.state().spellAreas[0];assert.equal(zone.area.x,70);assert.equal(zone.area.verticalBounds.minFeet,10);assert.equal(f.state().spellOutcomes.length,1);
+ f.transition(5,'target');const [id]=await f.advance();assert(id);assert.equal(f.state().spellOutcomes.find(r=>r.id===id).damage[0].damageType,'necrotic');assert.deepEqual(await f.advance({manualEntryTokenId:'target'}),[]);await f.apply(id,{target:{outcome:'saved'}});assert.equal(f.store.get('rooms/R/tokens/target').currentHp,30);
+ const excluded={...zone,excludedTargets:['characters:friend']};assert(!tokenInsideSpellArea(excluded,{id:'friend-alias',linkedCharacterId:'friend',x:70,y:50,elevation:10}));assert.deepEqual(spellAuraEffects([excluded],{id:'friend-alias',linkedCharacterId:'friend',x:70,y:50,elevation:10}),[]);
+});
+test('aura speed modifiers follow live position, do not stack with a second copy, and apply after Longstrider',()=>{
+ const f=fixture('spirit-guardians');const area=f.request.areaPlacement,zone={id:'aura',spellId:'spirit-guardians',spellName:'Guardians',area,sceneId:'',floorId:'',sourceElevation:0,createdAtMillis:1};const followed=followSpellArea(zone,{x:60,y:50,elevation:0});const target={id:'target',x:60,y:50},effects=spellAuraEffects([followed,{...followed,id:'second',createdAtMillis:2}],target);effects.push({id:'stride',type:'buff',spell:{id:'longstrider'},modifiers:[{kind:'speed',mode:'bonus',value:10}]});assert.equal(calculateEffectModifiers({base:{speed:30},effects}).speed,20);assert.deepEqual(spellAuraEffects([followed],{...target,x:90}),[]);
+});
+test('observed committed movement into or through an area queues entry once without requiring the endpoint inside',async()=>{
+ const f=fixture();await f.place();const from={id:'target',x:20,y:50},to={x:80,y:50,elevation:0};Object.assign(f.store.get('rooms/R/tokens/target'),to);const zone=f.state().spellAreas[0];assert(observedSpellAreaEntry(zone,from,{...from,...to}));assert(!observedSpellAreaEntry(zone,{...from,y:70},{...from,...to,y:70}));assert(!observedSpellAreaEntry(zone,{...from,floorId:'up'},{...from,...to}));assert(!observedSpellAreaEntry(zone,{...from,x:50},{...from,...to}));
+ const ids=await f.advance({manualEntryTokenId:'target',observedEntry:{from,to}});assert.equal(ids.length,1);assert.deepEqual(await f.advance({manualEntryTokenId:'target',observedEntry:{from,to}}),[]);await f.apply(ids[0],{target:{outcome:'failed-save'}});assert.equal(f.store.get('rooms/R/tokens/target').currentHp,22);
+});
+
+test('adding many summon turns does not shorten a new area lifetime before campaign time expires',async()=>{
+ const f=fixture('cloudkill',5);await f.place();const zone=f.state().spellAreas[0];f.store.get('rooms/R').initiativeState.initiativeOrder.push(...Array.from({length:32},(_,i)=>({tokenId:'summon-'+i})));assert(spellAreaActive(zone,f.state(),{worldTime:106,initiative:{combatActive:true,turnCounter:1000}}));assert(!spellAreaActive(zone,f.state(),{worldTime:700,initiative:{combatActive:true,turnCounter:1000}}));
 });

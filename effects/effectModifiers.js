@@ -39,6 +39,8 @@ export function resolveNumericEffectValue(kind, baseValue, effects = [], context
     .filter(({ modifier }) => modifier.mode === "maximum")
     .map(({ modifier }) => modifier.value);
   if (maximums.length) value = Math.min(value, ...maximums);
+  const multipliers=candidates.filter(({modifier})=>modifier.mode==='multiply').map(({modifier})=>modifier.value);
+  if(multipliers.length)value*=multipliers.reduce((a,b)=>a*b,1);
   return value;
 }
 
