@@ -95,3 +95,9 @@ test('real permissions: Hunger of Hadar queues separate turn phases and players 
  await updateDoc(doc(db,'rooms',ROOM),{'initiativeState.turnCounter':2,'initiativeState.currentCombatantId':'target'});const [start]=await advance();let request=(await read(['characters','source'])).combat.spellOutcomes.find(r=>r.id===start);assert.equal(request.save,null);assert.equal(request.damage[0].damageType,'cold');
  await updateDoc(doc(db,'rooms',ROOM),{'initiativeState.turnCounter':3,'initiativeState.currentCombatantId':'caster'});const [end]=await advance();request=(await read(['characters','source'])).combat.spellOutcomes.find(r=>r.id===end);assert.equal(request.save.ability,'dex');assert.equal(request.damage[0].damageType,'acid');assert.equal((await read(['characters','victim'])).combat.currentHp,40);
 });
+
+test('buff results persist modifiers and actor sources under deployed permissions, then remove cleanly',async()=>{
+ await seed('shield-of-faith');await apply(client(),{decisions:{target:{outcome:'automatic'}}});
+ const ids=Object.keys((await read(['tokens','target'])).effectConditions);assert.equal(ids.length,1);const effect=await read(['effects',ids[0]]);assert.equal(effect.type,'buff');assert.equal(effect.modifiers[0].value,2);assert((await read(['characters','victim'])).combat.effectConditions[ids[0]]);
+ const db=client();await runTransaction(db,async tx=>{const mutation=await prepareConditionMutation(tx,{db,doc,roomCode:ROOM,userUid:'outcome-dm',record:{...effect,spell:effect.timing.spell},remove:true,serverTimestamp});tx.delete(doc(db,'rooms',ROOM,'effects',effect.id));mutation.write();});assert.equal(Object.keys((await read(['characters','victim'])).combat.effectConditions).length,0);
+});

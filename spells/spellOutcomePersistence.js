@@ -83,7 +83,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
    if(request.areaPlacement)amounts.notes="Area placed. Damage is queued on its turn triggers; casting deals no immediate damage.";
    const targetConditions={...(entry.token.effectConditions||{})};let actorState=linked?stateFor(actor,linked.kind):null;if(actorState)actorState.effectConditions={...(actorState.effectConditions||{})};
    for(const [id,effect] of effects){if(effect.value.targetTokenId!==entry.id&&effect.value.spell?.targetActorKey!==actorKey(entry.token))continue;
-    if(amounts.removesConditions.includes(effect.value.definitionId)||amounts.damage>0&&effect.value.spell?.endsOnDamage){deletes.set(id,effect.ref);delete targetConditions[id];if(actorState)delete actorState.effectConditions[id];}
+    if(effect.value.type==='buff'&&effect.value.spell?.id===request.spellId&&effect.value.sourceId===request.sourceTokenId&&amounts.modifiers?.length||amounts.removesConditions.includes(effect.value.definitionId)||amounts.damage>0&&effect.value.spell?.endsOnDamage){deletes.set(id,effect.ref);delete targetConditions[id];if(actorState)delete actorState.effectConditions[id];}
    }
    if(amounts.removesConditions.length){const keep=v=>!amounts.removesConditions.includes(String(v).toLowerCase());if(Array.isArray(entry.token.conditions))entry.token.conditions=entry.token.conditions.filter(keep);if(Array.isArray(actorState?.conditions))actorState.conditions=actorState.conditions.filter(keep);}
    let previousHp,nextHp;
@@ -116,6 +116,10 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
      else if(linked){actor.spellcasting=applyMonsterConcentrationEvent(actor,{type:'condition',condition:conditionId}).spellcasting;}
     }
     writes.push({ref:doc(db,'rooms',roomCode,'effects',record.id),value:{...serializeEffectInstance(record),updatedAt:serverTimestamp()}});
+   }
+   if(amounts.modifiers?.length){
+    const record=normalizeEffectInstance({id:'spell-'+request.id+'-'+index+'-buff',definitionId:'spell-buff',name:request.spellName,type:'buff',modifiers:amounts.modifiers,roomCode,sourceId:request.sourceTokenId,targetTokenId:entry.id,targetCharacterId:entry.captured.characterId,createdByUid:userUid,createdAtMillis:request.createdAtMillis,duration:prepareEffectDuration(spellDuration(request,{}),{...request.castingContext,sourceTokenId:request.sourceTokenId,targetTokenId:entry.id}),spell:{id:request.spellId,castId:request.id,targetActorKey:actorKey(entry.token),concentrationActorKey:request.concentration?sourceKind+':'+sourceActorId:'',concentrationStartedAtMillis:request.concentrationStartedAtMillis||0}});
+    if(!getEffectExpirationReason(record,context)){targetConditions[record.id]='spell-buff';if(actorState)actorState.effectConditions[record.id]='spell-buff';writes.push({ref:doc(db,'rooms',roomCode,'effects',record.id),value:{...serializeEffectInstance(record),updatedAt:serverTimestamp()}});amounts.notes='Applied '+request.spellName+' modifiers.';}
    }
    entry.token.effectConditions=targetConditions;
    results.push({tokenId:entry.id,name:entry.token.name||entry.captured.name,...amounts,...(previousHp===undefined?{}:{previousHp,nextHp})});

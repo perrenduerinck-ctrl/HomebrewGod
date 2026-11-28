@@ -24,12 +24,12 @@ const remaining={
 };
 const notes={
  'flame-strike':'Fire and radiant components need separate structured amounts.',
- 'meteor-swarm':'Fire and bludgeoning components need separate structured amounts.',
- disintegrate:'Slot scaling and disintegration/zero-HP rules need a reviewed recipe.',
+ 'meteor-swarm':'Fire and bludgeoning amounts are structured separately. Four-area placement and overlap deduplication still need a reviewed recipe.',
+ disintegrate:'Targeting and slot scaling are structured. Object/force targeting and disintegration/zero-HP rules still need a reviewed recipe.',
  'acid-arrow':'Initial hit, miss damage, and delayed acid damage are separate triggers.',
- 'spirit-guardians':'Catalog lacks structured damage/save/aura fields; exclusions and moving-aura effects also need implementation.',
- 'flaming-sphere':'The catalog currently targets a creature; sphere placement, movement, ram, and end-turn triggers need a reviewed recipe.',
- 'hypnotic-pattern':'Conditions are supported; the catalog currently lacks its cube geometry. Harm/wake-up and other ending rules need adjudication.',
+ 'spirit-guardians':'Damage, save, and aura shape are structured. Damage-type choice, exclusions, and moving-aura effects still need implementation.',
+ 'flaming-sphere':'Sphere placement is structured. Movement, ram, and end-turn proximity triggers need a reviewed recipe.',
+ 'hypnotic-pattern':'Cube targeting and conditions are supported. Harm/wake-up and other ending rules need adjudication.',
  'mass-heal':'Healing is a distributed pool, not the full amount for every selected target.',
  'armor-of-agathys':'Temporary HP, duration, and retaliation are linked; direct cold damage on cast is incorrect.',
  'aura-of-vitality':'Healing uses later bonus actions, not an immediate cast-wide heal.'

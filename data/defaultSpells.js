@@ -1,3 +1,4 @@
+import {repairSpellCatalogData} from './spellCatalogRepairs.js';
 import { ADDITIONAL_SPELL_DETAILS, ADDITIONAL_SPELL_COUNT } from "./additionalSpellDetails.js";
 export { ADDITIONAL_SPELL_COUNT };
 import { SPELL_NAME_LIST } from "./defaultSpellNames.js";
@@ -635,7 +636,7 @@ const createPlaceholderSpell = (name, levelKey) => {
 };
 
 const normalizeDetailedSpell = (rawSpell) => {
-  const raw = rawSpell || {};
+  const raw = repairSpellCatalogData(rawSpell || {});
   const id = normalizeSpellId(raw.id || raw.name);
   const level = Math.max(0, Math.min(9, Number(raw.level) || 0));
   const levelKey = normalizeSpellLevelKey(level);

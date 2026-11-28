@@ -1,3 +1,4 @@
+import {normalizeEffectModifier} from '../effects/effectModel.js';
 import {isSupportedSpellDice} from './spellDice.js';
 import {SPELL_FAMILY_BY_ID,SPELL_BEHAVIOR_FAMILIES} from '../data/spellBehaviorCatalog.js';
 import {SPELL_EXECUTION_RECIPES} from '../data/spellExecutionRecipes.js';
@@ -9,6 +10,7 @@ export const SPELL_BEHAVIOR_PRESETS=Object.freeze({
  'automatic-damage': {label:'Automatic damage',damage:true,gate:'automatic'},
  'projectile-attack': {label:'Separate projectile attacks',damage:true,gate:'attack',projectiles:true},
  'projectile-automatic': {label:'Automatic projectiles',damage:true,gate:'automatic',projectiles:true},
+ buff: {label:'Timed bonuses and defenses',buff:true,gate:'automatic'},
  healing: {label:'Immediate healing',healing:true,gate:'automatic'},
  restoration: {label:'Remove conditions',restoration:true,gate:'automatic'},
  'condition-on-hit': {label:'Condition after a hit',condition:'hit',gate:'attack'},
@@ -17,7 +19,7 @@ export const SPELL_BEHAVIOR_PRESETS=Object.freeze({
  'recurring-area': {label:'Persistent area with turn triggers',area:true,gate:'area'},
  manual: {label:'Manual or special rules',gate:'manual'}
 });
-export const CREATOR_BEHAVIOR_PRESETS=Object.freeze(['attack-damage','save-damage','automatic-damage','healing','condition-on-save','condition-always','manual']);
+export const CREATOR_BEHAVIOR_PRESETS=Object.freeze(['attack-damage','save-damage','automatic-damage','healing','buff','condition-on-save','condition-always','manual']);
 const clone=v=>structuredClone(v);
 const abilities=new Set(['str','dex','con','int','wis','cha']);
 const conditions=new Set('blinded charmed deafened frightened grappled incapacitated invisible paralyzed petrified poisoned prone restrained stunned unconscious'.split(' '));
@@ -67,9 +69,10 @@ export function validateSpellBehavior(spell={}) {
  if(presets.some(p=>p.healing)&&!hasAmount(records(spell.healing)))errors.push('This preset requires a healing amount or scaling table.');
  if(presets.some(p=>p.healing||p.damage&&!params.initialDamage)&&spell.duration&&!/^instantaneous$/i.test(spell.duration))errors.push('Immediate damage or healing presets require Instantaneous duration. Use a recurring preset for later effects.');
  if(params.maxTargets!=null&&(!Number.isInteger(params.maxTargets)||params.maxTargets<1||params.maxTargets>24))errors.push('Preset target count must be between 1 and 24.');
- for(const key of Object.keys(params))if(!['conditions','removesConditions','chooseRemoval','maxTargets','projectiles','area','initialDamage','healingExcludedCreatureTypes','allowedCreatureTypes'].includes(key))errors.push('Unknown spell preset setting: '+key+'.');
+ for(const key of Object.keys(params))if(!['conditions','removesConditions','chooseRemoval','maxTargets','projectiles','area','initialDamage','healingExcludedCreatureTypes','allowedCreatureTypes','modifiers'].includes(key))errors.push('Unknown spell preset setting: '+key+'.');
  const creatureTypes=new Set('aberration beast celestial construct dragon elemental fey fiend giant humanoid monstrosity ooze plant undead'.split(' '));
  for(const key of ['healingExcludedCreatureTypes','allowedCreatureTypes'])if(params[key]!=null&&(!Array.isArray(params[key])||params[key].some(v=>!creatureTypes.has(v))))errors.push('Use known creature types in '+key+'.');
+ if(presets.some(p=>p.buff)&&(!Array.isArray(params.modifiers)||!params.modifiers.length||params.modifiers.length>12||params.modifiers.some(m=>!m||!['ac','speed'].includes(m.kind)||!['bonus','penalty','set','minimum','maximum'].includes(m.mode)||!Number.isFinite(m.value)||m.value<0||m.value>100||!normalizeEffectModifier(m))))errors.push('Buff presets require supported modifiers.');
  const entries=compiledConditions(spell,spec);
  if(presets.some(p=>p.condition)&&!entries.length)errors.push('This preset requires a condition.');
  if(entries.length>8||entries.some(c=>!plain(c)||!conditions.has(c.id)||!presets.some(p=>p.condition===c.when)||c.choice&&(!Array.isArray(c.choice)||!c.choice.length||c.choice.some(id=>!conditions.has(id)))||c.repeatSave&&!abilities.has(c.repeatSave)))errors.push('Use supported conditions and the trigger required by the preset.');
@@ -94,7 +97,7 @@ export function getSpellBehavior(spell={}) {
  const presets=ids.map(id=>SPELL_BEHAVIOR_PRESETS[id]).filter(Boolean),params=plain(spec?.params)?spec.params:{};
  const family=(Object.hasOwn(SPELL_BEHAVIOR_FAMILIES,spec?.family)?spec.family:null)|| (presets.some(p=>p.area)?'recurring-area':presets.some(p=>p.healing||p.restoration)?'healing-restoration':presets.some(p=>p.condition)?'condition-control':presets.some(p=>p.damage)?'direct-damage':'special');
  return {version:1,family,familyLabel:SPELL_BEHAVIOR_FAMILIES[family].label,presets:ids,spec,errors,
-  supported:errors.length===0&&!ids.includes('manual'),damage:presets.some(p=>p.damage),healing:presets.some(p=>p.healing),temporaryHp:false,
+  supported:errors.length===0&&!ids.includes('manual'),damage:presets.some(p=>p.damage),healing:presets.some(p=>p.healing),temporaryHp:false,modifiers:clone(params.modifiers||[]),
   conditions:compiledConditions(spell,spec).filter(plain),removesConditions:clone(params.removesConditions||[]),chooseRemoval:params.chooseRemoval===true,maxTargets:params.maxTargets||24,
   area:clone(params.area||null),projectiles:clone(params.projectiles||null),rules:{healingExcludedCreatureTypes:clone(params.healingExcludedCreatureTypes||[]),allowedCreatureTypes:clone(params.allowedCreatureTypes||[])}};
 }

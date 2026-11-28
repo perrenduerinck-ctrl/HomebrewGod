@@ -64,3 +64,7 @@ test('pending area damage cannot apply after expiry and invalid area metadata is
  const f=fixture();await f.place();f.transition(5,'target');const [id]=await f.advance();f.store.get('rooms/R').worldTime=160;await assert.rejects(f.apply(id,{target:{outcome:'failed-save'}}),/ended/);delete f.store.get('rooms/R').worldTime;const invalid=clone(f.request);invalid.areaPlacement.radiusX=-1;assert.equal(isSpellOutcomeRequest(invalid),false);
  const source=f.store.get('rooms/R/characters/source');source.combat.spellAreas[0].status='ended';await assert.rejects(f.apply(id,{target:{outcome:'failed-save'}}),/ended/);assert.equal(f.store.get('rooms/R/tokens/target').currentHp,40);
 });
+
+test('Cloudkill uses a ten-minute zone, scales poison damage, and drifts only once on caster turn',async()=>{
+ const f=fixture('cloudkill',6);await f.place();const zone=f.state().spellAreas[0];assert.equal(zone.expiresAtWorldTime,700);assert.equal(spellAreaTrigger(zone,'start').formula,'6d8');f.transition(5,'target');await f.advance();f.transition(6,'caster');await f.advance();const moved=f.state().spellAreas[0].area.x;assert(moved>50);await f.advance();assert.equal(f.state().spellAreas[0].area.x,moved);
+});

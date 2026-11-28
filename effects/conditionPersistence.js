@@ -4,7 +4,7 @@ import { getSpellcasterBlockReason } from "../spells/spellCastingRules.js";
 
 // Prepare every read before the caller writes the effect and companion records.
 export async function prepareConditionMutation(transaction, { db, doc, roomCode, userUid, record, tokenCollection = "tokens", remove = false, serverTimestamp }) {
-  if (record.type !== "condition") return { write() {} };
+  if (record.type !== "condition" && !record.spell && !record.timing?.spell) return { write() {} };
   const roomRef = doc(db, "rooms", roomCode);
   const tokenRef = doc(db, "rooms", roomCode, tokenCollection, record.targetTokenId);
   const [room, tokenSnapshot] = await Promise.all([transaction.get(roomRef), transaction.get(tokenRef)]);

@@ -13,13 +13,13 @@ const cast=(s,extra={})=>createSpellOutcomeRequest({id:'test-cast',spell:s,slot:
 
 test('every catalog spell belongs to exactly one of 20 primary families; manual is distinct from supported results',()=>{
  const ids=Object.values(SPELL_BEHAVIOR_FAMILIES).flatMap(f=>f.spells.split(/\s+/));assert.equal(ids.length,new Set(ids).size);assert.equal(ids.length,368);assert.deepEqual([...ids].sort(),DEFAULT_SPELLS.map(s=>s.id).sort());
- const inventory=buildSpellPresetInventory(DEFAULT_SPELLS);assert.equal(inventory.groups.length,20);assert.equal(inventory.total,368);assert.equal(inventory.supportedResults,40);assert.equal(inventory.manual,328);assert.equal(inventory.groups.reduce((n,g)=>n+g.total,0),368);
- assert.equal(SPELL_FAMILY_BY_ID['armor-of-agathys'],'temporary-hp');assert.equal(SPELL_FAMILY_BY_ID['acid-arrow'],'recurring-action');assert.equal(SPELL_FAMILY_BY_ID['summon-elemental'],'summon');assert.equal(inventory.spells.find(s=>s.id==='mass-heal').coverage,'manual');assert.match(inventory.spells.find(s=>s.id==='spirit-guardians').remaining,/lacks structured/);
+ const inventory=buildSpellPresetInventory(DEFAULT_SPELLS);assert.equal(inventory.groups.length,20);assert.equal(inventory.total,368);assert.equal(inventory.supportedResults,52);assert.equal(inventory.manual,316);assert.equal(inventory.groups.reduce((n,g)=>n+g.total,0),368);
+ assert.equal(SPELL_FAMILY_BY_ID['armor-of-agathys'],'temporary-hp');assert.equal(SPELL_FAMILY_BY_ID['acid-arrow'],'recurring-action');assert.equal(SPELL_FAMILY_BY_ID['summon-elemental'],'summon');assert.equal(inventory.spells.find(s=>s.id==='mass-heal').coverage,'manual');assert.match(inventory.spells.find(s=>s.id==='spirit-guardians').remaining,/structured/);
 });
 
 test('all 40 configured catalog spells satisfy shared contracts and report geometry gaps separately',()=>{
  for(const s of DEFAULT_SPELLS)assert.deepEqual(validateSpellBehavior(s),[],s.id);
- const row=buildSpellPresetInventory(DEFAULT_SPELLS).spells.find(s=>s.id==='hypnotic-pattern');assert.equal(row.coverage,'supported-results');assert.match(row.warnings[0],/cube/);
+ const row=buildSpellPresetInventory(DEFAULT_SPELLS).spells.find(s=>s.id==='hypnotic-pattern');assert.equal(row.coverage,'supported-results');assert.deepEqual(row.warnings,[]);
 });
 
 test('an independently named Fireball template retains its recipe, scaling, and save behavior',()=>{

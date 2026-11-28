@@ -40,6 +40,11 @@ export async function advanceSpellArea({db,doc,runTransaction,serverTimestamp,ro
     } else if(initiative.combatActive && (newCombat||counter>old.turnCounter)) {
       events.push({tokenId:initiative.currentCombatantId,phase:'start',counter});
     }
+    const profile=getSpellAreaProfile(zone);
+    if(!manualEntryTokenId&&profile.driftFeet&&events.some(e=>e.phase==='start'&&e.tokenId===zone.sourceTokenId)){
+      const source=caster.data(),radius=zone.radiusFeet||5,dx=(zone.area.x-Number(source.x))/zone.area.radiusX*radius,dy=(zone.area.y-Number(source.y))/zone.area.radiusY*radius,length=Math.hypot(dx,dy);
+      if(Number.isFinite(length)&&length>0)zone.area={...zone.area,x:zone.area.x+dx/length*profile.driftFeet/radius*zone.area.radiusX,y:zone.area.y+dy/length*profile.driftFeet/radius*zone.area.radiusY};
+    }
     const supported=events.filter(e=>e.tokenId&&spellAreaTrigger(zone,e.phase));
     const snapshots=await Promise.all(supported.map(e=>tx.get(doc(db,'rooms',roomCode,'tokens',e.tokenId))));
     const queued=[];

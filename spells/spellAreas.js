@@ -16,7 +16,7 @@ export function captureSpellArea(geometry, metrics) {
 
 export function isValidSpellArea(area) {
   return Boolean(area && ['x','y','radiusX','radiusY','halfTokenX','halfTokenY'].every(k=>Number.isFinite(area[k]))
-    && area.x>=0 && area.x<=100 && area.y>=0 && area.y<=100
+    && area.x>=-1000 && area.x<=1100 && area.y>=-1000 && area.y<=1100
     && area.radiusX>0 && area.radiusY>0 && area.halfTokenX>=0 && area.halfTokenY>=0
     && (!area.verticalBounds || Number.isFinite(area.verticalBounds.minFeet)&&Number.isFinite(area.verticalBounds.maxFeet)&&area.verticalBounds.minFeet<=area.verticalBounds.maxFeet));
 }
