@@ -3,6 +3,8 @@ import {createSpellOutcomeRequest,getSpellOutcomeSupport} from "./spells/spellOu
 import {createSpellOutcomePanel} from "./spells/spellOutcomePanel.js";
 import { assertSpellDefinitionRevision } from "./combat/monsterSpellDefinition.js";
 import { getSpellcasterBlockReason } from "./spells/spellCastingRules.js";
+import {spellAuraEffects} from './spells/spellAreas.js';
+import {applySpellFormDamage} from './spells/spellEntities.js';
 import { applyLongCastingCommand, getLongCastingStatus, getTimedCastingSeconds, supportsTrackedLongCasting } from "./combat/longCasting.js";
 // =====================================================
 // APP SECTION 1 — FIREBASE IMPORTS
@@ -2270,11 +2272,11 @@ async function executeLongCastingControl(command, { token, actor, actorKind, att
     casterName: actor.identity?.name || actor.name || token.name,
     skipCastEligibility: actorKind === "monster", allowTrackedLongCasting: true,
     spellcastingStats: actorKind === "monster" ? resolveMonsterSpellcastingStats(actor) : null,
-    slotOptions: [{ ...current.selection, remaining: 1, label: "Complete casting with the resource chosen at the start" }],
-    onConfirmCast: () => commitCombatActionBarMutation({ token,
+    slotOptions: [{ ...current.selection, ...(actorKind==='character'?getCharacterSpellSlotOptions(actor,spell).find(o=>o.kind===current.selection.kind&&o.level===current.selection.level&&o.castingSourceId===current.selection.castingSourceId&&o.sourceId===current.selection.sourceId):{}),remaining: 1, label: "Complete casting with the resource chosen at the start" }],
+    onConfirmCast: (selection) => commitCombatActionBarMutation({ token,
       spellDefinitionGuard: current.spell.castingDefinition || null,
       economyCommand: { type: "long-cast-complete", resource: "free" },
-      ...longCastingMutator(actorKind, { type: "complete", attemptId: current.id }) })
+      ...longCastingMutator(actorKind, { type: "complete", attemptId: current.id, outcomeRequest:selection.outcomeRequest }) })
   });
   return { message: `${spell.name} is ready. Confirm its targets to finish casting and spend the spell resource.` };
 }
@@ -6289,6 +6291,7 @@ function formatCastResolution(resolution, { preview = false } = {}) {
     );
   }
 
+  if(resolution.extraDamageChoice)parts.push("Extra slot damage: "+resolution.extraDamageChoice.formula+"; choose "+resolution.extraDamageChoice.choices.join(" or ")+" in Spell results");
   if (resolution.projectileProfile) {
     parts.push(resolution.projectiles.map((entry) => `${entry.label} ${entry.index + 1} → ${entry.targetName}: ${entry.damage}`).join("; ") || `${resolution.projectileProfile.count} projectiles, ${resolution.projectileProfile.damage} each`);
     if (resolution.projectileProfile.separateAttacks) parts.push("Roll a separate attack for each projectile");
@@ -6338,13 +6341,14 @@ function collectSpellProjectileCandidates(sessionState) {
 function renderSpellProjectileTargets(sessionState, preview) {
   const container = document.getElementById("spellProjectileTargets");
   if (!container) return;
-  container.classList.toggle("hidden", !preview?.projectileProfile);
-  if (!preview?.projectileProfile) { container.replaceChildren(); delete container.dataset.signature; return; }
+  container.classList.toggle("hidden", !(preview?.projectileProfile||preview?.targetSelection));
+  if (!preview?.projectileProfile&&!preview?.targetSelection) { container.replaceChildren(); delete container.dataset.signature; return; }
   const candidates = sessionState.target?.availableTokens || [];
-  const signature = JSON.stringify([preview.projectiles, candidates, sessionState.phase]);
+  const signature = JSON.stringify([preview.projectiles,preview.targetSelection,candidates, sessionState.phase]);
   if (container.dataset.signature === signature) return;
   container.dataset.signature = signature;
   container.replaceChildren();
+  if(preview.targetSelection){const note=document.createElement('p');note.textContent='Choose up to '+preview.targetSelection.max+' creatures in range ('+preview.targetSelection.ids.length+' selected).';container.append(note);for(const token of candidates){const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.dataset.spellCreatureTarget=token.id;input.checked=preview.targetSelection.ids.includes(token.id);input.disabled=['confirming','confirmed'].includes(sessionState.phase);input.addEventListener('change',()=>{activeSpellCastingSession?.setCreatureTargets([...container.querySelectorAll('input:checked')].map(e=>e.dataset.spellCreatureTarget));battleMapTemplates?.refresh();renderSpellCastingPanel();});label.append(input,document.createTextNode(' '+token.name));container.append(label);}return;}
   const note = document.createElement("p");
   note.textContent = `Assign ${preview.projectileProfile.count} ${preview.projectileProfile.label.toLowerCase()}${preview.projectileProfile.count === 1 ? "" : "s"}. Multiple projectiles may hit the same creature.`;
   container.append(note);
@@ -6457,7 +6461,7 @@ function renderSpellCastingPanel() {
   const castPreview = sessionState.resolution || activeSpellCastingSession?.preview?.(decodeSpellSlotOption(E.spellCastingSlotSelect?.value));
   renderSpellProjectileTargets(sessionState, castPreview);
   const affectedTokens =
-    castPreview?.projectileProfile ? castPreview.affectedTokens : sessionState.target?.affectedTokens || [];
+    (castPreview?.projectileProfile||castPreview?.targetSelection) ? castPreview.affectedTokens : sessionState.target?.affectedTokens || [];
   text(
     E.spellCastingAffected,
     formatAffectedTokenStatus(
@@ -6515,7 +6519,7 @@ function renderSpellCastingPanel() {
 
   if (E.confirmSpellCastButton) {
     E.confirmSpellCastButton.disabled =
-      !sessionState.canConfirm || castPreview?.projectiles?.some((entry) => !entry.valid) ||
+      !sessionState.canConfirm || castPreview?.targetSelection?.valid===false || castPreview?.projectiles?.some((entry) => !entry.valid) ||
       sessionState.phase === "confirming";
     E.confirmSpellCastButton.textContent =
       sessionState.phase === "confirmed"
@@ -6654,8 +6658,8 @@ function syncActiveSpellCastingTarget(
   });
   // Projectile choices own their targets after allocation; the initial map point may no longer contain a selected creature.
   const projectilePreview = activeSpellCastingSession.preview(decodeSpellSlotOption(E.spellCastingSlotSelect?.value));
-  if (projectilePreview?.projectileProfile && geometry && templateState.phase === "confirmed") {
-    const validProjectiles = Boolean(currentCasterPoint) && projectilePreview.projectiles.every((entry) => entry.valid);
+  if ((projectilePreview?.projectileProfile||projectilePreview?.targetSelection) && geometry && templateState.phase === "confirmed") {
+    const validProjectiles = Boolean(currentCasterPoint) && (projectilePreview.targetSelection?projectilePreview.targetSelection.valid:projectilePreview.projectiles.every((entry) => entry.valid));
     activeSpellCastingSession.updateTarget({
       ...activeSpellCastingSession.getState().target,
       locked: validProjectiles,
@@ -7483,7 +7487,7 @@ function clearGameplayEffectsForRoomExit() {
 function getGameplayEffectsForToken(tokenId, token = null) {
   const target=token || tokenSystem?.getRoomTokens?.().find(t=>t.id===tokenId);
   const actorKey=target?.linkedCharacterId ? "characters:"+target.linkedCharacterId : (target?.linkedMonsterId || target?.linkedMonster?.id) ? "monsters:"+(target.linkedMonsterId || target.linkedMonster.id) : "";
-  return [...new Map([...gameplayEffectRuntime.getForToken(tokenId),...gameplayEffectRuntime.getForActor(actorKey)].map(e=>[e.id,e])).values()];
+  return [...new Map([...gameplayEffectRuntime.getForToken(tokenId),...gameplayEffectRuntime.getForActor(actorKey),...spellAuraEffects((spellOutcomePanelSystem?.getAreas()||[]).map(e=>e.zone),target)].map(e=>[e.id,e])).values()];
 }
 
 function getEffectiveTokenStats(token = {}) {
@@ -7515,7 +7519,8 @@ async function applyGameplayEffect(input, context = gameplayEffectContext()) {
 
 async function resolveSpellConditionSave(record) {
   if(currentIsDM!==true || record.roomCode!==currentRoomCode)throw new Error("Only the current room DM can resolve this save.");
-  const answer=globalThis.prompt(record.spell.repeatSave.toUpperCase()+" saving throw total (DC "+record.spell.saveDc+")");
+  const rule=record.spell.escapeCheck?"Spend an action. "+record.spell.escapeCheck.toUpperCase()+" ability check total":(record.spell.repeatWhen==='end-turn-out-of-sight'?"Only at the end of the target turn, out of the caster line of sight. ":"")+record.spell.repeatSave.toUpperCase()+" saving throw total";
+  const answer=globalThis.prompt(rule+" (DC "+record.spell.saveDc+")");
   if(answer===null)return null;
   if(String(answer).trim()===""||!Number.isFinite(Number(answer)))throw new Error("Enter the saving throw total.");
   if(Number(answer)<record.spell.saveDc)return false;
@@ -7541,6 +7546,7 @@ function synchronizePersistedGameplayEffects(records = latestGameplayEffectRecor
 
 function reconcileGameplayEffects() {
   spellOutcomePanelSystem?.reconcileAreas();
+  void spellOutcomePanelSystem?.reconcileEntities();
   renderSavedSpellAreas();
   return gameplayEffectRuntime.reconcile(gameplayEffectContext(), {
     canExpire: currentIsDM === true
@@ -10802,7 +10808,9 @@ if (!tokenSystem) {
 
     onTokensChanged: function (tokens) {
       visionSystem?.updateTokens(tokens);
+      spellOutcomePanelSystem?.observeMovement(tokens);
       spellOutcomePanelSystem?.refresh();
+      void spellOutcomePanelSystem?.reconcileEntities();
       renderSavedSpellAreas();
     },
 
@@ -11199,10 +11207,14 @@ async function adjustTokenHpFromContext(token) {
       const monsterId = String(latest.linkedMonsterId || latest.linkedMonster?.id || "").trim();
       const monsterRef = monsterId ? doc(db, "rooms", operationRoomCode, "monsters", monsterId) : null;
       const monsterSnapshot = monsterRef ? await transaction.get(monsterRef) : null;
+      const form=latest.spellForm;
+      const originalRef=form?doc(db,'rooms',operationRoomCode,form.originalActorKind,form.originalActorId):null;
+      const originalSnap=originalRef?await transaction.get(originalRef):null;
       previousHp = Math.max(0, Number(latest.currentHp ?? latest.hp?.current) || 0);
       const remoteMaximum = Math.max(0, Number(latest.maxHp ?? latest.hp?.maximum) || 0);
       nextHp = remoteMaximum > 0 ? Math.min(remoteMaximum, requested) : requested;
       targetName = latest.name || targetName;
+      if(form&&originalSnap?.exists()&&nextHp<previousHp){const original={kind:form.originalActorKind,value:structuredClone(originalSnap.data())};const key=original.kind==='characters'?'combat':'spellcasting';if(original.value[key]?.activeSpellForm?.id!==form.id)throw new Error('The target transformation changed.');applySpellFormDamage(original,previousHp-nextHp,0);transaction.update(originalRef,{[key]:original.value[key],revision:(Number(originalSnap.data().revision)||0)+1,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});}
       if (monsterSnapshot?.exists() && nextHp < previousHp) {
         const updated = applyMonsterConcentrationEvent(monsterSnapshot.data(), { type: "damage", amount: previousHp - nextHp, currentHp: nextHp });
         concentrationMonster = { id: monsterId, monster: updated };

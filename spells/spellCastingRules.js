@@ -1,5 +1,6 @@
 // Shared by availability and final transaction checks; absent HP is not zero HP.
 export function getSpellcasterBlockReason(actor = {}, { token = {}, actorKind = "character" } = {}) {
+  if(actor.combat?.activeSpellForm||actor.spellcasting?.activeSpellForm)return "Use the transformed creature token; original spellcasting is unavailable in this form.";
   const conditions = [actor.combat?.conditions, actor.conditions, Object.values(actor.combat?.effectConditions || {}), Object.values(actor.spellcasting?.effectConditions || {}), token.conditions, Object.values(token.effectConditions || {})].flatMap((value) => Array.isArray(value) ? value : []);
   const blocked = new Set(["incapacitated", "paralyzed", "petrified", "stunned", "unconscious", "dead"]);
   if (conditions.some((value) => blocked.has(String(value?.id || value?.name || value || "").trim().toLowerCase()))) return "The caster is incapacitated and cannot cast spells.";

@@ -213,9 +213,9 @@ export function createEffectPanel({
           setStatus(error?.message || "Effect could not be removed.");
         }
       });
-      if(record.spell?.repeatSave && record.spell.saveDc != null && onResolveSave) {
+      if((record.spell?.repeatSave||record.spell?.escapeCheck) && record.spell.saveDc != null && onResolveSave) {
         const save=document.createElement("button");save.type="button";
-        save.textContent="Resolve "+record.spell.repeatSave.toUpperCase()+" save (DC "+record.spell.saveDc+")";
+        save.textContent=record.spell.escapeCheck?"Use action: "+record.spell.escapeCheck.toUpperCase()+" check (DC "+record.spell.saveDc+")":(record.spell.repeatWhen==='end-turn-out-of-sight'?"End turn out of caster sight: ":"Resolve ")+record.spell.repeatSave.toUpperCase()+" save (DC "+record.spell.saveDc+")";
         save.disabled=getIsDm()!==true;
         save.addEventListener("click",async()=>{try{const passed=await onResolveSave(record);if(passed===null)return;setStatus(passed?record.name+" ended after its save.":record.name+" remains active.");renderActive();}catch(error){setStatus(error.message);}});
         item.append(save);

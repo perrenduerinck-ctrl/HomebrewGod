@@ -400,7 +400,7 @@ test("every level-six spell has intentional, valid, asset-safe VFX and a Play Pr
       const instruction = createSpellTemplateInstruction(DEFAULT_SPELLS.find(s => s.id === id));
       return [instruction.templateShape, instruction.sizeFeet, instruction.heightFeet];
     }),
-    [["sphere", 60, 120], ["cube", 10, 10], ["cube", 1000, 1000],
+    [["sphere", 60, 120], ["circle", 2.5, 0], ["cube", 1000, 1000],
       ["sphere", 60, 120], ["sphere", 10, 20], ["cube", 1000, 1000],
       ["cone", 40, 0], ["cube", 30, 30], ["line", 60, 0],
       ["sphere", 10, 20], ["sphere", 5, 10]]

@@ -4,7 +4,7 @@ import { getSpellcasterBlockReason } from "../spells/spellCastingRules.js";
 
 // Prepare every read before the caller writes the effect and companion records.
 export async function prepareConditionMutation(transaction, { db, doc, roomCode, userUid, record, tokenCollection = "tokens", remove = false, serverTimestamp }) {
-  if (record.type !== "condition") return { write() {} };
+  if (record.type !== "condition" && !record.spell && !record.timing?.spell) return { write() {} };
   const roomRef = doc(db, "rooms", roomCode);
   const tokenRef = doc(db, "rooms", roomCode, tokenCollection, record.targetTokenId);
   const [room, tokenSnapshot] = await Promise.all([transaction.get(roomRef), transaction.get(tokenRef)]);
@@ -17,7 +17,7 @@ export async function prepareConditionMutation(transaction, { db, doc, roomCode,
   else effectConditions[record.id] = record.definitionId;
   const ending = !remove && Boolean(getSpellcasterBlockReason({ conditions: [record.definitionId] }));
   const storedKey = remove ? spell?.targetActorKey || (record.targetCharacterId ? 'characters:'+record.targetCharacterId : '') : '';
-  const key = storedKey || (token.linkedCharacterId ? 'characters:'+token.linkedCharacterId : token.linkedMonsterId || token.linkedMonster?.id ? 'monsters:'+(token.linkedMonsterId || token.linkedMonster.id) : '');
+  const key = storedKey || (token.spellForm ? token.spellForm.originalActorKind+':'+token.spellForm.originalActorId : '') || (token.linkedCharacterId ? 'characters:'+token.linkedCharacterId : token.linkedMonsterId || token.linkedMonster?.id ? 'monsters:'+(token.linkedMonsterId || token.linkedMonster.id) : '');
   const split = key.indexOf(':'), kind = split >= 0 ? key.slice(0,split) : '', id = split >= 0 ? key.slice(split+1) : '';
   const actorRef = ['characters','monsters'].includes(kind) && id ? doc(db,'rooms',roomCode,kind,id) : null;
   const actorSnapshot = actorRef ? await transaction.get(actorRef) : null;

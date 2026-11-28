@@ -23,13 +23,13 @@ const remaining={
  special:'Needs an explicit sequence of special rules and choices.'
 };
 const notes={
- 'flame-strike':'Fire and radiant components need separate structured amounts.',
- 'meteor-swarm':'Fire and bludgeoning components need separate structured amounts.',
- disintegrate:'Slot scaling and disintegration/zero-HP rules need a reviewed recipe.',
+ 'flame-strike':'Separate fire/radiant components are supported; choose which type receives the extra slot damage.',
+ 'meteor-swarm':'Fire and bludgeoning amounts are structured separately. Four-area placement and overlap deduplication still need a reviewed recipe.',
+ disintegrate:'Targeting and slot scaling are structured. Object/force targeting and disintegration/zero-HP rules still need a reviewed recipe.',
  'acid-arrow':'Initial hit, miss damage, and delayed acid damage are separate triggers.',
- 'spirit-guardians':'Catalog lacks structured damage/save/aura fields; exclusions and moving-aura effects also need implementation.',
- 'flaming-sphere':'The catalog currently targets a creature; sphere placement, movement, ram, and end-turn triggers need a reviewed recipe.',
- 'hypnotic-pattern':'Conditions are supported; the catalog currently lacks its cube geometry. Harm/wake-up and other ending rules need adjudication.',
+ 'spirit-guardians':'Follows the caster, remembers exclusions, chooses radiant/necrotic damage, halves affected speed, and resolves start/entry triggers. Choose the type allowed by alignment.',
+ 'flaming-sphere':'Sphere placement is structured. Movement, ram, and end-turn proximity triggers need a reviewed recipe.',
+ 'hypnotic-pattern':'Cube targeting and conditions are supported; damage ends both conditions. Wake-up actions and unlisted ending rules need DM adjudication.',
  'mass-heal':'Healing is a distributed pool, not the full amount for every selected target.',
  'armor-of-agathys':'Temporary HP, duration, and retaliation are linked; direct cold damage on cast is incorrect.',
  'aura-of-vitality':'Healing uses later bonus actions, not an immediate cast-wide heal.'
@@ -45,10 +45,10 @@ export function classifySpellPreset(spell){
  if(!outcomes.length)outcomes.push(SPELL_BEHAVIOR_FAMILIES[b.family].label.toLowerCase());
  const scaling=[];
  const components=[...(spell.damage||[]),...(spell.healing||[])];
- if(components.some(c=>Object.keys(c.atSlotLevel||{}).length>1)||Object.keys(spell.scaling?.atSlotLevel||{}).length>1||params.projectiles?.countBySlotLevel||b.area&&Object.values(b.area.triggers).some(t=>t.dicePerSlot))scaling.push('slot level');
+ if(components.some(c=>Object.keys(c.atSlotLevel||{}).length>1)||Object.keys(spell.scaling?.atSlotLevel||{}).length>1||params.projectiles?.countBySlotLevel||params.damagePool||params.targets?.perSlot||params.entity?.countMultipliers||b.area&&Object.values(b.area.triggers).some(t=>t.dicePerSlot))scaling.push('slot level');
  if(components.some(c=>Object.keys(c.atCharacterLevel||{}).length>1)||Object.keys(spell.scaling?.atCharacterLevel||{}).length>1||params.projectiles?.countByCharacterLevel)scaling.push('character level');
  const warnings=[...b.errors];if(shapeExpectations[spell.id]&&shape!==shapeExpectations[spell.id])warnings.push('Structured targeting needs review: expected '+shapeExpectations[spell.id]+', currently '+shape+'.');
- return {id:spell.id,name:spell.name,level:spell.level,family:b.family,familyLabel:b.familyLabel,shape,triggers:[...new Set(triggers)],outcomes,duration:spell.duration||'Unspecified',concentration:Boolean(spell.concentration),scaling:scaling.length?scaling:['fixed / text rules'],classes:[...(spell.classes||[])],presets:b.presets,coverage:b.supported?'supported-results':'manual',remaining:notes[spell.id]||(b.supported?'HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.':remaining[b.family]),warnings};
+ return {id:spell.id,name:spell.name,level:spell.level,family:b.family,familyLabel:b.familyLabel,shape,triggers:[...new Set(triggers)],outcomes,duration:spell.duration||'Unspecified',concentration:Boolean(spell.concentration),scaling:scaling.length?scaling:['fixed / text rules'],classes:[...(spell.classes||[])],presets:b.presets,coverage:b.supported?'supported-results':'manual',remaining:notes[spell.id]||(b.entity?'Independent chosen stat blocks, tokens, duration and concentration cleanup are supported. Summons gain grouped initiative; transformations use form HP and overflow/reversion. The DM controls creature combat.':null)||(b.supported?'HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.':remaining[b.family]),warnings};
 }
 export function buildSpellPresetInventory(spells){
  const rows=spells.map(classifySpellPreset).sort((a,b)=>a.level-b.level||a.name.localeCompare(b.name));

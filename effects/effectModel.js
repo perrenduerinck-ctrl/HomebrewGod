@@ -30,6 +30,7 @@ export const EFFECT_MODIFIER_MODES = Object.freeze([
   "set",
   "minimum",
   "maximum",
+  "multiply",
   "advantage",
   "disadvantage",
   "restricted"
@@ -142,7 +143,7 @@ export function normalizeEffectInstance(value = {}) {
       targetActorKey: text(spell.targetActorKey,240),
       concentrationActorKey: text(spell.concentrationActorKey,240),
       concentrationStartedAtMillis: Math.max(0,number(spell.concentrationStartedAtMillis)),
-      repeatSave: text(spell.repeatSave,10), saveDc: spell.saveDc == null ? null : number(spell.saveDc),
+      repeatSave: text(spell.repeatSave,10),escapeCheck:text(spell.escapeCheck,10),repeatWhen:text(spell.repeatWhen,60),saveDc: spell.saveDc == null ? null : number(spell.saveDc),
       endsOnDamage: spell.endsOnDamage === true
     })} : {}),
     name,

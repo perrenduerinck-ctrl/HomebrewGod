@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 40,
-  "manual": 328,
+  "supportedResults": 57,
+  "manual": 311,
   "groups": [
     {
       "id": "direct-damage",
       "label": "Immediate damage",
       "total": 49,
-      "supported": 23
+      "supported": 31
     },
     {
       "id": "weapon-rider",
@@ -20,7 +20,7 @@
       "id": "recurring-area",
       "label": "Persistent areas and turn triggers",
       "total": 25,
-      "supported": 4
+      "supported": 6
     },
     {
       "id": "recurring-action",
@@ -32,7 +32,7 @@
       "id": "healing-restoration",
       "label": "Healing and restoration",
       "total": 14,
-      "supported": 6
+      "supported": 7
     },
     {
       "id": "temporary-hp",
@@ -50,13 +50,13 @@
       "id": "condition-control",
       "label": "Conditions and creature control",
       "total": 42,
-      "supported": 6
+      "supported": 7
     },
     {
       "id": "buff-defense",
       "label": "Bonuses and defenses",
       "total": 35,
-      "supported": 1
+      "supported": 3
     },
     {
       "id": "aura",
@@ -74,19 +74,19 @@
       "id": "movement",
       "label": "Movement and teleportation",
       "total": 22,
-      "supported": 0
+      "supported": 1
     },
     {
       "id": "summon",
       "label": "Summons and companions",
       "total": 20,
-      "supported": 0
+      "supported": 1
     },
     {
       "id": "transformation",
       "label": "Creature transformations",
       "total": 8,
-      "supported": 0
+      "supported": 1
     },
     {
       "id": "illusion",
@@ -284,7 +284,7 @@
       "level": 0,
       "family": "recurring-area",
       "familyLabel": "Persistent areas and turn triggers",
-      "shape": "creature",
+      "shape": "cube",
       "triggers": [
         "area entry / turn / exit"
       ],
@@ -308,9 +308,7 @@
       ],
       "coverage": "manual",
       "remaining": "Needs entry/turn/exit triggers, area lifecycle, and spell-specific effects.",
-      "warnings": [
-        "Structured targeting needs review: expected cube, currently creature."
-      ]
+      "warnings": []
     },
     {
       "id": "dancing-lights",
@@ -992,9 +990,9 @@
       "level": 0,
       "family": "direct-damage",
       "familyLabel": "Immediate damage",
-      "shape": "self",
+      "shape": "creature",
       "triggers": [
-        "attack / hit"
+        "attack"
       ],
       "outcomes": [
         "damage"
@@ -1008,10 +1006,10 @@
         "druid"
       ],
       "presets": [
-        "manual"
+        "attack-damage"
       ],
-      "coverage": "manual",
-      "remaining": "Damage recipe needs a review of special targets, mixed damage, and secondary effects.",
+      "coverage": "supported-results",
+      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
       "warnings": []
     },
     {
@@ -1138,10 +1136,12 @@
       "familyLabel": "Immediate damage",
       "shape": "creature",
       "triggers": [
-        "saving throw"
+        "save",
+        "failed-save"
       ],
       "outcomes": [
-        "damage"
+        "damage",
+        "conditions: prone"
       ],
       "duration": "Instantaneous",
       "concentration": false,
@@ -1152,10 +1152,11 @@
         "wizard"
       ],
       "presets": [
-        "manual"
+        "save-damage",
+        "condition-on-save"
       ],
-      "coverage": "manual",
-      "remaining": "Damage recipe needs a review of special targets, mixed damage, and secondary effects.",
+      "coverage": "supported-results",
+      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
       "warnings": []
     },
     {
@@ -1283,7 +1284,7 @@
       "familyLabel": "Immediate damage",
       "shape": "sphere",
       "triggers": [
-        "saving throw"
+        "save"
       ],
       "outcomes": [
         "damage"
@@ -1300,10 +1301,10 @@
         "artificer"
       ],
       "presets": [
-        "manual"
+        "save-damage"
       ],
-      "coverage": "manual",
-      "remaining": "Damage recipe needs a review of special targets, mixed damage, and secondary effects.",
+      "coverage": "supported-results",
+      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
       "warnings": []
     },
     {
@@ -1342,7 +1343,7 @@
       "familyLabel": "Immediate damage",
       "shape": "sphere",
       "triggers": [
-        "saving throw"
+        "save"
       ],
       "outcomes": [
         "damage"
@@ -1361,10 +1362,10 @@
         "artificer"
       ],
       "presets": [
-        "manual"
+        "save-damage"
       ],
-      "coverage": "manual",
-      "remaining": "Damage recipe needs a review of special targets, mixed damage, and secondary effects.",
+      "coverage": "supported-results",
+      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
       "warnings": []
     },
     {
@@ -1464,7 +1465,7 @@
       "familyLabel": "Immediate damage",
       "shape": "sphere",
       "triggers": [
-        "saving throw"
+        "save"
       ],
       "outcomes": [
         "damage"
@@ -1478,10 +1479,10 @@
         "cleric"
       ],
       "presets": [
-        "manual"
+        "save-damage"
       ],
-      "coverage": "manual",
-      "remaining": "Damage recipe needs a review of special targets, mixed damage, and secondary effects.",
+      "coverage": "supported-results",
+      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
       "warnings": []
     },
     {
@@ -2468,7 +2469,7 @@
       "familyLabel": "Immediate damage",
       "shape": "creature",
       "triggers": [
-        "saving throw"
+        "save"
       ],
       "outcomes": [
         "damage"
@@ -2482,10 +2483,10 @@
         "warlock"
       ],
       "presets": [
-        "manual"
+        "save-damage"
       ],
-      "coverage": "manual",
-      "remaining": "Damage recipe needs a review of special targets, mixed damage, and secondary effects.",
+      "coverage": "supported-results",
+      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
       "warnings": []
     },
     {
@@ -2702,7 +2703,7 @@
       "familyLabel": "Movement and teleportation",
       "shape": "creature",
       "triggers": [
-        "cast / movement or destination"
+        "automatic"
       ],
       "outcomes": [
         "movement and teleportation"
@@ -2710,7 +2711,7 @@
       "duration": "1 hour",
       "concentration": false,
       "scaling": [
-        "fixed / text rules"
+        "slot level"
       ],
       "classes": [
         "bard",
@@ -2720,10 +2721,10 @@
         "artificer"
       ],
       "presets": [
-        "manual"
+        "buff"
       ],
-      "coverage": "manual",
-      "remaining": "Needs destinations, distance/path checks, passenger choices, and movement modes.",
+      "coverage": "supported-results",
+      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
       "warnings": []
     },
     {
@@ -2972,7 +2973,7 @@
       "familyLabel": "Bonuses and defenses",
       "shape": "creature",
       "triggers": [
-        "cast / ongoing effect"
+        "automatic"
       ],
       "outcomes": [
         "bonuses and defenses"
@@ -2987,10 +2988,10 @@
         "paladin"
       ],
       "presets": [
-        "manual"
+        "buff"
       ],
-      "coverage": "manual",
-      "remaining": "Needs bonuses/defenses, stacking, duration, and ending triggers.",
+      "coverage": "supported-results",
+      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
       "warnings": []
     },
     {
@@ -3383,7 +3384,7 @@
       "familyLabel": "Bonuses and defenses",
       "shape": "creature",
       "triggers": [
-        "cast / ongoing effect"
+        "automatic"
       ],
       "outcomes": [
         "bonuses and defenses"
@@ -3398,10 +3399,10 @@
         "ranger"
       ],
       "presets": [
-        "manual"
+        "buff"
       ],
-      "coverage": "manual",
-      "remaining": "Needs bonuses/defenses, stacking, duration, and ending triggers.",
+      "coverage": "supported-results",
+      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
       "warnings": []
     },
     {
@@ -3887,7 +3888,7 @@
       "level": 2,
       "family": "recurring-area",
       "familyLabel": "Persistent areas and turn triggers",
-      "shape": "creature",
+      "shape": "sphere",
       "triggers": [
         "area entry / turn / exit"
       ],
@@ -3907,10 +3908,8 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "The catalog currently targets a creature; sphere placement, movement, ram, and end-turn triggers need a reviewed recipe.",
-      "warnings": [
-        "Structured targeting needs review: expected sphere, currently creature."
-      ]
+      "remaining": "Sphere placement is structured. Movement, ram, and end-turn proximity triggers need a reviewed recipe.",
+      "warnings": []
     },
     {
       "id": "gentle-repose",
@@ -4438,7 +4437,7 @@
       "familyLabel": "Healing and restoration",
       "shape": "creature",
       "triggers": [
-        "cast / ongoing effect"
+        "automatic"
       ],
       "outcomes": [
         "healing"
@@ -4452,10 +4451,10 @@
         "cleric"
       ],
       "presets": [
-        "manual"
+        "healing"
       ],
-      "coverage": "manual",
-      "remaining": "Needs healing/restoration choices, pools, consumption, or special recovery rules.",
+      "coverage": "supported-results",
+      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
       "warnings": []
     },
     {
@@ -5088,9 +5087,9 @@
       "level": 3,
       "family": "summon",
       "familyLabel": "Summons and companions",
-      "shape": "creature",
+      "shape": "point",
       "triggers": [
-        "placement / creature lifecycle"
+        "automatic"
       ],
       "outcomes": [
         "summons and companions"
@@ -5098,17 +5097,17 @@
       "duration": "Up to 1 hour",
       "concentration": true,
       "scaling": [
-        "fixed / text rules"
+        "slot level"
       ],
       "classes": [
         "druid",
         "ranger"
       ],
       "presets": [
-        "manual"
+        "summon"
       ],
-      "coverage": "manual",
-      "remaining": "Needs creature selection, tokens, stat blocks, initiative, control, and cleanup.",
+      "coverage": "supported-results",
+      "remaining": "Independent chosen stat blocks, tokens, duration and concentration cleanup are supported. Summons gain grouped initiative; transformations use form HP and overflow/reversion. The DM controls creature combat.",
       "warnings": []
     },
     {
@@ -5304,10 +5303,10 @@
       "familyLabel": "Conditions and creature control",
       "shape": "cone",
       "triggers": [
-        "saving throw"
+        "failed-save"
       ],
       "outcomes": [
-        "conditions and creature control"
+        "conditions: frightened"
       ],
       "duration": "Up to 1 minute",
       "concentration": true,
@@ -5321,10 +5320,10 @@
         "wizard"
       ],
       "presets": [
-        "manual"
+        "condition-on-save"
       ],
-      "coverage": "manual",
-      "remaining": "Needs target restrictions, conditions, repeat saves/contests, and ending triggers.",
+      "coverage": "supported-results",
+      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
       "warnings": []
     },
     {
@@ -5544,7 +5543,7 @@
       "level": 3,
       "family": "condition-control",
       "familyLabel": "Conditions and creature control",
-      "shape": "creature",
+      "shape": "cube",
       "triggers": [
         "failed-save"
       ],
@@ -5566,10 +5565,8 @@
         "condition-on-save"
       ],
       "coverage": "supported-results",
-      "remaining": "Conditions are supported; the catalog currently lacks its cube geometry. Harm/wake-up and other ending rules need adjudication.",
-      "warnings": [
-        "Structured targeting needs review: expected cube, currently creature."
-      ]
+      "remaining": "Cube targeting and conditions are supported; damage ends both conditions. Wake-up actions and unlisted ending rules need DM adjudication.",
+      "warnings": []
     },
     {
       "id": "lightning-bolt",
@@ -5637,7 +5634,7 @@
       "level": 3,
       "family": "illusion",
       "familyLabel": "Illusions and disguises",
-      "shape": "creature",
+      "shape": "cube",
       "triggers": [
         "cast / interaction"
       ],
@@ -5660,9 +5657,7 @@
       ],
       "coverage": "manual",
       "remaining": "Needs illusion placement, investigation/saves, visibility, and ending rules.",
-      "warnings": [
-        "Structured targeting needs review: expected cube, currently creature."
-      ]
+      "warnings": []
     },
     {
       "id": "mass-healing-word",
@@ -6056,29 +6051,28 @@
       "level": 3,
       "family": "recurring-area",
       "familyLabel": "Persistent areas and turn triggers",
-      "shape": "self",
+      "shape": "sphere",
       "triggers": [
-        "area entry / turn / exit"
+        "start",
+        "enter"
       ],
       "outcomes": [
-        "persistent areas and turn triggers"
+        "damage"
       ],
       "duration": "Up to 10 minutes",
       "concentration": true,
       "scaling": [
-        "fixed / text rules"
+        "slot level"
       ],
       "classes": [
         "cleric"
       ],
       "presets": [
-        "manual"
+        "recurring-area"
       ],
-      "coverage": "manual",
-      "remaining": "Catalog lacks structured damage/save/aura fields; exclusions and moving-aura effects also need implementation.",
-      "warnings": [
-        "Structured targeting needs review: expected sphere, currently self."
-      ]
+      "coverage": "supported-results",
+      "remaining": "Follows the caster, remembers exclusions, chooses radiant/necrotic damage, halves affected speed, and resolves start/entry triggers. Choose the type allowed by alignment.",
+      "warnings": []
     },
     {
       "id": "stinking-cloud",
@@ -7129,7 +7123,7 @@
       "familyLabel": "Creature transformations",
       "shape": "creature",
       "triggers": [
-        "cast / form lifecycle"
+        "save"
       ],
       "outcomes": [
         "creature transformations"
@@ -7146,10 +7140,10 @@
         "wizard"
       ],
       "presets": [
-        "manual"
+        "transform-save"
       ],
-      "coverage": "manual",
-      "remaining": "Needs replacement/restoration of statistics and form-specific options.",
+      "coverage": "supported-results",
+      "remaining": "Independent chosen stat blocks, tokens, duration and concentration cleanup are supported. Summons gain grouped initiative; transformations use form HP and overflow/reversion. The DM controls creature combat.",
       "warnings": []
     },
     {
@@ -7629,7 +7623,8 @@
       "familyLabel": "Persistent areas and turn triggers",
       "shape": "sphere",
       "triggers": [
-        "area entry / turn / exit"
+        "start",
+        "enter"
       ],
       "outcomes": [
         "damage"
@@ -7644,10 +7639,10 @@
         "wizard"
       ],
       "presets": [
-        "manual"
+        "recurring-area"
       ],
-      "coverage": "manual",
-      "remaining": "Needs entry/turn/exit triggers, area lifecycle, and spell-specific effects.",
+      "coverage": "supported-results",
+      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
       "warnings": []
     },
     {
@@ -7978,7 +7973,7 @@
       "familyLabel": "Immediate damage",
       "shape": "cylinder",
       "triggers": [
-        "saving throw"
+        "save"
       ],
       "outcomes": [
         "damage"
@@ -7992,10 +7987,10 @@
         "cleric"
       ],
       "presets": [
-        "manual"
+        "save-damage"
       ],
-      "coverage": "manual",
-      "remaining": "Fire and radiant components need separate structured amounts.",
+      "coverage": "supported-results",
+      "remaining": "Separate fire/radiant components are supported; choose which type receives the extra slot damage.",
       "warnings": []
     },
     {
@@ -8717,7 +8712,7 @@
       "familyLabel": "Immediate damage",
       "shape": "sphere",
       "triggers": [
-        "saving throw"
+        "save"
       ],
       "outcomes": [
         "damage"
@@ -8733,10 +8728,10 @@
         "wizard"
       ],
       "presets": [
-        "manual"
+        "save-damage"
       ],
-      "coverage": "manual",
-      "remaining": "Damage recipe needs a review of special targets, mixed damage, and secondary effects.",
+      "coverage": "supported-results",
+      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
       "warnings": []
     },
     {
@@ -8832,7 +8827,7 @@
       "level": 6,
       "family": "direct-damage",
       "familyLabel": "Immediate damage",
-      "shape": "cube",
+      "shape": "creature",
       "triggers": [
         "saving throw"
       ],
@@ -8842,7 +8837,7 @@
       "duration": "Instantaneous",
       "concentration": false,
       "scaling": [
-        "fixed / text rules"
+        "slot level"
       ],
       "classes": [
         "sorcerer",
@@ -8852,7 +8847,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Slot scaling and disintegration/zero-HP rules need a reviewed recipe.",
+      "remaining": "Targeting and slot scaling are structured. Object/force targeting and disintegration/zero-HP rules still need a reviewed recipe.",
       "warnings": []
     },
     {
@@ -10785,7 +10780,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Fire and bludgeoning components need separate structured amounts.",
+      "remaining": "Fire and bludgeoning amounts are structured separately. Four-area placement and overlap deduplication still need a reviewed recipe.",
       "warnings": []
     },
     {

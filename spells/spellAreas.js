@@ -16,12 +16,13 @@ export function captureSpellArea(geometry, metrics) {
 
 export function isValidSpellArea(area) {
   return Boolean(area && ['x','y','radiusX','radiusY','halfTokenX','halfTokenY'].every(k=>Number.isFinite(area[k]))
-    && area.x>=0 && area.x<=100 && area.y>=0 && area.y<=100
+    && area.x>=-1000 && area.x<=1100 && area.y>=-1000 && area.y<=1100
     && area.radiusX>0 && area.radiusY>0 && area.halfTokenX>=0 && area.halfTokenY>=0
     && (!area.verticalBounds || Number.isFinite(area.verticalBounds.minFeet)&&Number.isFinite(area.verticalBounds.maxFeet)&&area.verticalBounds.minFeet<=area.verticalBounds.maxFeet));
 }
 
 export function tokenInsideSpellArea(zone, token) {
+  if(zone.excludedTargets?.includes(token.id)||zone.excludedTargets?.includes(token.linkedCharacterId?'characters:'+token.linkedCharacterId:token.linkedMonsterId?'monsters:'+token.linkedMonsterId:''))return false;
   const area = zone.area;
   if (!isValidSpellArea(area) || token.visibility === 'dm' || String(token.sceneId || '') !== zone.sceneId || String(token.floorId || '') !== zone.floorId) return false;
   if (![token.x, token.y].every(v => v !== null && v !== '' && Number.isFinite(Number(v)))) return false;
@@ -38,7 +39,7 @@ export function spellAreaActive(zone, state, context) {
     && isValidSpellArea(zone.area) && state.concentration?.spellId === zone.spellId
     && state.concentration?.startedAtMillis === zone.concentrationStartedAtMillis
     && Number(context.worldTime || 0) < zone.expiresAtWorldTime
-    && (!context.initiative?.combatActive || !zone.expiresAtTurnCounter || context.initiative.turnCounter < zone.expiresAtTurnCounter));
+    && (!context.initiative?.combatActive || zone.usesWorldClock || !zone.expiresAtTurnCounter || context.initiative.turnCounter < zone.expiresAtTurnCounter));
 }
 
 export function spellAreaTrigger(zone, phase) {
@@ -46,7 +47,7 @@ export function spellAreaTrigger(zone, phase) {
   if (!profile?.triggers?.[phase]) return null;
   const trigger=profile.triggers?.[phase];if(!trigger)return null;
   const dice=trigger.baseDice+Math.max(0,(Number(zone.slotLevel)||trigger.baseLevel||0)-(trigger.baseLevel||0))*(trigger.dicePerSlot||0);
-  return {formula:dice+'d'+trigger.die,damageType:trigger.damageType,
+  return {formula:dice+'d'+trigger.die,damageType:zone.damageType||trigger.damageType,
     save:trigger.saveAbility?{ability:trigger.saveAbility,dc:zone.saveDc,success:trigger.saveSuccess||'none'}:null};
 }
 
@@ -54,4 +55,18 @@ export function spellAreaEventKey(zone, token, phase, turnCounter) {
   // Moonbeam's entry and start triggers share a per-turn receipt, including aliases.
   const actor = token.linkedCharacterId ? 'c-' + token.linkedCharacterId : (token.linkedMonsterId || token.linkedMonster?.id) ? 'm-' + (token.linkedMonsterId || token.linkedMonster.id) : token.id;
   return [zone.combatEpoch||0, turnCounter, getSpellAreaProfile(zone)?.receiptGroup === 'turn' ? 'turn' : phase, actor].join(':');
+}
+
+export function followSpellArea(zone,source){if(!source||!getSpellAreaProfile(zone)?.followSource)return zone;const x=Number(source.x),y=Number(source.y);if(!Number.isFinite(x)||!Number.isFinite(y))return zone;const delta=Number(source.elevation||0)-Number(zone.sourceElevation||0),vertical=zone.area.verticalBounds;return {...zone,area:{...zone.area,x,y,verticalBounds:vertical?{minFeet:vertical.minFeet+delta,maxFeet:vertical.maxFeet+delta}:null},sourceElevation:Number(source.elevation||0)};}
+export function spellAuraEffects(zones,token){if(!token)return [];return zones.filter(zone=>getSpellAreaProfile(zone)?.speedMultiplier&&tokenInsideSpellArea(zone,token)).map(zone=>({id:'aura-'+zone.id,name:zone.spellName,type:'buff',spell:{id:zone.spellId},createdAtMillis:zone.createdAtMillis,modifiers:[{kind:'speed',mode:'multiply',value:getSpellAreaProfile(zone).speedMultiplier}]}));}
+
+// A committed token move can cross a stationary area even if it ends outside.
+// Minimize the convex ellipse/footprint distance over the observed segment.
+export function observedSpellAreaEntry(zone,from,to){
+ if(!from||!to||from.visibility==='dm'||to.visibility==='dm'||String(from.sceneId||'')!==zone.sceneId||String(to.sceneId||'')!==zone.sceneId||String(from.floorId||'')!==zone.floorId||String(to.floorId||'')!==zone.floorId||![from.x,from.y,to.x,to.y].every(v=>v!==null&&v!==''&&Number.isFinite(Number(v)))||Math.hypot(to.x-from.x,to.y-from.y)<.000001||tokenInsideSpellArea(zone,from))return false;
+ if(tokenInsideSpellArea(zone,to))return true;
+ const a=zone.area;if(!isValidSpellArea(a)||zone.excludedTargets?.includes(to.id)||zone.excludedTargets?.includes(to.linkedCharacterId?'characters:'+to.linkedCharacterId:to.linkedMonsterId?'monsters:'+to.linkedMonsterId:''))return false;
+ let low=0,high=1;const startZ=Number(from.elevation||0),dz=Number(to.elevation||0)-startZ;if(a.verticalBounds){if(!dz&&(startZ<a.verticalBounds.minFeet||startZ>a.verticalBounds.maxFeet))return false;if(dz){const ts=[(a.verticalBounds.minFeet-startZ)/dz,(a.verticalBounds.maxFeet-startZ)/dz].sort((x,y)=>x-y);low=Math.max(low,ts[0]);high=Math.min(high,ts[1]);if(low>high)return false;}}
+ const scale={tiny:.5,small:1,medium:1,large:2,huge:3,gargantuan:4}[String(to.sizeCategory||to.creatureSize||'medium').toLowerCase()]||1;
+ const distance=t=>{const dx=Math.max(0,Math.abs(Number(from.x)+(to.x-from.x)*t-a.x)-a.halfTokenX*scale)/a.radiusX,dy=Math.max(0,Math.abs(Number(from.y)+(to.y-from.y)*t-a.y)-a.halfTokenY*scale)/a.radiusY;return dx*dx+dy*dy;};for(let i=0;i<50;i++){const l=low+(high-low)/3,r=high-(high-low)/3;if(distance(l)<distance(r))high=r;else low=l;}return distance((low+high)/2)<=1+1e-6;
 }

@@ -1,7 +1,9 @@
 import { normalizeEffectModifier } from "./effectModel.js";
 
 function matchingModifiers(effects = [], kind, { ability = "", damageType = "" } = {}) {
-  return (Array.isArray(effects) ? effects : []).flatMap((effect) =>
+  const active=Array.isArray(effects)?effects:[],buffs=new Map();
+  for(const effect of active)if(effect?.type==='buff'&&effect.spell?.id){const old=buffs.get(effect.spell.id);if(!old||Number(effect.createdAtMillis)>Number(old.createdAtMillis))buffs.set(effect.spell.id,effect);}
+  return active.filter(effect=>effect?.type!=='buff'||!effect.spell?.id||buffs.get(effect.spell.id)===effect).flatMap((effect) =>
     (Array.isArray(effect?.modifiers) ? effect.modifiers : []).map((modifier, index) => ({
       modifier: normalizeEffectModifier(modifier),
       effectId: String(effect?.id || effect?.definitionId || ""),
@@ -37,6 +39,8 @@ export function resolveNumericEffectValue(kind, baseValue, effects = [], context
     .filter(({ modifier }) => modifier.mode === "maximum")
     .map(({ modifier }) => modifier.value);
   if (maximums.length) value = Math.min(value, ...maximums);
+  const multipliers=candidates.filter(({modifier})=>modifier.mode==='multiply').map(({modifier})=>modifier.value);
+  if(multipliers.length)value*=multipliers.reduce((a,b)=>a*b,1);
   return value;
 }
 

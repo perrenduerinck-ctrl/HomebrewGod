@@ -110,6 +110,8 @@ export function mergeSpellCreatorDraft(base = {}, editable = {}, baseline = {}) 
   }
 
   if(merged.behavior?.params?.area&&changed(editable,baseline,"duration")){const seconds=spellBehaviorDurationSeconds(merged);if(seconds)merged.behavior.params.area.durationSeconds=seconds;}
+  if(merged.behavior?.params?.modifiers&&["buffKind","buffMode","buffValue"].some(k=>changed(editable,baseline,k))){merged.behavior.params.modifiers=[{kind:editable.buffKind,mode:editable.buffMode,value:Number(editable.buffValue)},...merged.behavior.params.modifiers.slice(1)];}
+  for(const k of ["buffKind","buffMode","buffValue"])delete merged[k];
   merged.damage = mergeStructuredDamage(preserved.damage, editable, baseline);
   if (changed(editable, baseline, "healingDice")) {
     merged.healing = cloneData(preserved.healing || []);
@@ -249,6 +251,7 @@ export function createSpellCreator({
             <summary>Advanced mechanics</summary>
             <p class="spell-creator-help">These fields describe mechanics; the DM resolves rolls and continuing effects. Unedited advanced data is preserved.</p>
 <label>Successful save<select data-spell-field="saveSuccess"><option value="none">No effect</option><option value="half">Half damage</option></select></label>
+            <div class="spell-creator-row"><label>Buff statistic<select data-spell-field="buffKind"><option value="ac">Armor class</option><option value="speed">Speed</option></select></label><label>Buff rule<select data-spell-field="buffMode"><option value="bonus">Add bonus</option><option value="minimum">Minimum value</option><option value="set">Set value</option></select></label><label>Buff amount<input data-spell-field="buffValue" type="number" min="0" max="100" value="2"></label></div>
             <label>Healing dice<input data-spell-field="healingDice" placeholder="1d8 + MOD"></label>
             <div class="spell-creator-row">
               <label>Material cost (gp)<input data-spell-field="materialCostGp" type="number" min="0" step="0.01"></label>
@@ -368,7 +371,8 @@ export function createSpellCreator({
       attackType: field("attackType").value,
       saveAbility: field("saveAbility").value,
       saveSuccess:field("saveSuccess").value,
-      behavior:field("behaviorPreset").value==="keep"?getSpellBehaviorSpec(preservedSpellData):{version:1,presets:[field("behaviorPreset").value],params:{}},
+      buffKind:field("buffKind").value,buffMode:field("buffMode").value,buffValue:Number(field("buffValue").value),
+      behavior:field("behaviorPreset").value==="keep"?getSpellBehaviorSpec(preservedSpellData):{version:1,presets:[field("behaviorPreset").value],params:field('behaviorPreset').value==='buff'?{modifiers:[{kind:field('buffKind').value,mode:field('buffMode').value,value:Number(field('buffValue').value)}]}:{}},
       description: field("description").value,
       higherLevel: field("higherLevel").value,
       healingDice: field("healingDice").value,
@@ -437,6 +441,7 @@ export function createSpellCreator({
     field("damageType").value = SPELL_DAMAGE_TYPES.includes(spell.damageType) ? spell.damageType : "";
     field("damageDice").value = spell.damageDice;
     field("attackType").value = ["melee", "ranged"].includes(spell.attackType) ? spell.attackType : "";
+    const modifier=getSpellBehavior(spell).modifiers[0];field("buffKind").value=modifier?.kind||"ac";field("buffMode").value=modifier?.mode||"bonus";field("buffValue").value=String(modifier?.value??2);
     field("behaviorPreset").value = "keep";
     field("saveSuccess").value = spell.saveSuccess || spell.targeting?.save?.success || "none";
     field("saveAbility").value = ["str", "dex", "con", "int", "wis", "cha"].includes(spell.saveAbility) ? spell.saveAbility : "";
@@ -613,6 +618,7 @@ export function createSpellCreator({
       field('saveSuccess').value=id==='save-damage'?'half':'none';field('duration').value='Instantaneous';
       if(!field('damageDice').value)field('damageDice').value='2d6';if(!field('damageType').value)field('damageType').value='Force';
     }
+    if(id==='buff'){field('attackType').value='';field('saveAbility').value='';if(field('duration').value==='Instantaneous')field('duration').value='1 minute';}
     if(id==='healing'){field('attackType').value='';field('saveAbility').value='';field('duration').value='Instantaneous';if(!field('healingDice').value)field('healingDice').value='1d8 + MOD';}
     if(id.startsWith('condition-')){field('attackType').value='';field('saveAbility').value=id==='condition-on-save'?'wis':'';field('saveSuccess').value='none';if(field('duration').value==='Instantaneous')field('duration').value='1 minute';if(!field('condition').value)field('condition').value='poisoned';}
     renderPreview();draftLifecycle.markChanged();

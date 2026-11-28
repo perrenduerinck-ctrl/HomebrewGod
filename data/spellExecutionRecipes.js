@@ -15,7 +15,7 @@ conditions('hold-person',['condition-on-save'],[{id:'paralyzed',when:'failed-sav
 conditions('hold-monster',['condition-on-save'],[{id:'paralyzed',when:'failed-save',repeatSave:'wis'}]);
 conditions('blindness-deafness',['condition-on-save'],[{id:'blinded',when:'failed-save',choice:['blinded','deafened'],repeatSave:'con'}]);
 conditions('charm-person',['condition-on-save'],[{id:'charmed',when:'failed-save'}],{allowedCreatureTypes:['humanoid']});
-conditions('entangle',['condition-on-save'],[{id:'restrained',when:'failed-save'}]);
+conditions('entangle',['condition-on-save'],[{id:'restrained',when:'failed-save',escapeCheck:'str'}]);
 conditions('grease',['condition-on-save'],[{id:'prone',when:'failed-save',duration:'until-removed'}]);
 conditions('hypnotic-pattern',['condition-on-save'],[{id:'charmed',when:'failed-save',endsOnDamage:true},{id:'incapacitated',when:'failed-save',endsOnDamage:true}]);
 conditions('hideous-laughter',['condition-on-save'],[{id:'prone',when:'failed-save',duration:'until-removed'},{id:'incapacitated',when:'failed-save',repeatSave:'wis'}]);
@@ -26,4 +26,19 @@ recipes['scorching-ray']={version:1,presets:['projectile-attack'],params:{projec
 const beamTrigger={die:10,baseDice:2,baseLevel:2,dicePerSlot:1,damageType:'radiant',saveAbility:'con',saveSuccess:'half'};
 recipes.moonbeam={version:1,presets:['recurring-area'],params:{area:{durationSeconds:60,triggers:{start:beamTrigger,enter:beamTrigger},receiptGroup:'turn',moveFeet:60,moveAction:'action',notes:'Shapechanger disadvantage and reversion use normal adjudication. Moving the area onto a creature is not entry.'}}};
 recipes['hunger-of-hadar']={version:1,presets:['recurring-area'],params:{area:{durationSeconds:60,triggers:{start:{die:6,baseDice:2,damageType:'cold'},end:{die:6,baseDice:2,damageType:'acid',saveAbility:'dex',saveSuccess:'none'}},receiptGroup:'phase',notes:'Blindness and difficult terrain use the condition and movement controls.'}}};
+assign('primal-savagery',['attack-damage']);
+assign('sword-burst thunderclap word-of-radiance hellish-rebuke circle-of-death',['save-damage']);
+conditions('sapping-sting',['save-damage','condition-on-save'],[{id:'prone',when:'failed-save',duration:'until-removed'}]);
+conditions('fear',['condition-on-save'],[{id:'frightened',when:'failed-save',repeatSave:'wis',repeatWhen:'end-turn-out-of-sight'}]);
+for(const [id,modifiers] of Object.entries({'shield-of-faith':[{kind:'ac',mode:'bonus',value:2}],barkskin:[{kind:'ac',mode:'minimum',value:16}],longstrider:[{kind:'speed',mode:'bonus',value:10}]}))recipes[id]={version:1,presets:['buff'],params:{modifiers}};
+const poisonFog={die:8,baseDice:5,baseLevel:5,dicePerSlot:1,damageType:'poison',saveAbility:'con',saveSuccess:'half'};
+recipes.cloudkill={version:1,presets:['recurring-area'],params:{area:{durationSeconds:600,triggers:{start:poisonFog,enter:poisonFog},receiptGroup:'turn',driftFeet:10,notes:'Fog drifts away from its caster on the caster turn. Heavy obscurity, wind dispersal, and sinking require DM adjudication.'}}};
+recipes['conjure-animals']={version:1,presets:['summon'],params:{entity:{mode:'summon',countCr:{1:2,2:1,4:.5,8:.25},countMultipliers:{3:1,5:2,7:3,9:4},durationSeconds:3600}}};
+recipes.polymorph={version:1,presets:['transform-save'],params:{entity:{mode:'transform',durationSeconds:3600},maxTargets:1}};
+recipes['flame-strike']={version:1,presets:['save-damage'],params:{damagePool:{baseLevel:5,die:6,dicePerSlot:1,choices:['fire','radiant']}}};
+recipes['prayer-of-healing']={version:1,presets:['healing'],params:{maxTargets:6,healingExcludedCreatureTypes:['undead','construct'],targets:{baseCount:6,baseLevel:2,perSlot:0}}};
+recipes['mass-healing-word'].params.targets={baseCount:6,baseLevel:3,perSlot:0};
+recipes.longstrider.params.targets={baseCount:1,baseLevel:1,perSlot:1};
+const guardianTrigger={die:8,baseDice:3,baseLevel:3,dicePerSlot:1,damageType:'radiant',saveAbility:'wis',saveSuccess:'half'};
+recipes['spirit-guardians']={version:1,presets:['recurring-area'],params:{area:{durationSeconds:600,triggers:{start:guardianTrigger,enter:guardianTrigger},receiptGroup:'turn',followSource:true,excludeCreatures:true,damageChoices:['radiant','necrotic'],speedMultiplier:.5,notes:'The aura follows its caster. Choose the damage type allowed by alignment and exclude creatures visible when cast. Entering once per turn and starting a turn share one receipt; moving the aura onto a creature does not cause entry damage.'}}};
 export const SPELL_EXECUTION_RECIPES=Object.freeze(recipes);
