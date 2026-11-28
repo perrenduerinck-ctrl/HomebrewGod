@@ -1,3 +1,4 @@
+import {normalizeBaseMovementSpeed} from '../combat/movementSystem.js';
 import {applyGameplayAction} from '../characterSheet/gameplayState.js';
 import {readConcentrationChecks,enqueueConcentrationCheck} from '../combat/concentrationChecks.js';
 import {applyMonsterConcentrationEvent} from '../combat/monsterSpellcasting.js';
@@ -13,16 +14,19 @@ export function entityFormStats(monster){
  const hp=Number(monster.hp),ac=Number(monster.ac),cr=creatureChallenge(monster.cr??monster.challengeRating);
  if(!Number.isInteger(hp)||hp<1||!Number.isInteger(ac)||ac<0||cr==null)throw new Error('The selected stat block needs HP, AC, and a challenge rating.');
  const type=String(monster.creatureType||monster.type||'').toLowerCase();if(!/\bbeast\b/.test(type))throw new Error('Choose a beast stat block for this spell.');
- const speed=Number(monster.movementSpeed??monster.speed?.walk??parseFloat(monster.speed))||0;
- return {hp,ac,cr,speed,size:String(monster.size||'medium').toLowerCase(),name:String(monster.name||'Spell creature')};
+ const modes=['walk','fly','swim','climb','burrow'],movementSpeeds={walk:0};
+ for(const mode of modes){const raw=monster.movementSpeeds?.[mode]??monster.speed?.[mode]??monster[mode+'Speed']??(mode==='walk'?(monster.movementSpeed??monster.walkingSpeed??(typeof monster.speed==='number'?monster.speed:null)):null);if(raw!=null&&Number.isFinite(Number(raw)))movementSpeeds[mode]=normalizeBaseMovementSpeed(raw);}
+ if(typeof monster.speed==='string'){const expression=/(?:(walk|fly|swim|climb|burrow)\s*)?(\d+)\s*ft/gi;let match;while((match=expression.exec(monster.speed)))movementSpeeds[match[1]?.toLowerCase()||'walk']=normalizeBaseMovementSpeed(Number(match[2]));}
+ const speed=movementSpeeds.walk;
+ return {hp,ac,cr,speed,movementSpeeds,size:String(monster.size||'medium').toLowerCase(),name:String(monster.name||'Spell creature')};
 }
 export function entityTargetLevel(actor,kind){
  if(kind==='monsters')return creatureChallenge(actor.cr??actor.challengeRating);
  const entries=actor.classProgression?.classes;const sum=Array.isArray(entries)?entries.reduce((n,e)=>n+(Number(e.level)||0),0):0;return sum||Number(actor.level||actor.identity?.level)||null;
 }
-const originalKeys=['name','imageUrl','publicId','sizeCategory','creatureSize','size','armorClass','ac','dexterity','initiativeBonus','movementSpeed','baseSpeed','movementSpeeds','currentHp','maxHp','hp','hpAuthority','linkedCharacterId','linkedCharacter','linkedCharacterRevision','linkedMonsterId','linkedMonster','sheetId','sourceType','temporaryHp'];
+const originalKeys=['name','imageUrl','publicId','sizeCategory','creatureSize','size','armorClass','ac','dexterity','initiativeBonus','movementSpeed','walkingSpeed','baseSpeed','movementSpeeds','currentHp','maxHp','hp','hpAuthority','linkedCharacterId','linkedCharacter','linkedCharacterRevision','linkedMonsterId','linkedMonster','sheetId','sourceType','temporaryHp'];
 export function originalEntityTokenPatch(token){return Object.fromEntries(originalKeys.map(k=>[k,token[k]??null]));}
-export function formTokenPatch(monster,id){const s=entityFormStats(monster);return {name:s.name,imageUrl:monster.imageUrl||monster.image?.url||'',sizeCategory:s.size,creatureSize:s.size,armorClass:s.ac,ac:s.ac,dexterity:Number(monster.abilities?.dex)||10,movementSpeed:s.speed,baseSpeed:s.speed,currentHp:s.hp,maxHp:s.hp,hp:{current:s.hp,maximum:s.hp},hpAuthority:'token',linkedCharacterId:null,linkedCharacter:null,linkedCharacterRevision:null,linkedMonsterId:id,linkedMonster:{id,hpAuthority:'token'},sheetId:id,sourceType:'monster',temporaryHp:0};}
+export function formTokenPatch(monster,id){const s=entityFormStats(monster);return {name:s.name,imageUrl:monster.imageUrl||monster.image?.url||'',sizeCategory:s.size,creatureSize:s.size,armorClass:s.ac,ac:s.ac,dexterity:Number(monster.abilities?.dex)||10,movementSpeed:s.speed,walkingSpeed:s.speed,baseSpeed:s.speed,movementSpeeds:s.movementSpeeds,initiativeBonus:Math.floor(((Number(monster.abilities?.dex)||10)-10)/2),currentHp:s.hp,maxHp:s.hp,hp:{current:s.hp,maximum:s.hp},hpAuthority:'token',linkedCharacterId:null,linkedCharacter:null,linkedCharacterRevision:null,linkedMonsterId:id,linkedMonster:{id,hpAuthority:'token'},sheetId:id,sourceType:'monster',temporaryHp:0};}
 
 export async function prepareSpellEntities(tx,{db,doc,roomCode,userUid,sourceKind,sourceActorId,sourceState,request,decisions,tokenEntries,actors,serverTimestamp,roomData={}}){
  if(!request.entity)return {write(){},records:[]};

@@ -114,12 +114,12 @@ test('Conjure Animals creates independent chosen beasts once and removes their t
  assert.equal(await read(['tokens',entities[0].tokenId]),undefined);assert.equal(await read(['monsters',entities[0].monsterId]),undefined);assert.equal((await read([])).initiativeState.initiativeOrder.length,1);assert.equal((await read(['monsters','wolf-template'])).hp,11);
 });
 
-async function seedPolymorph({self=false,kind='characters'}={}){
+async function seedPolymorph({self=false,kind='characters',originalSpeedModes=null}={}){
  await seed('polymorph');const db=client();await setDoc(doc(db,'rooms',ROOM,'monsters','wolf-template'),{id:'wolf-template',roomCode:ROOM,ownerUid:'outcome-dm',revision:1,name:'Wolf',type:'beast',cr:.25,hp:11,ac:13,speed:'40 ft.',abilities:{dex:15}});
  await updateDoc(doc(db,'rooms',ROOM,'characters',self?'source':'victim'),{level:8,revision:2});
  if(self){const caster=await read(['characters','source']);caster.combat.spellOutcomes[0].targets=[{tokenId:'caster',name:'Caster',collection:'tokens',characterId:'source',monsterId:'',sceneId:'',floorId:''}];await updateDoc(doc(db,'rooms',ROOM,'characters','source'),{combat:caster.combat,revision:3});}
  if(kind==='monsters'){await setDoc(doc(db,'rooms',ROOM,'monsters','original-beast'),{id:'original-beast',roomCode:ROOM,ownerUid:'outcome-dm',revision:1,name:'Original',type:'beast',cr:2,hp:40,ac:15,spellcasting:{concentration:{spellId:'bless',spellName:'Bless',startedAtMillis:2}}});const caster=await read(['characters','source']);caster.combat.spellOutcomes[0].targets[0].characterId='';caster.combat.spellOutcomes[0].targets[0].monsterId='original-beast';await updateDoc(doc(db,'rooms',ROOM,'characters','source'),{combat:caster.combat,revision:2});await updateDoc(doc(db,'rooms',ROOM,'tokens','target'),{linkedCharacterId:null,linkedMonsterId:'original-beast'});}
- const id=self?'caster':'target';await apply(db,{decisions:{[id]:{outcome:'failed-save'},$spell:{formId:'wolf-template'}}});return {db,id,entity:(await read(['characters','source'])).combat.spellEntities[0]};
+ const id=self?'caster':'target';if(originalSpeedModes)await updateDoc(doc(db,'rooms',ROOM,'tokens',id),{movementSpeeds:originalSpeedModes});await apply(db,{decisions:{[id]:{outcome:'failed-save'},$spell:{formId:'wolf-template'}}});return {db,id,entity:(await read(['characters','source'])).combat.spellEntities[0]};
 }
 async function damageForm({db,id,amount=20}){
  const token=await read(['tokens',id]);const request=createSpellOutcomeRequest({id:'form-damage',spell:spell('fireball'),slot:{level:3,spellSaveDc:15},casterToken:{id:'caster'},tokens:[{id,...token}],target:{affectedTokens:[{id}]},castingContext:{worldTime:100},random:()=>.5});request.damage[0].total=amount;
@@ -152,4 +152,8 @@ test('transformation expiration or a deleted token clears the original form mark
 });
 test('ninth-level Conjure Animals creates its full upcast group under real room permissions',async()=>{
  await seed();const db=client(),request=createSpellOutcomeRequest({id:'upcast-beasts',spell:spell('conjure-animals'),slot:{level:9},casterToken:{id:'caster'},tokens:[{id:'caster',linkedCharacterId:'source'}],target:{geometry:{anchor:{x:10,y:10}},affectedTokens:[]},areaMetrics:{width:100,height:100,tokenPixels:10},castingContext:{worldTime:100},random:()=>.5});request.concentrationStartedAtMillis=1;assert.deepEqual(request.entity.countCr,{4:2,8:1,16:.5,32:.25});await setDoc(doc(db,'rooms',ROOM,'monsters','wolf-template'),{roomCode:ROOM,ownerUid:'outcome-dm',revision:1,name:'Wolf',type:'beast',cr:.25,hp:11,ac:13});const source=await read(['characters','source']);await updateDoc(doc(db,'rooms',ROOM,'characters','source'),{combat:{...source.combat,spellOutcomes:[request],concentration:{spellId:'conjure-animals',startedAtMillis:1}},revision:2});await apply(db,{requestId:request.id,decisions:{$spell:{formId:'wolf-template',count:'32'}}});const entities=(await read(['characters','source'])).combat.spellEntities;assert.equal(entities.length,32);assert.equal((await read(['tokens',entities[31].tokenId])).currentHp,11);assert.equal((await read(['tokens',entities[31].tokenId])).y,80);
+});
+
+test('Polymorph replaces original flight and swimming modes and restores them when the form ends',async()=>{
+ const original={walk:30,fly:60,swim:20},form=await seedPolymorph({originalSpeedModes:original});assert.deepEqual((await read(['tokens',form.id])).movementSpeeds,{walk:40});assert.equal((await read(['tokens',form.id])).walkingSpeed,40);await revert(form.db,form.entity,{dismiss:true});assert.deepEqual((await read(['tokens',form.id])).movementSpeeds,original);assert.equal((await read(['tokens',form.id])).walkingSpeed,null);
 });

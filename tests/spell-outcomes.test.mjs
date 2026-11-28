@@ -142,3 +142,11 @@ test('Flame Strike keeps fire and radiant separate, rolls extra damage once and 
 test('timed spell conditions and buffs keep their duration when summons change the initiative size',async()=>{
  for(const id of ['shield-of-faith','hold-person']){const r=makeRequest(id,{castingContext:{worldTime:100,initiative:{combatActive:true,turnCounter:1,currentCombatantId:'caster',initiativeOrder:[{tokenId:'caster'},{tokenId:'target'}]}}}),f=fixture(r);await f.apply();const effect=normalizeEffectInstance(f.effects()[0]);assert.equal(effect.duration.mode,'world-time');assert.equal(getEffectExpirationReason(effect,{worldTime:106,initiative:{combatActive:true,turnCounter:1000}}),'');assert.equal(getEffectExpirationReason(effect,{worldTime:id==='hold-person'?160:700,initiative:{combatActive:true,turnCounter:1000}}),'world-time-expired');}
 });
+
+import {formTokenPatch,entityFormStats} from '../spells/spellEntities.js';
+test('creature forms replace all movement modes, including stationary swimmers and flying beasts',()=>{
+ const beast={name:'Beast',type:'beast',cr:.25,hp:11,ac:13,abilities:{dex:15}};
+ const wolf=formTokenPatch({...beast,speed:'40 ft.'},'wolf');assert.deepEqual(wolf.movementSpeeds,{walk:40});assert.equal(wolf.initiativeBonus,2);
+ const eagle=formTokenPatch({...beast,speed:'10 ft., fly 80 ft.'},'eagle');assert.deepEqual(eagle.movementSpeeds,{walk:10,fly:80});assert.equal(eagle.walkingSpeed,10);
+ const fish=entityFormStats({...beast,speed:{walk:0,swim:40}});assert.deepEqual(fish.movementSpeeds,{walk:0,swim:40});assert.equal(fish.speed,0);
+});
