@@ -1069,7 +1069,7 @@
         "attack-damage"
       ],
       "coverage": "supported-results",
-      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
+      "remaining": "Hit damage and a nonstacking 10-foot speed reduction until the caster next turn are supported. The reduction applies to Dash and DM-controlled movement modes; players need the DM to switch modes under speed effects.",
       "warnings": []
     },
     {
@@ -1246,7 +1246,7 @@
         "attack-damage"
       ],
       "coverage": "supported-results",
-      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
+      "remaining": "Hit damage and reaction prevention until the caster next turn are supported. Advantage against metal armor remains DM adjudication.",
       "warnings": []
     },
     {

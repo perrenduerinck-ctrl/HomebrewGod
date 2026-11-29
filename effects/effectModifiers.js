@@ -2,8 +2,9 @@ import { normalizeEffectModifier } from "./effectModel.js";
 
 function matchingModifiers(effects = [], kind, { ability = "", damageType = "" } = {}) {
   const active=Array.isArray(effects)?effects:[],buffs=new Map();
-  for(const effect of active)if(effect?.type==='buff'&&effect.spell?.id){const old=buffs.get(effect.spell.id);if(!old||Number(effect.createdAtMillis)>Number(old.createdAtMillis))buffs.set(effect.spell.id,effect);}
-  return active.filter(effect=>effect?.type!=='buff'||!effect.spell?.id||buffs.get(effect.spell.id)===effect).flatMap((effect) =>
+  const group=effect=>effect?.spell?.riderId?'rider:'+effect.spell.id+':'+effect.spell.riderId:effect?.type==='buff'&&effect.spell?.id?'buff:'+effect.spell.id:'';
+  for(const effect of active){const key=group(effect);if(!key)continue;const old=buffs.get(key);if(!old||Number(effect.createdAtMillis)>Number(old.createdAtMillis))buffs.set(key,effect);}
+  return active.filter(effect=>!group(effect)||buffs.get(group(effect))===effect).flatMap((effect) =>
     (Array.isArray(effect?.modifiers) ? effect.modifiers : []).map((modifier, index) => ({
       modifier: normalizeEffectModifier(modifier),
       effectId: String(effect?.id || effect?.definitionId || ""),

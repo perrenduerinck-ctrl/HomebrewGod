@@ -1,3 +1,4 @@
+import {validSpellRiders} from './spellRiders.js';
 import {normalizeEffectModifier} from '../effects/effectModel.js';
 import {isSupportedSpellDice} from './spellDice.js';
 import {SPELL_FAMILY_BY_ID,SPELL_BEHAVIOR_FAMILIES} from '../data/spellBehaviorCatalog.js';
@@ -71,7 +72,7 @@ export function validateSpellBehavior(spell={}) {
  if(presets.some(p=>p.healing)&&!hasAmount(records(spell.healing)))errors.push('This preset requires a healing amount or scaling table.');
  if(presets.some(p=>p.healing||p.damage&&!params.initialDamage)&&spell.duration&&!/^instantaneous$/i.test(spell.duration))errors.push('Immediate damage or healing presets require Instantaneous duration. Use a recurring preset for later effects.');
  if(params.maxTargets!=null&&(!Number.isInteger(params.maxTargets)||params.maxTargets<1||params.maxTargets>24))errors.push('Preset target count must be between 1 and 24.');
- for(const key of Object.keys(params))if(!['conditions','removesConditions','chooseRemoval','maxTargets','projectiles','area','initialDamage','healingExcludedCreatureTypes','allowedCreatureTypes','modifiers','entity','damagePool','targets'].includes(key))errors.push('Unknown spell preset setting: '+key+'.');
+ for(const key of Object.keys(params))if(!['conditions','removesConditions','chooseRemoval','maxTargets','projectiles','area','initialDamage','riders','healingExcludedCreatureTypes','allowedCreatureTypes','modifiers','entity','damagePool','targets'].includes(key))errors.push('Unknown spell preset setting: '+key+'.');
  const creatureTypes=new Set('aberration beast celestial construct dragon elemental fey fiend giant humanoid monstrosity ooze plant undead'.split(' '));
  for(const key of ['healingExcludedCreatureTypes','allowedCreatureTypes'])if(params[key]!=null&&(!Array.isArray(params[key])||params[key].some(v=>!creatureTypes.has(v))))errors.push('Use known creature types in '+key+'.');
  if(presets.some(p=>p.buff)&&(!Array.isArray(params.modifiers)||!params.modifiers.length||params.modifiers.length>12||params.modifiers.some(m=>!m||!['ac','speed'].includes(m.kind)||!['bonus','penalty','set','minimum','maximum'].includes(m.mode)||!Number.isFinite(m.value)||m.value<0||m.value>100||!normalizeEffectModifier(m))))errors.push('Buff presets require supported modifiers.');
@@ -79,6 +80,7 @@ export function validateSpellBehavior(spell={}) {
  if(params.targets&&(!Number.isInteger(params.targets.baseCount)||params.targets.baseCount<1||params.targets.baseCount>24||!Number.isInteger(params.targets.baseLevel)||params.targets.baseLevel<0||params.targets.baseLevel>9||!Number.isInteger(params.targets.perSlot)||params.targets.perSlot<0||params.targets.perSlot>8))errors.push('Creature selection requires bounded target counts and slot scaling.');
  if(params.damagePool){const p=params.damagePool;if(!presets.some(x=>x.damage)||!Number.isInteger(p.baseLevel)||p.baseLevel<1||p.baseLevel>9||!Number.isInteger(p.die)||p.die<2||p.die>100||!Number.isInteger(p.dicePerSlot)||p.dicePerSlot<1||p.dicePerSlot>10||!Array.isArray(p.choices)||!p.choices.length||p.choices.some(t=>!damageTypes.has(t)))errors.push('Extra damage requires a bounded slot-scaling pool and damage type choices.');}
  if(params.entity?.countMultipliers&&(!plain(params.entity.countMultipliers)||Object.entries(params.entity.countMultipliers).some(([level,count])=>!Number.isInteger(Number(level))||Number(level)<1||Number(level)>9||!Number.isInteger(count)||count<1||count>4)))errors.push('Summon slot scaling requires bounded creature multipliers.');
+ if(params.riders&&(!validSpellRiders(params.riders)||params.riders.some(r=>!presets.some(p=>p.gate===(r.when==='hit'?'attack':r.when==='failed-save'?'save':'automatic')))))errors.push('Timed spell effects require supported modifiers, turn endings and matching hit/save triggers.');
  const entries=compiledConditions(spell,spec);
  if(presets.some(p=>p.condition)&&!entries.length)errors.push('This preset requires a condition.');
  if(entries.length>8||entries.some(c=>!plain(c)||!conditions.has(c.id)||!presets.some(p=>p.condition===c.when)||c.choice&&(!Array.isArray(c.choice)||!c.choice.length||c.choice.some(id=>!conditions.has(id)))||c.repeatSave&&!abilities.has(c.repeatSave)||c.escapeCheck&&!abilities.has(c.escapeCheck)||c.repeatWhen&&!['end-turn-out-of-sight'].includes(c.repeatWhen)))errors.push('Use supported conditions and the trigger required by the preset.');
@@ -108,7 +110,7 @@ export function getSpellBehavior(spell={}) {
  const presets=ids.map(id=>SPELL_BEHAVIOR_PRESETS[id]).filter(Boolean),params=plain(spec?.params)?spec.params:{};
  const family=(Object.hasOwn(SPELL_BEHAVIOR_FAMILIES,spec?.family)?spec.family:null)|| (presets.some(p=>p.area)?'recurring-area':presets.some(p=>p.healing||p.restoration)?'healing-restoration':presets.some(p=>p.condition)?'condition-control':presets.some(p=>p.damage)?'direct-damage':'special');
  return {version:1,family,familyLabel:SPELL_BEHAVIOR_FAMILIES[family].label,presets:ids,spec,errors,
-  supported:errors.length===0&&!ids.includes('manual'),damage:presets.some(p=>p.damage),healing:presets.some(p=>p.healing),temporaryHp:false,entity:clone(params.entity||null),modifiers:clone(params.modifiers||[]),
+  supported:errors.length===0&&!ids.includes('manual'),damage:presets.some(p=>p.damage),healing:presets.some(p=>p.healing),temporaryHp:false,entity:clone(params.entity||null),riders:clone(params.riders||[]),modifiers:clone(params.modifiers||[]),
   conditions:compiledConditions(spell,spec).filter(plain),removesConditions:clone(params.removesConditions||[]),chooseRemoval:params.chooseRemoval===true,maxTargets:params.maxTargets||24,
   targets:clone(params.targets||null),damagePool:clone(params.damagePool||null),area:clone(params.area||null),projectiles:clone(params.projectiles||null),rules:{healingExcludedCreatureTypes:clone(params.healingExcludedCreatureTypes||[]),allowedCreatureTypes:clone(params.allowedCreatureTypes||[])}};
 }

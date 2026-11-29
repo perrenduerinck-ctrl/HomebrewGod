@@ -712,3 +712,9 @@ test("navigation, controller reuse and Firestore ownership contracts are wired",
   assert.match(policy, /combatTurns/);
 });
 
+
+test('reaction effects disable reaction spells and ordinary reactions without spending their resource',async()=>{
+ const {getActionAvailability}=await import('../combat/actionIconRegistry.js');const effects=[{modifiers:[{kind:'reaction-restriction',mode:'restricted'}]}];
+ const denied=getActionAvailability({action:{kind:'monster-reaction',resource:'reaction'},effects});assert.equal(denied.available,false);assert.match(denied.reason,/prevents reactions/);
+ assert.equal(getActionAvailability({action:{resource:'action'},effects}).available,true);assert.equal(getActionAvailability({action:{resource:'reaction'},effects:[]}).available,true);
+});

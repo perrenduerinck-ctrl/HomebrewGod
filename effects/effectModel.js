@@ -144,7 +144,8 @@ export function normalizeEffectInstance(value = {}) {
       concentrationActorKey: text(spell.concentrationActorKey,240),
       concentrationStartedAtMillis: Math.max(0,number(spell.concentrationStartedAtMillis)),
       repeatSave: text(spell.repeatSave,10),escapeCheck:text(spell.escapeCheck,10),repeatWhen:text(spell.repeatWhen,60),saveDc: spell.saveDc == null ? null : number(spell.saveDc),
-      endsOnDamage: spell.endsOnDamage === true
+      endsOnDamage: spell.endsOnDamage === true,
+      ...(spell.riderId ? {riderId: identifier(spell.riderId,60),...(spell.castTurnCounter!=null?{castTurnCounter:Math.max(0,Math.round(number(spell.castTurnCounter)))}:{})} : {})
     })} : {}),
     name,
     type,

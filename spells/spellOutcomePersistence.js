@@ -1,3 +1,4 @@
+import {describeSpellRider} from './spellRiders.js';
 import {prepareSpellEntities,applySpellFormDamage} from './spellEntities.js';
 import {getSpellAreaProfile,spellAreaActive,createSpellAreaTriggerRequest,spellAreaEventKey,spellAreaTargetEligible} from './spellAreas.js';
 import {applyGameplayAction} from '../characterSheet/gameplayState.js';
@@ -126,6 +127,11 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
    if(amounts.modifiers?.length){
     const record=normalizeEffectInstance({id:'spell-'+request.id+'-'+index+'-buff',definitionId:'spell-buff',name:request.spellName,type:'buff',modifiers:amounts.modifiers,roomCode,sourceId:request.sourceTokenId,targetTokenId:entry.id,targetCharacterId:entry.captured.characterId,createdByUid:userUid,createdAtMillis:request.createdAtMillis,duration:prepareEffectDuration(spellDuration(request,{}),{...request.castingContext,sourceTokenId:request.sourceTokenId,targetTokenId:entry.id}),spell:{id:request.spellId,castId:request.id,targetActorKey:conditionKey(entry.token),concentrationActorKey:request.concentration?sourceKind+':'+sourceActorId:'',concentrationStartedAtMillis:request.concentrationStartedAtMillis||0}});
     if(!getEffectExpirationReason(record,context)){targetConditions[record.id]='spell-buff';if(actorState)actorState.effectConditions[record.id]='spell-buff';writes.push({ref:doc(db,'rooms',roomCode,'effects',record.id),value:{...serializeEffectInstance(record),updatedAt:serverTimestamp()}});amounts.notes='Applied '+request.spellName+' modifiers.';}
+   }
+   for(const rider of amounts.riders){
+    let duration=prepareEffectDuration(spellDuration(request,rider),{...request.castingContext,sourceTokenId:request.sourceTokenId,targetTokenId:entry.id});
+    const record=normalizeEffectInstance({id:'spell-'+request.id+'-'+index+'-'+rider.id,definitionId:'spell-rider',name:request.spellName,type:'debuff',description:describeSpellRider(rider),modifiers:rider.modifiers,roomCode,sourceId:request.sourceTokenId,targetTokenId:entry.id,targetCharacterId:entry.captured.characterId,createdByUid:userUid,createdAtMillis:request.createdAtMillis,duration,spell:{id:request.spellId,castId:request.id,riderId:rider.id,castTurnCounter:Number(request.castingContext?.initiative?.turnCounter)||0,targetActorKey:conditionKey(entry.token)}});
+    if(!getEffectExpirationReason(record,{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative})){targetConditions[record.id]='spell-rider';if(actorState)actorState.effectConditions[record.id]='spell-rider';writes.push({ref:doc(db,'rooms',roomCode,'effects',record.id),value:{...serializeEffectInstance(record),updatedAt:serverTimestamp()}});amounts.notes=[amounts.notes,record.name+' applied.'].filter(Boolean).join(' ');}
    }
    entry.token.effectConditions=targetConditions;
    results.push({tokenId:entry.id,name:entry.token.name||entry.captured.name,...amounts,...(previousHp===undefined?{}:{previousHp,nextHp})});

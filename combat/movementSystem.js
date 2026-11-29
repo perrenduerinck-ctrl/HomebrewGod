@@ -181,8 +181,8 @@ export function normalizeMovementState(source = {}) {
   const dashCount = Math.max(0, Math.min(1, Math.round(finiteNumber(value.dashCount, 0))));
   const movementSpent = roundDistance(
     Math.min(
-      baseSpeed,
-      finiteNumber(value.movementSpent, 0)
+      MAX_TURN_MOVEMENT_BUDGET,
+      Math.max(0,finiteNumber(value.movementSpent, 0))
     )
   );
   const movementRemaining = roundDistance(
@@ -251,7 +251,8 @@ export function synchronizeMovementState(
     activeToken = null,
     baseSpeed,
     tokenExists = true,
-    forceReset = false
+    forceReset = false,
+    recalculateSpeed = false
   } = {}
 ) {
   const activeTokenId = cleanText(initiative.currentCombatantId);
@@ -287,16 +288,15 @@ export function synchronizeMovementState(
   if (sameTurn) {
     return normalizeMovementState({
       ...current,
-      // A turn's budget is fixed when that turn begins. Effects gained or
-      // removed mid-turn apply to the next turn instead of refunding or
-      // silently consuming movement that was already spent.
-      baseSpeed: current.baseSpeed,
+      // Live effects may change speed; distance already spent is never reset.
+      // Callers without authoritative speed retain the captured budget.
+      baseSpeed: recalculateSpeed ? speed * (1 + current.dashCount) : current.baseSpeed,
       movementMode: current.movementMode,
-      movementModeBaseSpeed: current.movementModeBaseSpeed,
+      movementModeBaseSpeed: recalculateSpeed ? speed : current.movementModeBaseSpeed,
       dashCount: current.dashCount,
       movementRemaining: Math.max(
         0,
-        current.baseSpeed - current.movementSpent
+        (recalculateSpeed ? speed * (1 + current.dashCount) : current.baseSpeed) - current.movementSpent
       ),
       activeTokenName:
         cleanText(activeToken?.name ?? combatant?.name) ||
@@ -324,6 +324,10 @@ export function synchronizeMovementState(
     lastMoveForced: false,
     movementOverage: 0
   });
+}
+
+export function readMovementModeSpeed(token, mode='walk') {
+  return mode==='walk'?Number(token.movementSpeeds?.walk??readTokenBaseSpeed(token)):Math.max(0,Number(token.movementSpeeds?.[mode])||0);
 }
 
 export function applyMovementMode(currentState, { mode = "walk", speed } = {}) {
@@ -553,15 +557,21 @@ export function createMovementSystem({
     )) || null;
   }
 
+  function effectiveModeSpeed(value, initiative, token) {
+    if(!token)return undefined;
+    const previous=normalizeMovementState(value),sameTurn=previous.movementTurnKey===createMovementTurnKey(initiative);
+    const mode=sameTurn?previous.movementMode:'walk';
+    return getEffectiveBaseSpeed(token,readMovementModeSpeed(token,mode));
+  }
+
   function sync(value = state, reason = "initiative") {
     const initiative = getInitiativeState() || {};
     const activeToken = findToken(initiative.currentCombatantId);
-    const baseSpeed = activeToken
-      ? getEffectiveBaseSpeed(activeToken, readTokenBaseSpeed(activeToken))
-      : undefined;
+    const baseSpeed = effectiveModeSpeed(value, initiative, activeToken);
     const next = synchronizeMovementState(value, initiative, {
       activeToken,
       baseSpeed,
+      recalculateSpeed: true,
       tokenExists: Boolean(activeToken)
     });
     const changed = !movementStatesEqual(state, next);
@@ -573,12 +583,11 @@ export function createMovementSystem({
   function applyRoomSnapshot(value) {
     const initiative = getInitiativeState() || value || {};
     const activeToken = findToken(initiative.currentCombatantId);
-    const baseSpeed = activeToken
-      ? getEffectiveBaseSpeed(activeToken, readTokenBaseSpeed(activeToken))
-      : undefined;
+    const baseSpeed = effectiveModeSpeed(value, initiative, activeToken);
     let next = synchronizeMovementState(value, initiative, {
       activeToken,
       baseSpeed,
+      recalculateSpeed: true,
       tokenExists: Boolean(activeToken)
     });
     const localPending = state.pendingMovement;

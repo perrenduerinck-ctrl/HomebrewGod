@@ -8,6 +8,12 @@ Catalog repairs preserve original SRD provenance; the browser self-tests check t
 
 Additional direct-damage recipes include Primal Savagery, Sword Burst, Thunderclap, Word of Radiance, Hellish Rebuke, Circle of Death, and Sapping Sting. Shared creature selection supports Mass Healing Word, Prayer of Healing and upcast Longstrider. Prayer of Healing creates its outcome only after casting completes, atomically with its single slot expenditure.
 
+## Timed secondary effects
+
+Ray of Frost applies one nonstacking 10-foot speed penalty on a hit. Shocking Grasp prevents reactions on a hit. Both use saved, reusable timed-effect recipes, survive reloads, and end at the start of the caster next turn (six campaign seconds outside initiative). Damage immunity does not cancel an effect that requires only a hit. Added summon turns do not expire these effects before their caster turn.
+
+Reaction controls show the restriction, and the command transaction rechecks saved effects before spending a reaction or spell resource. Linked actor aliases share effects. The DM synchronizes live movement allowances without erasing spent distance; Dash and DM-controlled movement modes use the adjusted speed. Players can use their revised allowance. Switching movement modes while a speed effect is active requires the DM under existing production permissions; the UI explains this. Metal-armor advantage for Shocking Grasp remains DM adjudication. No production rules are changed.
+
 ## Conditions and buffs
 
 Shield of Faith, Barkskin and Longstrider use timed numeric modifiers. Same-spell bonuses do not stack; another caster's remaining effect resumes when the newer one ends. Conditions track their source and concentration. Fear offers its conditional end-turn/out-of-sight save; Entangle offers its action-based Strength escape check. Damage-ending conditions and ordinary repeat saves retain their shared handling. Conditional checks require the DM to confirm that the stated trigger occurred.

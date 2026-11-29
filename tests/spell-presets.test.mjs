@@ -79,3 +79,9 @@ test('shared damage presets support mixed dice and criticals without doubling fl
  assert.deepEqual(validateHomebrewSpell(s),[]);const request=cast(s);assert.equal(request.damage[0].total,15);assert.equal(request.damage[0].criticalBonus,11);assert.equal(getSpellTargetAmounts(request,'target',{target:{outcome:'critical'}}).damage,26);
  assert(validateSpellBehavior({...s,damage:[],damageDice:'101d6'}).length);
 });
+
+test('hit-effect presets validate compatible modifiers, trigger and duration and survive copies',()=>{
+ const s=spell('ray-of-frost'),b=getSpellBehaviorSpec(s);assert.equal(b.params.riders[0].modifiers[0].value,10);assert.deepEqual(validateSpellBehavior(s),[]);
+ for(const rider of [{...b.params.riders[0],when:'failed-save'},{...b.params.riders[0],duration:'permanent'},{...b.params.riders[0],modifiers:[{kind:'ac',mode:'bonus',value:100}]}])assert(validateSpellBehavior({...s,behavior:{...b,params:{riders:[rider]}}}).length);
+ const copy=createIndependentSpellCopy(s);assert.equal(getSpellBehavior(copy).riders[0].duration,'until-start-source-turn');
+});

@@ -92,6 +92,10 @@ export function getEffectExpirationReason(effect = {}, context = {}) {
   }
   const state = initiativeSnapshot(context.initiative);
   if (!state.combatActive && duration.expiresAtWorldTime != null && number(context.worldTime,0) >= duration.expiresAtWorldTime) return "world-time-expired";
+  if(spell?.riderId&&duration.mode==='until-start-source-turn'&&state.combatActive){
+    if(!state.initiativeOrder.includes(text(effect.sourceId)))return duration.expiresAtWorldTime!=null&&number(context.worldTime,0)>=duration.expiresAtWorldTime?'world-time-expired':'';
+    return state.currentCombatantId===text(effect.sourceId)&&duration.expiresAtTurnCounter!=null&&state.turnCounter>(spell.castTurnCounter??duration.expiresAtTurnCounter-1)?'turn-duration-expired':'';
+  }
   return duration.expiresAtTurnCounter != null &&
     state.turnCounter >= duration.expiresAtTurnCounter
     ? "turn-duration-expired"

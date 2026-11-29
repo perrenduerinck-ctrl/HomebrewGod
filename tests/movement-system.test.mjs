@@ -432,3 +432,12 @@ test('monster stat-block links and transformed forms never normalize into charac
  assert.equal(getTokenCharacterLink({linkedCharacterId:null,linkedCharacter:{id:'original'},linkedMonsterId:'form-wolf',sheetId:'form-wolf',spellForm:{id:'form-wolf'}}),null);
  assert.equal(getTokenCharacterLink({sheetId:'hero'}),'hero');
 });
+
+test('live speed changes preserve spent movement and recalculate Dash and alternate modes',async()=>{
+ const {applyMovementDash,applyMovementMode,readMovementModeSpeed}=await import('../combat/movementSystem.js');
+ const moved=confirmPendingMovement(preview(fresh(30),15));const slow=synchronizeMovementState(moved,initiative(),{activeToken:{id:'hero'},baseSpeed:20,recalculateSpeed:true});assert.equal(slow.movementSpent,15);assert.equal(slow.movementRemaining,5);assert.equal(slow.baseSpeed,20);
+ const dashed=applyMovementDash(slow);assert.equal(dashed.baseSpeed,40);assert.equal(dashed.movementRemaining,25);
+ const stopped=synchronizeMovementState(dashed,initiative(),{activeToken:{id:'hero'},baseSpeed:0,recalculateSpeed:true});assert.equal(stopped.movementRemaining,0);assert.equal(stopped.movementSpent,15);
+ const restored=synchronizeMovementState(stopped,initiative(),{activeToken:{id:'hero'},baseSpeed:30,recalculateSpeed:true});assert.equal(restored.baseSpeed,60);assert.equal(restored.movementRemaining,45);
+ const flying=applyMovementMode(restored,{mode:'fly',speed:50});assert.equal(flying.baseSpeed,100);assert.equal(flying.movementSpent,15);assert.equal(readMovementModeSpeed({movementSpeeds:{walk:30,fly:60}},'fly'),60);
+});
