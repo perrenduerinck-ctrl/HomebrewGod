@@ -3707,6 +3707,13 @@ function renderAbilities(character) {
   `;
 }
 
+export function getCharacterSavingThrowBonus(character,abilityId){
+ if(!ABILITIES.some(a=>a.id===abilityId))return null;
+ const score=optionalNumber(character?.abilities?.scores?.[abilityId]??character?.stats?.[abilityId]),modifier=optionalNumber(character?.abilities?.modifiers?.[abilityId]);
+ if(score===null&&modifier===null)return null;
+ return getAbilityModifier(character,abilityId)+(getSavingThrowProficiencies(character).has(abilityId)?getProficiencyBonus(character):0);
+}
+
 function renderSavingThrows(character, proficiencyBonus) {
   const proficiencies = getSavingThrowProficiencies(character);
 

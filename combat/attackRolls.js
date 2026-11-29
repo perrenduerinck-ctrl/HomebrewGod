@@ -18,7 +18,7 @@ export function getAttackRollContext({attacker={},target={},attackerToken={},tar
  // Keep advantage/disadvantage sources separate so cancellation remains correct
  // when target conditions add another source to existing effects.
  for(const effect of [...ownEffects,...incoming])for(const m of effect.modifiers||[])if(m.kind==='attack-roll'&&['advantage','disadvantage'].includes(m.mode))modes.push(m.mode);
- if(['blinded','restrained','stunned','paralyzed','unconscious'].some(id=>targetConditions.has(id)))modes.push('advantage');
+ if(['blinded','restrained','stunned','paralyzed','petrified','unconscious'].some(id=>targetConditions.has(id)))modes.push('advantage');
  if(['paralyzed','unconscious'].some(id=>targetConditions.has(id))&&withinFiveFeet===null)notes.push('Confirm whether the target is within 5 feet for automatic critical hits.');
  if(targetConditions.has('prone')){if(withinFiveFeet===null)notes.push('Confirm whether the prone target is within 5 feet.');else modes.push(withinFiveFeet?'advantage':'disadvantage');}
  if(attackerCanSeeTarget===false)modes.push('disadvantage');else if(attackerCanSeeTarget===null&&(targetConditions.has('invisible')||attackerConditions.has('blinded')))notes.push('Confirm whether the attacker can see the target; special senses may change this.');
