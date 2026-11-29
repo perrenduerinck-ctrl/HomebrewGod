@@ -1,5 +1,7 @@
+import {prepareManualAttackEvents} from '../combat/manualAttackEvents.js';
+import {prepareSpellTurnExpiry} from '../combat/spellTurnClock.js';
 import {summarizeHealingBlock} from '../effects/healingRules.js';
-import {describeSpellRider} from './spellRiders.js';
+import {describeSpellRider,spellRiderCreatureType} from './spellRiders.js';
 import {prepareSpellEntities,applySpellFormDamage} from './spellEntities.js';
 import {getSpellAreaProfile,spellAreaActive,createSpellAreaTriggerRequest,spellAreaEventKey,spellAreaTargetEligible} from './spellAreas.js';
 import {applyGameplayAction} from '../characterSheet/gameplayState.js';
@@ -21,6 +23,14 @@ function spellDuration(request,condition){
  const context=request.castingContext||{};
  if(special?.startsWith('until-'))return context.initiative?.combatActive?{mode:special,expiresAtWorldTime:(context.worldTime||0)+6}:{mode:'world-time',value:6,unit:'seconds'};
  return {mode:'world-time',value:seconds,unit:'seconds'};
+}
+
+function prepareSpellDuration(request,rule,target){
+ const value=spellDuration(request,rule);
+ // Actor-anchored turns also work when a different token for the same actor
+ // occupies initiative. Legacy requests retain their original counter fallback.
+ if(prepareSpellTurnExpiry(request,rule,target))return {...value,expiresAtTurnCounter:null};
+ return prepareEffectDuration(value,{...request.castingContext,sourceTokenId:request.sourceTokenId,targetTokenId:target.tokenId});
 }
 
 export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,roomCode,userUid,sourceKind,sourceActorId,requestId,decisions={},dismiss=false,getCurrentScope=()=>({roomCode,userUid}),context={}}){
@@ -66,7 +76,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   for(const id of new Set([...effects.values()].map(e=>e.value.targetTokenId).filter(id=>id&&!selectedIds.has(id)))) {
     for(const collection of ['tokens','dmTokens']) {const ref=doc(db,'rooms',roomCode,collection,id),snap=await transaction.get(ref);if(snap.exists())extraTokens.push({ref,token:clone(snap.data()),id});}
   }
-  if(request.areaTrigger && !sourceState.spellAreas?.some(z=>z.id===request.areaTrigger.areaId&&spellAreaActive(z,sourceState,{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative})))throw new Error('This spell area has ended. Dismiss its pending result.');
+  if(request.areaTrigger && !sourceState.spellAreas?.some(z=>z.id===request.areaTrigger.areaId&&spellAreaActive(z,sourceState,{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative,spellTurns:roomSnap.data().spellTurns})))throw new Error('This spell area has ended. Dismiss its pending result.');
   if(request.areaPlacement) {
    const areaBehavior=getSpellAreaProfile(request);if(!areaBehavior)throw new Error('Unknown spell area preset.');
    const damageType=decisions.$spell?.damageType||'';if(areaBehavior.damageChoices&&!areaBehavior.damageChoices.includes(damageType))throw new Error('Choose the damage type for this aura.');
@@ -86,8 +96,9 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
    if(!spellAreaActive(sourceState.spellAreas.at(-1),sourceState,{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative}))throw new Error('This spell area expired before activation. Dismiss its saved placement.');
   }
   const writes=[],deletes=new Map(),results=[];
+  await prepareManualAttackEvents(transaction,{db,doc,roomCode,request,decisions,sourceKind,sourceActorId,sourceToken:sourceTokenSnap.data(),tokenEntries,actors,extraTokens,deletes,context:{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative,spellTurns:roomSnap.data().spellTurns}});
   for(const [index,entry] of tokenEntries.entries()){
-   const linked=actors.get(actorKey(entry.token)),actor=linked?.value||{},amounts=getSpellTargetAmounts(request,entry.id,decisions,actor,entry.token,{effects:[...effects.values()].map(e=>e.value).filter(e=>e.targetTokenId===entry.id||e.spell?.targetActorKey===conditionKey(entry.token)),context:{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative}});
+   const linked=actors.get(actorKey(entry.token)),actor=linked?.value||{},amounts=getSpellTargetAmounts(request,entry.id,decisions,actor,entry.token,{effects:[...effects.values()].map(e=>e.value).filter(e=>!deletes.has(e.id)&&(e.targetTokenId===entry.id||e.spell?.targetActorKey===conditionKey(entry.token))),context:{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative}});
    if(request.areaPlacement)amounts.notes=request.areaInitialDamage?'Area placed. Appearance damage is saved below for its captured targets.':'Area placed. Damage is queued on its turn triggers; casting deals no immediate damage.';
    const conditionActor=actors.get(conditionKey(entry.token));const targetConditions={...(entry.token.effectConditions||{})};let actorState=conditionActor?stateFor(conditionActor.value,conditionActor.kind):null;if(actorState)actorState.effectConditions={...(actorState.effectConditions||{})};
    for(const [id,effect] of effects){if(effect.value.targetTokenId!==entry.id&&effect.value.spell?.targetActorKey!==conditionKey(entry.token))continue;
@@ -114,10 +125,10 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
    actorState=conditionActor?stateFor(conditionActor.value,conditionActor.kind):null;
    for(const conditionId of amounts.conditions){
     const condition=request.conditions.find(c=>c.id===conditionId||c.choice?.includes(conditionId));const definition=defaultEffectRegistry.get(conditionId);if(!definition)throw new Error('That condition is unavailable.');
-    let duration=prepareEffectDuration(spellDuration(request,condition),{...request.castingContext,sourceTokenId:request.sourceTokenId,targetTokenId:entry.id});
-    if(condition.nextSourceTurn && request.castingContext?.initiative?.combatActive && request.castingContext.initiative.currentCombatantId===request.sourceTokenId)duration={...duration,expiresAtTurnCounter:duration.expiresAtTurnCounter+request.castingContext.initiative.initiativeOrder.length};
-    const record=normalizeEffectInstance({...definition,definitionId:conditionId,id:'spell-'+request.id+'-'+index+'-'+conditionId,name:definition.name+' · '+request.spellName,roomCode,sourceId:request.sourceTokenId,targetTokenId:entry.id,targetCharacterId:entry.captured.characterId,createdByUid:userUid,createdAtMillis:request.createdAtMillis,duration,spell:{id:request.spellId,castId:request.id,targetActorKey:conditionKey(entry.token),concentrationActorKey:request.concentration&&condition.duration!=='until-removed'?sourceKind+':'+sourceActorId:'',concentrationStartedAtMillis:request.concentrationStartedAtMillis||0,repeatSave:condition.repeatSave||'',escapeCheck:condition.escapeCheck||'',repeatWhen:condition.repeatWhen||'',saveDc:request.save?.dc??null,endsOnDamage:condition.endsOnDamage===true}});
-    if(getEffectExpirationReason(record,context))continue;
+    let duration=prepareSpellDuration(request,condition,entry.captured);
+    if(!prepareSpellTurnExpiry(request,condition,entry.captured) && condition.nextSourceTurn && request.castingContext?.initiative?.combatActive && request.castingContext.initiative.currentCombatantId===request.sourceTokenId)duration={...duration,expiresAtTurnCounter:duration.expiresAtTurnCounter+request.castingContext.initiative.initiativeOrder.length};
+    const record=normalizeEffectInstance({...definition,definitionId:conditionId,id:'spell-'+request.id+'-'+index+'-'+conditionId,name:definition.name+' · '+request.spellName,roomCode,sourceId:request.sourceTokenId,targetTokenId:entry.id,targetCharacterId:entry.captured.characterId,createdByUid:userUid,createdAtMillis:request.createdAtMillis,duration,spell:{id:request.spellId,castId:request.id,sourceActorKey:sourceKind+':'+sourceActorId,...(prepareSpellTurnExpiry(request,condition,entry.captured)?{turnExpiry:prepareSpellTurnExpiry(request,condition,entry.captured)}:{}),targetActorKey:conditionKey(entry.token),concentrationActorKey:request.concentration&&condition.duration!=='until-removed'?sourceKind+':'+sourceActorId:'',concentrationStartedAtMillis:request.concentrationStartedAtMillis||0,repeatSave:condition.repeatSave||'',escapeCheck:condition.escapeCheck||'',repeatWhen:condition.repeatWhen||'',saveDc:request.save?.dc??null,endsOnDamage:condition.endsOnDamage===true}});
+    if(getEffectExpirationReason(record,{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative,spellTurns:roomSnap.data().spellTurns}))continue;
     targetConditions[record.id]=conditionId;if(actorState)actorState.effectConditions[record.id]=conditionId;
     if(getSpellcasterBlockReason({conditions:[conditionId]})){
      if(conditionActor?.kind==='characters')applyGameplayAction(conditionActor.value,{type:'end-concentration'});
@@ -130,9 +141,11 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
     if(!getEffectExpirationReason(record,context)){targetConditions[record.id]='spell-buff';if(actorState)actorState.effectConditions[record.id]='spell-buff';writes.push({ref:doc(db,'rooms',roomCode,'effects',record.id),value:{...serializeEffectInstance(record),updatedAt:serverTimestamp()}});amounts.notes='Applied '+request.spellName+' modifiers.';}
    }
    for(const rider of amounts.riders){
-    let duration=prepareEffectDuration(spellDuration(request,rider),{...request.castingContext,sourceTokenId:request.sourceTokenId,targetTokenId:entry.id});
-    const record=normalizeEffectInstance({id:'spell-'+request.id+'-'+index+'-'+rider.id,definitionId:'spell-rider',name:request.spellName,type:'debuff',description:describeSpellRider(rider),modifiers:rider.modifiers,roomCode,sourceId:request.sourceTokenId,targetTokenId:entry.id,targetCharacterId:entry.captured.characterId,createdByUid:userUid,createdAtMillis:request.createdAtMillis,duration,spell:{id:request.spellId,castId:request.id,riderId:rider.id,castTurnCounter:Number(request.castingContext?.initiative?.turnCounter)||0,targetActorKey:conditionKey(entry.token)}});
-    if(!getEffectExpirationReason(record,{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative})){targetConditions[record.id]='spell-rider';if(actorState){actorState.effectConditions[record.id]='spell-rider';const healingBlock=summarizeHealingBlock(record);if(healingBlock){actorState.spellHealingBlocks={...(actorState.spellHealingBlocks||{}),[record.id]:healingBlock};}}writes.push({ref:doc(db,'rooms',roomCode,'effects',record.id),value:{...serializeEffectInstance(record),updatedAt:serverTimestamp()}});amounts.notes=[amounts.notes,record.name+' applied.'].filter(Boolean).join(' ');}
+    if(rider.creatureTypes){const known=spellRiderCreatureType(conditionActor?.value||{},entry.token),choice=decisions[entry.id]?.riderCreatureType;if(!known&&!['undead','other'].includes(choice))throw new Error('Confirm the target creature type for '+request.spellName+'.');if(!rider.creatureTypes.includes(known||choice))continue;}
+    let duration=prepareSpellDuration(request,rider,entry.captured);
+    if(!prepareSpellTurnExpiry(request,rider,entry.captured)&&rider.nextTurn&&rider.duration.includes('end')&&request.castingContext?.initiative?.combatActive&&request.castingContext.initiative.currentCombatantId===(rider.duration.includes('source')?request.sourceTokenId:entry.id))duration={...duration,expiresAtTurnCounter:duration.expiresAtTurnCounter+request.castingContext.initiative.initiativeOrder.length};
+    const record=normalizeEffectInstance({id:'spell-'+request.id+'-'+index+'-'+rider.id,definitionId:'spell-rider',name:request.spellName,type:'debuff',description:describeSpellRider(rider),modifiers:rider.modifiers,roomCode,sourceId:request.sourceTokenId,targetTokenId:entry.id,targetCharacterId:entry.captured.characterId,createdByUid:userUid,createdAtMillis:request.createdAtMillis,duration,spell:{id:request.spellId,castId:request.id,riderId:rider.id,...(rider.consumeOn?{consumeOn:rider.consumeOn}:{}),sourceActorKey:sourceKind+':'+sourceActorId,...(prepareSpellTurnExpiry(request,rider,entry.captured)?{turnExpiry:prepareSpellTurnExpiry(request,rider,entry.captured)}:{}),castTurnCounter:Number(request.castingContext?.initiative?.turnCounter)||0,targetActorKey:conditionKey(entry.token)}});
+    if(!getEffectExpirationReason(record,{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative,spellTurns:roomSnap.data().spellTurns})){targetConditions[record.id]='spell-rider';if(actorState){actorState.effectConditions[record.id]='spell-rider';const healingBlock=summarizeHealingBlock(record);if(healingBlock){actorState.spellHealingBlocks={...(actorState.spellHealingBlocks||{}),[record.id]:healingBlock};}}writes.push({ref:doc(db,'rooms',roomCode,'effects',record.id),value:{...serializeEffectInstance(record),updatedAt:serverTimestamp()}});amounts.notes=[amounts.notes,record.name+' applied.'].filter(Boolean).join(' ');}
    }
    entry.token.effectConditions=targetConditions;
    results.push({tokenId:entry.id,name:entry.token.name||entry.captured.name,...amounts,...(previousHp===undefined?{}:{previousHp,nextHp})});

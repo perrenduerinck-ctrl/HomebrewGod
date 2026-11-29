@@ -1,3 +1,4 @@
+import {spellTurnExpiryReason} from '../combat/spellTurnClock.js';
 import { normalizeEffectDuration } from "./effectModel.js";
 
 const number = (value, fallback = 0) => {
@@ -90,6 +91,8 @@ export function getEffectExpirationReason(effect = {}, context = {}) {
       ? "world-time-expired"
       : "";
   }
+  const anchored=spellTurnExpiryReason(spell?.turnExpiry,context,duration);
+  if(anchored!==null)return anchored;
   const state = initiativeSnapshot(context.initiative);
   if (!state.combatActive && duration.expiresAtWorldTime != null && number(context.worldTime,0) >= duration.expiresAtWorldTime) return "world-time-expired";
   if(spell?.riderId&&duration.mode==='until-start-source-turn'&&state.combatActive){

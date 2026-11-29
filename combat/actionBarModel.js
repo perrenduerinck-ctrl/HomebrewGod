@@ -151,12 +151,12 @@ export function buildCombatActionBarModel({ token = {}, actor = null, actorKind 
   const actions = isCharacter ? collectCharacterActions(actor) : [];
   const inventory = isCharacter ? collectCharacterInventory(actor).entries : [];
   const rawItems = Array.isArray(actor?.equipment?.items) ? actor.equipment.items : [];
-  const weapons = actions.filter((action) => action.contentKind === "weapon")
+  const weapons = actions.filter((action) => ["weapon","natural-weapon","attack"].includes(action.contentKind))
     .map((action) => entry("weapon", action, {
       resource: "action",
       numberOfAttacks: Math.max(1, Math.round(number(action.numberOfAttacks, 1)))
     }));
-  const abilities = actions.filter((action) => action.contentKind !== "weapon")
+  const abilities = actions.filter((action) => !["weapon","natural-weapon","attack"].includes(action.contentKind))
     .map((action) => entry("ability", action));
   const characterSpells = isCharacter
     ? collectCharacterSpells(actor).filter(isSpellCastEligible).map((spell) => {

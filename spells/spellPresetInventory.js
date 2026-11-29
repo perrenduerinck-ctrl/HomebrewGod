@@ -23,7 +23,10 @@ const remaining={
  special:'Needs an explicit sequence of special rules and choices.'
 };
 const notes={
- 'chill-touch':'Hit damage and healing prevention until the caster next turn are supported, including character sheet healing. The undead attack penalty remains DM adjudication.',
+ 'chill-touch':'Hit damage and healing prevention until the caster next turn are supported, including character sheet healing. Undead targets also have disadvantage against the caster through the end of the caster next turn; unknown creature types require a DM choice.',
+ 'guiding-bolt':'Hit damage and next-attack advantage through the end of the caster next turn are supported. Spell and weapon rolls consume it once, including a miss; external rolls require a DM acknowledgment.',
+ frostbite:'Failed-save damage and disadvantage on the next weapon attack through the end of the target next turn are supported. Spell attacks leave this penalty available.',
+ 'vicious-mockery':'Failed-save damage and disadvantage on the next attack through the end of the target next turn are supported. Record the attack roll or acknowledge an external roll.',
  'ray-of-frost':'Hit damage and a nonstacking 10-foot speed reduction until the caster next turn are supported. The reduction applies to Dash and DM-controlled movement modes; players need the DM to switch modes under speed effects.',
  'shocking-grasp':'Hit damage and reaction prevention until the caster next turn are supported. Advantage against metal armor remains DM adjudication.',
  'flame-strike':'Separate fire/radiant components are supported; choose which type receives the extra slot damage.',

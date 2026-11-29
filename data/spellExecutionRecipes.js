@@ -6,8 +6,12 @@ assign('chill-touch fire-bolt ray-of-frost shocking-grasp guiding-bolt inflict-w
 recipes['ray-of-frost'].params={riders:[{id:'slowed',when:'hit',duration:'until-start-source-turn',modifiers:[{kind:'speed',mode:'penalty',value:10}]}]};
 recipes['shocking-grasp'].params={riders:[{id:'no-reactions',when:'hit',duration:'until-start-source-turn',modifiers:[{kind:'reaction-restriction',mode:'restricted'}]}]};
 recipes['chill-touch'].params={riders:[{id:'no-healing',when:'hit',duration:'until-start-source-turn',modifiers:[{kind:'healing-restriction',mode:'restricted'}]}]};
+recipes['guiding-bolt'].params={riders:[{id:'next-attack',when:'hit',duration:'until-end-source-turn',nextTurn:true,consumeOn:'attack-against-target',modifiers:[{kind:'incoming-attack-roll',mode:'advantage'}]}]};
 for(const id of ['chill-touch','guiding-bolt'])recipes[id].params={...recipes[id].params,initialDamage:true};
+recipes['chill-touch'].params.riders.push({id:'undead-attacks',when:'hit',duration:'until-end-source-turn',nextTurn:true,creatureTypes:['undead'],modifiers:[{kind:'attack-roll',mode:'disadvantage',against:'source'}]});
 assign('acid-splash frostbite poison-spray sacred-flame vicious-mockery burning-hands dissonant-whispers thunderwave shatter fireball lightning-bolt cone-of-cold finger-of-death',['save-damage']);
+recipes.frostbite.params={riders:[{id:'next-weapon-attack',when:'failed-save',duration:'until-end-target-turn',nextTurn:true,consumeOn:'attack-made',modifiers:[{kind:'attack-roll',mode:'disadvantage',attackCategory:'weapon'}]}]};
+recipes['vicious-mockery'].params={riders:[{id:'next-attack',when:'failed-save',duration:'until-end-target-turn',nextTurn:true,consumeOn:'attack-made',modifiers:[{kind:'attack-roll',mode:'disadvantage'}]}]};
 assign('cure-wounds healing-word mass-cure-wounds mass-healing-word heal',['healing'],{healingExcludedCreatureTypes:['undead','construct']});
 for(const id of ['mass-cure-wounds','mass-healing-word'])recipes[id].params={...recipes[id].params,maxTargets:6};
 recipes.heal={...recipes.heal,presets:['healing','restoration'],params:{...recipes.heal.params,removesConditions:['blinded','deafened']}};
@@ -53,10 +57,6 @@ recipes['insect-plague']={version:1,presets:['recurring-area'],params:{area:{cre
 const incendiaryEmbers={die:8,baseDice:10,damageType:'fire',saveAbility:'dex',saveSuccess:'half'};
 recipes['incendiary-cloud']={version:1,presets:['recurring-area'],params:{area:{creatureOnly:true,durationSeconds:60,triggers:{cast:incendiaryEmbers,enter:incendiaryEmbers,end:incendiaryEmbers},receiptGroup:'phase',driftFeet:10,notes:'Appearance, first entry each turn, and ending a turn are separate triggers. The cloud drifts away from its caster at the start of the caster turn. Wind dispersal, heavy obscurity and spreading around corners require DM adjudication.'}}};
 for(const [ids,rules] of [
- ['chill-touch','The undead-specific attack penalty against the caster remains DM adjudication.'],
- ['guiding-bolt','Advantage on the next attack against the target is not yet automatic.'],
- ['frostbite','Disadvantage on the next weapon attack is not yet automatic.'],
- ['vicious-mockery','Disadvantage on the next attack is not yet automatic.'],
  ['dissonant-whispers','The reaction and required movement on a failed save remain DM adjudication.'],
  ['thunderwave','The push and unattended-object movement remain DM adjudication.'],
  ['shocking-grasp','Advantage against metal armor remains DM adjudication.'],

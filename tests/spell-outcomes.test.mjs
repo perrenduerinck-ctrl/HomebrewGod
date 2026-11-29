@@ -14,7 +14,7 @@ function fixture(request=makeRequest(),{retry=false,targetOverrides={},victimOve
  const store=new Map(Object.entries({
   'rooms/OUTCOME':{dmUid:'dm'},
   'rooms/OUTCOME/characters/source':caster,
-  'rooms/OUTCOME/characters/victim':{roomCode:'OUTCOME',ownerUid:'player',revision:1,combat:{currentHp:40,maxHp:40,temporaryHp:5,concentration:{spellId:'bless',spellName:'Bless',startedAtMillis:2}},...victimOverrides},
+  'rooms/OUTCOME/characters/victim':{creatureType:'humanoid',roomCode:'OUTCOME',ownerUid:'player',revision:1,combat:{currentHp:40,maxHp:40,temporaryHp:5,concentration:{spellId:'bless',spellName:'Bless',startedAtMillis:2}},...victimOverrides},
   'rooms/OUTCOME/tokens/caster':{linkedCharacterId:'source'},
   'rooms/OUTCOME/tokens/target':{name:'Target',linkedCharacterId:'victim',currentHp:40,maxHp:40,...targetOverrides}
  }));
@@ -218,4 +218,52 @@ test('one recorded attack consumes its next-attack benefit once, saves its dice 
  f.store.set('rooms/OUTCOME/effects/next-attack',record);f.victim().combat.effectConditions={'next-attack':'spell-rider'};f.token().effectConditions={'next-attack':'spell-rider'};let rolls=0;
  const result=await recordAttackRoll({...f.deps,unitId:'target',options:{nearbyThreat:false},random:()=>{rolls++;return .5;}});assert.equal(rolls,2);assert.equal(result.roll.mode,'advantage');assert.equal(result.roll.total,18);assert.equal(f.effects().length,0);assert.equal(f.victim().combat.effectConditions['next-attack'],undefined);
  const again=await recordAttackRoll({...f.deps,unitId:'target',random:()=>0});assert.equal(again.alreadyRolled,true);assert.deepEqual(again.roll.dice,result.roll.dice);const saved=f.caster().combat.spellOutcomes[0];assert(isSpellOutcomeRequest(saved));assert.equal(isSpellOutcomeRequest({...saved,attackRolls:{target:{...result.roll,total:999}}}),false);await f.apply({decisions:{}});assert.equal(f.caster().combat.spellOutcomes[0].results[0].results[0].outcome,'hit');
+});
+
+test('durable source/target turn endings survive order changes, actor aliases and navigation without duplicate turns',async()=>{
+ const {advanceSpellTurns:advance,captureSpellTurnAnchor:capture,prepareSpellTurnExpiry:expiry}=await import('../combat/spellTurnClock.js');
+ const caster={id:'caster',linkedCharacterId:'source'},target={id:'target',linkedCharacterId:'victim'},summon={id:'summon',linkedMonsterId:'wolf'},init={combatActive:true,turnCounter:0,currentCombatantId:'caster',initiativeOrder:[{tokenId:'caster'},{tokenId:'target'}]};
+ let clock=advance(null,{},init,{toToken:caster});assert.equal(clock.tokens['characters:source'].starts,1);const request=capture(makeRequest('guiding-bolt'),{spellTurns:clock,worldTime:100,initiativeState:init},'characters:source');const anchor=expiry(request,{duration:'until-end-source-turn',nextTurn:true},request.targets[0]);assert.equal(anchor.threshold,2);
+ const record={sourceId:'caster',duration:{mode:'until-end-source-turn',expiresAtTurnCounter:3,expiresAtWorldTime:106},spell:{turnExpiry:anchor}},context=(state,c)=>({initiative:state,spellTurns:c,worldTime:106});
+ const turn1={...init,turnCounter:1,currentCombatantId:'target',initiativeOrder:[...init.initiativeOrder,{tokenId:'summon'}]};clock=advance(clock,init,turn1,{fromToken:caster,toToken:target});assert.equal(getEffectExpirationReason(record,context(turn1,clock)),'');const turn2={...turn1,turnCounter:2,currentCombatantId:'summon'};clock=advance(clock,turn1,turn2,{fromToken:target,toToken:summon});assert.equal(getEffectExpirationReason(record,context(turn2,clock)),'');
+ const turn3={...turn2,turnCounter:3,currentCombatantId:'caster'};clock=advance(clock,turn2,turn3,{fromToken:summon,toToken:caster});assert.equal(getEffectExpirationReason(record,context(turn3,clock)),'');const turn4={...turn3,turnCounter:4,currentCombatantId:'target'};clock=advance(clock,turn3,turn4,{fromToken:caster,toToken:target});assert.equal(getEffectExpirationReason(record,context(turn4,clock)),'turn-duration-expired');
+ const before=structuredClone(clock.tokens);clock=advance(clock,turn4,turn3,{fromToken:target,toToken:caster});clock=advance(clock,turn3,turn4,{fromToken:caster,toToken:target});assert.deepEqual(clock.tokens,before);
+ const alias={id:'caster-alias',linkedCharacterId:'source'},turn5={...turn4,turnCounter:5,currentCombatantId:'caster-alias',initiativeOrder:[{tokenId:'caster-alias'},{tokenId:'target'}]};clock=advance(clock,turn4,turn5,{fromToken:target,toToken:alias});assert.equal(clock.tokens['characters:source'].starts,3);
+ const targetExpiry=expiry(request,{duration:'until-end-target-turn',nextTurn:true},request.targets[0]);assert.equal(targetExpiry.key,'characters:victim');assert.equal(targetExpiry.threshold,1);
+});
+
+test('turn capture retains only cast participants and excludes private token identities',async()=>{
+ const {advanceSpellTurns,captureSpellTurnAnchor}=await import('../combat/spellTurnClock.js');const privateToken={id:'secret',visibility:'dm',linkedMonsterId:'secret-monster'},init={combatActive:true,turnCounter:0,currentCombatantId:'secret',initiativeOrder:[{tokenId:'secret',name:'Secret dragon'}]};const clock=advanceSpellTurns(null,{},init,{toToken:privateToken});assert.equal(JSON.stringify(clock).includes('secret'),false);
+ const request=captureSpellTurnAnchor(makeRequest(),{spellTurns:{...clock,tokens:{'characters:source':{starts:2,ends:1},'characters:victim':{starts:1,ends:1},'characters:bystander':{starts:3,ends:2}}},worldTime:100,initiativeState:init},'characters:source');assert.deepEqual(Object.keys(request.castingContext.spellTurns.tokens).sort(),['characters:source','characters:victim']);assert.equal(JSON.stringify(request.castingContext).includes('Secret dragon'),false);
+});
+
+test('catalog next-attack riders distinguish spell and weapon attacks, consume on misses and survive copies',async()=>{
+ const {getAttackRollContext}=await import('../combat/attackRolls.js');
+ for(const [id,weaponOnly] of [['frostbite',true],['vicious-mockery',false]]){
+  const f=fixture(makeRequest(id));await f.apply();const effect=normalizeEffectInstance(f.effects()[0]);assert.equal(effect.spell.consumeOn,'attack-made');
+  const args={attacker:f.victim(),attackerToken:{id:'alias',linkedCharacterId:'victim'},targetToken:{id:'caster',linkedCharacterId:'source'},attackerEffects:[effect]};
+  assert.equal(getAttackRollContext({...args,category:'weapon'}).rollMode,'disadvantage');assert.deepEqual(getAttackRollContext({...args,category:'weapon'}).consumeEffectIds,[effect.id]);assert.equal(getAttackRollContext({...args,category:'spell'}).consumeEffectIds.length,weaponOnly?0:1);
+ }
+ const f=fixture(makeRequest('guiding-bolt'),{retry:true});await f.apply();const effectId=f.effects()[0].id,hp=f.victim().combat.currentHp,request={...makeRequest('fire-bolt'),id:'external-miss'};f.caster().combat.spellOutcomes.push(request);
+ await assert.rejects(f.apply({requestId:request.id,decisions:{target:{outcome:'miss'}}}),/Confirm.*next-attack/);assert.equal(f.effects().length,1);assert.equal(f.victim().combat.currentHp,hp);
+ await f.apply({requestId:request.id,decisions:{target:{outcome:'miss',acknowledgeModifiers:true}}});assert.equal(f.effects().length,0);assert.equal(f.victim().combat.currentHp,hp);const roll=f.caster().combat.spellOutcomes.find(r=>r.id===request.id).attackRolls.target;assert.equal(roll.external,true);assert.deepEqual(roll.consumedEffectIds,[effectId]);assert.equal((await f.apply({requestId:request.id})).alreadyApplied,true);
+ const {isSpellOutcomeRequest}=await import('../spells/spellOutcomes.js');assert(isSpellOutcomeRequest(f.caster().combat.spellOutcomes.find(r=>r.id===request.id)));assert.equal(isSpellOutcomeRequest({...request,attackRolls:{target:{...roll,bonus:NaN}}}),false);
+});
+
+test('Chill Touch undead penalty follows caster aliases, leaves unrelated attacks unchanged, and asks about unknown types atomically',async()=>{
+ const {getAttackRollContext}=await import('../combat/attackRolls.js');const f=fixture(makeRequest('chill-touch'),{victimOverrides:{creatureType:'undead'}});await f.apply();assert.equal(f.effects().length,2);const effects=f.effects().map(normalizeEffectInstance),args={attacker:f.victim(),attackerToken:{id:'target',linkedCharacterId:'victim'},attackerEffects:effects};
+ assert.equal(getAttackRollContext({...args,targetToken:{id:'caster-alias',linkedCharacterId:'source'}}).rollMode,'disadvantage');assert.equal(getAttackRollContext({...args,targetToken:{id:'other',linkedCharacterId:'other'}}).rollMode,'normal');assert.deepEqual(getAttackRollContext({...args,targetToken:{id:'caster-alias',linkedCharacterId:'source'}}).consumeEffectIds,[]);
+ const unknown=fixture(makeRequest('chill-touch'),{victimOverrides:{creatureType:''}});await assert.rejects(unknown.apply(),/Confirm the target creature type/);assert.equal(unknown.victim().combat.currentHp,40);assert.equal(unknown.effects().length,0);await unknown.apply({decisions:{target:{outcome:'hit',riderCreatureType:'other'}}});assert.equal(unknown.effects().length,1);
+});
+
+test('weapon attack requests preserve nonattack monster actions and consume only matching effects',async()=>{
+ const {createWeaponAttackRequest:create}=await import('../combat/weaponAttackRequests.js'),{recordAttackRoll}=await import('../combat/attackRollPersistence.js');assert.equal(create({action:{kind:'monster-action',raw:{name:'Breath',saveDc:14}},casterToken:{id:'caster'},targetIds:['a','b'],tokens:[]}),null);
+ const f=fixture(makeRequest('frostbite'));await f.apply();f.store.get('rooms/OUTCOME/tokens/caster').armorClass=20;
+ const request=create({id:'weapon-roll',action:{kind:'weapon',id:'sword',raw:{name:'Sword',attackBonus:7}},casterToken:{id:'target'},targetIds:['caster'],tokens:[{id:'caster',linkedCharacterId:'source'}]});f.victim().combat.spellOutcomes=[request];
+ const result=await recordAttackRoll({...f.deps,sourceActorId:'victim',requestId:request.id,unitId:'caster',random:()=>0});assert.equal(result.roll.mode,'disadvantage');assert.equal(result.roll.outcome,'miss');assert.equal(f.effects().length,0);assert.equal(Object.keys(f.victim().combat.effectConditions).length,0);
+ assert.throws(()=>create({action:{kind:'weapon'},casterToken:{id:'caster'},targetIds:[],tokens:[]}),/Choose one target/);
+});
+
+test('actor-anchored riders resolve when the caster uses a token alias outside initiative',async()=>{
+ const {advanceSpellTurns,captureSpellTurnAnchor}=await import('../combat/spellTurnClock.js');const initial={combatActive:true,turnCounter:1,currentCombatantId:'caster-alias',initiativeOrder:[{tokenId:'caster-alias'},{tokenId:'target'}]},clock=advanceSpellTurns(null,{},initial,{toToken:{id:'caster-alias',linkedCharacterId:'source'}}),request=captureSpellTurnAnchor(makeRequest('guiding-bolt'),{spellTurns:clock,initiativeState:initial,worldTime:100},'characters:source'),f=fixture(request);f.store.set('rooms/OUTCOME',{dmUid:'dm',spellTurns:clock,initiativeState:initial,worldTime:100});await f.apply();const effect=normalizeEffectInstance(f.effects()[0]);assert.equal(effect.spell.turnExpiry.threshold,2);assert.equal(getEffectExpirationReason(effect,{spellTurns:clock,initiative:initial,worldTime:100}),'');
 });

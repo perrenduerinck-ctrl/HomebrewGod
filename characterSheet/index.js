@@ -2415,6 +2415,7 @@ export function collectCharacterActions(
         entry.presentation?.animation ||
         null,
       contentKind,
+      ...(['weapon','natural-weapon','attack','magic-attack'].includes(contentKind)?{attackType:entry.ranged===true||/ranged/i.test(String(entry.attackType||entry.attack?.type||''))?'ranged':'melee'}:{}),
       summary: firstText(
         entry.summary,
         entry.shortDescription,
