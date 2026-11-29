@@ -25,16 +25,17 @@ export const CORE_CONDITION_DEFINITIONS = Object.freeze([
     { kind: "reaction-restriction", mode: "restricted" }
   ]),
   condition("invisible", "Invisible", "◇", "The creature cannot be seen without special senses.", []),
-  condition("paralyzed", "Paralyzed", "ϟ", "Speed is 0 and actions and reactions are restricted.", [
+  condition("paralyzed", "Paralyzed", "ϟ", "Speed is 0 and actions and reactions are restricted. Strength and Dexterity saves automatically fail.", [
     { kind: "speed", mode: "set", value: 0 },
     { kind: "action-restriction", mode: "restricted" },
     { kind: "reaction-restriction", mode: "restricted" }
   ], "status-debuff-shock"),
-  condition("petrified", "Petrified", "▣", "The creature is transformed and cannot move or act.", [
+  condition("petrified", "Petrified", "▣", "The creature cannot move, act or react. Strength and Dexterity saves fail; attacks against it have advantage. It resists damage and is immune to poison.", [
     { kind: "speed", mode: "set", value: 0 },
     { kind: "action-restriction", mode: "restricted" },
     { kind: "reaction-restriction", mode: "restricted" },
-    { kind: "damage-resistance", mode: "set", damageType: "all" }
+    { kind: "damage-resistance", mode: "set", damageType: "all" },
+    { kind: "damage-immunity", mode: "set", damageType: "poison" }
   ], "status-buff-armor"),
   condition("poisoned", "Poisoned", "☠", "Attacks and ability checks are made with disadvantage.", [
     { kind: "attack-roll", mode: "disadvantage" },
@@ -54,7 +55,7 @@ export const CORE_CONDITION_DEFINITIONS = Object.freeze([
     { kind: "action-restriction", mode: "restricted" },
     { kind: "reaction-restriction", mode: "restricted" }
   ], "status-debuff-confusion"),
-  condition("unconscious", "Unconscious", "☾", "The creature cannot move, act, or react.", [
+  condition("unconscious", "Unconscious", "☾", "The creature cannot move, act, or react. Strength and Dexterity saves automatically fail; nearby hits are critical.", [
     { kind: "speed", mode: "set", value: 0 },
     { kind: "action-restriction", mode: "restricted" },
     { kind: "reaction-restriction", mode: "restricted" }

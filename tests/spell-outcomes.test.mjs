@@ -267,3 +267,44 @@ test('weapon attack requests preserve nonattack monster actions and consume only
 test('actor-anchored riders resolve when the caster uses a token alias outside initiative',async()=>{
  const {advanceSpellTurns,captureSpellTurnAnchor}=await import('../combat/spellTurnClock.js');const initial={combatActive:true,turnCounter:1,currentCombatantId:'caster-alias',initiativeOrder:[{tokenId:'caster-alias'},{tokenId:'target'}]},clock=advanceSpellTurns(null,{},initial,{toToken:{id:'caster-alias',linkedCharacterId:'source'}}),request=captureSpellTurnAnchor(makeRequest('guiding-bolt'),{spellTurns:clock,initiativeState:initial,worldTime:100},'characters:source'),f=fixture(request);f.store.set('rooms/OUTCOME',{dmUid:'dm',spellTurns:clock,initiativeState:initial,worldTime:100});await f.apply();const effect=normalizeEffectInstance(f.effects()[0]);assert.equal(effect.spell.turnExpiry.threshold,2);assert.equal(getEffectExpirationReason(effect,{spellTurns:clock,initiative:initial,worldTime:100}),'');
 });
+
+test('saving throw conditions apply automatic Strength/Dexterity failures and only their listed roll penalties',async()=>{
+ const {getSavingThrowContext:context,resolveSavingThrow:resolve,validSavedSavingThrows:valid}=await import('../combat/savingThrows.js');
+ for(const condition of ['Paralyzed','Petrified','Stunned','Unconscious'])for(const ability of ['str','dex']){const c=context({actor:{combat:{conditions:[condition]}},ability}),r=resolve({dice:[20,20],dc:10,context:c});assert.equal(r.outcome,'failed-save');assert.equal(r.mode,'automatic-failure');assert(valid({target:r},['target']));}
+ const restrained=context({ability:'dex',bonus:3,actor:{conditions:['Restrained']}});assert.equal(restrained.rollMode,'disadvantage');assert.equal(context({ability:'wis',bonus:3,actor:{conditions:['Restrained']}}).rollMode,'normal');assert.equal(context({ability:'con',bonus:3,actor:{conditions:['Poisoned']}}).rollMode,'normal');
+ const r=resolve({dice:[20,2],dc:12,context:restrained});assert.equal(r.total,5);assert.equal(r.outcome,'failed-save');assert(valid({target:r},['target']));assert.equal(valid({target:{...r,total:99}},['target']),false);
+ const cancellation=context({ability:'dex',bonus:3,actor:{conditions:['Restrained']},effects:[{modifiers:[{kind:'saving-throw',mode:'advantage',ability:'dex'}]}]});assert.equal(cancellation.rollMode,'normal');
+ assert.equal(resolve({dice:[1,20],dc:10,context:context({ability:'con',bonus:12})}).outcome,'saved');assert.equal(resolve({dice:[20,1],dc:30,context:context({ability:'con',bonus:0})}).outcome,'failed-save');assert.throws(()=>resolve({dice:[12,1],dc:15,context:context({ability:'wis'})}),/Confirm.*bonus/);
+});
+
+test('saved saving throws use canonical class proficiency and explicit monster save bonuses without inventing unknown statistics',async()=>{
+ const {getActorSavingThrowBonus:bonus}=await import('../combat/savingThrowBonuses.js');const actor={level:20,abilities:{scores:{wis:18,dex:10}},combat:{proficiencyBonus:6},proficiencies:{savingThrows:['Wisdom']}};assert.equal(bonus(actor,'characters','wis'),10);assert.equal(bonus(actor,'characters','dex'),0);assert.equal(bonus({},'characters','con'),null);assert.equal(bonus({abilities:{con:18},savingThrows:['CON +10']},'monsters','con'),10);assert.equal(bonus({abilities:{dex:14}},'monsters','dex'),2);assert.equal(bonus({abilities:{dex:14},savingThrows:['DEX ???']},'monsters','dex'),null);
+});
+
+test('saving throw records are atomic, keep dice through retries/reloads and supply the default outcome without changing HP',async()=>{
+ const {recordSavingThrow}=await import('../combat/savingThrowPersistence.js'),{isSpellOutcomeRequest}=await import('../spells/spellOutcomes.js');const f=fixture(makeRequest('fireball'),{retry:true,victimOverrides:{abilities:{scores:{dex:14}},combat:{currentHp:40,maxHp:40,proficiencyBonus:3},proficiencies:{savingThrows:['Dexterity']}}});let calls=0;
+ const result=await recordSavingThrow({...f.deps,targetId:'target',random:()=>{calls++;return .5;}});assert.equal(calls,2);assert.equal(result.roll.bonus,5);assert.equal(result.roll.total,16);assert.equal(result.roll.outcome,'saved');assert.equal(f.victim().combat.currentHp,40);assert.equal((await recordSavingThrow({...f.deps,targetId:'target',random:()=>0})).alreadyRolled,true);const saved=f.caster().combat.spellOutcomes[0];assert(isSpellOutcomeRequest(saved));assert.equal(isSpellOutcomeRequest({...saved,saveRolls:{target:{...result.roll,ability:'con'}}}),false);assert.equal(isSpellOutcomeRequest({...saved,saveRolls:{target:{...result.roll,total:99}}}),false);await f.apply({decisions:{}});assert.equal(f.victim().combat.currentHp,24);
+ const unknown=fixture(makeRequest('fireball'));await assert.rejects(recordSavingThrow({...unknown.deps,targetId:'target'}),/Confirm.*bonus/);assert.equal(unknown.caster().combat.spellOutcomes[0].saveRolls,undefined);await recordSavingThrow({...unknown.deps,targetId:'target',options:{bonus:2},random:()=>.5});assert.equal(unknown.caster().combat.spellOutcomes[0].saveRolls.target.bonus,2);
+});
+
+test('automatic save failures apply to externally adjudicated spells and require an explained DM correction to override',async()=>{
+ const r=makeRequest('fireball'),actor={conditions:['Paralyzed']};assert.equal(getSpellTargetAmounts(r,'target',{},actor).results[0].outcome,'failed-save');assert.throws(()=>getSpellTargetAmounts(r,'target',{target:{outcome:'saved'}},actor),/override reason/);assert.equal(getSpellTargetAmounts(r,'target',{target:{outcome:'skip'}},actor).damage,0);
+ const result=getSpellTargetAmounts(r,'target',{target:{outcome:'saved',overrideAutomaticFailure:true,overrideReason:'Campaign house rule'}},actor);assert.equal(result.damage,16);assert.match(result.results[0].saveRuleNote,/Campaign house rule/);
+});
+
+test('recorded automatic save failures need no invented bonus and rejected/canceled/changed contexts write nothing',async()=>{
+ const {recordSavingThrow}=await import('../combat/savingThrowPersistence.js');const f=fixture(makeRequest('fireball'),{victimOverrides:{conditions:['Stunned']}}),result=await recordSavingThrow({...f.deps,targetId:'target',random:()=>.99});assert.equal(result.roll.mode,'automatic-failure');assert.equal(result.roll.bonus,null);await f.apply({decisions:{}});assert.equal(f.victim().combat.currentHp,13);
+ for(const mutation of [f=>f.token().linkedCharacterId='different',f=>f.token().floorId='upstairs',f=>f.caster().combat.spellOutcomes[0].status='dismissed']){const g=fixture(makeRequest('fireball'));mutation(g);await assert.rejects(recordSavingThrow({...g.deps,targetId:'target',options:{bonus:2}}));assert.equal(g.caster().combat.spellOutcomes[0].saveRolls,undefined);assert.equal(g.victim().combat.currentHp,40);}
+});
+
+test('Petrified targets grant attack advantage and are immune to poison damage and poisoning',async()=>{
+ const {getAttackRollContext}=await import('../combat/attackRolls.js');const target={combat:{conditions:['Petrified']}};assert.equal(getAttackRollContext({target}).rollMode,'advantage');const outcome=getSpellTargetAmounts(makeRequest('ray-of-sickness'),'target',{target:{outcome:'hit'}},target);assert.equal(outcome.damage,0);assert.deepEqual(outcome.conditions,[]);
+});
+
+test('actor transaction recovery retries only a verified stale DM revision and preserves genuine permission failures',async()=>{
+ const {runActorTransaction}=await import('../combat/actorTransaction.js');let revision=5,operations=0,writes=0,attempts=0;const denied=()=>Object.assign(new Error('denied'),{code:'permission-denied'}),doc=(_, ...parts)=>parts.join('/'),db={},scope={roomCode:'ROOM',userUid:'dm'};
+ const snapshot=value=>({exists:()=>true,data:()=>structuredClone(value)});
+ const deps={db,doc,...scope,sourceKind:'characters',sourceActorId:'source',getCurrentScope:()=>scope,runTransaction:async(_,fn)=>{attempts++;let updating=false;const result=await fn({get:async ref=>snapshot(ref==='rooms/ROOM'?{dmUid:'dm'}:{revision}),update:()=>{updating=true;}});if(updating&&writes++===0){revision++;throw denied();}return result;}};
+ const result=await runActorTransaction(deps,async(tx,capture)=>{operations++;const s=await tx.get(doc(db,'rooms','ROOM','characters','source'));capture(s);tx.update('actor',{revision:s.data().revision+1});return 'saved';});assert.equal(result,'saved');assert.equal(operations,2);assert.equal(attempts,3);
+ operations=0;await assert.rejects(runActorTransaction({...deps,runTransaction:async(_,fn)=>{const result=await fn({get:async ref=>snapshot(ref==='rooms/ROOM'?{dmUid:'dm'}:{revision}),update:()=>{throw denied();}});return result;}},async(tx,capture)=>{operations++;capture(await tx.get('actor'));tx.update('actor',{});}),/denied/);assert.equal(operations,1);
+});

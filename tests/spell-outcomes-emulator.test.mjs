@@ -230,3 +230,14 @@ test('room turn phase counters migrate from public initiative and persist atomic
  for(const [counter,id] of [[2,'target'],[3,'caster'],[4,'target']])await runTransaction(db,async tx=>{const value=(await tx.get(ref)).data(),next={...initial,turnCounter:counter,currentCombatantId:id},spellTurns=await prepareSpellTurnTransition(tx,{db,doc,roomCode:ROOM,clock:value.spellTurns,previous:value.initiativeState,next});tx.update(ref,{initiativeState:next,spellTurns});});
  await apply(db,{decisions:{target:{outcome:'hit'}}});assert.equal(Object.keys((await read(['tokens','target'])).effectConditions).length,0);assert.equal((await read([])).spellTurns.tokens['characters:source'].ends,2);
 });
+
+test('two DM clients record one saving throw, retain unknown bonus choices and cannot let a player roll it',async()=>{
+ const {recordSavingThrow}=await import('../combat/savingThrowPersistence.js');await seed();const args={doc,runTransaction,serverTimestamp,roomCode:ROOM,userUid:'outcome-dm',sourceKind:'characters',sourceActorId:'source',requestId:'outcome-test',targetId:'target',options:{bonus:2},random:()=>.5};await assert.rejects(recordSavingThrow({...args,db:client('outcome-player'),userUid:'outcome-player'}),/Only the current room DM/);
+ const results=await Promise.allSettled([recordSavingThrow({...args,db:client()}),recordSavingThrow({...args,db:client()})]);assert.equal(results.filter(r=>r.status==='fulfilled'&&!r.value.alreadyRolled).length,1);for(const r of results)if(r.status==='rejected')assert.match(r.reason.message,/contention|ABORTED|PERMISSION_DENIED/i);const request=(await read(['characters','source'])).combat.spellOutcomes[0];assert.equal(request.saveRolls.target.total,13);assert.equal(request.saveRolls.target.outcome,'failed-save');assert.match(request.saveRolls.target.notes.join(' '),/DM supplied/);assert.equal((await read(['characters','victim'])).combat.currentHp,40);await apply(client(),{decisions:{}});assert.equal((await read(['characters','victim'])).combat.currentHp,13);
+});
+
+test('area turn synchronization recovers a revision conflict rejected by existing permission rules',async()=>{
+ const {db,advance}=await seedArea();await updateDoc(doc(db,'rooms',ROOM),{'initiativeState.turnCounter':2,'initiativeState.currentCombatantId':'target'});let injected=false;
+ const competingRun=(database,fn)=>runTransaction(database,async tx=>{const result=await fn(tx);if(!injected){injected=true;await advance({db:client()});}return result;});
+ const ids=await advance({runTransaction:competingRun});assert.equal(injected,true);assert.deepEqual(ids,[]);const actor=await read(['characters','source']);assert.equal(actor.combat.spellOutcomes.filter(r=>r.status==='pending').length,1);assert.equal(actor.combat.spellAreas[0].cursor.turnCounter,2);
+});
