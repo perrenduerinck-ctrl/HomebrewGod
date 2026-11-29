@@ -39,6 +39,8 @@ function entry(kind, value, extra = {}) {
 }
 
 export const UNIVERSAL_COMBAT_ACTIONS = Object.freeze([
+  entry("universal", {}, { id: "stand", name: "Stand Up", summary: "End prone using half your speed. Outside combat, movement is not tracked.", resource: "free" }),
+  entry("universal", {}, { id: "cancel-standing", name: "Cancel Standing", summary: "Cancel your saved standing request before the DM resolves it.", resource: "free" }),
   entry("universal", {}, { id: "move", name: "Move", summary: "Drag the token and confirm the existing movement preview.", resource: "free" }),
   entry("universal", {}, { id: "dash", name: "Dash", summary: "Gain this movement mode's speed again for the turn.", resource: "action" }),
   entry("universal", {}, { id: "disengage", name: "Disengage", summary: "Track Disengage for this turn.", resource: "action" }),

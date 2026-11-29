@@ -86,7 +86,7 @@ export function createMovementPanel({
     endDot.style.top = `${endY}px`;
     label.style.left = `${(startX + endX) / 2}px`;
     label.style.top = `${(startY + endY) / 2}px`;
-    label.textContent = formatMapDistance(pending.distanceFeet);
+    label.textContent = formatMapDistance(pending.distanceFeet)+(pending.costMultiplier>1?" · costs "+formatMapDistance(pending.costFeet):"");
     overlay.classList.toggle("is-over-budget", pending.overage > 0);
   }
 
@@ -135,7 +135,7 @@ export function createMovementPanel({
       );
     }
     preview?.classList.toggle("hidden", !pending);
-    setText(proposed, pending ? `Proposed: ${formatMapDistance(pending.distanceFeet)}` : "");
+    setText(proposed, pending ? `Proposed: ${formatMapDistance(pending.distanceFeet)}${pending.costMultiplier>1?" · costs "+formatMapDistance(pending.costFeet)+" (crawling)":""}` : "");
     setText(after, pending ? `After: ${formatMapDistance(pending.afterMove)} remaining` : "");
     setText(
       overage,

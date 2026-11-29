@@ -308,3 +308,69 @@ test('actor transaction recovery retries only a verified stale DM revision and p
  const result=await runActorTransaction(deps,async(tx,capture)=>{operations++;const s=await tx.get(doc(db,'rooms','ROOM','characters','source'));capture(s);tx.update('actor',{revision:s.data().revision+1});return 'saved';});assert.equal(result,'saved');assert.equal(operations,2);assert.equal(attempts,3);
  operations=0;await assert.rejects(runActorTransaction({...deps,runTransaction:async(_,fn)=>{const result=await fn({get:async ref=>snapshot(ref==='rooms/ROOM'?{dmUid:'dm'}:{revision}),update:()=>{throw denied();}});return result;}},async(tx,capture)=>{operations++;capture(await tx.get('actor'));tx.update('actor',{});}),/denied/);assert.equal(operations,1);
 });
+
+async function standingFixture({tracked=true,retry=true}={}){
+ const {synchronizeMovementState}=await import('../combat/movementSystem.js');const f=fixture(makeRequest('sapping-sting'),{retry,targetOverrides:{id:'target',ownerUid:'player',x:20,y:50,movementSpeed:30}});await f.apply();const room=f.store.get('rooms/OUTCOME');if(tracked){room.initiativeState={combatActive:true,roundNumber:1,turnCounter:1,currentCombatantId:'target',initiativeOrder:[{tokenId:'target'}]};room.movementState=synchronizeMovementState({},room.initiativeState,{activeToken:f.token()});}return f;
+}
+test('standing removes saved and legacy prone with one movement payment, even after repeated DM resolution',async()=>{
+ const {submitStandingRequest,resolveStandingRequest}=await import('../combat/standingPersistence.js');const f=await standingFixture();f.token().conditions=['Prone','poisoned'];f.victim().conditions=['prone'];const submitted=await submitStandingRequest({...f.deps,tokenId:'target',requestId:'stand-now'});assert.equal(submitted.direct,true);const args={...f.deps,sourceKind:submitted.sourceKind,sourceActorId:submitted.sourceActorId,directRequest:submitted.request};const result=await resolveStandingRequest(args);assert.equal(result.request.cost,15);assert.equal(f.store.get('rooms/OUTCOME').movementState.movementSpent,15);assert.equal(f.effects().length,0);assert.deepEqual(f.token().conditions,['poisoned']);assert.deepEqual(f.victim().conditions,[]);assert.deepEqual(f.victim().combat.effectConditions,{});assert.equal((await resolveStandingRequest(args)).alreadyResolved,true);assert.equal(f.store.get('rooms/OUTCOME').movementState.movementSpent,15);
+});
+test('queued standing can be canceled or rejected after a turn change without spending movement',async()=>{
+ const {submitStandingRequest,resolveStandingRequest,cancelStandingRequest}=await import('../combat/standingPersistence.js');
+ for(const cancel of [true,false]){const f=await standingFixture(),submitted=await submitStandingRequest({...f.deps,userUid:'player',tokenId:'target',requestId:'queued-stand'});assert.equal(submitted.direct,false);const args={...f.deps,sourceActorId:'victim',requestId:'queued-stand'};if(cancel)await cancelStandingRequest({...args,userUid:'player'});else f.store.get('rooms/OUTCOME').initiativeState.turnCounter++;
+ const result=await resolveStandingRequest(args);assert.equal(cancel?result.alreadyResolved:result.rejected,true);assert.equal(f.effects().length,1);assert.equal(f.store.get('rooms/OUTCOME').movementState.movementSpent,0);}
+});
+test('an owner-writable request cannot gain DM authority by forging its requester UID',async()=>{
+ const {submitStandingRequest,resolveStandingRequest}=await import('../combat/standingPersistence.js');const f=await standingFixture();await submitStandingRequest({...f.deps,userUid:'player',tokenId:'target',requestId:'forged-dm'});f.victim().combat.standRequests[0].requesterUid='dm';f.token().ownerUid='dm';const result=await resolveStandingRequest({...f.deps,sourceActorId:'victim',requestId:'forged-dm'});assert.equal(result.rejected,true);assert.equal(f.effects().length,1);assert.equal(f.store.get('rooms/OUTCOME').movementState.movementSpent,0);
+});
+test('a DM can stand a generic public token outside tracked combat without inventing a movement budget',async()=>{
+ const {submitStandingRequest,resolveStandingRequest}=await import('../combat/standingPersistence.js');const f=fixture();delete f.token().linkedCharacterId;f.token().conditions=['prone'];const submitted=await submitStandingRequest({...f.deps,tokenId:'target',requestId:'generic-stand'});assert.equal(submitted.sourceActorId,'');const result=await resolveStandingRequest({...f.deps,sourceKind:'',sourceActorId:'',directRequest:submitted.request});assert.equal(result.request.cost,null);assert.deepEqual(f.token().conditions,[]);assert.equal(f.store.get('rooms/OUTCOME').movementState,undefined);
+});
+
+
+test('standing worker resumes saved intent, serializes snapshots and reports only authoritative own completions',async()=>{
+ const {createStandingController}=await import('../combat/standingController.js'),{createStandingRequest}=await import('../combat/standingRequests.js');
+ let role=true,uid='dm',roomCode='WORK',receipts=[],calls=[],notices=[],release;
+ const request=createStandingRequest({id:'worker-stand',token:{id:'target',linkedCharacterId:'hero'},room:{},userUid:'owner'});
+ const actor={id:'hero',kind:'characters',value:{ownerUid:'owner',revision:1,combat:{standRequests:[request]}}};
+ const worker=createStandingController({getRoomCode:()=>roomCode,getUserUid:()=>uid,getIsDm:()=>role,getActors:()=>[actor],getReceipts:()=>receipts,getTokens:()=>[{id:'target',linkedCharacterId:'hero'},{id:'alias',linkedCharacterId:'hero'},{id:'secret',visibility:'dm',linkedCharacterId:'hero'}],resolve:async args=>{calls.push(args);await new Promise(r=>release=r);request.status='applied';return {request};},onResolved:r=>notices.push(r)});
+ const first=worker.reconcile();await worker.reconcile();assert.equal(calls.length,1);assert.deepEqual(calls[0].aliasTokenIds,['target','alias']);release();await first;await new Promise(r=>setImmediate(r));assert.equal(calls.length,1);assert.equal(notices.length,1);
+ worker.stop();role=false;uid='owner';request.status='pending';await worker.reconcile();request.status='applied';request.cost=999;await worker.reconcile();assert.equal(notices.length,1);
+ receipts=[{...request,cost:15,message:'Stood up using 15 feet of movement.'}];await worker.reconcile();assert.equal(notices.length,2);assert.equal(notices[1].request.cost,15);await worker.reconcile();assert.equal(notices.length,2);
+ // A forged requester on somebody else's character cannot create self-feedback.
+ actor.value.ownerUid='other';request.status='pending';await worker.reconcile();request.status='rejected';await worker.reconcile();assert.equal(notices.length,2);worker.stop();
+});
+
+test('standing worker skips malformed intent, retries explicitly and suppresses feedback after room changes',async()=>{
+ const {createStandingController}=await import('../combat/standingController.js'),{createStandingRequest}=await import('../combat/standingRequests.js');
+ let roomCode='ONE',calls=0,errors=0,notices=0,release;const request=createStandingRequest({id:'retry-stand',token:{id:'target',linkedCharacterId:'hero'},room:{},userUid:'owner'}),actor={id:'hero',kind:'characters',value:{ownerUid:'owner',revision:1,combat:{standRequests:[{id:'malformed',status:'pending'}]}}};
+ const worker=createStandingController({getRoomCode:()=>roomCode,getUserUid:()=>'dm',getIsDm:()=>true,getActors:()=>[actor],getTokens:()=>[],resolve:async()=>{calls++;if(calls===1)throw new Error('Permission denied');await new Promise(r=>release=r);return {request};},onError:()=>errors++,onResolved:()=>notices++});
+ await worker.reconcile();await worker.reconcile();assert.equal(calls,0);assert.equal(errors,1);
+ actor.value.combat.standRequests=[request];await worker.reconcile();await worker.reconcile();assert.equal(calls,1);assert.equal(errors,2);
+ const retry=worker.retry();assert.equal(calls,2);roomCode='TWO';worker.stop();release();await retry;assert.equal(notices,0);worker.stop();
+});
+
+
+test('standing follows an original transformed actor and clears public aliases without touching unrelated or hidden tokens',async()=>{
+ const {submitStandingRequest,resolveStandingRequest}=await import('../combat/standingPersistence.js');const f=await standingFixture();
+ delete f.token().linkedCharacterId;f.token().linkedMonsterId='wolf';f.token().spellForm={id:'wolf-form',originalActorKind:'characters',originalActorId:'victim'};f.victim().combat.activeSpellForm={id:'wolf-form'};
+ f.store.set('rooms/OUTCOME/monsters/wolf',{revision:1,spellcasting:{}});
+ f.store.set('rooms/OUTCOME/tokens/alias',{id:'alias',linkedCharacterId:'victim',conditions:['prone','poisoned'],effectConditions:{[f.effects()[0].id]:'prone'}});
+ f.store.set('rooms/OUTCOME/tokens/other',{id:'other',linkedCharacterId:'other',conditions:['prone']});
+ f.store.set('rooms/OUTCOME/tokens/secret',{id:'secret',visibility:'dm',linkedCharacterId:'victim',conditions:['prone']});
+ const submitted=await submitStandingRequest({...f.deps,tokenId:'target',requestId:'form-stand'});assert.equal(submitted.sourceActorId,'victim');await resolveStandingRequest({...f.deps,sourceKind:'characters',sourceActorId:'victim',directRequest:submitted.request,aliasTokenIds:['alias','other','secret']});
+ assert.deepEqual(f.store.get('rooms/OUTCOME/tokens/alias').conditions,['poisoned']);assert.deepEqual(f.store.get('rooms/OUTCOME/tokens/alias').effectConditions,{});assert.deepEqual(f.store.get('rooms/OUTCOME/tokens/other').conditions,['prone']);assert.deepEqual(f.store.get('rooms/OUTCOME/tokens/secret').conditions,['prone']);assert.equal(f.victim().combat.activeSpellForm.id,'wolf-form');assert.equal(f.effects().length,0);
+});
+
+test('standing rechecks speed and remaining movement after request creation and exposes no private requests',async()=>{
+ const {submitStandingRequest,resolveStandingRequest}=await import('../combat/standingPersistence.js');
+ for(const changed of ['grappled','spent']){const f=await standingFixture();await submitStandingRequest({...f.deps,userUid:'player',tokenId:'target',requestId:'changed-stand'});if(changed==='grappled')f.token().conditions=['grappled'];else f.store.get('rooms/OUTCOME').movementState={...f.store.get('rooms/OUTCOME').movementState,movementSpent:20,movementRemaining:10};const before=f.store.get('rooms/OUTCOME').movementState.movementSpent,result=await resolveStandingRequest({...f.deps,sourceActorId:'victim',requestId:'changed-stand'});assert.equal(result.rejected,true);assert.equal(f.store.get('rooms/OUTCOME').movementState.movementSpent,before);assert.equal(f.effects().length,1);}
+ const f=await standingFixture();f.token().visibility='dm';await assert.rejects(submitStandingRequest({...f.deps,tokenId:'target'}),/private DM controls/);assert.equal(f.victim().combat.standRequests,undefined);
+});
+
+
+test('standing uses the currently verified aura speed instead of a stale normal movement budget',async()=>{
+ const {submitStandingRequest,resolveStandingRequest}=await import('../combat/standingPersistence.js');const f=await standingFixture();
+ Object.assign(f.store.get('rooms/OUTCOME/tokens/caster'),{x:20,y:50});f.caster().combat.concentration={spellId:'spirit-guardians',startedAtMillis:1};f.caster().combat.spellAreas=[{id:'guardian-zone',spellId:'spirit-guardians',spellName:'Spirit Guardians',status:'active',sourceTokenId:'caster',sceneId:'',floorId:'',createdAtMillis:1,concentrationStartedAtMillis:1,expiresAtWorldTime:700,area:{shape:'ellipse',x:20,y:50,radiusX:20,radiusY:20,halfTokenX:0,halfTokenY:0}}];
+ const areaSources=[{kind:'characters',id:'source'}],submitted=await submitStandingRequest({...f.deps,areaSources,tokenId:'target',requestId:'aura-stand'}),result=await resolveStandingRequest({...f.deps,areaSources,sourceKind:'characters',sourceActorId:'victim',directRequest:submitted.request});assert.equal(result.request.cost,7);assert.equal(f.store.get('rooms/OUTCOME').movementState.baseSpeed,15);assert.equal(f.store.get('rooms/OUTCOME').movementState.movementRemaining,8);
+});

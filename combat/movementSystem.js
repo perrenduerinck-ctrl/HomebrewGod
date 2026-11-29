@@ -195,6 +195,8 @@ export function normalizeMovementState(source = {}) {
     )
   );
   const pending = value.pendingMovement;
+  const costMultiplier=Math.max(1,Math.min(10,finiteNumber(pending?.costMultiplier,1)));
+  const costFeet=roundDistance(finiteNumber(pending?.distanceFeet,0)*costMultiplier);
   const pendingMovement = pending?.tokenId === activeTokenId
     ? Object.freeze({
         tokenId: activeTokenId,
@@ -202,12 +204,13 @@ export function normalizeMovementState(source = {}) {
         startPosition: cleanPosition(pending.startPosition),
         endPosition: cleanPosition(pending.endPosition),
         distanceFeet: roundDistance(pending.distanceFeet),
+        costMultiplier, costFeet, costReason:cleanText(pending.costReason).slice(0,240),
         measurement: normalizeMovementMeasurement(pending.measurement),
         afterMove: roundDistance(
-          Math.max(0, movementRemaining - finiteNumber(pending.distanceFeet, 0))
+          Math.max(0, movementRemaining - costFeet)
         ),
         overage: roundDistance(
-          Math.max(0, finiteNumber(pending.distanceFeet, 0) - movementRemaining)
+          Math.max(0, costFeet - movementRemaining)
         )
       })
     : null;
@@ -353,6 +356,15 @@ export function applyMovementMode(currentState, { mode = "walk", speed } = {}) {
   });
 }
 
+export function applyStandingMovement(currentState,{speed}={}){
+ const state=normalizeMovementState(currentState);
+ if(!state.combatActive)throw new Error('Standing movement is tracked during active initiative.');
+ const normalSpeed=normalizeBaseMovementSpeed(speed??state.movementModeBaseSpeed,0),cost=Math.floor(normalSpeed/2);
+ if(normalSpeed<=0)throw new Error('You cannot stand while your speed is zero.');
+ if(state.movementRemaining<cost)throw new Error('Standing requires '+cost+' feet of remaining movement.');
+ return normalizeMovementState({...state,movementSpent:state.movementSpent+cost,movementRemaining:state.movementRemaining-cost,pendingMovement:null});
+}
+
 export function applyMovementDash(currentState) {
   const state = normalizeMovementState(currentState);
   if (!state.combatActive) throw new Error("Dash is only tracked during active initiative.");
@@ -374,6 +386,8 @@ export function createPendingMovement(
     startPosition,
     endPosition,
     distanceFeet,
+    costMultiplier = 1,
+    costReason = "",
     measurement,
     turnKey
   } = {}
@@ -410,6 +424,7 @@ export function createPendingMovement(
       startPosition: start,
       endPosition: end,
       distanceFeet: distance,
+      costMultiplier, costReason,
       measurement: normalizedMeasurement
     }
   });
@@ -442,7 +457,7 @@ export function confirmPendingMovement(
 
   const consumed = Math.min(
     state.movementRemaining,
-    pending.distanceFeet
+    pending.costFeet
   );
   return normalizeMovementState({
     ...state,
@@ -524,6 +539,7 @@ export function createMovementSystem({
   getInitiativeState = () => ({}),
   getTokens = () => [],
   getEffectiveBaseSpeed = (_token, baseSpeed) => baseSpeed,
+  getMovementCost = () => ({costMultiplier:1,costReason:""}),
   getUserUid = () => "",
   getIsDm = () => false,
   commit = null
@@ -619,7 +635,9 @@ export function createMovementSystem({
     })) {
       throw new Error("You do not control that token.");
     }
-    state = createPendingMovement(state, details);
+    const cost=getMovementCost(token,state.movementMode);
+    if(cost.requiresFlightDecision)throw new Error('Prone flight needs the DM to resolve hovering, magical support or falling before this move.');
+    state = createPendingMovement(state, {...details,...cost});
     notify("preview");
     return getState();
   }
@@ -653,6 +671,7 @@ export function createMovementSystem({
       startPosition: { ...pending.startPosition },
       endPosition: { ...pending.endPosition },
       distanceFeet: pending.distanceFeet,
+      costMultiplier: pending.costMultiplier,
       measurement: pending.measurement
         ? { ...pending.measurement }
         : null,

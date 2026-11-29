@@ -49,7 +49,7 @@ function resourceAvailable(resource, economy, combatActive) {
 }
 
 export function isCombatActionTurnUsable(action = {}, initiative = {}, tokenId = "") {
-  return initiative.combatActive !== true ||
+  return action?.id === "cancel-standing" || initiative.combatActive !== true ||
     text(initiative.currentCombatantId) === text(tokenId) ||
     action?.resource === "reaction";
 }
@@ -62,6 +62,7 @@ export function createCombatActionBar({
   watchActor,
   watchEconomy,
   getEffects = () => [],
+  getStandingRequest = () => null,
   getCastingContext = () => ({}),
   canControl = () => false,
   onExecute = async () => {},
@@ -267,7 +268,7 @@ export function createCombatActionBar({
     listRoot.replaceChildren();
     const controlled = canControl(selectedToken);
     const query = search.toLowerCase();
-    const entries = tabEntries(model).filter((action) => (
+    const entries = tabEntries(model).filter(action=>action.id!=='cancel-standing'||Boolean(getStandingRequest(selectedToken))).filter((action) => (
       !query || `${action.name} ${action.summary}`.toLowerCase().includes(query)
     ));
     if (!entries.length) {
@@ -299,6 +300,7 @@ export function createCombatActionBar({
         actor,
         token: selectedToken,
         effects: getEffects(selectedToken.id) || [],
+        room:{...(getCastingContext()?.room||{}),initiativeState:initiative,movementState:movementSystem?.getState?.()||{}},standingRequest:getStandingRequest(selectedToken),
         controlled,
         busy: busyKey === action.key,
         turnUsable: isTurnUsable(action),
