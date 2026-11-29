@@ -1,3 +1,4 @@
+import {summarizeHealingBlock} from '../effects/healingRules.js';
 import {describeSpellRider} from './spellRiders.js';
 import {prepareSpellEntities,applySpellFormDamage} from './spellEntities.js';
 import {getSpellAreaProfile,spellAreaActive,createSpellAreaTriggerRequest,spellAreaEventKey,spellAreaTargetEligible} from './spellAreas.js';
@@ -86,11 +87,11 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   }
   const writes=[],deletes=new Map(),results=[];
   for(const [index,entry] of tokenEntries.entries()){
-   const linked=actors.get(actorKey(entry.token)),actor=linked?.value||{},amounts=getSpellTargetAmounts(request,entry.id,decisions,actor,entry.token);
+   const linked=actors.get(actorKey(entry.token)),actor=linked?.value||{},amounts=getSpellTargetAmounts(request,entry.id,decisions,actor,entry.token,{effects:[...effects.values()].map(e=>e.value).filter(e=>e.targetTokenId===entry.id||e.spell?.targetActorKey===conditionKey(entry.token)),context:{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative}});
    if(request.areaPlacement)amounts.notes=request.areaInitialDamage?'Area placed. Appearance damage is saved below for its captured targets.':'Area placed. Damage is queued on its turn triggers; casting deals no immediate damage.';
    const conditionActor=actors.get(conditionKey(entry.token));const targetConditions={...(entry.token.effectConditions||{})};let actorState=conditionActor?stateFor(conditionActor.value,conditionActor.kind):null;if(actorState)actorState.effectConditions={...(actorState.effectConditions||{})};
    for(const [id,effect] of effects){if(effect.value.targetTokenId!==entry.id&&effect.value.spell?.targetActorKey!==conditionKey(entry.token))continue;
-    if(effect.value.type==='buff'&&effect.value.spell?.id===request.spellId&&effect.value.sourceId===request.sourceTokenId&&amounts.modifiers?.length||amounts.removesConditions.includes(effect.value.definitionId)||amounts.damage>0&&effect.value.spell?.endsOnDamage){deletes.set(id,effect.ref);delete targetConditions[id];if(actorState)delete actorState.effectConditions[id];}
+    if(effect.value.type==='buff'&&effect.value.spell?.id===request.spellId&&effect.value.sourceId===request.sourceTokenId&&amounts.modifiers?.length||amounts.removesConditions.includes(effect.value.definitionId)||amounts.damage>0&&effect.value.spell?.endsOnDamage){deletes.set(id,effect.ref);delete targetConditions[id];if(actorState){delete actorState.effectConditions[id];if(actorState.spellHealingBlocks)delete actorState.spellHealingBlocks[id];}}
    }
    if(amounts.removesConditions.length){const keep=v=>!amounts.removesConditions.includes(String(v).toLowerCase());if(Array.isArray(entry.token.conditions))entry.token.conditions=entry.token.conditions.filter(keep);if(Array.isArray(actorState?.conditions))actorState.conditions=actorState.conditions.filter(keep);}
    let previousHp,nextHp;
@@ -98,7 +99,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
     if(linked?.kind==='characters'){
      previousHp=Number(actor.combat?.currentHp);if(!Number.isFinite(previousHp)||!(Number(actor.combat?.maxHp)>0))throw new Error('Set target HP before applying this spell.');
      for(const hit of amounts.results)if(hit.damage)applyGameplayAction(actor,{type:'damage',amount:hit.damage});
-     if(amounts.healing)applyGameplayAction(actor,{type:'heal',amount:amounts.healing});
+     if(amounts.healing)applyGameplayAction(actor,{type:'heal',amount:amounts.healing,context:{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative}});
      if(amounts.temporaryHp)applyGameplayAction(actor,{type:'set-temp-hp',amount:Math.max(Number(actor.combat.temporaryHp)||0,amounts.temporaryHp)});
      nextHp=actor.combat.currentHp;actor.currentHp=nextHp;entry.token.currentHp=nextHp;entry.token.hp={...(entry.token.hp||{}),current:nextHp};
     }else{
@@ -131,7 +132,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
    for(const rider of amounts.riders){
     let duration=prepareEffectDuration(spellDuration(request,rider),{...request.castingContext,sourceTokenId:request.sourceTokenId,targetTokenId:entry.id});
     const record=normalizeEffectInstance({id:'spell-'+request.id+'-'+index+'-'+rider.id,definitionId:'spell-rider',name:request.spellName,type:'debuff',description:describeSpellRider(rider),modifiers:rider.modifiers,roomCode,sourceId:request.sourceTokenId,targetTokenId:entry.id,targetCharacterId:entry.captured.characterId,createdByUid:userUid,createdAtMillis:request.createdAtMillis,duration,spell:{id:request.spellId,castId:request.id,riderId:rider.id,castTurnCounter:Number(request.castingContext?.initiative?.turnCounter)||0,targetActorKey:conditionKey(entry.token)}});
-    if(!getEffectExpirationReason(record,{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative})){targetConditions[record.id]='spell-rider';if(actorState)actorState.effectConditions[record.id]='spell-rider';writes.push({ref:doc(db,'rooms',roomCode,'effects',record.id),value:{...serializeEffectInstance(record),updatedAt:serverTimestamp()}});amounts.notes=[amounts.notes,record.name+' applied.'].filter(Boolean).join(' ');}
+    if(!getEffectExpirationReason(record,{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative})){targetConditions[record.id]='spell-rider';if(actorState){actorState.effectConditions[record.id]='spell-rider';const healingBlock=summarizeHealingBlock(record);if(healingBlock){actorState.spellHealingBlocks={...(actorState.spellHealingBlocks||{}),[record.id]:healingBlock};}}writes.push({ref:doc(db,'rooms',roomCode,'effects',record.id),value:{...serializeEffectInstance(record),updatedAt:serverTimestamp()}});amounts.notes=[amounts.notes,record.name+' applied.'].filter(Boolean).join(' ');}
    }
    entry.token.effectConditions=targetConditions;
    results.push({tokenId:entry.id,name:entry.token.name||entry.captured.name,...amounts,...(previousHp===undefined?{}:{previousHp,nextHp})});

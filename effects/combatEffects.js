@@ -1,3 +1,4 @@
+import {conditionEffects} from './combatRules.js';
 import {normalizeEffectInstance} from './effectModel.js';
 import {getEffectExpirationReason} from './effectDuration.js';
 import {getSpellAreaProfile,spellAreaActive,followSpellArea,spellAuraEffects} from '../spells/spellAreas.js';
@@ -52,5 +53,5 @@ export async function readCombatEffects(transaction,{db,doc,roomCode,token,conte
    effects.push(...spellAuraEffects([followSpellArea(zone,caster.data())],token));
   }
  }
- return effects;
+ return [...conditionEffects(actor||{},token),...effects];
 }

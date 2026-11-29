@@ -34,6 +34,14 @@ Persistent hazards support sphere, cylinder and cube geometry. Appearance damage
 
 Ray of Frost saves a nonstacking 10-foot speed reduction on a hit. Shocking Grasp saves a reaction restriction. Both last until the start of the caster next turn, or six campaign seconds outside combat. They survive reloads and follow linked actor aliases. A miss applies neither effect; damage immunity does not negate a successful-hit trigger. Reaction commands recheck the saved restriction before spending a resource. The DM updates live movement allowances while preserving distance already spent. Players retain their existing movement permissions; switching movement modes under a speed effect requires the DM.
 
+## Healing prevention and recorded attacks
+
+Chill Touch saves healing prevention until the start of the caster next turn. Spell-result healing checks the active effect and the character sheet disables Heal with an explanation. Its actor summary is saved and removed alongside the effect, preserving protection across reloads and linked aliases. Direct Set Current remains an explicit DM/player correction control. The undead-specific attack penalty remains manual.
+
+Spell attack cards offer an optional DM roll step. Two d20 values, the applied roll mode, total and outcome are saved once, with target AC and known condition modifiers. Natural 1/20, proximity criticals on paralyzed/unconscious targets, and advantage/disadvantage cancellation are supported. Unknown visibility, fear-source sight, target proximity or ranged threats require DM facts or an explicit mode override. Saved hit/critical/miss results become the default outcome; HP application remains a separate confirmation. Rerolling the same event cannot consume another one-use effect. Weapon attack integration and the next-attack catalog recipes are still pending.
+
+Ordinary actions, bonus actions and reactions now use condition restrictions, including legacy actor condition arrays. Spell damage includes active effect-based defenses and Petrified resistance to all damage.
+
 ## Original first-pass spells
 
 Acid Splash, Chill Touch, Eldritch Blast, Fire Bolt, Frostbite, Poison Spray,

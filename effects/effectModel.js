@@ -14,6 +14,7 @@ export const EFFECT_MODIFIER_KINDS = Object.freeze([
   "ac",
   "speed",
   "attack-roll",
+  "incoming-attack-roll",
   "ability-check",
   "saving-throw",
   "damage-bonus",
@@ -22,7 +23,8 @@ export const EFFECT_MODIFIER_KINDS = Object.freeze([
   "damage-vulnerability",
   "movement-restriction",
   "action-restriction",
-  "reaction-restriction"
+  "reaction-restriction",
+  "healing-restriction"
 ]);
 export const EFFECT_MODIFIER_MODES = Object.freeze([
   "bonus",
@@ -71,6 +73,8 @@ export function normalizeEffectModifier(value = {}) {
     value: Math.max(-9999, Math.min(9999, number(value.value, 0))),
     ability: text(value.ability, 20).toLowerCase(),
     damageType: text(value.damageType, 40).toLowerCase(),
+    ...(value.attackCategory?{attackCategory:['weapon','spell'].includes(value.attackCategory)?value.attackCategory:'any'}:{}),
+    ...(value.against==='source'?{against:'source'}:{}),
     priority: Math.max(-100, Math.min(100, Math.round(number(value.priority, 0))))
   };
   if (["advantage", "disadvantage", "restricted"].includes(mode)) {
@@ -145,6 +149,7 @@ export function normalizeEffectInstance(value = {}) {
       concentrationStartedAtMillis: Math.max(0,number(spell.concentrationStartedAtMillis)),
       repeatSave: text(spell.repeatSave,10),escapeCheck:text(spell.escapeCheck,10),repeatWhen:text(spell.repeatWhen,60),saveDc: spell.saveDc == null ? null : number(spell.saveDc),
       endsOnDamage: spell.endsOnDamage === true,
+      ...(['attack-made','attack-against-target'].includes(spell.consumeOn)?{consumeOn:spell.consumeOn}:{}),
       ...(spell.riderId ? {riderId: identifier(spell.riderId,60),...(spell.castTurnCounter!=null?{castTurnCounter:Math.max(0,Math.round(number(spell.castTurnCounter)))}:{})} : {})
     })} : {}),
     name,

@@ -1,3 +1,4 @@
+import {conditionEffects,getCombatActionBlockReason} from './effects/combatRules.js';
 import {getSpellAreaProfile} from './spells/spellAreas.js';
 import {createSpellOutcomeRequest,getSpellOutcomeSupport} from "./spells/spellOutcomes.js";
 import {createSpellOutcomePanel} from "./spells/spellOutcomePanel.js";
@@ -1989,7 +1990,8 @@ async function commitCombatActionBarMutation({
     if (monsterRef) monsterSnapshot = await transaction.get(monsterRef);
 
     const activeEffects=economyCommand?await readCombatEffects(transaction,{db,doc,roomCode,token:latestToken,context:{initiative,worldTime:latestRoom.worldTime||0},areaSources:(spellOutcomePanelSystem?.getAreas()||[]).map(e=>({kind:e.source.kind,id:e.source.id}))}):[];
-    if(economyCommand?.resource==='reaction'&&calculateEffectModifiers({effects:activeEffects}).reactionRestricted)throw new Error('An active effect prevents reactions.');
+    const actionBlocked=getCombatActionBlockReason({effects:activeEffects,token:latestToken,resource:economyCommand?.resource});
+    if(actionBlocked)throw new Error(actionBlocked);
     if (spellDefinitionGuard) {
       if (spellDefinitionGuard.ownerUid !== userUid) throw new Error("Select this spell again with the current account.");
       const definitionSnapshot = await transaction.get(doc(db, "users", userUid, "spells", spellDefinitionGuard.id));
@@ -7393,7 +7395,7 @@ function ensureSpellOutcomePanel() {
     getRoomCode:()=>currentRoomCode,getUserUid:()=>currentUser?.uid,getIsDm:()=>currentIsDM,
     getContext:gameplayEffectContext,getTokens:()=>tokenSystem?.getRoomTokens?.()||[],
     getAreaScope:()=>({mapId:currentMapId,sceneId:floorSystem?.getState?.().sceneId||'',floorId:floorSystem?.getState?.().floorId||''}),
-    getAreaMovePoint:chooseSpellAreaMovePoint,onActorsChanged:()=>reconcileGameplayEffects(),
+    getAreaMovePoint:chooseSpellAreaMovePoint,onActorsChanged:()=>{reconcileGameplayEffects();movementSystem?.sync?.(currentRoomData||{});combatActionBarSystem?.refresh?.();},
     onCommitted:async(result,roomCode)=>{
       if(currentRoomCode!==roomCode)return;
       const userUid=currentUser?.uid;
@@ -7501,7 +7503,7 @@ function clearGameplayEffectsForRoomExit() {
 function getGameplayEffectsForToken(tokenId, token = null) {
   const target=token || tokenSystem?.getRoomTokens?.().find(t=>t.id===tokenId);
   const actorKey=target?.linkedCharacterId ? "characters:"+target.linkedCharacterId : (target?.linkedMonsterId || target?.linkedMonster?.id) ? "monsters:"+(target.linkedMonsterId || target.linkedMonster.id) : "";
-  return [...new Map([...gameplayEffectRuntime.getForToken(tokenId),...gameplayEffectRuntime.getForActor(actorKey),...spellAuraEffects((spellOutcomePanelSystem?.getAreas()||[]).map(e=>e.zone),target)].map(e=>[e.id,e])).values()];
+  return [...new Map([...conditionEffects(spellOutcomePanelSystem?.getActorForToken(target)||{},target||{}),...gameplayEffectRuntime.getForToken(tokenId),...gameplayEffectRuntime.getForActor(actorKey),...spellAuraEffects((spellOutcomePanelSystem?.getAreas()||[]).map(e=>e.zone),target)].map(e=>[e.id,e])).values()];
 }
 
 function getEffectiveTokenStats(token = {}) {
