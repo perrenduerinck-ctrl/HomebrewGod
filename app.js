@@ -12875,6 +12875,7 @@ async function browseWorkshop(request = {}) {
 
 async function initCharacterCreatorSystem() {
   if (characterCreatorSystem) {
+    characterCreatorSystem.ensureStarted();
     characterCreatorSystem.connectListeners();
     visualPolish?.refresh();
     return characterCreatorSystem;
@@ -12901,6 +12902,7 @@ async function initCharacterCreatorSystem() {
   }
 
   if (characterCreatorSystem) {
+    characterCreatorSystem.ensureStarted();
     characterCreatorSystem.connectListeners();
     visualPolish?.refresh();
     return characterCreatorSystem;

@@ -1214,3 +1214,14 @@ test("subclass audit: Arcana grants use catalog aliases and completed grants sur
  saved=await exportSpellAuditCharacter(page);
  expect(saved.magic.spellSources.flatMap(s=>s.fixedSpellIds||[])).toContain('ray-of-sickness');
 });
+
+test('creator resumes after its lazy module finishes loading on another screen',async({page})=>{
+ let releaseModule,observeModule;const gate=new Promise(resolve=>{releaseModule=resolve;}),observed=new Promise(resolve=>{observeModule=resolve;});
+ const open=screen=>page.evaluate(name=>{history.replaceState({},'',location.pathname+'?smokeTest=1&view='+encodeURIComponent(name));return window.__HOMEBREW_GOD_RELEASE_TEST__.openScreen(name);},screen);
+ await page.route('**/characterCreator/index.js*',async route=>{observeModule();await gate;await route.continue();});
+ try{
+  await page.goto('?smokeTest=1&release=creator-resume-race',{waitUntil:'domcontentloaded'});await expect(page.locator('#homebrewGodSmokeResult')).toContainText('SMOKE TEST PASS',{timeout:30000});
+  const opening=open('characterCreator');await observed;await open('battle');releaseModule();await opening;
+  await open('characterCreator');await expect(page.locator('[data-cc-action="new-character"]').first()).toBeVisible();await page.locator('[data-cc-action="new-character"]').first().click();await page.locator('#ccCharacterName').fill('Keep this draft');await page.locator('#ccCharacterName').blur();await open('battle');await open('characterCreator');await expect(page.locator('#ccCharacterName')).toHaveValue('Keep this draft');
+ }finally{releaseModule();}
+});
