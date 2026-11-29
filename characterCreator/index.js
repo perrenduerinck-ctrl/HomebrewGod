@@ -17023,6 +17023,7 @@ export function createCharacterCreator(options = {}) {
   };
 
   const wizardRuntime = {
+    started: false,
     shellBuilt: false,
     eventsConnected: false,
     popstateConnected: false,
@@ -39118,11 +39119,13 @@ export function createCharacterCreator(options = {}) {
     connectSection19PermanentListeners();
 
     renderCreatorView();
+    wizardRuntime.started = true;
 
     return creatorState;
   }
 
   function cleanupSection20CharacterCreator() {
+    wizardRuntime.started = false;
     wizardRuntime.destroyed = true;
 
     disconnectDraftPersistenceLifecycle();
@@ -39215,6 +39218,7 @@ export function createCharacterCreator(options = {}) {
     state: creatorState,
     steps: BUILDER_STEPS,
 
+    ensureStarted: () => wizardRuntime.started ? creatorState : startSection20CharacterCreator(),
     init: startSection20CharacterCreator,
     start: startSection20CharacterCreator,
     refresh: refreshSection20CharacterCreator,
