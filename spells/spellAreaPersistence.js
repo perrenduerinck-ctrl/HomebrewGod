@@ -1,9 +1,11 @@
-import {rollSpellDice,queueSpellOutcome} from './spellOutcomes.js';
-import {getSpellAreaProfile,spellAreaActive,spellAreaTrigger,spellAreaEventKey,tokenInsideSpellArea,followSpellArea,observedSpellAreaEntry} from './spellAreas.js';
+import {synchronizeActionEconomy,applyActionEconomyCommand,toCombatTurnDocument,hydrateActorSpellTurnState} from '../combat/actionEconomy.js';
+import {getSpellcasterBlockReason} from './spellCastingRules.js';
+import {queueSpellOutcome} from './spellOutcomes.js';
+import {getSpellAreaProfile,spellAreaActive,spellAreaTrigger,spellAreaEventKey,tokenInsideSpellArea,followSpellArea,observedSpellAreaEntry,spellAreaTriggerZone,createSpellAreaTriggerRequest} from './spellAreas.js';
 
 // The source cursor and each queued roll commit together. Two open DM tabs cannot
 // create two results for one turn, and reconnecting does not replay a whole fight.
-export async function advanceSpellArea({db,doc,runTransaction,serverTimestamp,roomCode,userUid,sourceKind,sourceActorId,areaId,context={},manualEntryTokenId='',observedEntry=null,movePoint=null,getCurrentScope=()=>({roomCode,userUid}),random=Math.random}) {
+export async function advanceSpellArea({db,doc,runTransaction,serverTimestamp,roomCode,userUid,sourceKind,sourceActorId,areaId,context={},manualEntryTokenId='',observedEntry=null,movePoint=null,ramTokenId='',moveCommandId=globalThis.crypto.randomUUID(),getCurrentScope=()=>({roomCode,userUid}),random=Math.random}) {
   if(!['characters','monsters'].includes(sourceKind))throw new Error('Invalid spellcaster.');
   return runTransaction(db,async tx=>{
     const scope=getCurrentScope();if(scope.roomCode!==roomCode||scope.userUid!==userUid)throw new Error('The room or account changed.');
@@ -21,12 +23,24 @@ export async function advanceSpellArea({db,doc,runTransaction,serverTimestamp,ro
     const sourceLink=sourceKind==='characters'?'linkedCharacterId':'linkedMonsterId';
     if(!caster.exists()||String(caster.data()[sourceLink]||caster.data().linkedMonster?.id||'')!==sourceActorId||String(caster.data().sceneId||'')!==zone.sceneId||String(caster.data().floorId||'')!==zone.floorId){zone.status='ended';persist();return [];}
     const beforeArea=JSON.stringify(zone.area);const followed=followSpellArea(zone,caster.data());zone.area=followed.area;zone.sourceElevation=followed.sourceElevation??0;
+    if(ramTokenId&&!movePoint)throw new Error('Choose the sphere destination before ramming a creature.');
     if(movePoint) {
       const profile=getSpellAreaProfile(zone);if(!profile?.moveFeet)throw new Error('This area cannot be moved.');
+      if(typeof moveCommandId!=='string'||!moveCommandId||moveCommandId.length>180)throw new Error('A valid area move ID is required.');
+      const previous=(Array.isArray(zone.moveReceipts)?zone.moveReceipts:[]).find(r=>r.id===moveCommandId);if(previous)return previous.requestIds;
       if(![movePoint.x,movePoint.y].every(v=>Number.isFinite(v)&&v>=0&&v<=100))throw new Error('Choose a point on the map.');
       const feet=Math.hypot((movePoint.x-zone.area.x)/zone.area.radiusX*(zone.radiusFeet||5),(movePoint.y-zone.area.y)/zone.area.radiusY*(zone.radiusFeet||5));
       if(feet>profile.moveFeet+.001)throw new Error('This spell area can move up to '+profile.moveFeet+' feet per '+(profile.moveAction||'action')+'.');
-      zone.area={...zone.area,x:movePoint.x,y:movePoint.y};persist();return [];
+      const blocked=getSpellcasterBlockReason(actor,{token:caster.data(),actorKind:sourceKind==='monsters'?'monster':'character'});if(blocked)throw new Error(blocked);
+      if(initiative.combatActive){if(initiative.currentCombatantId!==zone.sourceTokenId)throw new Error('Move this area on its caster turn.');if(!zone.cursor?.combatActive||zone.cursor.turnCounter!==(Number(initiative.turnCounter)||0)||zone.cursor.tokenId!==initiative.currentCombatantId)throw new Error('Wait for this area turn triggers to synchronize, then move it.');}
+      const moved={...zone,area:{...zone.area,x:movePoint.x,y:movePoint.y}};
+      let ram=null;if(ramTokenId){if(!initiative.combatActive)throw new Error('Start initiative to resolve a ram using a bonus action.');if(!spellAreaTrigger(zone,'ram'))throw new Error('This area has no ram trigger.');const snap=await tx.get(doc(db,'rooms',roomCode,'tokens',ramTokenId));if(!snap.exists()||!tokenInsideSpellArea(moved,{...snap.data(),id:ramTokenId}))throw new Error('The sphere destination must touch the chosen ram target on the same floor.');ram={...snap.data(),id:ramTokenId};}
+      const economyRef=doc(db,'rooms',roomCode,'combatTurns',zone.sourceTokenId);let economy=null;
+      if(initiative.combatActive){const saved=await tx.get(economyRef);const synced=synchronizeActionEconomy(saved.exists()?saved.data():{},initiative,zone.sourceTokenId);const hydrated=hydrateActorSpellTurnState(synced,state.spellTurnState,synced.turnKey);economy=applyActionEconomyCommand(hydrated,{type:'spell-area-move',resource:profile.moveAction==='bonus-action'?'bonus':'action',actorUid:userUid,updatedAtMillis:Date.now()});}
+      zone.area=moved.area;const queued=[];
+      if(ram){const request=createSpellAreaTriggerRequest(zone,ram,'ram',{initiative,worldTime:now.worldTime,random});queueSpellOutcome(actor,request,sourceKind);zone.receipts=[...(zone.receipts||[]),spellAreaEventKey(zone,ram,'ram',Number(initiative.turnCounter)||0)].slice(-128);queued.push(request.id);}
+      zone.moveReceipts=[...(Array.isArray(zone.moveReceipts)?zone.moveReceipts:[]),{id:moveCommandId,requestIds:queued}].slice(-8);
+      persist();if(economy)tx.set(economyRef,{...toCombatTurnDocument(economy),updatedAt:serverTimestamp()});return queued;
     }
     zone.receipts=Array.isArray(zone.receipts)?zone.receipts:[];
     const counter=Number(initiative.turnCounter)||0,old=zone.cursor||{},events=[];
@@ -41,7 +55,7 @@ export async function advanceSpellArea({db,doc,runTransaction,serverTimestamp,ro
     } else if(initiative.combatActive && (newCombat||counter>old.turnCounter)) {
       events.push({tokenId:initiative.currentCombatantId,phase:'start',counter});
     }
-    const profile=getSpellAreaProfile(zone);
+    const profile=getSpellAreaProfile(zone),endingArea=zone.area;
     if(!manualEntryTokenId&&profile.driftFeet&&events.some(e=>e.phase==='start'&&e.tokenId===zone.sourceTokenId)){
       const source=caster.data(),radius=zone.radiusFeet||5,dx=(zone.area.x-Number(source.x))/zone.area.radiusX*radius,dy=(zone.area.y-Number(source.y))/zone.area.radiusY*radius,length=Math.hypot(dx,dy);
       if(Number.isFinite(length)&&length>0)zone.area={...zone.area,x:zone.area.x+dx/length*profile.driftFeet/radius*zone.area.radiusX,y:zone.area.y+dy/length*profile.driftFeet/radius*zone.area.radiusY};
@@ -52,13 +66,10 @@ export async function advanceSpellArea({db,doc,runTransaction,serverTimestamp,ro
     for(const [i,event] of supported.entries()){
       if(!snapshots[i].exists())continue;
       const token={...snapshots[i].data(),id:event.tokenId};
-      if(observedEntry&&event.phase==='enter'){if(Number(token.x)!==Number(observedEntry.to?.x)||Number(token.y)!==Number(observedEntry.to?.y)||Number(token.elevation||0)!==Number(observedEntry.to?.elevation||0)||!observedSpellAreaEntry(zone,{...token,...observedEntry.from},token))continue;}else if(!tokenInsideSpellArea(zone,token))continue;
+      if(observedEntry&&event.phase==='enter'){if(Number(token.x)!==Number(observedEntry.to?.x)||Number(token.y)!==Number(observedEntry.to?.y)||Number(token.elevation||0)!==Number(observedEntry.to?.elevation||0)||!observedSpellAreaEntry(zone,{...token,...observedEntry.from},token))continue;}else if(!tokenInsideSpellArea(spellAreaTriggerZone(event.phase==='end'?{...zone,area:endingArea}:zone,event.phase),token))continue;
       const receipt=spellAreaEventKey(zone,token,event.phase,event.counter);
       if(zone.receipts.includes(receipt))continue;
-      const trigger=spellAreaTrigger(zone,event.phase),id=globalThis.crypto.randomUUID();
-      const request={schemaVersion:1,id,status:'pending',spellId:zone.spellId,spellName:zone.spellName+' · '+(event.phase==='end'?'end of turn':event.phase==='enter'?'entering area':'start of turn'),sourceTokenId:zone.sourceTokenId,sourceCollection:zone.sourceCollection,sceneId:zone.sceneId,floorId:zone.floorId,mapId:zone.mapId,
-        createdAtMillis:Date.now(),slotLevel:zone.slotLevel,maxTargets:1,targets:[{tokenId:token.id,name:token.name||'Target',collection:'tokens',characterId:token.linkedCharacterId||'',monsterId:token.linkedMonsterId||token.linkedMonster?.id||'',sceneId:zone.sceneId,floorId:zone.floorId}],
-        damage:[{...rollSpellDice(trigger.formula,random),damageType:trigger.damageType,criticalBonus:0}],healing:[],temporaryHp:0,conditions:[],removesConditions:[],chooseRemoval:false,castingContext:{worldTime:Number(context.worldTime)||0,initiative},save:trigger.save,attack:null,units:[],concentration:true,concentrationStartedAtMillis:zone.concentrationStartedAtMillis,spellDuration:'Instantaneous',rules:{},notes:getSpellAreaProfile(zone)?.notes||'Saved area trigger.',areaTrigger:{areaId:zone.id,phase:event.phase,turnCounter:event.counter}};
+      const request=createSpellAreaTriggerRequest(zone,token,event.phase,{initiative,worldTime:now.worldTime,random}),id=request.id;
       queueSpellOutcome(actor,request,sourceKind);zone.receipts.push(receipt);queued.push(id);
     }
     zone.receipts=zone.receipts.slice(-128);

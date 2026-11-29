@@ -5,7 +5,7 @@ export function repairSpellCatalogData(source){
   'hypnotic-pattern':{areaOfEffect:{type:'cube',size:30},targetType:'point'},
   'major-image':{areaOfEffect:{type:'cube',size:20},targetType:'point'},
   'create-bonfire':{areaOfEffect:{type:'cube',size:5},targetType:'point'},
-  'flaming-sphere':{areaOfEffect:{type:'sphere',size:2.5},targetType:'point',saveAbility:'dex',saveSuccess:'half'},
+  'flaming-sphere':{placementOnly:true,areaOfEffect:{type:'sphere',size:2.5},targetType:'point',saveAbility:'dex',saveSuccess:'half'},
   'primal-savagery':{range:'Touch',targetType:'creature'},
   'flame-strike':{damage:[{damageType:'fire',atSlotLevel:{5:'4d6'}},{damageType:'radiant',atSlotLevel:{5:'4d6'}}]},
   disintegrate:{areaOfEffect:null,targetType:'creature',damage:[{damageType:'force',atSlotLevel:{6:'10d6 + 40',7:'13d6 + 40',8:'16d6 + 40',9:'19d6 + 40'}}]},

@@ -78,7 +78,7 @@ export function createSpellTemplateInstruction(spell = {}, { allowTouchPreview =
     return Object.freeze({ supported: false, reason: "This spell has special targeting or range. Resolve its targets manually with the DM." });
   }
 
-  if (spell.placementOnly === true && targetType === "point" && rangeFeet !== null) {
+  if (spell.placementOnly === true && !area && targetType === "point" && rangeFeet !== null) {
     return Object.freeze({supported: true, spellId: cleanText(spell.id), spellName: name,
       sourceShape: "placement", templateShape: "circle", targetType: "point", sourceTargetType: "point",
       placementMode: "point", sizeFeet: 2.5, widthFeet: 5, heightFeet: 0, rangeType: "distance",
@@ -217,7 +217,8 @@ export function createSpellTemplateInstruction(spell = {}, { allowTouchPreview =
         ? "Self"
         : "Special"
     ),
-    manualResolution: area.shape === "wall" ? "Straight wall only. Resolve bends, rings, side-dependent damage and continuing effects with the DM." : "",
+    ...(spell.placementOnly === true ? {placementOnly:true} : {}),
+    manualResolution: spell.placementOnly === true ? "Choose a visible, unoccupied space for this area." : area.shape === "wall" ? "Straight wall only. Resolve bends, rings, side-dependent damage and continuing effects with the DM." : "",
     previewOnly: true
   });
 }
