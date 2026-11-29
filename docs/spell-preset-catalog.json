@@ -246,7 +246,7 @@
         "attack-damage"
       ],
       "coverage": "supported-results",
-      "remaining": "Hit damage and healing prevention until the caster next turn are supported, including character sheet healing. The undead attack penalty remains DM adjudication.",
+      "remaining": "Hit damage and healing prevention until the caster next turn are supported, including character sheet healing. Undead targets also have disadvantage against the caster through the end of the caster next turn; unknown creature types require a DM choice.",
       "warnings": []
     },
     {
@@ -500,7 +500,8 @@
         "save"
       ],
       "outcomes": [
-        "damage"
+        "damage",
+        "timed secondary effects"
       ],
       "duration": "Instantaneous",
       "concentration": false,
@@ -518,7 +519,7 @@
         "save-damage"
       ],
       "coverage": "supported-results",
-      "remaining": "Supported listed results. Disadvantage on the next weapon attack is not yet automatic.",
+      "remaining": "Failed-save damage and disadvantage on the next weapon attack through the end of the target next turn are supported. Spell attacks leave this penalty available.",
       "warnings": []
     },
     {
@@ -1445,7 +1446,8 @@
         "save"
       ],
       "outcomes": [
-        "damage"
+        "damage",
+        "timed secondary effects"
       ],
       "duration": "Instantaneous",
       "concentration": false,
@@ -1459,7 +1461,7 @@
         "save-damage"
       ],
       "coverage": "supported-results",
-      "remaining": "Supported listed results. Disadvantage on the next attack is not yet automatic.",
+      "remaining": "Failed-save damage and disadvantage on the next attack through the end of the target next turn are supported. Record the attack roll or acknowledge an external roll.",
       "warnings": []
     },
     {
@@ -2419,7 +2421,8 @@
         "attack"
       ],
       "outcomes": [
-        "damage"
+        "damage",
+        "timed secondary effects"
       ],
       "duration": "1 round",
       "concentration": false,
@@ -2433,7 +2436,7 @@
         "attack-damage"
       ],
       "coverage": "supported-results",
-      "remaining": "Supported listed results. Advantage on the next attack against the target is not yet automatic.",
+      "remaining": "Hit damage and next-attack advantage through the end of the caster next turn are supported. Spell and weapon rolls consume it once, including a miss; external rolls require a DM acknowledgment.",
       "warnings": []
     },
     {

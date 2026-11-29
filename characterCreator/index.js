@@ -38040,7 +38040,7 @@ export function createCharacterCreator(options = {}) {
       () => {
         return applyGameplayAction(
           creatorState.draft,
-          {...action,context:{worldTime:deps.getCurrentRoomData?.()?.worldTime||0,initiative:deps.getCurrentRoomData?.()?.initiativeState||{}}}
+          {...action,context:{worldTime:deps.getCurrentRoomData?.()?.worldTime||0,initiative:deps.getCurrentRoomData?.()?.initiativeState||{},spellTurns:deps.getCurrentRoomData?.()?.spellTurns}}
         );
       },
       "Gameplay saved."

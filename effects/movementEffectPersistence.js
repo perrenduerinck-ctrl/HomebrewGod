@@ -11,7 +11,7 @@ export async function synchronizeEffectMovement({db,doc,runTransaction,serverTim
   const data=room.data(),initiative=data.initiativeState||{};if(!initiative.combatActive||!initiative.currentCombatantId)return null;
   const token=await tx.get(doc(db,'rooms',roomCode,'tokens',initiative.currentCombatantId));if(!token.exists())return null;
   const target={...token.data(),id:initiative.currentCombatantId},previous=data.movementState||{},mode=previous.movementTurnKey===createMovementTurnKey(initiative)?previous.movementMode||'walk':'walk';
-  const effects=await readCombatEffects(tx,{db,doc,roomCode,token:target,context:{initiative,worldTime:data.worldTime||0},areaSources});
+  const effects=await readCombatEffects(tx,{db,doc,roomCode,token:target,context:{initiative,worldTime:data.worldTime||0,spellTurns:data.spellTurns},areaSources});
   const speed=calculateEffectModifiers({base:{speed:readMovementModeSpeed(target,mode)},effects}).speed;
   const next=synchronizeMovementState(data,initiative,{activeToken:target,baseSpeed:speed,recalculateSpeed:true});
   if(!movementStatesEqual(previous,next)){assertScope();tx.update(ref,{...toRoomMovementFields(next),updatedAt:serverTimestamp()});}

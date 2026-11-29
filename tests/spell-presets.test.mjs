@@ -87,5 +87,5 @@ test('hit-effect presets validate compatible modifiers, trigger and duration and
 });
 
 test('manual secondary-rule guidance travels with renamed spell copies and rejects invalid payloads',()=>{
- const original=spell('guiding-bolt'),copy=createIndependentSpellCopy(original);copy.name='Dawn Spear';const request=cast(copy);assert.match(request.notes,/next attack/);assert.equal(getSpellBehavior(copy).manualRules.length,1);const behavior=getSpellBehaviorSpec(original);assert(validateSpellBehavior({...original,behavior:{...behavior,params:{...behavior.params,manualRules:[{}]}}}).length>0);
+ const original=spell('fire-bolt'),copy=createIndependentSpellCopy(original);copy.name='Dawn Spear';const request=cast(copy);assert.match(request.notes,/Ignition/);assert.equal(getSpellBehavior(copy).manualRules.length,1);const behavior=getSpellBehaviorSpec(original);assert(validateSpellBehavior({...original,behavior:{...behavior,params:{...behavior.params,manualRules:[{}]}}}).length>0);
 });

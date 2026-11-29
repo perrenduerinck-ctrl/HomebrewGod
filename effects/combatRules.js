@@ -7,8 +7,11 @@ export function conditionEffects(actor={},token={}) {
  return CORE_CONDITION_DEFINITIONS.filter(c=>ids.has(c.id));
 }
 export function getCombatActionBlockReason({actor={},token={},effects=[],resource='free'}={}) {
- const restrictions=calculateEffectModifiers({effects:[...conditionEffects(actor,token),...effects]});
- if(['action','bonus'].includes(resource)&&restrictions.actionRestricted)return 'An active condition prevents actions and bonus actions.';
+ const active=[...conditionEffects(actor,token),...effects];
+ const restrictions=calculateEffectModifiers({effects:active});
+ const names=[...new Set(active.filter(e=>e.type==='condition').map(e=>e.definitionId||e.id))];
+ const detail=names.length?' ('+names.join(', ')+')':'';
+ if(['action','bonus'].includes(resource)&&restrictions.actionRestricted)return 'An active condition'+detail+' prevents actions and bonus actions (incapacitated).';
  if(resource==='reaction'&&restrictions.reactionRestricted)return 'An active effect prevents reactions.';
  return '';
 }

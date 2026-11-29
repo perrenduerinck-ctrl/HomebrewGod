@@ -725,3 +725,7 @@ test('incapacitation blocks ordinary actions and bonus actions as well as reacti
  for(const resource of ['action','bonus','reaction']){const r=getActionAvailability({action:{kind:'ability',resource},actor:{combat:{conditions:['Incapacitated']}}});assert.equal(r.available,false);assert.match(r.reason,/prevents/);}
  assert.equal(getActionAvailability({action:{resource:'action'},actor:{combat:{conditions:['Poisoned']}}}).available,true);
 });
+
+test('weapon action models preserve ranged to-hit context for saved attack rolls',async()=>{
+ const {createWeaponAttackRequest}=await import('../combat/weaponAttackRequests.js');const model=buildCombatActionBarModel({actorKind:'character',actor:{equipment:{items:[{id:'bow',name:'Bow',category:'weapon',equipped:true,ranged:true,attackBonus:6,damageDice:'1d6'}]}},token:{id:'archer'}}),action=model.weapons[0];assert.equal(action.raw.attackType,'ranged');const request=createWeaponAttackRequest({id:'bow-event',action,casterToken:{id:'archer'},targetIds:['target'],tokens:[{id:'target'}]});assert.equal(request.attack.type,'ranged');assert.equal(request.attack.bonus,6);
+});

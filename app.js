@@ -1,3 +1,6 @@
+import {createWeaponAttackRequest} from './combat/weaponAttackRequests.js';
+import {queueSpellOutcome} from './spells/spellOutcomes.js';
+import {prepareSpellTurnTransition,captureSpellTurnAnchor} from './combat/spellTurnClock.js';
 import {conditionEffects,getCombatActionBlockReason} from './effects/combatRules.js';
 import {getSpellAreaProfile} from './spells/spellAreas.js';
 import {createSpellOutcomeRequest,getSpellOutcomeSupport} from "./spells/spellOutcomes.js";
@@ -282,6 +285,7 @@ import {
 } from "./battleMap/sceneModel.js?v=multi-floor-20261014";
 import { subscribeToActionBarDocument } from "./combat/actionBarPersistence.js";
 import {
+  getEconomyResourceForSection,
   applyActionEconomyCommand,
   createFreshActionEconomy,
   normalizeActionEconomy,
@@ -1584,6 +1588,7 @@ async function commitInitiativeCommand(
         return;
       }
 
+      committedTransition.roomFields.spellTurns=await prepareSpellTurnTransition(transaction,{db,doc,roomCode,clock:latestRoom.spellTurns,previous:previousInitiative,next:nextInitiative});
       transaction.update(roomRef, {
         ...committedTransition.roomFields,
         ...(latestRoom.turnAdvanceRequest
@@ -1675,7 +1680,7 @@ async function commitMovementCommand(command, context) {
     ) {
       throw new Error("Only the current combatant can use turn movement.");
     }
-    const activeEffects=await readCombatEffects(transaction,{db,doc,roomCode,token,context:{initiative,worldTime:latestRoom.worldTime||0},areaSources:(spellOutcomePanelSystem?.getAreas()||[]).map(e=>({kind:e.source.kind,id:e.source.id}))});
+    const activeEffects=await readCombatEffects(transaction,{db,doc,roomCode,token,context:{initiative,worldTime:latestRoom.worldTime||0,spellTurns:latestRoom.spellTurns},areaSources:(spellOutcomePanelSystem?.getAreas()||[]).map(e=>({kind:e.source.kind,id:e.source.id}))});
     const previousMovement=latestRoom.movementState||{};
     const movementMode=previousMovement.movementTurnKey===createMovementTurnKey(initiative)?previousMovement.movementMode||'walk':'walk';
     const effectiveSpeed=calculateEffectModifiers({base:{speed:readMovementModeSpeed(token,movementMode)},effects:activeEffects}).speed;
@@ -1989,7 +1994,7 @@ async function commitCombatActionBarMutation({
     let monsterSnapshot = null;
     if (monsterRef) monsterSnapshot = await transaction.get(monsterRef);
 
-    const activeEffects=economyCommand?await readCombatEffects(transaction,{db,doc,roomCode,token:latestToken,context:{initiative,worldTime:latestRoom.worldTime||0},areaSources:(spellOutcomePanelSystem?.getAreas()||[]).map(e=>({kind:e.source.kind,id:e.source.id}))}):[];
+    const activeEffects=economyCommand?await readCombatEffects(transaction,{db,doc,roomCode,token:latestToken,context:{initiative,worldTime:latestRoom.worldTime||0,spellTurns:latestRoom.spellTurns},areaSources:(spellOutcomePanelSystem?.getAreas()||[]).map(e=>({kind:e.source.kind,id:e.source.id}))}):[];
     const actionBlocked=getCombatActionBlockReason({effects:activeEffects,token:latestToken,resource:economyCommand?.resource});
     if(actionBlocked)throw new Error(actionBlocked);
     if (spellDefinitionGuard) {
@@ -2049,6 +2054,7 @@ async function commitCombatActionBarMutation({
         throw new Error("You cannot change another player's character.");
       }
       const next = characterMutator ? characterMutator(remote, { initiative, token: latestToken, room: latestRoom, roomCode }) : structuredClone(remote);
+      {const state=next.combat||next.spellcasting,oldState=remote.combat||remote.spellcasting,oldIds=new Set((Array.isArray(oldState?.spellOutcomes)?oldState.spellOutcomes:[]).map(r=>r?.id));if(Array.isArray(state?.spellOutcomes))state.spellOutcomes=state.spellOutcomes.map(r=>oldIds.has(r?.id)?r:captureSpellTurnAnchor(r,latestRoom,characterRef?'characters:'+characterId:'monsters:'+monsterId));}
       if (committedEconomy && trackSpellTurn) {
         next.combat ||= {};
         next.combat.spellTurnState = toActorSpellTurnState(committedEconomy, `${initiative.roundNumber}:${initiative.turnCounter}:${initiative.currentCombatantId}`);
@@ -2070,6 +2076,7 @@ async function commitCombatActionBarMutation({
       if (!monsterSnapshot?.exists()) throw new Error("The linked monster no longer exists.");
       const remote = monsterSnapshot.data() || {};
       const next = monsterMutator ? monsterMutator(remote, { initiative, token: latestToken, room: latestRoom, roomCode }) : structuredClone(remote);
+      {const oldIds=new Set((Array.isArray(remote.spellcasting?.spellOutcomes)?remote.spellcasting.spellOutcomes:[]).map(r=>r?.id));if(Array.isArray(next.spellcasting?.spellOutcomes))next.spellcasting.spellOutcomes=next.spellcasting.spellOutcomes.map(r=>oldIds.has(r.id)?r:captureSpellTurnAnchor(r,latestRoom,'monsters:'+monsterId));}
       if (committedEconomy && trackSpellTurn) {
         next.spellcasting ||= {};
         next.spellcasting.spellTurnState = toActorSpellTurnState(committedEconomy, `${initiative.roundNumber}:${initiative.turnCounter}:${initiative.currentCombatantId}`);
@@ -2408,7 +2415,7 @@ async function executeCombatActionBarEntry(action, context) {
     };
   }
 
-  if (action.kind === "weapon" || action.kind.startsWith("monster-")) {
+  if (action.kind === "weapon" || action.kind.startsWith("monster-") || ["natural-weapon","attack","magic-attack"].includes(action.raw?.contentKind)) {
     await beginCombatActionTargeting({
       action: action.raw || action,
       character: actorKind === "character" ? actor : null,
@@ -2418,14 +2425,11 @@ async function executeCombatActionBarEntry(action, context) {
       sourceTokenId: token.id,
       actionKey: action.key,
       actionAttemptId,
-      onConfirmAction: () => commitCombatActionBarMutation({
-        token,
-        economyCommand: {
-          type: action.kind === "weapon" ? "weapon-attack" : action.kind,
-          resource: action.resource,
-          numberOfAttacks: action.numberOfAttacks || 1
-        }
-      })
+      onConfirmAction: async ({targetTokenIds}) => {
+        const request=['character','monster'].includes(actorKind)?createWeaponAttackRequest({id:crypto.randomUUID(),action,casterToken:token,targetIds:targetTokenIds,tokens:tokenSystem.getRoomTokens(),castingContext:gameplayEffectContext(),mapId:currentMapId||''}):null;
+        const result=await commitCombatActionBarMutation({token,economyCommand:{type:action.kind==='weapon'?'weapon-attack':action.kind,resource:action.resource,numberOfAttacks:action.numberOfAttacks||1},...(request?actorKind==='character'?{characterMutator:remote=>queueSpellOutcome(structuredClone(remote),request)}:{monsterMutator:remote=>queueSpellOutcome(structuredClone(remote),request,'monsters')}:{} )});
+        if(request)spellOutcomePanelSystem?.revealRequest(request.id);return result;
+      }
     });
     return { state: "targeting", message: `${action.name}: choose a target. Economy is spent only when the target is confirmed.` };
   }
@@ -7395,7 +7399,7 @@ function ensureSpellOutcomePanel() {
     getRoomCode:()=>currentRoomCode,getUserUid:()=>currentUser?.uid,getIsDm:()=>currentIsDM,
     getContext:gameplayEffectContext,getTokens:()=>tokenSystem?.getRoomTokens?.()||[],
     getAreaScope:()=>({mapId:currentMapId,sceneId:floorSystem?.getState?.().sceneId||'',floorId:floorSystem?.getState?.().floorId||''}),
-    getAreaMovePoint:chooseSpellAreaMovePoint,onActorsChanged:()=>{reconcileGameplayEffects();movementSystem?.sync?.(currentRoomData||{});combatActionBarSystem?.refresh?.();},
+    getEffects:getGameplayEffectsForToken,getAreaMovePoint:chooseSpellAreaMovePoint,onActorsChanged:()=>{reconcileGameplayEffects();movementSystem?.sync?.(currentRoomData||{});combatActionBarSystem?.refresh?.();},
     onCommitted:async(result,roomCode)=>{
       if(currentRoomCode!==roomCode)return;
       const userUid=currentUser?.uid;
@@ -7412,6 +7416,7 @@ function gameplayEffectContext() {
   return {
     ...spellOutcomePanelSystem?.getConcentrationState(),
     worldTime: campaignTimeSystem?.getState?.().worldTime || 0,
+    spellTurns: currentRoomData?.spellTurns,
     initiative: initiativeSystem?.getState?.() || {}
   };
 }
@@ -7608,6 +7613,7 @@ function scheduleMovementEffectSync(){
 function handleGameplayEffectRuntimeChange(_snapshot, reason, record) {
   renderActiveEffectsPanel();
   combatActionBarSystem?.refresh?.();
+  spellOutcomePanelSystem?.refresh?.();
   scheduleMovementEffectSync();
   if (activeMainScreenName === "battle" && tokenSystem) {
     tokenSystem.render?.(currentRoomData || {});
@@ -7858,6 +7864,7 @@ async function beginCombatActionTargeting({
     throw new Error("Open a room before using an action on its battle map.");
   }
   navigateMainScreen("battle");
+  if(!sourceTokenId&&characterId)await tokenSystem?.loadCharacterLinkedToken?.(characterId);
   tokenSystem?.render?.(currentRoomData || {});
   initializeBattleMapVfx();
   const sourceElement = sourceTokenId
@@ -7939,6 +7946,17 @@ async function beginCombatActionTargeting({
         text(E.templateStatus, error?.message || "The action could not be saved. Choose a target again or press Escape.");
         return;
       }
+    }
+    // Sheet attacks have no hotbar callback; save the same attack event and
+    // economy change here so this entry point cannot bypass one-use effects.
+    if (typeof onConfirmAction !== "function" && !manualOnly) {
+      try {
+        const token=tokenSystem.getRoomTokens().find(t=>t.id===sourceElement.dataset.tokenId);
+        if(token?.linkedCharacterId||token?.linkedMonsterId){
+          const request=createWeaponAttackRequest({id:crypto.randomUUID(),action:{...action,raw:action},casterToken:token,targetIds:targets.map(e=>e.dataset.tokenId),tokens:tokenSystem.getRoomTokens(),castingContext:gameplayEffectContext(),mapId:currentMapId||''});
+          if(request){await commitCombatActionBarMutation({token,economyCommand:{type:token.linkedMonsterId?'monster-action':request.attackCategory==='weapon'?'weapon-attack':'attack',resource:getEconomyResourceForSection(action.section||'action'),numberOfAttacks:action.numberOfAttacks||1},...(token.linkedCharacterId?{characterMutator:remote=>queueSpellOutcome(structuredClone(remote),request)}:{monsterMutator:remote=>queueSpellOutcome(structuredClone(remote),request,'monsters')})});spellOutcomePanelSystem?.revealRequest(request.id);}
+        }
+      } catch(error){dispatchCombatActionLifecycle(lifecycle,'save-failed',error.message);selectedTargets.forEach(e=>e.classList.remove('hg-token-combat-target'));selectedTargets.length=0;text(E.templateStatus,error.message);return;}
     }
     const committedMessage = manualOnly
       ? manualMessage || `${lifecycle.actionName} was confirmed for manual resolution.`

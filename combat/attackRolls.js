@@ -2,15 +2,16 @@ import {conditionEffects} from '../effects/combatRules.js';
 import {calculateEffectModifiers,resolveRollMode} from '../effects/effectModifiers.js';
 
 const ids=(actor,token,effects)=>new Set([...conditionEffects(actor,token),...effects].filter(e=>e.type==='condition').map(e=>e.definitionId||e.id));
-const matches=(modifier,category,sourceId,targetId)=>
+const actorKey=t=>t?.linkedCharacterId?'characters:'+t.linkedCharacterId:(t?.linkedMonsterId||t?.linkedMonster?.id)?'monsters:'+(t.linkedMonsterId||t.linkedMonster.id):'';
+const matches=(modifier,category,effect,target)=>
  (!modifier.attackCategory||modifier.attackCategory==='any'||modifier.attackCategory===category)&&
- (modifier.against!=='source'||sourceId===targetId);
+ (modifier.against!=='source'||effect.sourceId===target?.id||Boolean(effect.spell?.sourceActorKey&&effect.spell.sourceActorKey===actorKey(target)));
 
 export function getAttackRollContext({attacker={},target={},attackerToken={},targetToken={},attackerEffects=[],targetEffects=[],category='spell',withinFiveFeet=null,attackerCanSeeTarget=null,targetCanSeeAttacker=null,fearSourceVisible=null,rangedAttack=false,nearbyThreat=null}={}) {
  const own=[...conditionEffects(attacker,attackerToken),...attackerEffects],other=[...conditionEffects(target,targetToken),...targetEffects];
  const attackerConditions=ids(attacker,attackerToken,attackerEffects),targetConditions=ids(target,targetToken,targetEffects);
- const ownEffects=own.map(e=>({...e,modifiers:(e.modifiers||[]).filter(m=>matches(m,category,e.sourceId,targetToken.id))}));
- const incoming=other.map(e=>({...e,modifiers:(e.modifiers||[]).filter(m=>m.kind==='incoming-attack-roll'&&matches(m,category,e.sourceId,attackerToken.id)).map(m=>({...m,kind:'attack-roll'}))}));
+ const ownEffects=own.map(e=>({...e,modifiers:(e.modifiers||[]).filter(m=>matches(m,category,e,targetToken))}));
+ const incoming=other.map(e=>({...e,modifiers:(e.modifiers||[]).filter(m=>m.kind==='incoming-attack-roll'&&matches(m,category,e,attackerToken)).map(m=>({...m,kind:'attack-roll'}))}));
  const modes=[],notes=[];
  if(rangedAttack){if(nearbyThreat===null)notes.push('Confirm whether a hostile creature within 5 feet can see and threaten the ranged attacker.');else if(nearbyThreat)modes.push('disadvantage');}
  const mode=resolveRollMode('attack-roll',[...ownEffects,...incoming]);
@@ -25,7 +26,7 @@ export function getAttackRollContext({attacker={},target={},attackerToken={},tar
  if(attackerConditions.has('frightened')){if(fearSourceVisible===null)notes.push('Confirm whether the fear source is in the attacker line of sight.');else if(fearSourceVisible)modes.push('disadvantage');}
  const rollMode=modes.includes('advantage')&&modes.includes('disadvantage')?'normal':modes.includes('advantage')?'advantage':modes.includes('disadvantage')?'disadvantage':mode;
  const effectiveAc=calculateEffectModifiers({base:{ac:Number(targetToken.armorClass??target.armorClass??target.ac)||0},effects:other}).ac;
- const consume=[...own.filter(e=>e.spell?.consumeOn==='attack-made'&&(e.modifiers||[]).some(m=>m.kind==='attack-roll'&&matches(m,category,e.sourceId,targetToken.id))),...other.filter(e=>e.spell?.consumeOn==='attack-against-target'&&(e.modifiers||[]).some(m=>m.kind==='incoming-attack-roll'&&matches(m,category,e.sourceId,attackerToken.id)))].map(e=>e.id);
+ const consume=[...own.filter(e=>e.spell?.consumeOn==='attack-made'&&(e.modifiers||[]).some(m=>m.kind==='attack-roll'&&matches(m,category,e,targetToken))),...other.filter(e=>e.spell?.consumeOn==='attack-against-target'&&(e.modifiers||[]).some(m=>m.kind==='incoming-attack-roll'&&matches(m,category,e,attackerToken)))].map(e=>e.id);
  return {rollMode,notes,armorClass:effectiveAc>0?effectiveAc:null,criticalOnHit:withinFiveFeet===true&&['paralyzed','unconscious'].some(id=>targetConditions.has(id)),consumeEffectIds:[...new Set(consume)]};
 }
 
@@ -42,5 +43,5 @@ export function resolveAttackRoll({dice,bonus,context,rollMode='auto'}) {
 
 export function validSavedAttackRolls(value,unitIds=[]) {
  if(value==null)return true;
- return typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length<=24&&Object.entries(value).every(([id,r])=>unitIds.includes(id)&&r&&Array.isArray(r.dice)&&r.dice.length===2&&r.dice.every(n=>Number.isInteger(n)&&n>=1&&n<=20)&&['normal','advantage','disadvantage'].includes(r.mode)&&r.natural===(r.mode==='advantage'?Math.max(...r.dice):r.mode==='disadvantage'?Math.min(...r.dice):r.dice[0])&&Number.isInteger(r.bonus)&&Math.abs(r.bonus)<=100&&r.total===r.natural+r.bonus&&['hit','miss','critical','unresolved'].includes(r.outcome)&&(r.armorClass===null||Number.isFinite(r.armorClass)&&r.armorClass>0&&r.armorClass<=100)&&Array.isArray(r.consumedEffectIds)&&r.consumedEffectIds.length<=200&&r.consumedEffectIds.every(id=>typeof id==='string'&&id.length<=180));
+ return typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length<=24&&Object.entries(value).every(([id,r])=>unitIds.includes(id)&&r&&(r.external===true?r.mode==='external'&&(r.bonus===null||Number.isInteger(r.bonus)&&Math.abs(r.bonus)<=100)&&(r.armorClass===null||Number.isFinite(r.armorClass)&&r.armorClass>0&&r.armorClass<=100)&&Array.isArray(r.notes)&&r.notes.length<=50&&r.notes.every(n=>typeof n==='string'&&n.length<=1000)&&Array.isArray(r.dice)&&r.dice.length===0&&r.natural===null&&r.total===null&&['hit','miss','critical'].includes(r.outcome)&&Array.isArray(r.consumedEffectIds)&&r.consumedEffectIds.length<=200&&r.consumedEffectIds.every(id=>typeof id==='string'&&id.length<=180):Array.isArray(r.dice)&&r.dice.length===2&&r.dice.every(n=>Number.isInteger(n)&&n>=1&&n<=20)&&['normal','advantage','disadvantage'].includes(r.mode)&&r.natural===(r.mode==='advantage'?Math.max(...r.dice):r.mode==='disadvantage'?Math.min(...r.dice):r.dice[0])&&Number.isInteger(r.bonus)&&Math.abs(r.bonus)<=100&&r.total===r.natural+r.bonus&&['hit','miss','critical','unresolved'].includes(r.outcome)&&(r.armorClass===null||Number.isFinite(r.armorClass)&&r.armorClass>0&&r.armorClass<=100)&&Array.isArray(r.consumedEffectIds)&&r.consumedEffectIds.length<=200&&r.consumedEffectIds.every(id=>typeof id==='string'&&id.length<=180)));
 }

@@ -1,3 +1,4 @@
+import {prepareSpellTurnTransition} from '../combat/spellTurnClock.js';
 import {normalizeBaseMovementSpeed} from '../combat/movementSystem.js';
 import {applyGameplayAction} from '../characterSheet/gameplayState.js';
 import {readConcentrationChecks,enqueueConcentrationCheck} from '../combat/concentrationChecks.js';
@@ -80,6 +81,9 @@ export async function endSpellEntity({db,doc,runTransaction,serverTimestamp,room
   const lostConcentration=entity.concentration&&(!state.concentration||state.concentration.spellId!==entity.spellId||state.concentration.startedAtMillis!==entity.concentrationStartedAtMillis);
   const ended=dismiss||lostConcentration||Number(room.data().worldTime??context.worldTime??0)>=entity.expiresAtWorldTime||!token.exists()||Number(token.data()?.currentHp)===0;
   if(!ended)return false;
+  const previousInitiative=normalizeInitiativeState(room.data().initiativeState||{});
+  const nextInitiative=entity.mode==='summon'&&previousInitiative.initiativeOrder.some(e=>e.tokenId===entity.tokenId)?applyInitiativeCommand(previousInitiative,{type:'remove-combatant',tokenId:entity.tokenId}).state:previousInitiative;
+  const nextSpellTurns=await prepareSpellTurnTransition(tx,{db,doc,roomCode,clock:room.data().spellTurns,previous:previousInitiative,next:nextInitiative});
   const originalRef=entity.originalActorId?doc(db,'rooms',roomCode,entity.originalActorKind,entity.originalActorId):null;
   const originalSnap=originalRef?await tx.get(originalRef):null;
   const scope=getCurrentScope();if(scope.roomCode!==roomCode||scope.userUid!==userUid)throw new Error('The room or account changed.');
@@ -94,7 +98,7 @@ export async function endSpellEntity({db,doc,runTransaction,serverTimestamp,room
    }
   }else if(entity.mode==='summon'&&token.exists()&&token.data().automation?.effectId===entity.id&&token.data().linkedMonsterId===entity.monsterId)tx.delete(tokenRef);
   if(monster.exists()&&monster.data().spellEntity?.requestId===entity.requestId)tx.delete(monsterRef);
-  if(entity.mode==='summon'){let initiative=normalizeInitiativeState(room.data().initiativeState||{});if(initiative.initiativeOrder.some(e=>e.tokenId===entity.tokenId)){initiative=applyInitiativeCommand(initiative,{type:'remove-combatant',tokenId:entity.tokenId}).state;tx.update(roomRef,toRoomInitiativeFields(initiative));}}
+  if(entity.mode==='summon'&&previousInitiative.initiativeOrder.some(e=>e.tokenId===entity.tokenId))tx.update(roomRef,{...toRoomInitiativeFields(nextInitiative),spellTurns:nextSpellTurns});
   tx.update(sourceRef,{[sourceKind==='characters'?'combat':'spellcasting']:state,revision:(Number(source.data().revision)||0)+1,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});return true;
  });
 }
