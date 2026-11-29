@@ -138,9 +138,17 @@ jobs:
           if-no-files-found: ignore
 
   spell-multiplayer:
-    name: Spell casting with real DM and player clients
+    name: Spell casting with real DM and player clients (shard ${{ matrix.index }} of 2)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - index: 1
+            shard: 1/2
+          - index: 2
+            shard: 2/2
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -156,12 +164,15 @@ jobs:
           java-version: '21'
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm run test:spell-audit:multiplayer
+      - name: Run every spell journey across isolated emulator shards
+        run: >-
+          pnpm exec firebase emulators:exec --only firestore,auth --project demo-homebrew-god
+          "pnpm exec playwright test tests/spell-audit-multiplayer.spec.mjs --fully-parallel --workers=1 --shard=${{ matrix.shard }}"
       - name: Upload spell playtest report on failure
         if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
-          name: spell-multiplayer-report
+          name: spell-multiplayer-report-${{ matrix.index }}
           path: |
             playwright-report/
             test-results/

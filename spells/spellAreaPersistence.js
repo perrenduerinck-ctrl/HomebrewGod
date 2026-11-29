@@ -1,3 +1,4 @@
+import {runActorTransaction} from '../combat/actorTransaction.js';
 import {synchronizeActionEconomy,applyActionEconomyCommand,toCombatTurnDocument,hydrateActorSpellTurnState} from '../combat/actionEconomy.js';
 import {getSpellcasterBlockReason} from './spellCastingRules.js';
 import {queueSpellOutcome} from './spellOutcomes.js';
@@ -7,12 +8,12 @@ import {getSpellAreaProfile,spellAreaActive,spellAreaTrigger,spellAreaEventKey,t
 // create two results for one turn, and reconnecting does not replay a whole fight.
 export async function advanceSpellArea({db,doc,runTransaction,serverTimestamp,roomCode,userUid,sourceKind,sourceActorId,areaId,context={},manualEntryTokenId='',observedEntry=null,movePoint=null,ramTokenId='',moveCommandId=globalThis.crypto.randomUUID(),getCurrentScope=()=>({roomCode,userUid}),random=Math.random}) {
   if(!['characters','monsters'].includes(sourceKind))throw new Error('Invalid spellcaster.');
-  return runTransaction(db,async tx=>{
+  return runActorTransaction({db,doc,runTransaction,roomCode,userUid,sourceKind,sourceActorId,getCurrentScope},async (tx,captureActorRevision)=>{
     const scope=getCurrentScope();if(scope.roomCode!==roomCode||scope.userUid!==userUid)throw new Error('The room or account changed.');
     const roomRef=doc(db,'rooms',roomCode),sourceRef=doc(db,'rooms',roomCode,sourceKind,sourceActorId);
     const [roomSnap,sourceSnap]=await Promise.all([tx.get(roomRef),tx.get(sourceRef)]);
     if(!roomSnap.exists()||roomSnap.data().dmUid!==userUid)throw new Error('Only the room DM can resolve spell areas.');
-    if(!sourceSnap.exists())return [];
+    captureActorRevision(sourceSnap);if(!sourceSnap.exists())return [];
     const actor=structuredClone(sourceSnap.data()),state=sourceKind==='characters'?(actor.combat||={}):(actor.spellcasting||={});
     const zone=state.spellAreas?.find(z=>z.id===areaId);if(!zone||zone.status!=='active')return [];
     const room=roomSnap.data(),initiative=room.initiativeState||{},now={...context,worldTime:room.worldTime??context.worldTime,initiative};

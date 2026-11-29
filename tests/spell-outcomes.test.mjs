@@ -300,3 +300,11 @@ test('recorded automatic save failures need no invented bonus and rejected/cance
 test('Petrified targets grant attack advantage and are immune to poison damage and poisoning',async()=>{
  const {getAttackRollContext}=await import('../combat/attackRolls.js');const target={combat:{conditions:['Petrified']}};assert.equal(getAttackRollContext({target}).rollMode,'advantage');const outcome=getSpellTargetAmounts(makeRequest('ray-of-sickness'),'target',{target:{outcome:'hit'}},target);assert.equal(outcome.damage,0);assert.deepEqual(outcome.conditions,[]);
 });
+
+test('actor transaction recovery retries only a verified stale DM revision and preserves genuine permission failures',async()=>{
+ const {runActorTransaction}=await import('../combat/actorTransaction.js');let revision=5,operations=0,writes=0,attempts=0;const denied=()=>Object.assign(new Error('denied'),{code:'permission-denied'}),doc=(_, ...parts)=>parts.join('/'),db={},scope={roomCode:'ROOM',userUid:'dm'};
+ const snapshot=value=>({exists:()=>true,data:()=>structuredClone(value)});
+ const deps={db,doc,...scope,sourceKind:'characters',sourceActorId:'source',getCurrentScope:()=>scope,runTransaction:async(_,fn)=>{attempts++;let updating=false;const result=await fn({get:async ref=>snapshot(ref==='rooms/ROOM'?{dmUid:'dm'}:{revision}),update:()=>{updating=true;}});if(updating&&writes++===0){revision++;throw denied();}return result;}};
+ const result=await runActorTransaction(deps,async(tx,capture)=>{operations++;const s=await tx.get(doc(db,'rooms','ROOM','characters','source'));capture(s);tx.update('actor',{revision:s.data().revision+1});return 'saved';});assert.equal(result,'saved');assert.equal(operations,2);assert.equal(attempts,3);
+ operations=0;await assert.rejects(runActorTransaction({...deps,runTransaction:async(_,fn)=>{const result=await fn({get:async ref=>snapshot(ref==='rooms/ROOM'?{dmUid:'dm'}:{revision}),update:()=>{throw denied();}});return result;}},async(tx,capture)=>{operations++;capture(await tx.get('actor'));tx.update('actor',{});}),/denied/);assert.equal(operations,1);
+});
