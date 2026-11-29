@@ -1,6 +1,6 @@
 # Spell preset expansion
 
-The five requested follow-up areas now have shared implementations and representative catalog recipes. Coverage is 57 supported result recipes out of 368 categorized spells; 311 spell rule sets remain explicitly manual. Supported results do not imply every special rule of a spell is automatic.
+The five requested follow-up areas now have shared implementations and representative catalog recipes. Coverage is 61 supported result recipes out of 368 categorized spells; 307 spell rule sets remain explicitly manual. Supported results do not imply every special rule of a spell is automatic.
 
 ## Catalog and immediate outcomes
 
@@ -18,6 +18,16 @@ Cloudkill supports poison damage, slot scaling, duration and once-per-caster-tur
 
 Committed token movement into or through a stationary area queues entry damage while the DM is connected. The observed segment is checked against area geometry, token footprint, elevation and floor. Reconnection establishes a fresh movement baseline; unseen historical movement is not invented. The entry control remains available for paths or movement the client did not observe. Saves and damage application remain DM-confirmed.
 
+## Further persistent-hazard recipes
+
+Create Bonfire preserves a 5-foot cube, uses total character level for cantrip damage, and saves appearance/first-entry/end-turn outcomes. Insect Plague supports a shared appearance roll, slot scaling, first entry and end-turn damage. Incendiary Cloud supports appearance/entry/end-turn fire damage and caster-turn drift. End-of-turn damage is evaluated before the next caster-turn drift.
+
+Flaming Sphere supports its physical 5-foot diameter, a separate 5-foot end-turn proximity, and moving up to 30 feet with an optional ram. One bonus action pays for both movement and ram. Area movement now uses the same combat-turn ledger as the action bar; Moonbeam movement consumes an action. Repeated movement commands retain receipts, and duplicate requests do not spend twice or queue extra damage.
+
+Appearance damage is captured and rolled at cast confirmation, then queued as one grouped result after the area is placed. Each creature still gets its own save. Reloading or repeated placement cannot reroll or duplicate that damage; creatures moving before DM resolution retain their captured result. Known unlinked map objects are excluded from these creature-only hazards.
+
+Lighting, ignition, barriers/pits, difficult terrain, obscurity, wind and spreading around corners remain adjudicated as stated in the individual preset notes.
+
 ## Summons and transformations
 
 Conjure Animals creates independent copies of a chosen eligible beast stat block, public creature tokens and grouped initiative entries. Upcasting supports the full count multipliers through 32 creatures. Template records are never edited. Dismissal, lost concentration, expiry and zero HP clean up the created tokens, monster records and initiative entries.
@@ -30,7 +40,7 @@ Room permissions are unchanged. Entity creation and outcome completion are trans
 
 ## Remaining limits
 
-Other catalog spells remain manual until they have reviewed recipes. Examples include Meteor Swarm's four areas, Disintegrate's special destruction rules, Flame Sphere ram/proximity, resurrection sequences, most weapon-hit riders, illusions, terrain creation and other summon/form variants. Wind/obscurity/sinking in Cloudkill, visibility and alignment choices, creature AI, verbal orders and unlisted special rules remain DM adjudication. Automation still requires the DM online for area triggers and cleanup.
+Other catalog spells remain manual until they have reviewed recipes. Examples include Meteor Swarm's four areas, Disintegrate's special destruction rules, resurrection sequences, most weapon-hit riders, illusions, terrain creation and other summon/form variants. Wind/obscurity/sinking in Cloudkill, visibility and alignment choices, creature AI, verbal orders and unlisted special rules remain DM adjudication. Automation still requires the DM online for area triggers and cleanup.
 
 ## Verification and release
 

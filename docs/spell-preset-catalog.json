@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 57,
-  "manual": 311,
+  "supportedResults": 61,
+  "manual": 307,
   "groups": [
     {
       "id": "direct-damage",
@@ -20,7 +20,7 @@
       "id": "recurring-area",
       "label": "Persistent areas and turn triggers",
       "total": 25,
-      "supported": 6
+      "supported": 10
     },
     {
       "id": "recurring-action",
@@ -286,7 +286,9 @@
       "familyLabel": "Persistent areas and turn triggers",
       "shape": "cube",
       "triggers": [
-        "area entry / turn / exit"
+        "cast",
+        "enter",
+        "end"
       ],
       "outcomes": [
         "damage"
@@ -304,10 +306,10 @@
         "artificer"
       ],
       "presets": [
-        "manual"
+        "recurring-area"
       ],
-      "coverage": "manual",
-      "remaining": "Needs entry/turn/exit triggers, area lifecycle, and spell-specific effects.",
+      "coverage": "supported-results",
+      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
       "warnings": []
     },
     {
@@ -3890,7 +3892,8 @@
       "familyLabel": "Persistent areas and turn triggers",
       "shape": "sphere",
       "triggers": [
-        "area entry / turn / exit"
+        "ram",
+        "end"
       ],
       "outcomes": [
         "damage"
@@ -3905,10 +3908,10 @@
         "wizard"
       ],
       "presets": [
-        "manual"
+        "recurring-area"
       ],
-      "coverage": "manual",
-      "remaining": "Sphere placement is structured. Movement, ram, and end-turn proximity triggers need a reviewed recipe.",
+      "coverage": "supported-results",
+      "remaining": "Move and optionally ram using one bonus action; end-turn damage checks creatures within 5 feet of the sphere. Barriers, pits, ignition and lighting remain DM adjudication.",
       "warnings": []
     },
     {
@@ -8123,7 +8126,9 @@
       "familyLabel": "Persistent areas and turn triggers",
       "shape": "sphere",
       "triggers": [
-        "area entry / turn / exit"
+        "cast",
+        "enter",
+        "end"
       ],
       "outcomes": [
         "damage"
@@ -8139,10 +8144,10 @@
         "sorcerer"
       ],
       "presets": [
-        "manual"
+        "recurring-area"
       ],
-      "coverage": "manual",
-      "remaining": "Needs entry/turn/exit triggers, area lifecycle, and spell-specific effects.",
+      "coverage": "supported-results",
+      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
       "warnings": []
     },
     {
@@ -10467,7 +10472,9 @@
       "familyLabel": "Persistent areas and turn triggers",
       "shape": "sphere",
       "triggers": [
-        "area entry / turn / exit"
+        "cast",
+        "enter",
+        "end"
       ],
       "outcomes": [
         "damage"
@@ -10482,10 +10489,10 @@
         "wizard"
       ],
       "presets": [
-        "manual"
+        "recurring-area"
       ],
-      "coverage": "manual",
-      "remaining": "Needs entry/turn/exit triggers, area lifecycle, and spell-specific effects.",
+      "coverage": "supported-results",
+      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
       "warnings": []
     },
     {

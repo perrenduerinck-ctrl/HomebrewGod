@@ -28,7 +28,7 @@ const notes={
  disintegrate:'Targeting and slot scaling are structured. Object/force targeting and disintegration/zero-HP rules still need a reviewed recipe.',
  'acid-arrow':'Initial hit, miss damage, and delayed acid damage are separate triggers.',
  'spirit-guardians':'Follows the caster, remembers exclusions, chooses radiant/necrotic damage, halves affected speed, and resolves start/entry triggers. Choose the type allowed by alignment.',
- 'flaming-sphere':'Sphere placement is structured. Movement, ram, and end-turn proximity triggers need a reviewed recipe.',
+ 'flaming-sphere':'Move and optionally ram using one bonus action; end-turn damage checks creatures within 5 feet of the sphere. Barriers, pits, ignition and lighting remain DM adjudication.',
  'hypnotic-pattern':'Cube targeting and conditions are supported; damage ends both conditions. Wake-up actions and unlisted ending rules need DM adjudication.',
  'mass-heal':'Healing is a distributed pool, not the full amount for every selected target.',
  'armor-of-agathys':'Temporary HP, duration, and retaliation are linked; direct cold damage on cast is incorrect.',
@@ -46,7 +46,7 @@ export function classifySpellPreset(spell){
  const scaling=[];
  const components=[...(spell.damage||[]),...(spell.healing||[])];
  if(components.some(c=>Object.keys(c.atSlotLevel||{}).length>1)||Object.keys(spell.scaling?.atSlotLevel||{}).length>1||params.projectiles?.countBySlotLevel||params.damagePool||params.targets?.perSlot||params.entity?.countMultipliers||b.area&&Object.values(b.area.triggers).some(t=>t.dicePerSlot))scaling.push('slot level');
- if(components.some(c=>Object.keys(c.atCharacterLevel||{}).length>1)||Object.keys(spell.scaling?.atCharacterLevel||{}).length>1||params.projectiles?.countByCharacterLevel)scaling.push('character level');
+ if(components.some(c=>Object.keys(c.atCharacterLevel||{}).length>1)||Object.keys(spell.scaling?.atCharacterLevel||{}).length>1||params.projectiles?.countByCharacterLevel||b.area&&Object.values(b.area.triggers).some(t=>t.diceByCharacterLevel))scaling.push('character level');
  const warnings=[...b.errors];if(shapeExpectations[spell.id]&&shape!==shapeExpectations[spell.id])warnings.push('Structured targeting needs review: expected '+shapeExpectations[spell.id]+', currently '+shape+'.');
  return {id:spell.id,name:spell.name,level:spell.level,family:b.family,familyLabel:b.familyLabel,shape,triggers:[...new Set(triggers)],outcomes,duration:spell.duration||'Unspecified',concentration:Boolean(spell.concentration),scaling:scaling.length?scaling:['fixed / text rules'],classes:[...(spell.classes||[])],presets:b.presets,coverage:b.supported?'supported-results':'manual',remaining:notes[spell.id]||(b.entity?'Independent chosen stat blocks, tokens, duration and concentration cleanup are supported. Summons gain grouped initiative; transformations use form HP and overflow/reversion. The DM controls creature combat.':null)||(b.supported?'HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.':remaining[b.family]),warnings};
 }

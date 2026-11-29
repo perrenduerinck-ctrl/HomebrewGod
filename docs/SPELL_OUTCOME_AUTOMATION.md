@@ -1,4 +1,4 @@
-# Spell outcome automation — first pass
+# Spell outcome automation
 
 Confirmed supported casts store their rolled amounts and selected targets with the
 caster's existing play state. This write also spends the spell resource. Requests
@@ -24,7 +24,13 @@ Repeat-save effects expose a save-result control; the DM supplies the actual
 saving throw total. Spell timing metadata is stored in the existing `timing` map,
 so no production permission-rule change is needed.
 
-## Supported first-pass spells
+## Current coverage
+
+The generated [spell preset catalog](SPELL_PRESET_CATALOG.md) is the current inventory: 61 spells have supported result recipes. See [expansion work](SPELL_EXPANSION_WORK.md) for the shared area, buff, summon, transformation and healing rules and their limits.
+
+Persistent hazards support sphere, cylinder and cube geometry. Appearance damage retains a single cast roll and a captured target list, grouped into one result with separate creature saves. First entry and start/end-turn triggers use saved receipts. Movable areas spend the action or bonus action from the same combat-turn ledger used by ordinary actions; Flaming Sphere can move and ram with one bonus action.
+
+## Original first-pass spells
 
 Acid Splash, Chill Touch, Eldritch Blast, Fire Bolt, Frostbite, Poison Spray,
 Ray of Frost, Sacred Flame, Shocking Grasp, Vicious Mockery,

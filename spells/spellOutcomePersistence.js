@@ -1,9 +1,9 @@
 import {prepareSpellEntities,applySpellFormDamage} from './spellEntities.js';
-import {getSpellAreaProfile,spellAreaActive} from './spellAreas.js';
+import {getSpellAreaProfile,spellAreaActive,createSpellAreaTriggerRequest,spellAreaEventKey,spellAreaTargetEligible} from './spellAreas.js';
 import {applyGameplayAction} from '../characterSheet/gameplayState.js';
 import {applyMonsterConcentrationEvent} from '../combat/monsterSpellcasting.js';
 import {getSpellcasterBlockReason} from './spellCastingRules.js';
-import {getSpellTargetAmounts,isSpellOutcomeRequest} from './spellOutcomes.js';
+import {getSpellTargetAmounts,isSpellOutcomeRequest,queueSpellOutcome} from './spellOutcomes.js';
 import {defaultEffectRegistry} from '../effects/effectRegistry.js';
 import {normalizeEffectInstance,serializeEffectInstance} from '../effects/effectModel.js';
 import {prepareEffectDuration,getEffectExpirationReason} from '../effects/effectDuration.js';
@@ -74,7 +74,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
    const existing=Array.isArray(sourceState.spellAreas)?sourceState.spellAreas:[];
    sourceState.spellAreas=[...existing.filter(z=>z.status==='active'&&z.concentrationStartedAtMillis===sourceState.concentration?.startedAtMillis).slice(-7),{
     id:request.id,status:'active',usesWorldClock:true,spellId:request.spellId,spellName:request.spellName,sourceTokenId:request.sourceTokenId,sourceCollection:request.sourceCollection,
-    sceneId:request.sceneId,floorId:request.floorId,mapId:request.mapId,area:request.areaPlacement,areaBehavior,radiusFeet:request.areaRadiusFeet||5,slotLevel:request.slotLevel,
+    sceneId:request.sceneId,floorId:request.floorId,mapId:request.mapId,area:request.areaPlacement,areaBehavior,radiusFeet:request.areaRadiusFeet||5,slotLevel:request.slotLevel,characterLevel:request.areaCharacterLevel||1,
     saveDc:request.areaSaveDc ?? null,damageType,excludedTargets,sourceElevation:Number(sourceTokenSnap.data().elevation||0),
     concentrationStartedAtMillis:request.concentrationStartedAtMillis,createdAtMillis:request.createdAtMillis,
     expiresAtWorldTime:(request.castingContext.worldTime||0)+areaBehavior.durationSeconds,
@@ -86,7 +86,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   const writes=[],deletes=new Map(),results=[];
   for(const [index,entry] of tokenEntries.entries()){
    const linked=actors.get(actorKey(entry.token)),actor=linked?.value||{},amounts=getSpellTargetAmounts(request,entry.id,decisions,actor,entry.token);
-   if(request.areaPlacement)amounts.notes="Area placed. Damage is queued on its turn triggers; casting deals no immediate damage.";
+   if(request.areaPlacement)amounts.notes=request.areaInitialDamage?'Area placed. Appearance damage is saved below for its captured targets.':'Area placed. Damage is queued on its turn triggers; casting deals no immediate damage.';
    const conditionActor=actors.get(conditionKey(entry.token));const targetConditions={...(entry.token.effectConditions||{})};let actorState=conditionActor?stateFor(conditionActor.value,conditionActor.kind):null;if(actorState)actorState.effectConditions={...(actorState.effectConditions||{})};
    for(const [id,effect] of effects){if(effect.value.targetTokenId!==entry.id&&effect.value.spell?.targetActorKey!==conditionKey(entry.token))continue;
     if(effect.value.type==='buff'&&effect.value.spell?.id===request.spellId&&effect.value.sourceId===request.sourceTokenId&&amounts.modifiers?.length||amounts.removesConditions.includes(effect.value.definitionId)||amounts.damage>0&&effect.value.spell?.endsOnDamage){deletes.set(id,effect.ref);delete targetConditions[id];if(actorState)delete actorState.effectConditions[id];}
@@ -136,6 +136,11 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   // HP, every condition, and the completion marker commit together; retries never roll again.
   const completedRequest=stateFor(actors.get(sourceKind+':'+sourceActorId).value,sourceKind).spellOutcomes.find(r=>r.id===requestId);
   completedRequest.status='applied';completedRequest.resolvedAtMillis=Date.now();completedRequest.results=results;
+  if(request.areaPlacement&&request.areaInitialDamage){
+   const sourceActor=actors.get(sourceKind+':'+sourceActorId).value,zone=stateFor(sourceActor,sourceKind).spellAreas.find(z=>z.id===request.id),seen=new Set(),captured=[];
+   for(const entry of tokenEntries){const key=actorKey(entry.token)||entry.id;if(seen.has(key)||!request.areaCastTargetIds.includes(entry.id)||!spellAreaTargetEligible(zone,{...entry.token,id:entry.id}))continue;seen.add(key);captured.push({...entry.token,id:entry.id});}
+   if(captured.length){const initial=createSpellAreaTriggerRequest(zone,captured,'cast',{id:request.areaInitialId,initiative:request.castingContext.initiative,worldTime:request.castingContext.worldTime,damage:request.areaInitialDamage});queueSpellOutcome(sourceActor,initial,sourceKind);for(const token of captured)zone.receipts.push(spellAreaEventKey(zone,token,'cast',request.castingContext.initiative.turnCounter));}
+  }
   assertScope();
   for(const entry of tokenEntries)transaction.update(entry.ref,{...(entry.token.currentHp===undefined?{}:{currentHp:entry.token.currentHp}),...(entry.token.hp?{hp:entry.token.hp}:{}),...(entry.token.temporaryHp===undefined?{}:{temporaryHp:entry.token.temporaryHp}),...(entry.token.conditions?{conditions:entry.token.conditions}:{}),effectConditions:entry.token.effectConditions,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
   for(const entry of extraTokens)transaction.update(entry.ref,{effectConditions:entry.token.effectConditions,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});

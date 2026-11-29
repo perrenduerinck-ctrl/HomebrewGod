@@ -7355,7 +7355,7 @@ function renderSavedSpellAreas() {
     if(zone.mapId!==currentMapId||zone.sceneId!==String(floor.sceneId||'')||zone.floorId!==String(floor.floorId||''))continue;
     const node=document.createElement('div');node.dataset.savedSpellArea=zone.id;node.className='hg-saved-spell-area';
     node.dataset.spellId=zone.spellId;node.title=zone.spellName;node.setAttribute('aria-label',zone.spellName+' active area');
-    Object.assign(node.style,{position:'absolute',pointerEvents:'none',boxSizing:'border-box',border:'2px solid '+(zone.spellId==='moonbeam'?'#b9e5ff':'#bc8cf5'),borderRadius:'50%',background:zone.spellId==='moonbeam'?'rgba(160,210,255,.15)':'rgba(60,20,100,.28)',left:(zone.area.x-zone.area.radiusX)+'%',top:(zone.area.y-zone.area.radiusY)+'%',width:zone.area.radiusX*2+'%',height:zone.area.radiusY*2+'%'});
+    Object.assign(node.style,{position:'absolute',pointerEvents:'none',boxSizing:'border-box',border:'2px solid '+(zone.spellId==='moonbeam'?'#b9e5ff':'#bc8cf5'),borderRadius:zone.area.shape==='box'?'3px':'50%',background:zone.spellId==='moonbeam'?'rgba(160,210,255,.15)':'rgba(60,20,100,.28)',left:(zone.area.x-zone.area.radiusX)+'%',top:(zone.area.y-zone.area.radiusY)+'%',width:zone.area.radiusX*2+'%',height:zone.area.radiusY*2+'%'});
     const label=document.createElement('span');label.textContent=zone.spellName;Object.assign(label.style,{fontSize:'12px',color:'#fff',background:'#151426',padding:'2px 5px',borderRadius:'4px'});node.append(label);E.tokenLayer.prepend(node);
   }
 }
