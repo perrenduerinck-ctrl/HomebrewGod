@@ -23,6 +23,8 @@ const remaining={
  special:'Needs an explicit sequence of special rules and choices.'
 };
 const notes={
+ 'ray-of-frost':'Hit damage and a nonstacking 10-foot speed reduction until the caster next turn are supported. The reduction applies to Dash and DM-controlled movement modes; players need the DM to switch modes under speed effects.',
+ 'shocking-grasp':'Hit damage and reaction prevention until the caster next turn are supported. Advantage against metal armor remains DM adjudication.',
  'flame-strike':'Separate fire/radiant components are supported; choose which type receives the extra slot damage.',
  'meteor-swarm':'Fire and bludgeoning amounts are structured separately. Four-area placement and overlap deduplication still need a reviewed recipe.',
  disintegrate:'Targeting and slot scaling are structured. Object/force targeting and disintegration/zero-HP rules still need a reviewed recipe.',

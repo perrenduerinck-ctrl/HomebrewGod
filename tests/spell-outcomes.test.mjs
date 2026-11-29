@@ -150,3 +150,39 @@ test('creature forms replace all movement modes, including stationary swimmers a
  const eagle=formTokenPatch({...beast,speed:'10 ft., fly 80 ft.'},'eagle');assert.deepEqual(eagle.movementSpeeds,{walk:10,fly:80});assert.equal(eagle.walkingSpeed,10);
  const fish=entityFormStats({...beast,speed:{walk:0,swim:40}});assert.deepEqual(fish.movementSpeeds,{walk:0,swim:40});assert.equal(fish.speed,0);
 });
+
+test('timed hit effects apply on a hit even against damage immunity, never on a miss, and expire at the caster next turn',async()=>{
+ const initiative={combatActive:true,turnCounter:4,currentCombatantId:'caster',initiativeOrder:[{tokenId:'caster'},{tokenId:'target'}]};
+ const {calculateEffectModifiers}=await import('../effects/effectModifiers.js');
+ for(const [id,kind] of [['ray-of-frost','speed'],['shocking-grasp','reaction-restriction']]){
+  const r=makeRequest(id,{castingContext:{initiative,worldTime:100}});assert.equal(r.riders[0].modifiers[0].kind,kind);
+  assert.deepEqual(getSpellTargetAmounts(r,'target',{target:{outcome:'miss'}}).riders,[]);
+  const f=fixture(r,{retry:true,victimOverrides:{combat:{currentHp:40,maxHp:40},damageImmunities:['cold','lightning']}});f.store.get('rooms/OUTCOME').initiativeState=initiative;await f.apply();assert.equal(f.victim().combat.currentHp,40);assert.equal(f.effects().length,1);
+  const record=normalizeEffectInstance(f.effects()[0]);assert.equal(record.type,'debuff');assert.equal(record.duration.expiresAtTurnCounter,6);assert.equal(record.spell.targetActorKey,'characters:victim');
+  const modifiers=calculateEffectModifiers({base:{speed:30},effects:[record]});assert.equal(kind==='speed'?modifiers.speed:modifiers.reactionRestricted,kind==='speed'?20:true);
+  await f.apply();assert.equal(f.effects().length,1);assert.equal(getEffectExpirationReason(record,{initiative:{...initiative,turnCounter:5,currentCombatantId:'target'},worldTime:106}),'');assert.equal(getEffectExpirationReason(record,{initiative:{...initiative,turnCounter:6},worldTime:106}),'turn-duration-expired');
+ }
+});
+
+test('duplicate Ray of Frost effects do not stack and out-of-combat effects expire after six campaign seconds',async()=>{
+ const {calculateEffectModifiers}=await import('../effects/effectModifiers.js');const f=fixture(makeRequest('ray-of-frost'));await f.apply();const one=normalizeEffectInstance(f.effects()[0]),two={...one,id:'other-effect',createdAtMillis:one.createdAtMillis+1};
+ assert.equal(calculateEffectModifiers({base:{speed:30},effects:[one,two]}).speed,20);assert.equal(calculateEffectModifiers({base:{speed:5},effects:[one]}).speed,0);assert.equal(getEffectExpirationReason(one,{worldTime:105}),'');assert.equal(getEffectExpirationReason(one,{worldTime:106}),'world-time-expired');
+ const late=fixture(makeRequest('shocking-grasp'));await late.apply({context:{worldTime:106}});assert.equal(late.effects().length,0);
+});
+
+test('saved hit effects resolve after renaming without enabling unknown or mismatched modifier recipes',async()=>{
+ const {isSpellOutcomeRequest}=await import('../spells/spellOutcomes.js');const r=makeRequest('ray-of-frost');assert(isSpellOutcomeRequest(r));assert.equal(isSpellOutcomeRequest({...r,riders:[{...r.riders[0],modifiers:[{kind:'speed',mode:'set',value:999}]}]}),false);
+ const s={...spell('ray-of-frost'),id:'winter-needle',name:'Winter Needle',behavior:getSpellOutcomeSupport(spell('ray-of-frost')).spec};const copy=makeRequest('ray-of-frost',{spell:s});const f=fixture(copy);await f.apply();assert.equal(f.effects()[0].timing.spell.id,'winter-needle');assert.equal(f.effects()[0].name,'Winter Needle');
+});
+
+test('authoritative combat effect reads follow actor aliases and ignore expired or relinked records',async()=>{
+ const {readCombatEffects}=await import('../effects/combatEffects.js');const f=fixture(makeRequest('shocking-grasp'));await f.apply();const token={id:'alias',linkedCharacterId:'victim'};let effects;
+ await f.deps.runTransaction({},async tx=>{effects=await readCombatEffects(tx,{...f.deps,token,context:{worldTime:100}});});assert.equal(effects.length,1);
+ await f.deps.runTransaction({},async tx=>{effects=await readCombatEffects(tx,{...f.deps,token,context:{worldTime:106}});});assert.equal(effects.length,0);
+ await f.deps.runTransaction({},async tx=>{effects=await readCombatEffects(tx,{...f.deps,token:{...token,linkedCharacterId:'source'},context:{worldTime:100}});});assert.equal(effects.length,0);
+});
+
+test('caster turn endings for hit effects do not expire early when summons add initiative entries',async()=>{
+ const initial={combatActive:true,turnCounter:4,currentCombatantId:'caster',initiativeOrder:[{tokenId:'caster'},{tokenId:'target'}]};const f=fixture(makeRequest('ray-of-frost',{castingContext:{initiative:initial,worldTime:100}}));await f.apply();const record=normalizeEffectInstance(f.effects()[0]),expanded={...initial,initiativeOrder:[{tokenId:'caster'},{tokenId:'target'},{tokenId:'summon'}],turnCounter:6,currentCombatantId:'summon'};
+ assert.equal(getEffectExpirationReason(record,{initiative:expanded,worldTime:100}),'');assert.equal(getEffectExpirationReason(record,{initiative:{...initial,turnCounter:5,initiativeOrder:[{tokenId:'caster'}]},worldTime:100}),'turn-duration-expired');assert.equal(getEffectExpirationReason(record,{initiative:{...expanded,turnCounter:7,currentCombatantId:'caster'},worldTime:106}),'turn-duration-expired');
+});

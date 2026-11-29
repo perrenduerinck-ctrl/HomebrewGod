@@ -30,6 +30,10 @@ The generated [spell preset catalog](SPELL_PRESET_CATALOG.md) is the current inv
 
 Persistent hazards support sphere, cylinder and cube geometry. Appearance damage retains a single cast roll and a captured target list, grouped into one result with separate creature saves. First entry and start/end-turn triggers use saved receipts. Movable areas spend the action or bonus action from the same combat-turn ledger used by ordinary actions; Flaming Sphere can move and ram with one bonus action.
 
+## Timed secondary effects
+
+Ray of Frost saves a nonstacking 10-foot speed reduction on a hit. Shocking Grasp saves a reaction restriction. Both last until the start of the caster next turn, or six campaign seconds outside combat. They survive reloads and follow linked actor aliases. A miss applies neither effect; damage immunity does not negate a successful-hit trigger. Reaction commands recheck the saved restriction before spending a resource. The DM updates live movement allowances while preserving distance already spent. Players retain their existing movement permissions; switching movement modes under a speed effect requires the DM.
+
 ## Original first-pass spells
 
 Acid Splash, Chill Touch, Eldritch Blast, Fire Bolt, Frostbite, Poison Spray,
@@ -49,10 +53,10 @@ adjudication. An explicit Other spell rules section distinguishes this boundary.
 
 ## Remaining work
 
-- Persistent damage/healing zones, recurring turn triggers, and delayed weapon-hit effects.
-- Split healing pools, selectable multi-type damage, and other complex spell-specific outcomes.
+- Additional persistent zones, healing zones, recurring actions and delayed weapon-hit effects.
+- Split healing pools and additional mixed-damage/special outcome recipes.
 - Additional condition triggers and special saves/contests.
-- Summoned creature creation and stat-block lifecycle.
+- More summoned creature and transformation variants beyond Conjure Animals and Polymorph.
 - Private DM-only caster/target workflows. These currently retain existing controls
   so private targets are not copied into shared character result records.
 
@@ -87,12 +91,12 @@ current start trigger; it does not invent a backlog of damage for missed turns.
 Moonbeam includes a once-per-turn **Resolve entering area** control. The DM
 confirms actual creature entry; casting or moving a beam onto a creature does not
 count as entry. **Move beam (action)** selects a new map point up to 60 feet away
-without spending another slot or dealing immediate damage. The DM accounts for
+without spending another slot or dealing immediate damage. The shared combat ledger spends
 that action. The beam retains its elevation when moved.
 
 Areas use saved map-relative coordinates, token footprints, floor, and elevation.
 Private targets retain existing controls. Moonbeam shapechanger rules, Hunger of
-Hadar blindness/difficult terrain, and movement-path entry detection remain manual.
+Hadar blindness/difficult terrain remain manual. Observed committed movement into or through supported areas is detected.
 Shared character areas are visible to players; monster-source areas currently use
-the DM view. Other recurring spells, summons, and special condition triggers remain
+the DM view. Additional recurring spells, summon variants and special condition triggers remain
 future work.

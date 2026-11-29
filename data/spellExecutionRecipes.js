@@ -3,6 +3,8 @@ const words=value=>value.split(/\s+/).filter(Boolean);
 const recipes={};
 const assign=(ids,presets,params={})=>{for(const id of words(ids))recipes[id]={version:1,presets,params};};
 assign('chill-touch fire-bolt ray-of-frost shocking-grasp guiding-bolt inflict-wounds',['attack-damage']);
+recipes['ray-of-frost'].params={riders:[{id:'slowed',when:'hit',duration:'until-start-source-turn',modifiers:[{kind:'speed',mode:'penalty',value:10}]}]};
+recipes['shocking-grasp'].params={riders:[{id:'no-reactions',when:'hit',duration:'until-start-source-turn',modifiers:[{kind:'reaction-restriction',mode:'restricted'}]}]};
 for(const id of ['chill-touch','guiding-bolt'])recipes[id].params={initialDamage:true};
 assign('acid-splash frostbite poison-spray sacred-flame vicious-mockery burning-hands dissonant-whispers thunderwave shatter fireball lightning-bolt cone-of-cold finger-of-death',['save-damage']);
 assign('cure-wounds healing-word mass-cure-wounds mass-healing-word heal',['healing'],{healingExcludedCreatureTypes:['undead','construct']});

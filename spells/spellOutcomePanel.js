@@ -1,3 +1,4 @@
+import {describeSpellRider} from './spellRiders.js';
 import {endSpellEntity} from './spellEntities.js';
 import {advanceSpellArea} from './spellAreaPersistence.js';
 import {getSpellAreaProfile,spellAreaActive,tokenInsideSpellArea,followSpellArea,observedSpellAreaEntry,spellAreaTargetEligible} from './spellAreas.js';
@@ -34,6 +35,7 @@ export function createSpellOutcomePanel({root,db,collection,doc,onSnapshot,runTr
     ${r.conditions.length?`<details><summary>Condition immunity</summary>${select(u.id,'conditionStatus',[['normal','Known immunities only'],['immune','Do not apply conditions']])}</details>`:''}
     ${r.chooseRemoval?select(u.id,'removeCondition',r.removesConditions.map(id=>[id,'End '+title(id)])):''}
     ${u.damage?.length?`<details><summary>Damage adjustment</summary>${select(u.id,'adjustment',[['normal','Known defenses only'],['resistant','Apply resistance'],['vulnerable','Apply vulnerability'],['immune','Immune']])}</details>`:''}</div>`;}).join('')}
+   ${r.riders?.length?`<p>On a successful result: ${escape(r.riders.map(describeSpellRider).join(' '))}</p>`:''}
    ${r.modifiers?.length?`<p>Modifiers: ${escape(r.modifiers.map(m=>m.kind+' '+m.mode+' '+m.value).join(', '))}.</p>`:''}
    ${r.conditions.length?`<p>Conditions: ${escape(r.conditions.map(c=>title(c.id)).join(', '))}. Immunities and duration are checked when applied.</p>`:''}
    ${r.removesConditions.length&&!r.chooseRemoval?`<p>Ends: ${escape(r.removesConditions.map(title).join(', '))}.</p>`:''}

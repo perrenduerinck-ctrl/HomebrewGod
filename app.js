@@ -126,6 +126,9 @@ import { createEffectRegistry } from "./effects/effectRegistry.js";
 import { createEffectRuntime } from "./effects/effectRuntime.js?v=stage7-performance-20261023";
 import { createEffectPersistence } from "./effects/effectPersistence.js";
 import { createEffectPanel } from "./effects/effectPanel.js";
+import {synchronizeEffectMovement} from './effects/movementEffectPersistence.js';
+import {readCombatEffects} from './effects/combatEffects.js';
+import {readMovementModeSpeed,createMovementTurnKey} from './combat/movementSystem.js';
 import {
   calculateEffectModifiers,
   hasEffectRestriction
@@ -1671,12 +1674,17 @@ async function commitMovementCommand(command, context) {
     ) {
       throw new Error("Only the current combatant can use turn movement.");
     }
+    const activeEffects=await readCombatEffects(transaction,{db,doc,roomCode,token,context:{initiative,worldTime:latestRoom.worldTime||0},areaSources:(spellOutcomePanelSystem?.getAreas()||[]).map(e=>({kind:e.source.kind,id:e.source.id}))});
+    const previousMovement=latestRoom.movementState||{};
+    const movementMode=previousMovement.movementTurnKey===createMovementTurnKey(initiative)?previousMovement.movementMode||'walk':'walk';
+    const effectiveSpeed=calculateEffectModifiers({base:{speed:readMovementModeSpeed(token,movementMode)},effects:activeEffects}).speed;
     const latestMovement = synchronizeMovementState(
       latestRoom,
       initiative,
       {
         activeToken: token,
-        baseSpeed: latestRoom.movementState?.baseSpeed,
+        baseSpeed: effectiveSpeed,
+        recalculateSpeed: true,
         tokenExists: true
       }
     );
@@ -1685,10 +1693,9 @@ async function commitMovementCommand(command, context) {
     }
     if (command.type === "select-movement-mode") {
       const mode = String(command.mode || "").toLowerCase();
-      const allowedSpeed = mode === "walk"
-        ? Number(token.movementSpeeds?.walk ?? readTokenBaseSpeed(token))
-        : Number(token.movementSpeeds?.[mode]);
-      if (!Number.isFinite(allowedSpeed) || allowedSpeed <= 0 || allowedSpeed !== Number(command.speed)) {
+      const rawSpeed=readMovementModeSpeed(token,mode);
+      const allowedSpeed=calculateEffectModifiers({base:{speed:rawSpeed},effects:activeEffects}).speed;
+      if (!Number.isFinite(allowedSpeed) || allowedSpeed <= 0 || ![rawSpeed,allowedSpeed].includes(Number(command.speed))) {
         throw new Error("That movement mode is not available to this token.");
       }
       committedState = applyMovementMode(latestMovement, { mode, speed: allowedSpeed });
@@ -1896,7 +1903,11 @@ async function ensureCombatActionBar() {
       });
     },
     onEndTurn: ({ token }) => requestCombatTurnAdvance(token),
-    onMovementMode: (mode) => movementSystem.changeMode(mode)
+    onMovementMode: (mode,{token}) => {
+      const speed=calculateEffectModifiers({base:{speed:mode.speed},effects:getGameplayEffectsForToken(token.id)}).speed;
+      if(!currentIsDM&&speed!==mode.speed)throw new Error('Ask the DM to switch this movement mode while a speed effect is active.');
+      return movementSystem.changeMode({...mode,speed});
+    }
   });
   combatActionBarSystem.setScreen(activeMainScreenName);
   return combatActionBarSystem;
@@ -1977,6 +1988,8 @@ async function commitCombatActionBarMutation({
     let monsterSnapshot = null;
     if (monsterRef) monsterSnapshot = await transaction.get(monsterRef);
 
+    const activeEffects=economyCommand?await readCombatEffects(transaction,{db,doc,roomCode,token:latestToken,context:{initiative,worldTime:latestRoom.worldTime||0},areaSources:(spellOutcomePanelSystem?.getAreas()||[]).map(e=>({kind:e.source.kind,id:e.source.id}))}):[];
+    if(economyCommand?.resource==='reaction'&&calculateEffectModifiers({effects:activeEffects}).reactionRestricted)throw new Error('An active effect prevents reactions.');
     if (spellDefinitionGuard) {
       if (spellDefinitionGuard.ownerUid !== userUid) throw new Error("Select this spell again with the current account.");
       const definitionSnapshot = await transaction.get(doc(db, "users", userUid, "spells", spellDefinitionGuard.id));
@@ -2016,7 +2029,8 @@ async function commitCombatActionBarMutation({
     if (movementMutator) {
       const latestMovement = synchronizeMovementState(latestRoom, initiative, {
         activeToken: latestToken,
-        baseSpeed: latestRoom.movementState?.baseSpeed ?? readTokenBaseSpeed(latestToken),
+        baseSpeed: calculateEffectModifiers({base:{speed:readMovementModeSpeed(latestToken,latestRoom.movementState?.movementMode||'walk')},effects:activeEffects}).speed,
+        recalculateSpeed: true,
         tokenExists: true
       });
       committedMovement = movementMutator(latestMovement, latestToken);
@@ -7545,6 +7559,7 @@ function synchronizePersistedGameplayEffects(records = latestGameplayEffectRecor
 }
 
 function reconcileGameplayEffects() {
+  scheduleMovementEffectSync();
   spellOutcomePanelSystem?.reconcileAreas();
   void spellOutcomePanelSystem?.reconcileEntities();
   renderSavedSpellAreas();
@@ -7580,8 +7595,18 @@ function queueGameplayEffectExpiration(record, reason) {
   });
 }
 
+let movementEffectSyncBusy=false,movementEffectSyncAgain=false;
+function scheduleMovementEffectSync(){
+ if(!currentIsDM||!currentRoomCode)return;
+ if(movementEffectSyncBusy){movementEffectSyncAgain=true;return;}
+ movementEffectSyncBusy=true;
+ void synchronizeEffectMovement({db,doc,runTransaction,serverTimestamp,roomCode:currentRoomCode,userUid:currentUser?.uid||'',areaSources:(spellOutcomePanelSystem?.getAreas()||[]).map(e=>({kind:e.source.kind,id:e.source.id})),getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''})}).catch(error=>console.warn('Movement effects could not synchronize:',error)).finally(()=>{movementEffectSyncBusy=false;if(movementEffectSyncAgain){movementEffectSyncAgain=false;scheduleMovementEffectSync();}});
+}
+
 function handleGameplayEffectRuntimeChange(_snapshot, reason, record) {
   renderActiveEffectsPanel();
+  combatActionBarSystem?.refresh?.();
+  scheduleMovementEffectSync();
   if (activeMainScreenName === "battle" && tokenSystem) {
     tokenSystem.render?.(currentRoomData || {});
   }

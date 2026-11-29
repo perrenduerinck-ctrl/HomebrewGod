@@ -1,6 +1,7 @@
 import { supportsTrackedLongCasting } from "./longCasting.js";
 import { getCharacterSpellcastingSourceOptions } from "./characterCombatCommands.js";
 import { getSpellcasterBlockReason, getSpellActionKind } from "../spells/spellCastingRules.js";
+import {calculateEffectModifiers} from '../effects/effectModifiers.js';
 const cleanText = (value) => String(value ?? "").trim();
 
 const UNIVERSAL_ICONS = Object.freeze({
@@ -189,7 +190,8 @@ export function getActionAvailability({
   turnUsable = true,
   resourceAvailable = true,
   inCombat = true,
-  spellSlotOptions = []
+  spellSlotOptions = [],
+  effects = []
 } = {}) {
   const remaining = getActionRemainingUses(action, actor);
   if (busy) return Object.freeze({ state: "processing", available: false, reason: "Another action is being processed." });
@@ -198,6 +200,7 @@ export function getActionAvailability({
     const blocked = getSpellcasterBlockReason(actor, { token, actorKind: action.kind === "monster-spell" ? "monster" : "character" });
     if (blocked) return Object.freeze({ state: "unavailable", available: false, reason: blocked });
   }
+  if (action.resource==='reaction'&&calculateEffectModifiers({effects}).reactionRestricted) return Object.freeze({state:'unavailable',available:false,reason:'An active effect prevents reactions.'});
   if (!turnUsable) return Object.freeze({ state: "outside-turn", available: false, reason: "It is not this token's turn." });
   if (!resourceAvailable) return Object.freeze({ state: "expended", available: false, reason: `The ${action.resource || "action"} resource is already spent.` });
   if (action.available === false) {

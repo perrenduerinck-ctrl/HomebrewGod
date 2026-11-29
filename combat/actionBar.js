@@ -298,6 +298,7 @@ export function createCombatActionBar({
         action,
         actor,
         token: selectedToken,
+        effects: getEffects(selectedToken.id) || [],
         controlled,
         busy: busyKey === action.key,
         turnUsable: isTurnUsable(action),

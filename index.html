@@ -1723,6 +1723,14 @@
   <script type="importmap">
     {
       "imports": {
+        "./combat/movementSystem.js?v=movement-robustness-20260906": "./combat/movementSystem.js?v=spell-hit-effects-20261129",
+        "./combat/actionBar.js?v=battle-game-feel-20261016": "./combat/actionBar.js?v=spell-hit-effects-20261129",
+        "./combat/movementSystem.js": "./combat/movementSystem.js?v=spell-hit-effects-20261129",
+        "./combat/actionIconRegistry.js": "./combat/actionIconRegistry.js?v=spell-hit-effects-20261129",
+        "./combat/actionBar.js": "./combat/actionBar.js?v=spell-hit-effects-20261129",
+        "./effects/movementEffectPersistence.js": "./effects/movementEffectPersistence.js?v=spell-hit-effects-20261129",
+        "./effects/combatEffects.js": "./effects/combatEffects.js?v=spell-hit-effects-20261129",
+        "./spells/spellRiders.js": "./spells/spellRiders.js?v=spell-hit-effects-20261129",
         "./battleMap/templateGeometry.js": "./battleMap/templateGeometry.js?v=unified-preview-20260829",
         "./tokens/index.js": "./tokens/index.js?v=spell-expansion-20261127",
         "./tokens/index.js?v=stage7-performance-20261023": "./tokens/index.js?v=spell-expansion-20261127",
@@ -1848,7 +1856,7 @@
         "./spells/spellCastingRules.js": "./spells/spellCastingRules.js?v=spell-expansion-20261127",
         "./combat/characterCombatCommands.js": "./combat/characterCombatCommands.js?v=spell-expansion-20261127",
         "./vfx/animationPreviewStage.js": "./vfx/animationPreviewStage.js?v=preview-world-placement-20261125",
-        "./app.js": "./app.js?v=persistent-hazards-20261128",
+        "./app.js": "./app.js?v=spell-hit-effects-20261129",
         "./battleMap/spellTemplates.js": "./battleMap/spellTemplates.js?v=persistent-hazards-20261128",
         "./battleMap/spellTemplates.js?v=status-sprites-20260831": "./battleMap/spellTemplates.js?v=persistent-hazards-20261128",
         "./battleMap/spellTemplates.js?v=map-single-target-20260829": "./battleMap/spellTemplates.js?v=persistent-hazards-20261128",
@@ -1856,9 +1864,9 @@
         "./data/spellTargeting.js": "./data/spellTargeting.js?v=playable-subclass-spells-20261124",
         "./spells/spellCreator.js": "./spells/spellCreator.js?v=spell-expansion-20261127",
         "./spells/spellDice.js": "./spells/spellDice.js?v=spell-expansion-20261127",
-        "./spells/spellBehaviorPresets.js": "./spells/spellBehaviorPresets.js?v=persistent-hazards-20261128",
+        "./spells/spellBehaviorPresets.js": "./spells/spellBehaviorPresets.js?v=spell-hit-effects-20261129",
         "./spells/spellPresetBrowser.js": "./spells/spellPresetBrowser.js?v=spell-expansion-20261127",
-        "./spells/spellPresetInventory.js": "./spells/spellPresetInventory.js?v=persistent-hazards-20261128",
+        "./spells/spellPresetInventory.js": "./spells/spellPresetInventory.js?v=spell-hit-effects-20261129",
         "./data/spellBehaviorCatalog.js": "./data/spellBehaviorCatalog.js?v=spell-expansion-20261127",
         "./data/spellCatalogRepairs.js": "./data/spellCatalogRepairs.js?v=persistent-hazards-20261128",
         "./data/defaultSpells.js": "./data/defaultSpells.js?v=spell-source-labels-20261128",
@@ -1866,34 +1874,34 @@
         "./data/defaultSpells.js?v=phase15-20260726": "./data/defaultSpells.js?v=spell-source-labels-20261128",
         "./data/defaultSpells.js?v=priority10-20260822": "./data/defaultSpells.js?v=spell-source-labels-20261128",
         "./data/defaultSpells.js?v=spell-expansion-20261127": "./data/defaultSpells.js?v=spell-source-labels-20261128",
-        "./data/spellExecutionRecipes.js": "./data/spellExecutionRecipes.js?v=persistent-hazards-20261128",
+        "./data/spellExecutionRecipes.js": "./data/spellExecutionRecipes.js?v=spell-hit-effects-20261129",
         "./spells/spellModel.js": "./spells/spellModel.js?v=spell-expansion-20261127",
         "./vfx/spellVfxProfiles.js": "./vfx/spellVfxProfiles.js?v=playable-subclass-spells-20261124",
         "./vfx/additionalSpellProfiles.js": "./vfx/additionalSpellProfiles.js?v=playable-subclass-spells-20261124",
         "./combat/monsterSpellcasting.js": "./combat/monsterSpellcasting.js?v=spell-expansion-20261127",
         "./monsters/spellcastingEditor.js": "./monsters/spellcastingEditor.js?v=spell-expansion-20261127",
         "./effects/conditionPersistence.js": "./effects/conditionPersistence.js?v=spell-expansion-20261127",
-        "./effects/effectDuration.js": "./effects/effectDuration.js?v=spell-expansion-20261127",
-        "./effects/effectModel.js": "./effects/effectModel.js?v=spell-expansion-20261127",
+        "./effects/effectDuration.js": "./effects/effectDuration.js?v=spell-hit-effects-20261129",
+        "./effects/effectModel.js": "./effects/effectModel.js?v=spell-hit-effects-20261129",
         "./effects/effectRuntime.js": "./effects/effectRuntime.js?v=spell-expansion-20261127",
         "./effects/effectPanel.js": "./effects/effectPanel.js?v=spell-expansion-20261127",
         "./combat/longCasting.js": "./combat/longCasting.js?v=spell-expansion-20261127",
         "./spells/spellEntities.js": "./spells/spellEntities.js?v=spell-form-movement-20261128",
         "./spells/spellAreas.js": "./spells/spellAreas.js?v=persistent-hazards-20261128",
         "./spells/spellAreaPersistence.js": "./spells/spellAreaPersistence.js?v=persistent-hazards-20261128",
-        "./spells/spellOutcomes.js": "./spells/spellOutcomes.js?v=persistent-hazards-20261128",
-        "./spells/spellOutcomePersistence.js": "./spells/spellOutcomePersistence.js?v=persistent-hazards-20261128",
+        "./spells/spellOutcomes.js": "./spells/spellOutcomes.js?v=spell-hit-effects-20261129",
+        "./spells/spellOutcomePersistence.js": "./spells/spellOutcomePersistence.js?v=spell-hit-effects-20261129",
         "./battleMap/tokenCollision.js": "./battleMap/tokenCollision.js?v=spell-expansion-20261127",
         "./battleMap/tokenCollision.js?v=stage8-20260826": "./battleMap/tokenCollision.js?v=spell-expansion-20261127",
-        "./effects/effectModifiers.js": "./effects/effectModifiers.js?v=spell-expansion-20261127",
+        "./effects/effectModifiers.js": "./effects/effectModifiers.js?v=spell-hit-effects-20261129",
         "./effects/effectPersistence.js": "./effects/effectPersistence.js?v=spell-expansion-20261127",
-        "./spells/spellOutcomePanel.js": "./spells/spellOutcomePanel.js?v=persistent-hazards-20261128"
+        "./spells/spellOutcomePanel.js": "./spells/spellOutcomePanel.js?v=spell-hit-effects-20261129"
       }
     }
   </script>
   <script
     type="module"
-    src="./app.js?v=persistent-hazards-20261128"
+    src="./app.js?v=spell-hit-effects-20261129"
     onerror="window.__HOMEBREW_GOD_SMOKE__?.record('app.js or one of its module imports failed to load')"
   ></script>
   <dialog id="animationLibraryDialog" class="hg-animation-library" aria-labelledby="animationLibraryTitle"></dialog>
