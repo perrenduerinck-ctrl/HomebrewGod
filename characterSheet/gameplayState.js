@@ -1,3 +1,4 @@
+import {getHealingBlockReason} from '../effects/healingRules.js';
 import { synchronizeConcentrationChecks, enqueueConcentrationCheck, clearConcentrationChecks, resolveConcentrationCheck } from "../combat/concentrationChecks.js";
 // Play-session state is intentionally isolated from permanent character choices.
 // These helpers mutate only the supplied character snapshot/draft.
@@ -379,6 +380,8 @@ export function applyGameplayAction(character, action = {}) {
   }
 
   if (action.type === "heal") {
+    const blocked=getHealingBlockReason(character,{context:action.context||null});
+    if(blocked)return {changed:false,message:blocked};
     if (amount <= 0) {
       return {
         changed: false,

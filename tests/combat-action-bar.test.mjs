@@ -718,3 +718,10 @@ test('reaction effects disable reaction spells and ordinary reactions without sp
  const denied=getActionAvailability({action:{kind:'monster-reaction',resource:'reaction'},effects});assert.equal(denied.available,false);assert.match(denied.reason,/prevents reactions/);
  assert.equal(getActionAvailability({action:{resource:'action'},effects}).available,true);assert.equal(getActionAvailability({action:{resource:'reaction'},effects:[]}).available,true);
 });
+
+test('incapacitation blocks ordinary actions and bonus actions as well as reactions and spells',async()=>{
+ const {getActionAvailability}=await import('../combat/actionIconRegistry.js');
+ assert.equal(getActionAvailability({action:{resource:'action'},actor:null,token:null}).available,true);
+ for(const resource of ['action','bonus','reaction']){const r=getActionAvailability({action:{kind:'ability',resource},actor:{combat:{conditions:['Incapacitated']}}});assert.equal(r.available,false);assert.match(r.reason,/prevents/);}
+ assert.equal(getActionAvailability({action:{resource:'action'},actor:{combat:{conditions:['Poisoned']}}}).available,true);
+});

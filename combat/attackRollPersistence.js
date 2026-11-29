@@ -1,0 +1,42 @@
+import {readCombatEffects} from '../effects/combatEffects.js';
+import {getAttackRollContext,resolveAttackRoll} from './attackRolls.js';
+import {isSpellOutcomeRequest} from '../spells/spellOutcomes.js';
+
+const stateFor=(actor,kind)=>kind==='characters'?(actor.combat||={}):(actor.spellcasting||={});
+const linkKey=token=>token.linkedCharacterId?'characters:'+token.linkedCharacterId:(token.linkedMonsterId||token.linkedMonster?.id)?'monsters:'+(token.linkedMonsterId||token.linkedMonster.id):'';
+
+// Rolling records an actual attack event. Consuming its one-use effects and
+// saving its d20s commit together; retrying never rerolls or consumes twice.
+export async function recordAttackRoll({db,doc,runTransaction,serverTimestamp,roomCode,userUid,sourceKind,sourceActorId,requestId,unitId,options={},getCurrentScope=()=>({roomCode,userUid}),random=Math.random}) {
+ if(!['characters','monsters'].includes(sourceKind))throw new Error('Choose a spellcaster or attacker.');
+ for(const key of ['withinFiveFeet','attackerCanSeeTarget','targetCanSeeAttacker','fearSourceVisible','nearbyThreat'])if(options[key]!=null&&typeof options[key]!=='boolean')throw new Error('Confirm valid attack context choices.');
+ const dice=[1+Math.floor(random()*20),1+Math.floor(random()*20)];options=structuredClone(options);
+ return runTransaction(db,async tx=>{
+  const scope=()=>{const s=getCurrentScope();if(s.roomCode!==roomCode||s.userUid!==userUid)throw new Error('The room or account changed.');};scope();
+  const room=await tx.get(doc(db,'rooms',roomCode));if(!room.exists()||room.data().dmUid!==userUid)throw new Error('Only the current room DM can record attack rolls.');
+  const actors=new Map();
+  async function readActor(key){if(!key)return null;if(actors.has(key))return actors.get(key);const split=key.indexOf(':'),kind=key.slice(0,split),id=key.slice(split+1);if(!['characters','monsters'].includes(kind)||!id)throw new Error('Invalid attack actor.');const ref=doc(db,'rooms',roomCode,kind,id),snap=await tx.get(ref);if(!snap.exists())throw new Error('An attack actor no longer exists.');const entry={ref,value:structuredClone(snap.data()),kind,revision:Number(snap.data().revision)||0};actors.set(key,entry);return entry;}
+  const source=await readActor(sourceKind+':'+sourceActorId),request=stateFor(source.value,sourceKind).spellOutcomes?.find(r=>r.id===requestId);
+  if(!request||request.status!=='pending'||!isSpellOutcomeRequest(request)||!request.attack)throw new Error('This attack is no longer awaiting a roll.');
+  if(request.concentration&&(stateFor(source.value,sourceKind).concentration?.spellId!==request.spellId||stateFor(source.value,sourceKind).concentration?.startedAtMillis!==request.concentrationStartedAtMillis))throw new Error('The spell concentration has ended.');
+  if(request.attackRolls?.[unitId])return {alreadyRolled:true,roll:request.attackRolls[unitId]};
+  const unit=request.units.length?request.units.find(u=>u.id===unitId):request.targets.some(t=>t.tokenId===unitId)?{id:unitId,targetId:unitId}:null;
+  const captured=unit&&request.targets.find(t=>t.tokenId===unit.targetId);if(!captured||captured.collection!=='tokens'||request.sourceCollection!=='tokens')throw new Error('Private attacks require a private DM workflow.');
+  const tokens=new Map();
+  async function readToken(id){if(tokens.has(id))return tokens.get(id);const ref=doc(db,'rooms',roomCode,'tokens',id),snap=await tx.get(ref);if(!snap.exists())return null;const entry={ref,value:{...structuredClone(snap.data()),id}};tokens.set(id,entry);return entry;}
+  const from=await readToken(request.sourceTokenId),to=await readToken(captured.tokenId);if(!from||!to||linkKey(from.value)!==sourceKind+':'+sourceActorId||linkKey(to.value)!==(captured.characterId?'characters:'+captured.characterId:captured.monsterId?'monsters:'+captured.monsterId:''))throw new Error('An attack token was removed or relinked.');
+  if([from.value,to.value].some(t=>String(t.sceneId||'')!==request.sceneId||String(t.floorId||'')!==request.floorId))throw new Error('An attack token changed map or floor.');
+  if(request.mapId&&String(room.data().currentMap?.id||room.data().currentMapId||'')!==request.mapId)throw new Error('The current map changed.');
+  const target=await readActor(linkKey(to.value));const context={worldTime:Number(room.data().worldTime)||0,initiative:room.data().initiativeState||{}};
+  const ownEffects=await readCombatEffects(tx,{db,doc,roomCode,token:from.value,context}),targetEffects=await readCombatEffects(tx,{db,doc,roomCode,token:to.value,context});
+  const attackContext=getAttackRollContext({attacker:source.value,target:target?.value||{},attackerToken:from.value,targetToken:to.value,attackerEffects:ownEffects,targetEffects,category:request.attackCategory||'spell',withinFiveFeet:options.withinFiveFeet??null,attackerCanSeeTarget:options.attackerCanSeeTarget??null,targetCanSeeAttacker:options.targetCanSeeAttacker??null,fearSourceVisible:options.fearSourceVisible??null,rangedAttack:request.attack.type==='ranged',nearbyThreat:options.nearbyThreat??null});
+  const roll=resolveAttackRoll({dice,bonus:request.attack.bonus,context:attackContext,rollMode:options.rollMode||'auto'});
+  const consumed=[...ownEffects,...targetEffects].filter(e=>attackContext.consumeEffectIds.includes(e.id));
+  for(const effect of consumed){const owner=await readActor(effect.spell?.targetActorKey||'');if(owner){const state=stateFor(owner.value,owner.kind);state.effectConditions={...(state.effectConditions||{})};delete state.effectConditions[effect.id];if(state.spellHealingBlocks)delete state.spellHealingBlocks[effect.id];}await readToken(effect.targetTokenId);}
+  roll.consumedEffectIds=attackContext.consumeEffectIds;roll.recordedAtMillis=Date.now();request.attackRolls={...(request.attackRolls||{}),[unitId]:roll};
+  scope();for(const effect of consumed){tx.delete(doc(db,'rooms',roomCode,'effects',effect.id));for(const token of tokens.values())if(token.value.effectConditions?.[effect.id]){token.value.effectConditions={...token.value.effectConditions};delete token.value.effectConditions[effect.id];}}
+  for(const token of tokens.values())tx.update(token.ref,{effectConditions:token.value.effectConditions||{},updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
+  for(const actor of actors.values())tx.update(actor.ref,{[actor.kind==='characters'?'combat':'spellcasting']:stateFor(actor.value,actor.kind),revision:actor.revision+1,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
+  return {alreadyRolled:false,roll};
+ });
+}

@@ -1,3 +1,4 @@
+import {summarizeHealingBlock} from './healingRules.js';
 import { applyGameplayAction } from "../characterSheet/gameplayState.js";
 import { applyMonsterConcentrationEvent } from "../combat/monsterSpellcasting.js";
 import { getSpellcasterBlockReason } from "../spells/spellCastingRules.js";
@@ -26,8 +27,8 @@ export async function prepareConditionMutation(transaction, { db, doc, roomCode,
     const remote = actorSnapshot.data(); actor = structuredClone(remote);
     const state = kind === 'characters' ? (actor.combat ||= {}) : (actor.spellcasting ||= {});
     state.effectConditions = { ...(state.effectConditions || {}) };
-    if (remove) delete state.effectConditions[record.id];
-    else state.effectConditions[record.id] = record.definitionId;
+    if (remove) {delete state.effectConditions[record.id];if(state.spellHealingBlocks)delete state.spellHealingBlocks[record.id];}
+    else {state.effectConditions[record.id] = record.definitionId;const block=summarizeHealingBlock(record);if(block)state.spellHealingBlocks={...(state.spellHealingBlocks||{}),[record.id]:block};}
     if (ending) {
       if (kind === 'characters') applyGameplayAction(actor, {type:'end-concentration'});
       else actor = applyMonsterConcentrationEvent(actor, {type:'condition',condition:record.definitionId});

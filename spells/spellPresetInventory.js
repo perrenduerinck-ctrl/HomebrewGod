@@ -23,6 +23,7 @@ const remaining={
  special:'Needs an explicit sequence of special rules and choices.'
 };
 const notes={
+ 'chill-touch':'Hit damage and healing prevention until the caster next turn are supported, including character sheet healing. The undead attack penalty remains DM adjudication.',
  'ray-of-frost':'Hit damage and a nonstacking 10-foot speed reduction until the caster next turn are supported. The reduction applies to Dash and DM-controlled movement modes; players need the DM to switch modes under speed effects.',
  'shocking-grasp':'Hit damage and reaction prevention until the caster next turn are supported. Advantage against metal armor remains DM adjudication.',
  'flame-strike':'Separate fire/radiant components are supported; choose which type receives the extra slot damage.',
@@ -42,7 +43,7 @@ export function classifySpellPreset(spell){
  const b=getSpellBehavior(spell),params=b.spec?.params||{};
  const shape=spell.targeting?.area?.shape||spell.areaOfEffect?.type||spell.targeting?.target?.type||'unspecified';
  const triggers=b.area?Object.keys(b.area.triggers):b.presets.includes('manual')?[familyTrigger[b.family]||((spell.attackType||spell.targeting?.attack)?'attack / hit':(spell.saveAbility||spell.targeting?.save)?'saving throw':'cast / ongoing effect')]:b.presets.map(id=>SPELL_BEHAVIOR_PRESETS[id]?.condition||SPELL_BEHAVIOR_PRESETS[id]?.gate).filter(Boolean);
- const outcomes=[...(b.damage||spell.damage?.length?['damage']:[]),...(b.healing||spell.healing?.length?['healing']:[]),...(b.conditions.length?['conditions: '+b.conditions.map(c=>c.id).join(', ')]:[]),...(b.removesConditions.length?['restoration']:[])];
+ const outcomes=[...(b.damage||spell.damage?.length?['damage']:[]),...(b.healing||spell.healing?.length?['healing']:[]),...(b.conditions.length?['conditions: '+b.conditions.map(c=>c.id).join(', ')]:[]),...(b.removesConditions.length?['restoration']:[]),...(b.riders.length?['timed secondary effects']:[])];
  if(b.family==='temporary-hp')outcomes.splice(0,outcomes.length,'temporary / maximum HP');
  if(!outcomes.length)outcomes.push(SPELL_BEHAVIOR_FAMILIES[b.family].label.toLowerCase());
  const scaling=[];
@@ -50,7 +51,7 @@ export function classifySpellPreset(spell){
  if(components.some(c=>Object.keys(c.atSlotLevel||{}).length>1)||Object.keys(spell.scaling?.atSlotLevel||{}).length>1||params.projectiles?.countBySlotLevel||params.damagePool||params.targets?.perSlot||params.entity?.countMultipliers||b.area&&Object.values(b.area.triggers).some(t=>t.dicePerSlot))scaling.push('slot level');
  if(components.some(c=>Object.keys(c.atCharacterLevel||{}).length>1)||Object.keys(spell.scaling?.atCharacterLevel||{}).length>1||params.projectiles?.countByCharacterLevel||b.area&&Object.values(b.area.triggers).some(t=>t.diceByCharacterLevel))scaling.push('character level');
  const warnings=[...b.errors];if(shapeExpectations[spell.id]&&shape!==shapeExpectations[spell.id])warnings.push('Structured targeting needs review: expected '+shapeExpectations[spell.id]+', currently '+shape+'.');
- return {id:spell.id,name:spell.name,level:spell.level,family:b.family,familyLabel:b.familyLabel,shape,triggers:[...new Set(triggers)],outcomes,duration:spell.duration||'Unspecified',concentration:Boolean(spell.concentration),scaling:scaling.length?scaling:['fixed / text rules'],classes:[...(spell.classes||[])],presets:b.presets,coverage:b.supported?'supported-results':'manual',remaining:notes[spell.id]||(b.entity?'Independent chosen stat blocks, tokens, duration and concentration cleanup are supported. Summons gain grouped initiative; transformations use form HP and overflow/reversion. The DM controls creature combat.':null)||(b.supported?'HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.':remaining[b.family]),warnings};
+ return {id:spell.id,name:spell.name,level:spell.level,family:b.family,familyLabel:b.familyLabel,shape,triggers:[...new Set(triggers)],outcomes,duration:spell.duration||'Unspecified',concentration:Boolean(spell.concentration),scaling:scaling.length?scaling:['fixed / text rules'],classes:[...(spell.classes||[])],presets:b.presets,coverage:b.supported?'supported-results':'manual',remaining:(notes[spell.id]|| (b.manualRules.length?'Supported listed results. '+b.manualRules.join(' '):''))||(b.entity?'Independent chosen stat blocks, tokens, duration and concentration cleanup are supported. Summons gain grouped initiative; transformations use form HP and overflow/reversion. The DM controls creature combat.':null)||(b.supported?'HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.':remaining[b.family]),warnings};
 }
 export function buildSpellPresetInventory(spells){
  const rows=spells.map(classifySpellPreset).sort((a,b)=>a.level-b.level||a.name.localeCompare(b.name));

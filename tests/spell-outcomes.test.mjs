@@ -19,7 +19,7 @@ function fixture(request=makeRequest(),{retry=false,targetOverrides={},victimOve
   'rooms/OUTCOME/tokens/target':{name:'Target',linkedCharacterId:'victim',currentHp:40,maxHp:40,...targetOverrides}
  }));
  const deps={db:{},doc:(_, ...parts)=>parts.join('/'),serverTimestamp:()=>0,roomCode:'OUTCOME',userUid:'dm',sourceKind:'characters',sourceActorId:'source',requestId:request.id,decisions:{target:{outcome:request.attack?'hit':request.save?'failed-save':'automatic'}},context:{worldTime:100},runTransaction:async(_,fn)=>{
-  const run=async commit=>{let writing=false;const writes=[];const transaction={get:async ref=>{assert.equal(writing,false,'all reads must precede every write');return {exists:()=>store.has(ref),data:()=>clone(store.get(ref))};},update:(ref,data)=>{writing=true;writes.push(()=>store.set(ref,{...store.get(ref),...clone(data)}));},set:(ref,data)=>{writing=true;writes.push(()=>store.set(ref,clone(data)));},delete:ref=>{writing=true;writes.push(()=>store.delete(ref));}};await fn(transaction);if(commit)writes.forEach(fn=>fn());};if(retry)await run(false);await run(true);
+  const run=async commit=>{let writing=false;const writes=[];const transaction={get:async ref=>{assert.equal(writing,false,'all reads must precede every write');return {exists:()=>store.has(ref),data:()=>clone(store.get(ref))};},update:(ref,data)=>{writing=true;writes.push(()=>store.set(ref,{...store.get(ref),...clone(data)}));},set:(ref,data)=>{writing=true;writes.push(()=>store.set(ref,clone(data)));},delete:ref=>{writing=true;writes.push(()=>store.delete(ref));}};const result=await fn(transaction);if(commit)writes.forEach(fn=>fn());return result;};if(retry)await run(false);return await run(true);
  }};
  return {deps,store,apply:overrides=>applySpellOutcome({...deps,...overrides}),caster:()=>store.get('rooms/OUTCOME/characters/source'),victim:()=>store.get('rooms/OUTCOME/characters/victim'),token:()=>store.get('rooms/OUTCOME/tokens/target'),effects:()=>[...store].filter(([k])=>k.includes('/effects/')).map(([,v])=>v)};
 }
@@ -185,4 +185,37 @@ test('authoritative combat effect reads follow actor aliases and ignore expired 
 test('caster turn endings for hit effects do not expire early when summons add initiative entries',async()=>{
  const initial={combatActive:true,turnCounter:4,currentCombatantId:'caster',initiativeOrder:[{tokenId:'caster'},{tokenId:'target'}]};const f=fixture(makeRequest('ray-of-frost',{castingContext:{initiative:initial,worldTime:100}}));await f.apply();const record=normalizeEffectInstance(f.effects()[0]),expanded={...initial,initiativeOrder:[{tokenId:'caster'},{tokenId:'target'},{tokenId:'summon'}],turnCounter:6,currentCombatantId:'summon'};
  assert.equal(getEffectExpirationReason(record,{initiative:expanded,worldTime:100}),'');assert.equal(getEffectExpirationReason(record,{initiative:{...initial,turnCounter:5,initiativeOrder:[{tokenId:'caster'}]},worldTime:100}),'turn-duration-expired');assert.equal(getEffectExpirationReason(record,{initiative:{...expanded,turnCounter:7,currentCombatantId:'caster'},worldTime:106}),'turn-duration-expired');
+});
+
+test('Chill Touch prevents spell and sheet healing, keeps its source across reload, and ends cleanly',async()=>{
+ const {applyGameplayAction}=await import('../characterSheet/gameplayState.js'),{getHealingBlockReason}=await import('../effects/healingRules.js'),{prepareConditionMutation}=await import('../effects/conditionPersistence.js');
+ const f=fixture(makeRequest('chill-touch'),{retry:true,victimOverrides:{combat:{currentHp:20,maxHp:40}}});await f.apply();let victim=f.victim();const hp=victim.combat.currentHp;assert.equal(f.effects().length,1);assert.match(getHealingBlockReason(victim),/Chill Touch/);assert.equal(applyGameplayAction(victim,{type:'heal',amount:10}).changed,false);assert.equal(victim.combat.currentHp,hp);
+ const heal=makeRequest('cure-wounds');assert.equal(getSpellTargetAmounts(heal,'target',{},victim).healing,0);assert.equal(getSpellTargetAmounts(heal,'target',{},victim,{}, {context:{worldTime:106}}).healing,9);
+ const record=normalizeEffectInstance(f.effects()[0]);await f.deps.runTransaction({},async tx=>{const prepared=await prepareConditionMutation(tx,{...f.deps,record,remove:true});prepared.write();});victim=f.victim();assert.equal(getHealingBlockReason(victim),'');assert.equal(applyGameplayAction(victim,{type:'heal',amount:10}).changed,true);assert.equal(victim.combat.currentHp,hp+10);
+ const miss=fixture(makeRequest('chill-touch'));await miss.apply({decisions:{target:{outcome:'miss'}}});assert.equal(miss.effects().length,0);
+});
+
+test('spell healing honors active unlinked-token healing restrictions and ignores expired ones',()=>{
+ const r=makeRequest('cure-wounds'),effect={name:'Chill Touch',duration:{mode:'world-time',expiresAtWorldTime:106},modifiers:[{kind:'healing-restriction',mode:'restricted'}]};assert.equal(getSpellTargetAmounts(r,'target',{}, {},{}, {effects:[effect],context:{worldTime:100}}).healing,0);assert.equal(getSpellTargetAmounts(r,'target',{}, {},{}, {effects:[effect],context:{worldTime:106}}).healing,9);
+});
+
+test('damage results honor condition-based and active-effect defenses including resistance to all damage',()=>{
+ const r=makeRequest('fireball');assert.equal(getSpellTargetAmounts(r,'target',{target:{outcome:'failed-save'}},{combat:{conditions:['Petrified']}}).damage,16);assert.equal(getSpellTargetAmounts(r,'target',{target:{outcome:'saved'}},{damageResistances:['all']}).damage,8);
+ const immunity={modifiers:[{kind:'damage-immunity',mode:'set',damageType:'fire'}],duration:{mode:'world-time',expiresAtWorldTime:106}};assert.equal(getSpellTargetAmounts(r,'target',{target:{outcome:'failed-save'}},{},{},{effects:[immunity],context:{worldTime:100}}).damage,0);assert.equal(getSpellTargetAmounts(r,'target',{target:{outcome:'failed-save'}},{},{},{effects:[immunity],context:{worldTime:106}}).damage,32);
+});
+
+test('recorded attacks honor condition advantages, cancellation, proximity criticals and unknown-fact guidance',async()=>{
+ const {getAttackRollContext:c,resolveAttackRoll:r}=await import('../combat/attackRolls.js');
+ const context=c({attacker:{conditions:['Poisoned']},target:{conditions:['Restrained']}});assert.equal(context.rollMode,'normal');
+ const paralysed=c({target:{conditions:['Paralyzed']},targetToken:{armorClass:15},withinFiveFeet:true});assert.equal(paralysed.rollMode,'advantage');assert.equal(r({dice:[3,12],bonus:4,context:paralysed}).outcome,'critical');
+ const prone=c({target:{conditions:['Prone']},targetToken:{armorClass:10}});assert.throws(()=>r({dice:[10,2],bonus:4,context:prone}),/Confirm/);assert.equal(r({dice:[10,2],bonus:4,context:prone,rollMode:'normal'}).total,14);
+ assert.equal(r({dice:[1,20],bonus:100,context:{rollMode:'normal',armorClass:1,criticalOnHit:false,notes:[]}}).outcome,'miss');assert.equal(r({dice:[20,1],bonus:-10,context:{rollMode:'normal',armorClass:99,criticalOnHit:false,notes:[]}}).outcome,'critical');
+});
+
+test('one recorded attack consumes its next-attack benefit once, saves its dice through retry, and supplies the default outcome',async()=>{
+ const {recordAttackRoll}=await import('../combat/attackRollPersistence.js'),{isSpellOutcomeRequest}=await import('../spells/spellOutcomes.js');const f=fixture(makeRequest('guiding-bolt'),{retry:true});f.token().armorClass=12;
+ const record=normalizeEffectInstance({id:'next-attack',definitionId:'spell-rider',name:'Guiding Bolt',type:'debuff',roomCode:'OUTCOME',sourceId:'caster',targetTokenId:'target',targetCharacterId:'victim',duration:{mode:'until-removed'},modifiers:[{kind:'incoming-attack-roll',mode:'advantage'}],spell:{id:'guiding-bolt',castId:'prior-cast',riderId:'next-attack',consumeOn:'attack-against-target',targetActorKey:'characters:victim'}});
+ f.store.set('rooms/OUTCOME/effects/next-attack',record);f.victim().combat.effectConditions={'next-attack':'spell-rider'};f.token().effectConditions={'next-attack':'spell-rider'};let rolls=0;
+ const result=await recordAttackRoll({...f.deps,unitId:'target',options:{nearbyThreat:false},random:()=>{rolls++;return .5;}});assert.equal(rolls,2);assert.equal(result.roll.mode,'advantage');assert.equal(result.roll.total,18);assert.equal(f.effects().length,0);assert.equal(f.victim().combat.effectConditions['next-attack'],undefined);
+ const again=await recordAttackRoll({...f.deps,unitId:'target',random:()=>0});assert.equal(again.alreadyRolled,true);assert.deepEqual(again.roll.dice,result.roll.dice);const saved=f.caster().combat.spellOutcomes[0];assert(isSpellOutcomeRequest(saved));assert.equal(isSpellOutcomeRequest({...saved,attackRolls:{target:{...result.roll,total:999}}}),false);await f.apply({decisions:{}});assert.equal(f.caster().combat.spellOutcomes[0].results[0].results[0].outcome,'hit');
 });

@@ -229,7 +229,8 @@
         "attack"
       ],
       "outcomes": [
-        "damage"
+        "damage",
+        "timed secondary effects"
       ],
       "duration": "1 round",
       "concentration": false,
@@ -245,7 +246,7 @@
         "attack-damage"
       ],
       "coverage": "supported-results",
-      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
+      "remaining": "Hit damage and healing prevention until the caster next turn are supported, including character sheet healing. The undead attack penalty remains DM adjudication.",
       "warnings": []
     },
     {
@@ -454,7 +455,7 @@
         "attack-damage"
       ],
       "coverage": "supported-results",
-      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
+      "remaining": "Supported listed results. Ignition and object-specific effects remain DM adjudication.",
       "warnings": []
     },
     {
@@ -517,7 +518,7 @@
         "save-damage"
       ],
       "coverage": "supported-results",
-      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
+      "remaining": "Supported listed results. Disadvantage on the next weapon attack is not yet automatic.",
       "warnings": []
     },
     {
@@ -1053,7 +1054,8 @@
         "attack"
       ],
       "outcomes": [
-        "damage"
+        "damage",
+        "timed secondary effects"
       ],
       "duration": "Instantaneous",
       "concentration": false,
@@ -1230,7 +1232,8 @@
         "attack"
       ],
       "outcomes": [
-        "damage"
+        "damage",
+        "timed secondary effects"
       ],
       "duration": "Instantaneous",
       "concentration": false,
@@ -1456,7 +1459,7 @@
         "save-damage"
       ],
       "coverage": "supported-results",
-      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
+      "remaining": "Supported listed results. Disadvantage on the next attack is not yet automatic.",
       "warnings": []
     },
     {
@@ -2052,7 +2055,7 @@
         "save-damage"
       ],
       "coverage": "supported-results",
-      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
+      "remaining": "Supported listed results. The reaction and required movement on a failed save remain DM adjudication.",
       "warnings": []
     },
     {
@@ -2430,7 +2433,7 @@
         "attack-damage"
       ],
       "coverage": "supported-results",
-      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
+      "remaining": "Supported listed results. Advantage on the next attack against the target is not yet automatic.",
       "warnings": []
     },
     {
@@ -3114,7 +3117,7 @@
         "save-damage"
       ],
       "coverage": "supported-results",
-      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
+      "remaining": "Supported listed results. The push and unattended-object movement remain DM adjudication.",
       "warnings": []
     },
     {
@@ -9725,7 +9728,7 @@
         "save-damage"
       ],
       "coverage": "supported-results",
-      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
+      "remaining": "Supported listed results. Creating and controlling an undead creature after a qualifying death remains DM adjudication.",
       "warnings": []
     },
     {
