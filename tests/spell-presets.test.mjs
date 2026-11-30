@@ -13,7 +13,7 @@ const cast=(s,extra={})=>createSpellOutcomeRequest({id:'test-cast',spell:s,slot:
 
 test('every catalog spell belongs to exactly one of 20 primary families; manual is distinct from supported results',()=>{
  const ids=Object.values(SPELL_BEHAVIOR_FAMILIES).flatMap(f=>f.spells.split(/\s+/));assert.equal(ids.length,new Set(ids).size);assert.equal(ids.length,368);assert.deepEqual([...ids].sort(),DEFAULT_SPELLS.map(s=>s.id).sort());
- const inventory=buildSpellPresetInventory(DEFAULT_SPELLS);assert.equal(inventory.groups.length,20);assert.equal(inventory.total,368);assert.equal(inventory.supportedResults,61);assert.equal(inventory.manual,307);assert.equal(inventory.groups.reduce((n,g)=>n+g.total,0),368);
+ const inventory=buildSpellPresetInventory(DEFAULT_SPELLS);assert.equal(inventory.groups.length,20);assert.equal(inventory.total,368);assert.equal(inventory.supportedResults,63);assert.equal(inventory.manual,305);assert.equal(inventory.groups.reduce((n,g)=>n+g.total,0),368);
  assert.equal(SPELL_FAMILY_BY_ID['armor-of-agathys'],'temporary-hp');assert.equal(SPELL_FAMILY_BY_ID['acid-arrow'],'recurring-action');assert.equal(SPELL_FAMILY_BY_ID['summon-elemental'],'summon');assert.equal(inventory.spells.find(s=>s.id==='mass-heal').coverage,'manual');assert.match(inventory.spells.find(s=>s.id==='spirit-guardians').remaining,/Follows the caster/);
 });
 
@@ -88,4 +88,11 @@ test('hit-effect presets validate compatible modifiers, trigger and duration and
 
 test('manual secondary-rule guidance travels with renamed spell copies and rejects invalid payloads',()=>{
  const original=spell('fire-bolt'),copy=createIndependentSpellCopy(original);copy.name='Dawn Spear';const request=cast(copy);assert.match(request.notes,/Ignition/);assert.equal(getSpellBehavior(copy).manualRules.length,1);const behavior=getSpellBehaviorSpec(original);assert(validateSpellBehavior({...original,behavior:{...behavior,params:{...behavior.params,manualRules:[{}]}}}).length>0);
+});
+
+
+test('roll-die presets preserve renamed copies and reject incompatible dice and trigger combinations',()=>{
+ const source=spell('bless'),copy=createIndependentSpellCopy(source);copy.name='Song of Courage';assert.deepEqual(validateSpellBehavior(copy),[]);assert.equal(getSpellBehavior(copy).modifiers.length,2);assert.deepEqual(getSpellBehavior(copy).targets,{baseCount:3,baseLevel:1,perSlot:1});
+ for(const modifier of [{kind:'attack-roll-die',mode:'set',value:4},{kind:'saving-throw-die',mode:'bonus',value:1},{kind:'saving-throw-die',mode:'bonus',value:4.5},{kind:'attack-roll-die',mode:'bonus',value:4,attackCategory:'unknown'}]){const bad={...copy,behavior:{...copy.behavior,params:{...copy.behavior.params,modifiers:[modifier]}}};assert(validateSpellBehavior(bad).length);}
+ const bane=createIndependentSpellCopy(spell('bane'));bane.name='Sour Note';const request=cast(bane);assert.equal(request.rules.modifierWhen,'failed-save');assert.deepEqual(getSpellTargetAmounts(request,'target',{target:{outcome:'saved'}}).modifiers,[]);assert.equal(getSpellTargetAmounts(request,'target',{target:{outcome:'failed-save'}}).modifiers.length,2);
 });

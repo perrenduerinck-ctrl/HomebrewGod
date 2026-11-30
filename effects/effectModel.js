@@ -14,6 +14,8 @@ export const EFFECT_MODIFIER_KINDS = Object.freeze([
   "ac",
   "speed",
   "attack-roll",
+  "attack-roll-die",
+  "saving-throw-die",
   "incoming-attack-roll",
   "ability-check",
   "saving-throw",
@@ -67,6 +69,10 @@ export function normalizeEffectModifier(value = {}) {
   if (!EFFECT_MODIFIER_KINDS.includes(kind) || !EFFECT_MODIFIER_MODES.includes(mode)) {
     return null;
   }
+  if (['attack-roll-die','saving-throw-die'].includes(kind) &&
+      (!['bonus','penalty'].includes(mode) || !Number.isInteger(number(value.value)) || number(value.value)<2 || number(value.value)>100)) return null;
+  if(kind==='saving-throw-die'&&value.ability&&!['str','dex','con','int','wis','cha'].includes(text(value.ability,20).toLowerCase()))return null;
+  if(kind==='attack-roll-die'&&value.ability)return null;
   const modifier = {
     kind,
     mode,

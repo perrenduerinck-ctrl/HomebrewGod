@@ -23,6 +23,8 @@ const remaining={
  special:'Needs an explicit sequence of special rules and choices.'
 };
 const notes={
+ bless:'Timed d4 bonuses apply to saved spell/weapon attack rolls and saved saving throws. Copies of the same spell do not stack. External rolls require acknowledgment; separate concentration-check controls still use DM adjudication.',
+ bane:'A failed Charisma save applies timed d4 penalties to saved attack rolls and saving throws. Copies do not stack; target count scales by slot. External rolls require acknowledgment; separate concentration checks remain DM adjudication.',
  'chill-touch':'Hit damage and healing prevention until the caster next turn are supported, including character sheet healing. Undead targets also have disadvantage against the caster through the end of the caster next turn; unknown creature types require a DM choice.',
  'guiding-bolt':'Hit damage and next-attack advantage through the end of the caster next turn are supported. Spell and weapon rolls consume it once, including a miss; external rolls require a DM acknowledgment.',
  frostbite:'Failed-save damage and disadvantage on the next weapon attack through the end of the target next turn are supported. Spell attacks leave this penalty available.',

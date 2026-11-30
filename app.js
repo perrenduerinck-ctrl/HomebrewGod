@@ -1,3 +1,4 @@
+import {runActorTransaction} from './combat/actorTransaction.js';
 import {submitStandingRequest,cancelStandingRequest,resolveStandingRequest} from './combat/standingPersistence.js';
 import {createStandingController} from './combat/standingController.js';
 import {getStandingActorKey} from './combat/standingRequests.js';
@@ -1969,7 +1970,11 @@ async function commitCombatActionBarMutation({
   let committedMonster = null;
   let committedToken = null;
 
-  await runTransaction(db, async (transaction) => {
+  const transact = characterRef || monsterRef
+    ? operation => runActorTransaction({db,doc,runTransaction,roomCode,userUid,sourceKind:characterRef?'characters':'monsters',sourceActorId:characterRef?characterId:monsterId,getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid})},operation)
+    : operation => runTransaction(db,tx=>operation(tx,()=>{}));
+  await transact(async (transaction,captureActorRevision) => {
+    if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw new Error('The room or account changed.');
     const roomSnapshot = await transaction.get(roomRef);
     if (!roomSnapshot.exists()) throw new Error("Room not found.");
     const latestRoom = roomSnapshot.data() || {};
@@ -2004,6 +2009,7 @@ async function commitCombatActionBarMutation({
     if (characterRef) characterSnapshot = await transaction.get(characterRef);
     let monsterSnapshot = null;
     if (monsterRef) monsterSnapshot = await transaction.get(monsterRef);
+    if(characterSnapshot||monsterSnapshot)captureActorRevision(characterSnapshot||monsterSnapshot);
 
     const activeEffects=economyCommand?await readCombatEffects(transaction,{db,doc,roomCode,token:latestToken,context:{initiative,worldTime:latestRoom.worldTime||0,spellTurns:latestRoom.spellTurns},areaSources:(spellOutcomePanelSystem?.getAreas()||[]).map(e=>({kind:e.source.kind,id:e.source.id}))}):[];
     const actionBlocked=getCombatActionBlockReason({effects:activeEffects,token:latestToken,resource:economyCommand?.resource});
@@ -2019,6 +2025,7 @@ async function commitCombatActionBarMutation({
       if (blocked) throw new Error(blocked);
     }
 
+    if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw new Error('The room or account changed.');
     if (activeCombatTurn && economyCommand) {
       let latestEconomy = offTurnReaction
         ? synchronizeReactionEconomy(
@@ -8033,6 +8040,22 @@ async function beginCombatActionTargeting({
   return true;
 }
 
+// Sheet casting uses the same current-state command as the combat bar. Saving
+// an entire creator draft here could collide with effect cleanup or overwrite
+// a combat change that arrived after targeting began.
+async function beginSheetSpellTargeting(request = {}) {
+  const roomCode=currentRoomCode,userUid=currentUser?.uid;
+  if(!roomCode||!userUid)throw new Error('Open a room before targeting a spell.');
+  return beginCharacterSpellTargeting({...request,onConfirmCast:async (selection,{casterToken:token}={})=>{
+    if(!token?.id||token.linkedCharacterId!==request.characterId)throw new Error('The linked caster changed. Select this spell again.');
+    if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw new Error('The room or account changed.');
+    const castingKind=getSpellActionKind(request.spell),resource=castingKind==='bonus-action'?'bonus':castingKind==='reaction'?'reaction':'action';
+    const result=await commitCombatActionBarMutation({token,economyCommand:{type:'spell',resource,spellLevel:Number(request.spell?.level)||0,castingKind},characterMutator:remote=>applyConfirmedSpellCast(remote,request.spell,selection)});
+    try{Promise.resolve(reconcileCombatPresentationEffects({character:result.character,characterId:request.characterId})).catch(error=>console.warn('Spell presentation refresh failed:',error));}catch(error){console.warn('Spell presentation refresh failed:',error);}
+    return result.character;
+  }});
+}
+
 async function beginCharacterSpellTargeting({
   spell,
   character,
@@ -8244,7 +8267,7 @@ async function beginCharacterSpellTargeting({
           level: slot.level,
           sourceId: slot.sourceId,
           castingSourceId: slot.castingSourceId
-        });
+        },{casterToken});
       },
       onConfirmed: handleConfirmedSpellVfx
     });
@@ -13035,7 +13058,7 @@ async function initCharacterCreatorSystem() {
     },
 
     targetSpellOnMap: function (request) {
-      return beginCharacterSpellTargeting(
+      return beginSheetSpellTargeting(
         request
       );
     },

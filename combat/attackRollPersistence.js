@@ -1,3 +1,5 @@
+import {runActorTransaction} from './actorTransaction.js';
+import {createRollDiceRecorder} from './rollDiceModifiers.js';
 import {readCombatEffects} from '../effects/combatEffects.js';
 import {getAttackRollContext,resolveAttackRoll} from './attackRolls.js';
 import {isSpellOutcomeRequest} from '../spells/spellOutcomes.js';
@@ -10,12 +12,12 @@ const linkKey=token=>token.linkedCharacterId?'characters:'+token.linkedCharacter
 export async function recordAttackRoll({db,doc,runTransaction,serverTimestamp,roomCode,userUid,sourceKind,sourceActorId,requestId,unitId,options={},getCurrentScope=()=>({roomCode,userUid}),random=Math.random}) {
  if(!['characters','monsters'].includes(sourceKind))throw new Error('Choose a spellcaster or attacker.');
  for(const key of ['withinFiveFeet','attackerCanSeeTarget','targetCanSeeAttacker','fearSourceVisible','nearbyThreat'])if(options[key]!=null&&typeof options[key]!=='boolean')throw new Error('Confirm valid attack context choices.');
- const dice=[1+Math.floor(random()*20),1+Math.floor(random()*20)];options=structuredClone(options);
- return runTransaction(db,async tx=>{
+ const dice=[1+Math.floor(random()*20),1+Math.floor(random()*20)];options=structuredClone(options);const recordDice=createRollDiceRecorder(random);
+ return runActorTransaction({db,doc,runTransaction,roomCode,userUid,sourceKind,sourceActorId,getCurrentScope},async(tx,capture)=>{
   const scope=()=>{const s=getCurrentScope();if(s.roomCode!==roomCode||s.userUid!==userUid)throw new Error('The room or account changed.');};scope();
   const room=await tx.get(doc(db,'rooms',roomCode));if(!room.exists()||room.data().dmUid!==userUid)throw new Error('Only the current room DM can record attack rolls.');
   const actors=new Map();
-  async function readActor(key){if(!key)return null;if(actors.has(key))return actors.get(key);const split=key.indexOf(':'),kind=key.slice(0,split),id=key.slice(split+1);if(!['characters','monsters'].includes(kind)||!id)throw new Error('Invalid attack actor.');const ref=doc(db,'rooms',roomCode,kind,id),snap=await tx.get(ref);if(!snap.exists())throw new Error('An attack actor no longer exists.');const entry={ref,value:structuredClone(snap.data()),kind,revision:Number(snap.data().revision)||0};actors.set(key,entry);return entry;}
+  async function readActor(key){if(!key)return null;if(actors.has(key))return actors.get(key);const split=key.indexOf(':'),kind=key.slice(0,split),id=key.slice(split+1);if(!['characters','monsters'].includes(kind)||!id)throw new Error('Invalid attack actor.');const ref=doc(db,'rooms',roomCode,kind,id),snap=await tx.get(ref);if(!snap.exists())throw new Error('An attack actor no longer exists.');if(key===sourceKind+':'+sourceActorId)capture(snap);const entry={ref,value:structuredClone(snap.data()),kind,revision:Number(snap.data().revision)||0};actors.set(key,entry);return entry;}
   const source=await readActor(sourceKind+':'+sourceActorId),request=stateFor(source.value,sourceKind).spellOutcomes?.find(r=>r.id===requestId);
   if(!request||request.status!=='pending'||!isSpellOutcomeRequest(request)||!request.attack)throw new Error('This attack is no longer awaiting a roll.');
   if(request.concentration&&(stateFor(source.value,sourceKind).concentration?.spellId!==request.spellId||stateFor(source.value,sourceKind).concentration?.startedAtMillis!==request.concentrationStartedAtMillis))throw new Error('The spell concentration has ended.');
@@ -30,7 +32,7 @@ export async function recordAttackRoll({db,doc,runTransaction,serverTimestamp,ro
   const target=await readActor(linkKey(to.value));const context={worldTime:Number(room.data().worldTime)||0,initiative:room.data().initiativeState||{},spellTurns:room.data().spellTurns};
   const ownEffects=await readCombatEffects(tx,{db,doc,roomCode,token:from.value,context}),targetEffects=await readCombatEffects(tx,{db,doc,roomCode,token:to.value,context});
   const attackContext=getAttackRollContext({attacker:source.value,target:target?.value||{},attackerToken:from.value,targetToken:to.value,attackerEffects:ownEffects,targetEffects,category:request.attackCategory||'spell',withinFiveFeet:options.withinFiveFeet??null,attackerCanSeeTarget:options.attackerCanSeeTarget??null,targetCanSeeAttacker:options.targetCanSeeAttacker??null,fearSourceVisible:options.fearSourceVisible??null,rangedAttack:request.attack.type==='ranged',nearbyThreat:options.nearbyThreat??null});
-  const roll=resolveAttackRoll({dice,bonus:request.attack.bonus,context:attackContext,rollMode:options.rollMode||'auto'});
+  const roll=resolveAttackRoll({dice,bonus:request.attack.bonus,context:attackContext,extraDice:recordDice(attackContext.bonusDice),rollMode:options.rollMode||'auto'});
   const consumed=[...ownEffects,...targetEffects].filter(e=>attackContext.consumeEffectIds.includes(e.id));
   for(const effect of consumed){const owner=await readActor(effect.spell?.targetActorKey||'');if(owner){const state=stateFor(owner.value,owner.kind);state.effectConditions={...(state.effectConditions||{})};delete state.effectConditions[effect.id];if(state.spellHealingBlocks)delete state.spellHealingBlocks[effect.id];}await readToken(effect.targetTokenId);}
   roll.consumedEffectIds=attackContext.consumeEffectIds;roll.recordedAtMillis=Date.now();request.attackRolls={...(request.attackRolls||{}),[unitId]:roll};
