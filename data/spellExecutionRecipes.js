@@ -38,6 +38,7 @@ assign('sword-burst thunderclap word-of-radiance hellish-rebuke circle-of-death'
 conditions('sapping-sting',['save-damage','condition-on-save'],[{id:'prone',when:'failed-save',duration:'until-removed'}]);
 conditions('fear',['condition-on-save'],[{id:'frightened',when:'failed-save',repeatSave:'wis',repeatWhen:'end-turn-out-of-sight'}]);
 for(const [id,modifiers] of Object.entries({'shield-of-faith':[{kind:'ac',mode:'bonus',value:2}],barkskin:[{kind:'ac',mode:'minimum',value:16}],longstrider:[{kind:'speed',mode:'bonus',value:10}]}))recipes[id]={version:1,presets:['buff'],params:{modifiers}};
+for(const [id,mode,preset] of [['bless','bonus','buff'],['bane','penalty','debuff-on-save']])recipes[id]={version:1,presets:[preset],params:{modifiers:['attack-roll-die','saving-throw-die'].map(kind=>({kind,mode,value:4})),targets:{baseCount:3,baseLevel:1,perSlot:1}}};
 const poisonFog={die:8,baseDice:5,baseLevel:5,dicePerSlot:1,damageType:'poison',saveAbility:'con',saveSuccess:'half'};
 recipes.cloudkill={version:1,presets:['recurring-area'],params:{area:{durationSeconds:600,triggers:{start:poisonFog,enter:poisonFog},receiptGroup:'turn',driftFeet:10,notes:'Fog drifts away from its caster on the caster turn. Heavy obscurity, wind dispersal, and sinking require DM adjudication.'}}};
 recipes['conjure-animals']={version:1,presets:['summon'],params:{entity:{mode:'summon',countCr:{1:2,2:1,4:.5,8:.25},countMultipliers:{3:1,5:2,7:3,9:4},durationSeconds:3600}}};

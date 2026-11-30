@@ -1,3 +1,4 @@
+import {getRollDiceModifiers,resolveRollDice,validRecordedRollDice,recordedRollDiceTotal,describeRecordedRollDice} from './rollDiceModifiers.js';
 import {conditionEffects} from '../effects/combatRules.js';
 import {calculateEffectModifiers,resolveRollMode} from '../effects/effectModifiers.js';
 
@@ -27,21 +28,21 @@ export function getAttackRollContext({attacker={},target={},attackerToken={},tar
  const rollMode=modes.includes('advantage')&&modes.includes('disadvantage')?'normal':modes.includes('advantage')?'advantage':modes.includes('disadvantage')?'disadvantage':mode;
  const effectiveAc=calculateEffectModifiers({base:{ac:Number(targetToken.armorClass??target.armorClass??target.ac)||0},effects:other}).ac;
  const consume=[...own.filter(e=>e.spell?.consumeOn==='attack-made'&&(e.modifiers||[]).some(m=>m.kind==='attack-roll'&&matches(m,category,e,targetToken))),...other.filter(e=>e.spell?.consumeOn==='attack-against-target'&&(e.modifiers||[]).some(m=>m.kind==='incoming-attack-roll'&&matches(m,category,e,attackerToken)))].map(e=>e.id);
- return {rollMode,notes,armorClass:effectiveAc>0?effectiveAc:null,criticalOnHit:withinFiveFeet===true&&['paralyzed','unconscious'].some(id=>targetConditions.has(id)),consumeEffectIds:[...new Set(consume)]};
+ return {bonusDice:getRollDiceModifiers(own,'attack-roll-die',{category}),rollMode,notes,armorClass:effectiveAc>0?effectiveAc:null,criticalOnHit:withinFiveFeet===true&&['paralyzed','unconscious'].some(id=>targetConditions.has(id)),consumeEffectIds:[...new Set(consume)]};
 }
 
-export function resolveAttackRoll({dice,bonus,context,rollMode='auto'}) {
+export function resolveAttackRoll({dice,bonus,context,rollMode='auto',extraDice=[]}) {
  if(!Array.isArray(dice)||dice.length!==2||dice.some(n=>!Number.isInteger(n)||n<1||n>20)||!Number.isInteger(bonus)||Math.abs(bonus)>100)throw new Error('A valid attack bonus and two saved d20 results are required.');
  if(rollMode==='auto'&&context.notes.length)throw new Error(context.notes.join(' ')+' Confirm these facts or choose an explicit roll mode.');
  const mode=rollMode==='auto'?context.rollMode:rollMode;
  if(!['normal','advantage','disadvantage'].includes(mode))throw new Error('Choose a valid attack roll mode.');
- const natural=mode==='advantage'?Math.max(...dice):mode==='disadvantage'?Math.min(...dice):dice[0],total=natural+bonus;
+ const natural=mode==='advantage'?Math.max(...dice):mode==='disadvantage'?Math.min(...dice):dice[0],total=natural+bonus+resolveRollDice(context.bonusDice,extraDice);
  const hit=natural===20||natural!==1&&context.armorClass!==null&&total>=context.armorClass;
  const outcome=natural===1?'miss':hit?(natural===20||context.criticalOnHit?'critical':'hit'):context.armorClass===null?'unresolved':'miss';
- return {dice:[...dice],mode,natural,bonus,total,armorClass:context.armorClass,outcome,notes:[...context.notes]};
+ return {dice:[...dice],mode,natural,bonus,total,armorClass:context.armorClass,outcome,notes:[...context.notes,...extraDice.map(d=>describeRecordedRollDice([d]))],...(extraDice.length?{extraDice}:{} )};
 }
 
 export function validSavedAttackRolls(value,unitIds=[]) {
  if(value==null)return true;
- return typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length<=24&&Object.entries(value).every(([id,r])=>unitIds.includes(id)&&r&&(r.external===true?r.mode==='external'&&(r.bonus===null||Number.isInteger(r.bonus)&&Math.abs(r.bonus)<=100)&&(r.armorClass===null||Number.isFinite(r.armorClass)&&r.armorClass>0&&r.armorClass<=100)&&Array.isArray(r.notes)&&r.notes.length<=50&&r.notes.every(n=>typeof n==='string'&&n.length<=1000)&&Array.isArray(r.dice)&&r.dice.length===0&&r.natural===null&&r.total===null&&['hit','miss','critical'].includes(r.outcome)&&Array.isArray(r.consumedEffectIds)&&r.consumedEffectIds.length<=200&&r.consumedEffectIds.every(id=>typeof id==='string'&&id.length<=180):Array.isArray(r.dice)&&r.dice.length===2&&r.dice.every(n=>Number.isInteger(n)&&n>=1&&n<=20)&&['normal','advantage','disadvantage'].includes(r.mode)&&r.natural===(r.mode==='advantage'?Math.max(...r.dice):r.mode==='disadvantage'?Math.min(...r.dice):r.dice[0])&&Number.isInteger(r.bonus)&&Math.abs(r.bonus)<=100&&r.total===r.natural+r.bonus&&['hit','miss','critical','unresolved'].includes(r.outcome)&&(r.armorClass===null||Number.isFinite(r.armorClass)&&r.armorClass>0&&r.armorClass<=100)&&Array.isArray(r.consumedEffectIds)&&r.consumedEffectIds.length<=200&&r.consumedEffectIds.every(id=>typeof id==='string'&&id.length<=180)));
+ return typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length<=24&&Object.entries(value).every(([id,r])=>unitIds.includes(id)&&r&&validRecordedRollDice(r.extraDice,'attack-roll-die')&&(r.external===true?(!r.extraDice||r.extraDice.length===0)&&r.mode==='external'&&(r.bonus===null||Number.isInteger(r.bonus)&&Math.abs(r.bonus)<=100)&&(r.armorClass===null||Number.isFinite(r.armorClass)&&r.armorClass>0&&r.armorClass<=100)&&Array.isArray(r.notes)&&r.notes.length<=50&&r.notes.every(n=>typeof n==='string'&&n.length<=1000)&&Array.isArray(r.dice)&&r.dice.length===0&&r.natural===null&&r.total===null&&['hit','miss','critical'].includes(r.outcome)&&Array.isArray(r.consumedEffectIds)&&r.consumedEffectIds.length<=200&&r.consumedEffectIds.every(id=>typeof id==='string'&&id.length<=180):Array.isArray(r.dice)&&r.dice.length===2&&r.dice.every(n=>Number.isInteger(n)&&n>=1&&n<=20)&&['normal','advantage','disadvantage'].includes(r.mode)&&r.natural===(r.mode==='advantage'?Math.max(...r.dice):r.mode==='disadvantage'?Math.min(...r.dice):r.dice[0])&&Number.isInteger(r.bonus)&&Math.abs(r.bonus)<=100&&r.total===r.natural+r.bonus+recordedRollDiceTotal(r.extraDice)&&['hit','miss','critical','unresolved'].includes(r.outcome)&&(r.armorClass===null||Number.isFinite(r.armorClass)&&r.armorClass>0&&r.armorClass<=100)&&Array.isArray(r.consumedEffectIds)&&r.consumedEffectIds.length<=200&&r.consumedEffectIds.every(id=>typeof id==='string'&&id.length<=180)));
 }

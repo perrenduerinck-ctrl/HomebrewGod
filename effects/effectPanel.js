@@ -247,10 +247,11 @@ export function createEffectPanel({
     const qualifier = root.querySelector('[data-effect-modifier="qualifier"]').value;
     const modifier = normalizeEffectModifier({
       kind, mode, value,
-      ...(kind === "saving-throw" || kind === "ability-check" ? { ability: qualifier } : {}),
+      ...(kind === "saving-throw" || kind === "saving-throw-die" || kind === "ability-check" ? { ability: qualifier } : {}),
       ...(kind.startsWith("damage-") ? { damageType: qualifier } : {})
     });
-    if (modifier) customModifiers.push(modifier);
+    if (!modifier) {setStatus(["attack-roll-die","saving-throw-die"].includes(kind)?"For a roll die, choose Bonus or Penalty and a whole die size from 2 to 100. A save qualifier must be a standard ability.":"Choose a supported modifier rule.");return;}
+    customModifiers.push(modifier);
     renderModifierList();
   });
   form.addEventListener("submit", async (event) => {

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 61,
-  "manual": 307,
+  "supportedResults": 63,
+  "manual": 305,
   "groups": [
     {
       "id": "direct-damage",
@@ -56,7 +56,7 @@
       "id": "buff-defense",
       "label": "Bonuses and defenses",
       "total": 35,
-      "supported": 3
+      "supported": 5
     },
     {
       "id": "aura",
@@ -1616,7 +1616,7 @@
       "familyLabel": "Bonuses and defenses",
       "shape": "creature",
       "triggers": [
-        "saving throw"
+        "save"
       ],
       "outcomes": [
         "bonuses and defenses"
@@ -1624,17 +1624,17 @@
       "duration": "Up to 1 minute",
       "concentration": true,
       "scaling": [
-        "fixed / text rules"
+        "slot level"
       ],
       "classes": [
         "bard",
         "cleric"
       ],
       "presets": [
-        "manual"
+        "debuff-on-save"
       ],
-      "coverage": "manual",
-      "remaining": "Needs bonuses/defenses, stacking, duration, and ending triggers.",
+      "coverage": "supported-results",
+      "remaining": "A failed Charisma save applies timed d4 penalties to saved attack rolls and saving throws. Copies do not stack; target count scales by slot. External rolls require acknowledgment; separate concentration checks remain DM adjudication.",
       "warnings": []
     },
     {
@@ -1645,7 +1645,7 @@
       "familyLabel": "Bonuses and defenses",
       "shape": "creature",
       "triggers": [
-        "cast / ongoing effect"
+        "automatic"
       ],
       "outcomes": [
         "bonuses and defenses"
@@ -1653,17 +1653,17 @@
       "duration": "Up to 1 minute",
       "concentration": true,
       "scaling": [
-        "fixed / text rules"
+        "slot level"
       ],
       "classes": [
         "cleric",
         "paladin"
       ],
       "presets": [
-        "manual"
+        "buff"
       ],
-      "coverage": "manual",
-      "remaining": "Needs bonuses/defenses, stacking, duration, and ending triggers.",
+      "coverage": "supported-results",
+      "remaining": "Timed d4 bonuses apply to saved spell/weapon attack rolls and saved saving throws. Copies of the same spell do not stack. External rolls require acknowledgment; separate concentration-check controls still use DM adjudication.",
       "warnings": []
     },
     {

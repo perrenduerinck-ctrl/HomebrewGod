@@ -117,3 +117,12 @@ Prone crawling previews show both distance and its doubled movement cost. **Stan
 For owned public characters, standing is a saved request. **Cancel Standing** cancels pending intent without payment. A connected DM completes it; a reconnecting DM resumes the queue. The transaction rechecks the token, ownership, turn, map, transformation, conditions and movement, then removes prone and pays together. Separate DM clients cannot charge the same request twice. Applied receipts retain the paid cost. Outside combat, standing clears prone without creating a movement budget.
 
 Private tokens retain their existing DM controls. Prone flight needs the DM to decide hovering, magical support or falling; no fall or fall damage is invented. This does not complete all condition rules: escape checks, source-dependent restrictions and additional senses remain on the roadmap.
+
+
+## Recorded roll dice (Bless and Bane)
+
+Bless adds and Bane subtracts a separately saved d4 on recorded spell/weapon attacks and recorded saving throws. Each event saves its d20s, each extra die, the contributing effect name, total and result. Same-spell copies contribute only their most potent die (newest equal copy); different spells keep their independent dice. The [2014 spell descriptions](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/spells) and [same-spell stacking rule](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/spellcasting) determine these defaults.
+
+Bane applies only on a failed Charisma save. Both recipes select up to three creatures at first level, plus one for each higher slot, and stop contributing when their duration or concentration ends. Prone and other roll-mode rules continue to apply. A natural 1/20 attack keeps its normal attack rule; ordinary saving throws still compare the adjusted total, and automatic-failure conditions are never overturned by a bonus die.
+
+When entering an external attack/save result, acknowledge the listed extra-die effects. The history records that acknowledgment without inventing a die result. Private roll workflows and the separate sheet concentration-check controls retain DM adjudication; ability checks do not use Bless or Bane. The preset editor supports bounded attack/save bonus or penalty dice and rejects incompatible rules. These changes still require release verification.
