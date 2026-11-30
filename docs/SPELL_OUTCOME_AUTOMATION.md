@@ -56,7 +56,7 @@ in the catalog are counted by the automated coverage test.
 
 The supported damage/healing amount and listed conditions are automated. Other
 rules, such as forced movement, reaction restrictions, sight-dependent modifiers,
-standing up, escape checks, or conditional spell endings, still require normal
+escape checks or conditional spell endings still require normal
 adjudication. An explicit Other spell rules section distinguishes this boundary.
 
 ## Remaining work
@@ -108,3 +108,12 @@ Hadar blindness/difficult terrain remain manual. Observed committed movement int
 Shared character areas are visible to players; monster-source areas currently use
 the DM view. Additional recurring spells, summon variants and special condition triggers remain
 future work.
+
+
+## Prone movement and standing
+
+Prone crawling previews show both distance and its doubled movement cost. **Stand Up** in the combat bar spends half the creature's current normal speed, clears prone, and preserves movement already spent and other conditions. Dash increases the movement budget, not the standing price. Standing does not spend an Action. Zero speed or insufficient remaining movement explains why the button is unavailable. This follows the [2014 Basic Rules movement rules](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/combat).
+
+For owned public characters, standing is a saved request. **Cancel Standing** cancels pending intent without payment. A connected DM completes it; a reconnecting DM resumes the queue. The transaction rechecks the token, ownership, turn, map, transformation, conditions and movement, then removes prone and pays together. Separate DM clients cannot charge the same request twice. Applied receipts retain the paid cost. Outside combat, standing clears prone without creating a movement budget.
+
+Private tokens retain their existing DM controls. Prone flight needs the DM to decide hovering, magical support or falling; no fall or fall damage is invented. This does not complete all condition rules: escape checks, source-dependent restrictions and additional senses remain on the roadmap.

@@ -41,9 +41,8 @@ export const CORE_CONDITION_DEFINITIONS = Object.freeze([
     { kind: "attack-roll", mode: "disadvantage" },
     { kind: "ability-check", mode: "disadvantage" }
   ], "status-debuff-poison"),
-  condition("prone", "Prone", "↘", "Standing movement and attacks are hindered.", [
-    { kind: "attack-roll", mode: "disadvantage" },
-    { kind: "movement-restriction", mode: "restricted" }
+  condition("prone", "Prone", "↘", "Crawling costs extra movement; standing costs half speed. Attacks are hindered.", [
+    { kind: "attack-roll", mode: "disadvantage" }
   ]),
   condition("restrained", "Restrained", "⌗", "Speed is 0; attacks and Dexterity saves are hindered.", [
     { kind: "speed", mode: "set", value: 0 },

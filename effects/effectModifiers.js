@@ -79,7 +79,7 @@ export function collectDamageResponses(effects = []) {
 export function calculateEffectModifiers({ base = {}, effects = [], ability = "" } = {}) {
   return Object.freeze({
     ac: resolveNumericEffectValue("ac", base.ac, effects),
-    speed: Math.max(0, resolveNumericEffectValue("speed", base.speed, effects)),
+    speed: hasEffectRestriction("movement-restriction",effects)?0:Math.max(0, resolveNumericEffectValue("speed", base.speed, effects)),
     damageBonus: resolveNumericEffectValue("damage-bonus", base.damageBonus, effects),
     attackRoll: resolveRollMode("attack-roll", effects),
     abilityCheck: resolveRollMode("ability-check", effects, { ability }),

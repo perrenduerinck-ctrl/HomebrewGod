@@ -1,3 +1,4 @@
+import {getStandingAvailability} from './standingRequests.js';
 import {getCombatActionBlockReason} from '../effects/combatRules.js';
 import { supportsTrackedLongCasting } from "./longCasting.js";
 import { getCharacterSpellcastingSourceOptions } from "./characterCombatCommands.js";
@@ -191,11 +192,16 @@ export function getActionAvailability({
   resourceAvailable = true,
   inCombat = true,
   spellSlotOptions = [],
-  effects = []
+  effects = [], room = {}, standingRequest = null
 } = {}) {
   const remaining = getActionRemainingUses(action, actor);
   if (busy) return Object.freeze({ state: "processing", available: false, reason: "Another action is being processed." });
   if (!controlled) return Object.freeze({ state: "unavailable", available: false, reason: "You do not control this token." });
+  if(action.kind==='universal'&&action.id==='cancel-standing')return Object.freeze({state:standingRequest?'ready':'unavailable',available:Boolean(standingRequest),reason:standingRequest?'Cancel the pending standing request.':'No standing request is pending.'});
+  if(action.kind==='universal'&&action.id==='stand'){
+    const standing=token.visibility==='dm'?{available:false,reason:'Use the private DM controls for this token.'}:standingRequest?{available:false,reason:'Standing is waiting for the DM. You can cancel the request.'}:getStandingAvailability({actor,token,effects,room});
+    if(!standing.available)return Object.freeze({state:'unavailable',available:false,reason:standing.reason});
+  }
   if (["spell", "monster-spell"].includes(action.kind)) {
     const blocked = getSpellcasterBlockReason(actor, { token, actorKind: action.kind === "monster-spell" ? "monster" : "character" });
     if (blocked) return Object.freeze({ state: "unavailable", available: false, reason: blocked });

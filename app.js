@@ -1,3 +1,7 @@
+import {submitStandingRequest,cancelStandingRequest,resolveStandingRequest} from './combat/standingPersistence.js';
+import {createStandingController} from './combat/standingController.js';
+import {getStandingActorKey} from './combat/standingRequests.js';
+import {getMovementCostRules} from './combat/movementCostRules.js';
 import {createWeaponAttackRequest} from './combat/weaponAttackRequests.js';
 import {queueSpellOutcome} from './spells/spellOutcomes.js';
 import {prepareSpellTurnTransition,captureSpellTurnAnchor} from './combat/spellTurnClock.js';
@@ -735,6 +739,7 @@ combatEffectPersistence = createCombatEffectPersistence({
   onWarning: (message) => console.warn(message)
 });
 let spellOutcomePanelSystem = null;
+let standingController = null;
 let activeSpellOutcomeRequestId = "";
 let gameplayEffectPersistence = null;
 let latestGameplayEffectRecords = [];
@@ -1186,6 +1191,7 @@ movementSystem = createMovementSystem({
   getTokens: function () {
     return tokenSystem?.getRoomTokens?.() || [];
   },
+  getMovementCost: function(token,mode){return getMovementCostRules({effects:getGameplayEffectsForToken(token?.id||token?.tokenId),mode});},
   getEffectiveBaseSpeed: function (token, baseSpeed) {
     return calculateEffectModifiers({
       base: { speed: baseSpeed },
@@ -1724,10 +1730,14 @@ async function commitMovementCommand(command, context) {
     if (!command.measurement) {
       throw new Error("That movement preview is missing map measurement data. Preview the move again.");
     }
+    const costRules=getMovementCostRules({effects:activeEffects,mode:movementMode});
+    if(costRules.requiresFlightDecision)throw new Error('Prone flight needs the DM to resolve hovering, magical support or falling before this move.');
+    if((Number(command.costMultiplier)||1)!==costRules.costMultiplier)throw new Error('Movement conditions changed. Preview this move again.');
     const verifiedDistanceFeet = deriveMovementDistance(command);
     const withPending = createPendingMovement(latestMovement, {
       ...command,
-      distanceFeet: verifiedDistanceFeet
+      distanceFeet: verifiedDistanceFeet,
+      ...costRules
     });
     committedState = confirmPendingMovement(withPending, {
       force: command.force === true
@@ -1898,6 +1908,7 @@ async function ensureCombatActionBar() {
     watchActor: watchCombatActionActor,
     watchEconomy: watchCombatTurnEconomy,
     getEffects: getGameplayEffectsForToken,
+    getStandingRequest: pendingStandingForToken,
     getCastingContext: () => ({ room: currentRoomData, roomCode: currentRoomCode }),
     canControl: canOperateCombatToken,
     onExecute: executeCombatActionBarEntry,
@@ -2309,6 +2320,14 @@ async function executeCombatActionBarEntry(action, context) {
   if (!canOperateCombatToken(token)) throw new Error("You do not control that token.");
   const inCombat = initiative.combatActive === true;
   const economyCommand = { type: action.id || action.kind, resource: action.resource };
+
+  if(action.kind==='universal'&&['stand','cancel-standing'].includes(action.id)){
+    if(!currentRoomCode||!currentUser)throw new Error('Open a room before standing.');
+    if(action.id==='cancel-standing'){const pending=pendingStandingForToken(token),key=getStandingActorKey(token);if(!pending||!key.startsWith('characters:'))throw new Error('No standing request is pending.');const result=await cancelStandingRequest({...standingDependencies(),sourceActorId:key.slice('characters:'.length),requestId:pending.id});return {message:result.cancelled?'Standing request cancelled.':'This standing request was already resolved.'};}
+    const submitted=await submitStandingRequest({...standingDependencies(),tokenId:token.id});
+    if(submitted.direct){const result=await resolveStandingRequest({...standingDependencies(),sourceKind:submitted.sourceKind,sourceActorId:submitted.sourceActorId,directRequest:submitted.request,aliasTokenIds:submitted.request.sourceActorKey?(tokenSystem.getRoomTokens()||[]).filter(t=>t.visibility!=='dm'&&getStandingActorKey(t)===submitted.request.sourceActorKey).map(t=>t.id):[]});return {message:result.request.message||result.request.reason||'Standing request resolved.'};}
+    void ensureStandingController().retry();const receipt=(Array.isArray(currentRoomData?.standingReceipts)?currentRoomData.standingReceipts:[]).find(r=>r.id===submitted.request.id),latest=standingRowsForToken(token).find(r=>r.id===submitted.request.id);return {message:receipt?.message||latest?.reason||(latest?.status==='cancelled'?'Standing request cancelled.':'Standing requested. Waiting for the DM; you can cancel while it is pending.')};
+  }
 
   if (action.kind === "universal") {
     if (action.id === "move") {
@@ -3989,6 +4008,7 @@ function openRoom(roomCode, screenToShow = "room") {
       room
     );
     maybeHandleRequestedTurnAdvance(room);
+    void ensureStandingController().reconcile();
 
     text(E.currentRoomNameText, room.roomName || "Unnamed Room");
     text(E.roomCodeText, cleanCode);
@@ -7392,6 +7412,15 @@ function chooseSpellAreaMovePoint(zone) {
     document.addEventListener('click',click,true);document.addEventListener('keydown',key,true);
   });
 }
+function standingDependencies(){return {db,doc,runTransaction,serverTimestamp,areaSources:(spellOutcomePanelSystem?.getAreas()||[]).map(e=>({kind:e.source.kind,id:e.source.id})),roomCode:currentRoomCode,userUid:currentUser?.uid,getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid})};}
+function standingRowsForToken(token){const actor=spellOutcomePanelSystem?.getActorForToken(token)||{},state=actor.combat||actor.spellcasting||{};return Array.isArray(state.standRequests)?state.standRequests:[];}
+function pendingStandingForToken(token){return standingRowsForToken(token).find(r=>r?.status==='pending'&&r.sourceTokenId===token?.id)||null;}
+function announceStanding(result){const request=result.request;if(!request||tokenSystem?.getSelectedTokenId?.()!==request.sourceTokenId)return;const message=request.message||request.reason||(request.status==='cancelled'?'Standing request cancelled.':'Standing request resolved.');combatActionBarSystem?.setStatus?.(message);text(E.templateStatus,message);}
+function ensureStandingController(){
+ if(!standingController)standingController=createStandingController({getRoomCode:()=>currentRoomCode,getUserUid:()=>currentUser?.uid,getIsDm:()=>currentIsDM,getActors:()=>spellOutcomePanelSystem?.getActors()||[],getTokens:()=>tokenSystem?.getRoomTokens()||[],getReceipts:()=>Array.isArray(currentRoomData?.standingReceipts)?currentRoomData.standingReceipts:[],resolve:args=>resolveStandingRequest({...standingDependencies(),...args}),onResolved:result=>{announceStanding(result);movementSystem?.sync?.(currentRoomData||{});combatActionBarSystem?.refresh?.();},onError:error=>{if(currentIsDM)text(E.templateStatus,error.message);}});
+ return standingController;
+}
+
 function ensureSpellOutcomePanel() {
   if (spellOutcomePanelSystem) return spellOutcomePanelSystem;
   const root=document.getElementById("spellOutcomesPanel");if(!root)return null;
@@ -7399,7 +7428,7 @@ function ensureSpellOutcomePanel() {
     getRoomCode:()=>currentRoomCode,getUserUid:()=>currentUser?.uid,getIsDm:()=>currentIsDM,
     getContext:gameplayEffectContext,getTokens:()=>tokenSystem?.getRoomTokens?.()||[],
     getAreaScope:()=>({mapId:currentMapId,sceneId:floorSystem?.getState?.().sceneId||'',floorId:floorSystem?.getState?.().floorId||''}),
-    getEffects:getGameplayEffectsForToken,getAreaMovePoint:chooseSpellAreaMovePoint,onActorsChanged:()=>{reconcileGameplayEffects();movementSystem?.sync?.(currentRoomData||{});combatActionBarSystem?.refresh?.();},
+    getEffects:getGameplayEffectsForToken,getAreaMovePoint:chooseSpellAreaMovePoint,onActorsChanged:()=>{void ensureStandingController().reconcile();reconcileGameplayEffects();movementSystem?.sync?.(currentRoomData||{});combatActionBarSystem?.refresh?.();},
     onCommitted:async(result,roomCode)=>{
       if(currentRoomCode!==roomCode)return;
       const userUid=currentUser?.uid;
@@ -7488,6 +7517,7 @@ async function playGameplayEffectVisual(record, phase) {
 }
 
 function clearGameplayEffectsForRoomExit() {
+  standingController?.stop();
   spellOutcomePanelSystem?.stop();
   E.tokenLayer?.querySelectorAll('[data-saved-spell-area]').forEach(el=>el.remove());
   for (const retry of gameplayEffectExpirationRetries.values()) {
@@ -10854,6 +10884,7 @@ if (!tokenSystem) {
     onTokensChanged: function (tokens) {
       visionSystem?.updateTokens(tokens);
       spellOutcomePanelSystem?.observeMovement(tokens);
+      void standingController?.reconcile();
       spellOutcomePanelSystem?.refresh();
       void spellOutcomePanelSystem?.reconcileEntities();
       renderSavedSpellAreas();

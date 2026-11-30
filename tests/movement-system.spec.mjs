@@ -125,3 +125,9 @@ test("over-budget preview disables confirm and exposes DM Force Move", async ({ 
     window.__HOMEBREW_GOD_RELEASE_TEST__.getMovementTestState().lastMoveForced
   ))).toBe(true);
 });
+
+test('prone crawling preview shows physical distance and spends the doubled movement cost',async({page})=>{
+ await page.goto('?smokeTest=1&release=prone-crawling',{waitUntil:'domcontentloaded'});await expect(page.locator('#homebrewGodSmokeResult')).toContainText('SMOKE TEST PASS',{timeout:30000});
+ await page.evaluate(async()=>{const release=window.__HOMEBREW_GOD_RELEASE_TEST__;await release.openScreen('battle');release.setDmRole(true);release.setInitiativeTestState({});release.setMovementTestTokens([{id:'hero',name:'Prone hero',type:'player',ownerUid:'player-1',x:20,y:50,movementSpeed:30,mapMode:'single',conditions:['prone']}]);await release.addInitiativeCombatantForTest({tokenId:'hero',name:'Prone hero',tokenType:'player',totalInitiative:20,baseSpeed:30,ownerUid:'player-1'});await release.startInitiativeForTest();});
+ const panel=page.locator('#battleInitiativePanel');await panel.locator('summary').click();const movement=panel.locator('[data-movement-panel]'),box=await page.locator('.hg-token[data-token-id="hero"]').boundingBox();await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width/2+128,box.y+box.height/2,{steps:6});await page.mouse.up();await expect(movement.locator('[data-movement-proposed]')).toContainText('10 ft · costs 20 ft (crawling)');await expect(movement.locator('[data-movement-after]')).toContainText('10 ft');await movement.locator('[data-movement-action="confirm"]').click();await expect(movement.locator('[data-movement-remaining]')).toContainText('10 ft / 30 ft');expect((await page.evaluate(()=>window.__HOMEBREW_GOD_RELEASE_TEST__.getMovementTestState())).movementSpent).toBe(20);
+});
