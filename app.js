@@ -996,6 +996,9 @@ function syncMainScreenRoute(screenName) {
 }
 
 function navigateMainScreen(screenName) {
+  // Once a loaded room accepts a newer navigation, a delayed startup callback
+  // must not restore the older URL view over that choice.
+  if (!alreadyUsedStartupLink && startupRoomCode === currentRoomCode && currentRoomData) alreadyUsedStartupLink = true;
   syncMainScreenRoute(screenName);
   if (screenName !== "battle") navigationToolDrawer?.close({ focus: false });
   initializeBattleMapToolbar();
