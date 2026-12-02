@@ -1,3 +1,4 @@
+import {assertCastInterruptionReleased,castInterruptionRows} from './castInterruptions.js';
 import {runActorTransaction} from './actorTransaction.js';
 import {createRollDiceRecorder} from './rollDiceModifiers.js';
 import {readCombatEffects} from '../effects/combatEffects.js';
@@ -21,6 +22,7 @@ export async function recordAttackRoll({db,doc,runTransaction,serverTimestamp,ro
   async function readActor(key){if(!key)return null;if(actors.has(key))return actors.get(key);const split=key.indexOf(':'),kind=key.slice(0,split),id=key.slice(split+1);if(!['characters','monsters'].includes(kind)||!id)throw new Error('Invalid attack actor.');const ref=doc(db,'rooms',roomCode,kind,id),snap=await tx.get(ref);if(!snap.exists())throw new Error('An attack actor no longer exists.');if(key===sourceKind+':'+sourceActorId)capture(snap);const entry={ref,value:structuredClone(snap.data()),kind,revision:Number(snap.data().revision)||0};actors.set(key,entry);return entry;}
   const source=await readActor(sourceKind+':'+sourceActorId),request=stateFor(source.value,sourceKind).spellOutcomes?.find(r=>r.id===requestId);
   if(!request||request.status!=='pending'||!isSpellOutcomeRequest(request)||!request.attack)throw new Error('This attack is no longer awaiting a roll.');
+  assertCastInterruptionReleased(castInterruptionRows(room.data()),sourceKind,sourceActorId,request);
   if(request.concentration&&(stateFor(source.value,sourceKind).concentration?.spellId!==request.spellId||stateFor(source.value,sourceKind).concentration?.startedAtMillis!==request.concentrationStartedAtMillis))throw new Error('The spell concentration has ended.');
   if(request.attackRolls?.[unitId])return {alreadyRolled:true,roll:request.attackRolls[unitId]};
   const unit=request.units.length?request.units.find(u=>u.id===unitId):request.targets.some(t=>t.tokenId===unitId)?{id:unitId,targetId:unitId}:null;

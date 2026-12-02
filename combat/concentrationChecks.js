@@ -19,6 +19,12 @@ export function clearConcentrationChecks(state) {
   state.pendingConcentrationChecks = [];
   state.pendingConcentrationCheck = null;
 }
+// Ending an interrupted cast must not end a newer, unrelated concentration.
+export function clearConcentrationForSpell(state, spellId, startedAtMillis) {
+  if (!state?.concentration || state.concentration.spellId !== spellId ||
+      !Number.isFinite(startedAtMillis) || state.concentration.startedAtMillis !== startedAtMillis) return false;
+  state.concentration = null; clearConcentrationChecks(state); return true;
+}
 export function resolveConcentrationCheck(state, succeeded) {
   const pending = readConcentrationChecks(state);
   if (!succeeded) { state.concentration = null; clearConcentrationChecks(state); return; }

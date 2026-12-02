@@ -1,3 +1,4 @@
+import {assertCastInterruptionReleased,castInterruptionRows} from './castInterruptions.js';
 import {getSpellRequestWardTag} from '../spells/spellBehaviorPresets.js';
 import {runActorTransaction} from './actorTransaction.js';
 import {isSpellOutcomeRequest} from '../spells/spellOutcomes.js';
@@ -16,6 +17,7 @@ export async function offerAvailableDefenseWindows(d){
   const room=structuredClone(roomSnap.data()),initiative=room.initiativeState||{};if(!initiative.combatActive)return {opened:0};
   const sourceSnap=await tx.get(doc(db,'rooms',roomCode,sourceKind,sourceActorId));capture(sourceSnap);const request=sourceSnap.exists()?state(sourceSnap.data(),sourceKind)?.spellOutcomes?.find(r=>r.id===requestId):null;
   if(!request||request.status!=='pending'||!isSpellOutcomeRequest(request)||!request.attack&&!getSpellRequestWardTag(request)||request.sourceCollection!=='tokens')return {opened:0};
+  assertCastInterruptionReleased(castInterruptionRows(room),sourceKind,sourceActorId,request);
   const fromSnap=await tx.get(doc(db,'rooms',roomCode,'tokens',request.sourceTokenId)),from=fromSnap.exists()?{...fromSnap.data(),id:request.sourceTokenId}:null;
   if(!from||from.visibility==='dm'||reactionActorKey(from)!==sourceKind+':'+sourceActorId||String(from.sceneId||'')!==request.sceneId||String(from.floorId||'')!==request.floorId||request.mapId&&String(room.currentMap?.id||room.currentMapId||'')!==request.mapId)return {opened:0};
   let opened=0;const visited=new Set(),context={initiative,worldTime:Number(room.worldTime)||0,spellTurns:room.spellTurns},turnKey=[initiative.roundNumber,initiative.turnCounter,initiative.currentCombatantId].join(':');
