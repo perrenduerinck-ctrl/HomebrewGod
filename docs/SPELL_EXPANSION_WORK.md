@@ -14,6 +14,8 @@ Ray of Frost applies one nonstacking 10-foot speed penalty on a hit. Shocking Gr
 
 Reaction controls show the restriction, and the command transaction rechecks saved effects before spending a reaction or spell resource. Linked actor aliases share effects. The DM synchronizes live movement allowances without erasing spent distance; Dash and DM-controlled movement modes use the adjusted speed. Players can use their revised allowance. Switching movement modes while a speed effect is active requires the DM under existing production permissions; the UI explains this. Metal-armor advantage for Shocking Grasp remains DM adjudication. No production rules are changed.
 
+Shield release verification: PR 79 merged as `2f9bd24a2dc84e7251980ed9a85584b267248bd9`. All main release gates, 45 spell journeys, 48 deployed-site checks and an independent 64-file read-only live probe passed.
+
 ## Checked forced movement
 
 Thunderwave now retains its caster origin and physical map scale when cast. Its 15-foot cube extends from the caster face in the aimed direction, excludes its caster, and shares the same geometry in preview and actual targeting. A failed save proposes a 10-foot push. The reusable movement profile also validates straight pulls and size limits for custom recipes; existing catalog pulls are not silently enabled.
