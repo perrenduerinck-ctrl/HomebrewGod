@@ -278,6 +278,7 @@ export function createTemplateGeometry({
   heightFeet,
   elevationFeet = 0,
   angleDegrees,
+  directionalCube=false,
   pixelsPerSquare = DEFAULT_GRID_PIXEL_SIZE,
   feetPerSquare = DEFAULT_FEET_PER_SQUARE
 } = {}) {
@@ -375,19 +376,15 @@ export function createTemplateGeometry({
     normalizedShape === "square" ||
     normalizedShape === "cube"
   ) {
-    const center = freezePoint(safePointer);
-    const half = sizePixels / 2;
-    const points = [
-      freezePoint({ x: center.x - half, y: center.y - half }),
-      freezePoint({ x: center.x + half, y: center.y - half }),
-      freezePoint({ x: center.x + half, y: center.y + half }),
-      freezePoint({ x: center.x - half, y: center.y + half })
-    ];
+    const facing=normalizedShape==='cube'&&directionalCube===true,direction=facing?getTemplateDirection(safeAnchor,safePointer):0,half=sizePixels/2;
+    const center=freezePoint(facing?pointAt(safeAnchor,direction,half):safePointer);
+    const rotate=p=>freezePoint(facing?{x:center.x+p.x*Math.cos(direction)-p.y*Math.sin(direction),y:center.y+p.x*Math.sin(direction)+p.y*Math.cos(direction)}:{x:center.x+p.x,y:center.y+p.y});
+    const points = [rotate({x:-half,y:-half}),rotate({x:half,y:-half}),rotate({x:half,y:half}),rotate({x:-half,y:half})];
 
     const verticalBounds = normalizedShape === "cube"
       ? freezeVerticalBounds(
-          safeElevationFeet - safeSizeFeet / 2,
-          safeElevationFeet + safeSizeFeet / 2
+          facing?safeElevationFeet:safeElevationFeet-safeSizeFeet/2,
+          facing?safeElevationFeet+safeSizeFeet:safeElevationFeet+safeSizeFeet/2
         )
       : null;
 
@@ -406,7 +403,8 @@ export function createTemplateGeometry({
       pixelsPerFoot,
       anchor: center,
       pointer: center,
-      directionRadians: 0,
+      directionRadians: direction,
+      ...(facing?{directionalCube:true,origin:safeAnchor}:{}),
       points: Object.freeze(points),
       path: pathFromPoints(points),
       labelPoint: center,

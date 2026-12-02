@@ -3103,6 +3103,7 @@
         "save"
       ],
       "outcomes": [
+        "forced movement",
         "damage"
       ],
       "duration": "Instantaneous",
@@ -3120,7 +3121,7 @@
         "save-damage"
       ],
       "coverage": "supported-results",
-      "remaining": "Supported listed results. The push and unattended-object movement remain DM adjudication.",
+      "remaining": "A failed save proposes a 10-foot push away from the saved caster origin. The DM checks the footprint and route; known physical objects and map edges stop the proposal. HP and the checked position commit together without spending movement. Unattended objects, sound, unmodeled terrain and a form changing size need DM resolution.",
       "warnings": []
     },
     {

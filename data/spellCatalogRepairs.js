@@ -1,6 +1,7 @@
 // Reviewed corrections applied before canonical spell normalization.
 export function repairSpellCatalogData(source){
  const id=source.id;const fixes={
+  thunderwave:{excludeCaster:true},
   'conjure-animals':{targetType:'point',placementOnly:true},
   'hypnotic-pattern':{areaOfEffect:{type:'cube',size:30},targetType:'point'},
   'major-image':{areaOfEffect:{type:'cube',size:20},targetType:'point'},

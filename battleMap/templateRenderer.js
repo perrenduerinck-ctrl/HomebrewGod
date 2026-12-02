@@ -31,8 +31,8 @@ function createSvgElement(documentRef, name, className) {
   return element;
 }
 
-function isDirectionalShape(shape) {
-  return shape === "cone" || shape === "line";
+function isDirectionalShape(shape,directionalCube=false) {
+  return shape === "cone" || shape === "line" || shape==='cube'&&directionalCube===true;
 }
 
 function copyPoint(point) {
@@ -167,7 +167,7 @@ export function createMapTemplateEngine({
   function getPhase() {
     if (!enabled) return "inactive";
     if (confirmed) return "confirmed";
-    if (isDirectionalShape(shape) && anchor) {
+    if (isDirectionalShape(shape,options.directionalCube) && anchor) {
       return "aiming";
     }
     return "preview";
@@ -176,10 +176,10 @@ export function createMapTemplateEngine({
   function getGeometry() {
     if (!enabled || !cursor) return null;
 
-    const geometryAnchor = isDirectionalShape(shape)
+    const geometryAnchor = isDirectionalShape(shape,options.directionalCube)
       ? anchor || cursor
       : cursor;
-    const geometryPointer = isDirectionalShape(shape) && !anchor
+    const geometryPointer = isDirectionalShape(shape,options.directionalCube) && !anchor
       ? {
           x: cursor.x + 1,
           y: cursor.y
@@ -194,6 +194,7 @@ export function createMapTemplateEngine({
       widthFeet: options.widthFeet,
       heightFeet: options.heightFeet,
       elevationFeet: options.elevationFeet,
+      directionalCube:options.directionalCube===true,
       angleDegrees: options.angleDegrees,
       pixelsPerSquare: getPixelsPerSquare(),
       feetPerSquare: getFeetPerSquare()
@@ -288,7 +289,7 @@ export function createMapTemplateEngine({
     syncBounds();
     cursor = pointFromEvent(event);
 
-    if (isDirectionalShape(shape)) {
+    if (isDirectionalShape(shape,options.directionalCube)) {
       if (!anchor || (confirmed && !anchorLocked)) {
         anchor = { ...cursor };
         anchorLocked = false;
@@ -374,6 +375,7 @@ export function createMapTemplateEngine({
   function setOptions(nextOptions = {}) {
     options = {
       ...options,
+      directionalCube:Object.hasOwn(nextOptions,'directionalCube')?nextOptions.directionalCube===true:options.directionalCube===true,
       sizeFeet: normalizeTemplateDistance(
         nextOptions.sizeFeet,
         options.sizeFeet
@@ -436,14 +438,14 @@ export function createMapTemplateEngine({
 
     if (
       !cursor ||
-      !isDirectionalShape(shape)
+      !isDirectionalShape(shape,options.directionalCube)
     ) {
       cursor = {
         ...anchor,
-        x: isDirectionalShape(shape)
+        x: isDirectionalShape(shape,options.directionalCube)
           ? Math.min(width, anchor.x + 1)
           : anchor.x,
-        xRatio: isDirectionalShape(shape)
+        xRatio: isDirectionalShape(shape,options.directionalCube)
           ? Math.min(1, (anchor.x + 1) / width)
           : anchor.xRatio
       };
