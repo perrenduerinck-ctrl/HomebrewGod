@@ -1,3 +1,5 @@
+import {prepareCounterspellResponses} from './counterspellResponses.js';
+import {collectInterruptionParticipants} from './castInterruptionParticipants.js';
 import {clearConcentrationForSpell} from './concentrationChecks.js';
 import { runActorTransaction } from './actorTransaction.js';
 import { isSpellOutcomeRequest } from '../spells/spellOutcomes.js';
@@ -80,6 +82,8 @@ export async function openCastInterruption(d) {
     if (!sourceTokenSnap.exists()) throw new Error('The casting token no longer exists.');
     const stack = createCastInterruption({ id: stackId, sourceKind: d.sourceKind, sourceActorId: d.sourceActorId,
       request: event.request, sourceToken: { ...sourceTokenSnap.data(), id: event.request.sourceTokenId }, context: {...currentCastInterruptionContext(event.room),scale:d.scale||null} });
+    stack.frames[0].participants = await collectInterruptionParticipants(tx,d,event,stack.frames[0],d.participants??[]);
+    if(d.onlyIfParticipants && !stack.frames[0].participants.length)return {alreadyOpened:false,opened:false};
     event.rows = event.rows.filter(row => !row.archived || row.status === 'open').concat(event.rows.filter(row => row.archived && row.status !== 'open').slice(-16));
     writeCastInterruption(tx, d, event, stack); return { alreadyOpened: false, stack };
   });
@@ -87,18 +91,34 @@ export async function openCastInterruption(d) {
 export async function continueCastInterruption(d) {
   // A transaction retry reuses these dice. Statistics can be re-read without
   // turning a competing write into another chance to roll.
-  let savedRandomValues; const checkOptions = copy(d.check || {});
+  let savedRandomValues; const submittedCheck = copy(d.check || {});
   return runActorTransaction(d, async (tx, captureRevision) => {
     const event = await readCastInterruptionEvent(tx, d, captureRevision);
     if (!event.stack) throw new Error('This spell interruption is unavailable.');
     const previous = event.stack.frames.find(row => row.id === d.frameId);
     if (previous?.status === 'resolved') return { alreadyResolved: true, stack: copy(event.stack) };
     await assertCastInterruptionContext(tx, d, event);
+    const checkOptions=copy(submittedCheck);
     const frame = activeCastFrame(event.stack);
     if (!frame || frame.id !== d.frameId) throw new Error('Settle the most recent interruption first.');
+    const responsePlan=await prepareCounterspellResponses(tx,d,event,frame);
     const target = event.stack.frames.find(row => row.id === frame.parentId);
     let check;
     if (frame.kind === 'counterspell' && frame.level < target.level) {
+      const captured=frame.checkContext, explanations=[];
+      if(captured?.requiresFearChoice&&typeof checkOptions.fearSourceVisible!=='boolean')throw new Error('Confirm whether the fear source is in sight before this ability check.');
+      const advantage=captured?.advantage===true,disadvantage=captured?.disadvantage===true||(captured?.requiresFearChoice&&checkOptions.fearSourceVisible===true);
+      const derivedMode=advantage&&disadvantage?'normal':advantage?'advantage':disadvantage?'disadvantage':'normal';
+      if(checkOptions.externalTotal!=null){if(checkOptions.acknowledgeContext!==true)throw new Error('Confirm that the external check includes the listed class features and conditions.');}
+      else{
+        if(checkOptions.bonus==null)checkOptions.bonus=captured?.bonus;
+        else if(checkOptions.bonus!==captured?.bonus)explanations.push('DM supplied check bonus '+checkOptions.bonus+(captured?.bonus==null?'.':' (derived '+captured.bonus+').'));
+        if(checkOptions.mode==null||checkOptions.mode==='auto')checkOptions.mode=derivedMode;
+        else if(checkOptions.mode!==derivedMode)explanations.push('DM selected '+checkOptions.mode+' (derived '+derivedMode+').');
+        if(captured?.requiresFearChoice)explanations.push('Fear source in sight: '+(checkOptions.fearSourceVisible?'yes.':'no.'));
+        if(checkOptions.reason)explanations.push(checkOptions.reason);
+        checkOptions.reason=explanations.join(' ');
+      }
       if (checkOptions.externalTotal == null) {
         createCounterspellCheck({...checkOptions,random:()=>0});
         if (!savedRandomValues) savedRandomValues = Array.from({length:checkOptions.mode==='advantage'||checkOptions.mode==='disadvantage'?2:1}, () => (d.random || Math.random)());
@@ -107,7 +127,8 @@ export async function continueCastInterruption(d) {
     }
     else if (Object.keys(checkOptions).length) throw new Error('This spell resolves without a Counterspell ability check.');
     const result = resolveCastFrame(event.stack, { frameId: frame.id, check });
-    writeCastInterruption(tx, d, event, result.stack); return result;
+    result.stack.frames.find(row=>row.id===frame.id).responses=responsePlan.responses;
+    responsePlan.write();writeCastInterruption(tx, d, event, result.stack); return result;
   });
 }
 export async function cancelInterruptedCast(d) {
@@ -129,4 +150,29 @@ export async function recordCastInterruptionAdjudication(d) {
     stack.manualResolution.resolvedByUid=d.userUid; stack.manualResolution.resolvedAtMillis=Date.now();
     writeCastInterruption(tx, d, event, stack); return {stack};
   });
+}
+export async function addCastInterruptionParticipants(d){
+ return runActorTransaction(d,async(tx,captureRevision)=>{
+  const event=await readCastInterruptionEvent(tx,d,captureRevision);if(!event.stack)throw new Error('This interruption is unavailable.');await assertCastInterruptionContext(tx,d,event);
+  const frame=activeCastFrame(event.stack);if(frame.id!==d.frameId)throw new Error('The current interrupted spell changed.');
+  const existing=frame.participants??[],keys=new Set(existing.map(p=>p.kind+':'+p.id));
+  const added=await collectInterruptionParticipants(tx,d,event,frame,(d.participants??[]).filter(p=>!keys.has(p.kind+':'+p.id)));
+  if(!added.length)return {added:0,stack:event.stack};frame.participants=[...existing,...added];
+  const next=copy(event.stack);next.frames.find(row=>row.id===frame.id).participants=frame.participants;
+  if(frame.participants.length>24)throw new Error('This reaction group needs a recorded DM resolution.');writeCastInterruption(tx,d,event,next);return {added:added.length,stack:next};
+ });
+}
+export async function closeOrphanedCastInterruption(d){
+ if(typeof d.reason!=='string'||!d.reason.trim()||d.reason.length>500)throw new Error('Record why the DM closes this stale casting window.');
+ return d.runTransaction(d.db,async tx=>{
+  scope(d);const roomRef=d.doc(d.db,'rooms',d.roomCode),roomSnap=await tx.get(roomRef),room=roomSnap.data();
+  if(!roomSnap.exists()||room.dmUid!==d.userUid)throw new Error('Only the current room DM can close this casting window.');
+  const rows=copy(castInterruptionRows(room)),stack=rows.find(row=>row.id===d.stackId);if(!validCastInterruption(stack))throw new Error('The saved casting window needs DM review.');
+  if(stack.status!=='open')return {alreadyClosed:true,stack};
+  const snap=await tx.get(d.doc(d.db,'rooms',d.roomCode,stack.sourceKind,stack.sourceActorId)),actor=snap.data();
+  const request=actor?state(actor,stack.sourceKind).spellOutcomes?.find(row=>row.id===stack.requestId):null;
+  if(request?.status==='pending'&&isSpellOutcomeRequest(request))throw new Error('This original cast is still pending. Resolve or cancel it through its casting window.');
+  const closed=adjudicateCastInterruption(stack,{outcome:'dismissed',reason:d.reason});closed.archived=true;closed.cleanupOnly=true;
+  rows[rows.findIndex(row=>row.id===stack.id)]=closed;scope(d);tx.update(roomRef,{castInterruptions:rows,updatedAt:d.serverTimestamp()});return {alreadyClosed:false,stack:closed};
+ });
 }

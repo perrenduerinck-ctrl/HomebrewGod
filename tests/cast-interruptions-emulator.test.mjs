@@ -91,7 +91,7 @@ async function seedReactor(id = 'fireball', level = 3) {
     await setDoc(doc(db, 'rooms', roomCode, 'tokens', 'reactor'), {ownerUid:'interrupt-owner',visibility:'shared',linkedCharacterId:'reactor',x:50,y:50,elevation:0});
     await setDoc(doc(db, 'rooms', roomCode, 'characters', 'reactor'), {roomCode,ownerUid:'interrupt-owner',revision:1,magic:{knownSpellIds:['counterspell'],slots:{3:2}},combat:{longCasting:{id:'timed',mode:'elapsed',status:'casting'},concentration:{spellId:'casting:timed',startedAtMillis:50},currentHp:30,maxHp:30}});
   });
-  await openCastInterruption(deps(client(), {scale:{feetPerPercentX:1,feetPerPercentY:1}}));
+  await openCastInterruption(deps(client(), {scale:{feetPerPercentX:1,feetPerPercentY:1},participants:[{kind:'characters',id:'reactor',tokenId:'reactor'}]}));
   const {getCounterspellOptions}=await import('../combat/counterspellOptions.js');
   const actor=await read(['characters','reactor']),token=await read(['tokens','reactor']),option=getCounterspellOptions({actor,kind:'characters',token})[0];assert(option);
   return {counterId:'counter-paid',commandId:'counter-payment',parentFrameId:'cast-window',reactorKind:'characters',reactorActorId:'reactor',reactorTokenId:'reactor',optionKey:option.key,trigger:{canSeeCasting:true}};
@@ -140,4 +140,54 @@ test('a higher-level interruption saves one DM-confirmed check across two client
  assert(results.some(result=>result.status==='fulfilled'));for(const result of results)if(result.status==='rejected')assert.match(result.reason.message,/permission|contention|ABORTED/i);
  const frame=(await read([])).castInterruptions[0].frames[1];assert.equal(frame.resolution.dc,15);assert.deepEqual(frame.resolution.check.dice,[1,20]);assert.equal(frame.resolution.check.total,24);assert.equal(frame.resolution.outcome,'succeeded');
  assert.equal((await continueCastInterruption(deps(client(),{frameId:'counter-paid',random:()=>{throw Error('must not reroll');}}))).alreadyResolved,true);assert.equal((await read(['characters','mage'])).magic.slotUsage.normal[5],1);assert.equal((await read(['characters','reactor'])).magic.slotUsage.normal[3],1);assert.equal((await read(['characters','victim'])).combat.currentHp,100);
+});
+
+const ownerChoice=(command,extra={})=>deps(client('interrupt-owner'),{...command,userUid:'interrupt-owner',choiceId:'owner-choice',frameId:'cast-window',...extra});
+test('an owner request survives reloading, spends nothing until actual DM approval and resolves with its paid owner receipt',async()=>{
+ const command=await seedReactor(),{submitCounterspellChoice:submit}=await import('../combat/counterspellRequests.js'),{castCounterspell}=await import('../combat/counterspellPersistence.js');
+ const request=await submit(ownerChoice(command));assert.equal(request.choice.status,'pending');assert.equal((await read(['characters','reactor'])).magic.slotUsage,undefined);assert.equal((await read(['combatTurns','reactor'])),undefined);
+ assert.equal((await submit(ownerChoice(command))).alreadySubmitted,true);assert.equal((await read(['characters','reactor'],client('interrupt-owner'))).combat.counterspellChoices[0].optionKey,command.optionKey);
+ await assert.rejects(continueCastInterruption(deps(client(),{frameId:'cast-window',unansweredReason:'continue'})),/Approve or explicitly decline/);
+ await castCounterspell(deps(client(),{...command,choiceId:'owner-choice'}));const reactor=await read(['characters','reactor']),frame=(await read([])).castInterruptions[0].frames[1];assert.equal(reactor.combat.counterspellChoices[0].status,'resolved');assert.equal(reactor.magic.slotUsage.normal[3],1);assert.deepEqual(frame.ownerRequest,{choiceId:'owner-choice',requesterUid:'interrupt-owner'});
+});
+
+test('withdrawing an owned request before approval preserves the slot, reaction and open original spell',async()=>{
+ const command=await seedReactor(),{submitCounterspellChoice:submit,withdrawCounterspellChoice:withdraw}=await import('../combat/counterspellRequests.js'),{castCounterspell}=await import('../combat/counterspellPersistence.js');await submit(ownerChoice(command));await withdraw(ownerChoice(command));
+ await assert.rejects(castCounterspell(deps(client(),{...command,choiceId:'owner-choice'})),/withdrew this request/);assert.equal((await read(['characters','reactor'])).magic.slotUsage,undefined);assert.equal((await read(['combatTurns','reactor'])),undefined);assert.equal((await read([])).castInterruptions[0].frames.length,1);assert.equal((await read(['characters','mage'])).combat.spellOutcomes[0].status,'pending');
+});
+
+test('a pass is recorded, while an unanswered player or a declined request needs the explicit DM decision',async()=>{
+ let command=await seedReactor(),{submitCounterspellChoice:submit}=await import('../combat/counterspellRequests.js');await assert.rejects(continueCastInterruption(deps(client(),{frameId:'cast-window'})),/Wait for the player/);await submit(ownerChoice(command,{decision:'pass'}));await continueCastInterruption(deps(client(),{frameId:'cast-window'}));assert.equal((await read(['characters','reactor'])).combat.counterspellChoices[0].status,'resolved');assert.equal((await read([])).castInterruptions[0].frames[0].responses[0].status,'passed');
+ command=await seedReactor();await submit(ownerChoice(command));await continueCastInterruption(deps(client(),{frameId:'cast-window',declineReasons:{'owner-choice':'The DM confirms the caster was not visible.'}}));const reactor=await read(['characters','reactor']);assert.equal(reactor.combat.counterspellChoices[0].status,'declined');assert.equal(reactor.magic.slotUsage,undefined);
+});
+
+test('two clients racing an owner withdrawal and DM approval cannot leave a cancelled paid request or spend twice',async()=>{
+ const command=await seedReactor(),{submitCounterspellChoice:submit,withdrawCounterspellChoice:withdraw}=await import('../combat/counterspellRequests.js'),{castCounterspell}=await import('../combat/counterspellPersistence.js');await submit(ownerChoice(command));
+ const results=await Promise.allSettled([withdraw(ownerChoice(command)),castCounterspell(deps(client(),{...command,choiceId:'owner-choice'}))]);for(const result of results)if(result.status==='rejected')assert.match(result.reason.message,/permission|contention|ABORTED|withdrew/i);
+ const reactor=await read(['characters','reactor']),choice=reactor.combat.counterspellChoices[0],stack=(await read([])).castInterruptions[0];
+ if(choice.status==='cancelled'){assert.equal(reactor.magic.slotUsage,undefined);assert.equal(stack.frames.length,1);}else{assert.equal(choice.status,'resolved');assert.equal(reactor.magic.slotUsage.normal[3],1);assert.equal(stack.frames.length,2);assert.equal((await read(['combatTurns','reactor'])).reactionAvailable,false);}
+});
+
+test('a late owner request cannot enter a resumed cast, and an owner token reassignment cannot approve the old choice',async()=>{
+ let command=await seedReactor(),{submitCounterspellChoice:submit}=await import('../combat/counterspellRequests.js'),{castCounterspell}=await import('../combat/counterspellPersistence.js');await continueCastInterruption(deps(client(),{frameId:'cast-window',unansweredReason:'The DM checked with the absent player and continues.'}));await assert.rejects(submit(ownerChoice(command)),/no longer waiting/);
+ command=await seedReactor();await submit(ownerChoice(command));await updateDoc(doc(client(),'rooms',roomCode,'tokens','reactor'),{ownerUid:'different-owner'});await assert.rejects(castCounterspell(deps(client(),{...command,choiceId:'owner-choice'})),/ownership or selected resource changed/);assert.equal((await read(['characters','reactor'])).magic.slotUsage,undefined);
+});
+
+test('a recorded DM decline handles the request without payment and a forged DM claim cannot decline an owned response',async()=>{
+ const command=await seedReactor(),{submitCounterspellChoice:submit,declineCounterspellChoice:decline}=await import('../combat/counterspellRequests.js');await submit(ownerChoice(command));await assert.rejects(decline(deps(client('interrupt-owner'),{reactorActorId:'reactor',choiceId:'owner-choice',reason:'forged'})),/permission|PERMISSION_DENIED/i);assert.equal((await read(['characters','reactor'])).combat.counterspellChoices[0].status,'pending');await decline(deps(client(),{reactorActorId:'reactor',choiceId:'owner-choice',reason:'The DM checked sight and the cast was not visible.'}));await continueCastInterruption(deps(client(),{frameId:'cast-window'}));assert.equal((await read(['characters','reactor'])).magic.slotUsage,undefined);assert.equal((await read([])).castInterruptions[0].frames[0].responses[0].resolutionReason,'The DM checked sight and the cast was not visible.');
+});
+
+test('a competing actor update retries one Counterspell check without rerolling or duplicating its adjustment explanation',async()=>{
+ const command=await seedReactor('fireball',5),{castCounterspell}=await import('../combat/counterspellPersistence.js');await castCounterspell(deps(client(),command));let injected=false,draws=0;
+ const competingTransaction=(db,operation)=>runTransaction(db,async tx=>{const result=await operation(tx);if(!injected){injected=true;const ref=doc(client(),'rooms',roomCode,'characters','mage'),source=await read(['characters','mage']);await updateDoc(ref,{'combat.currentHp':39,revision:source.revision+1});}return result;});
+ await continueCastInterruption(deps(client(),{runTransaction:competingTransaction,frameId:'counter-paid',check:{bonus:4,mode:'advantage'},random:()=>++draws%2===1?0:.999}));const check=(await read([])).castInterruptions[0].frames[1].resolution.check;assert.equal(draws,2);assert.deepEqual(check.dice,[1,20]);assert.equal((check.reason.match(/DM supplied/g)||[]).length,1);assert.equal((await read(['characters','mage'])).combat.currentHp,39);
+});
+
+test('a missing casting source has an explicit DM cleanup route and owned stale requests remain withdrawable',async()=>{
+ const command=await seedReactor(),{submitCounterspellChoice:submit,withdrawCounterspellChoice:withdraw}=await import('../combat/counterspellRequests.js'),{closeOrphanedCastInterruption:close}=await import('../combat/castInterruptionPersistence.js');await submit(ownerChoice(command));await assert.rejects(close(deps(client(),{reason:'cleanup'})),/still pending/);await environment.withSecurityRulesDisabled(async context=>{const {deleteDoc}=await import('firebase/firestore');await deleteDoc(doc(context.firestore(),'rooms',roomCode,'characters','mage'));});await close(deps(client(),{reason:'The original caster record was removed; DM closes the stale window.'}));const row=(await read([])).castInterruptions[0];assert.equal(row.archived,true);assert.equal(row.cleanupOnly,true);await withdraw(ownerChoice(command));assert.equal((await read(['characters','reactor'])).combat.counterspellChoices[0].status,'cancelled');assert.equal((await read(['characters','reactor'])).magic.slotUsage,undefined);
+});
+
+
+test('an independently renamed interruption pays its own known spell and retains its identity under real permissions',async()=>{
+ const command=await seedReactor(),{createIndependentSpellCopy}=await import('../spells/spellCreator.js'),{getCounterspellOptions}=await import('../combat/counterspellOptions.js'),{castCounterspell}=await import('../combat/counterspellPersistence.js'),copy=createIndependentSpellCopy(getDefaultSpellById('counterspell'));copy.id='silver-interruption';copy.name='Silver Interruption';const actor=await read(['characters','reactor']);await updateDoc(doc(client(),'rooms',roomCode,'characters','reactor'),{magic:{...actor.magic,knownSpellIds:[copy.id],customSpells:[copy]},revision:actor.revision+1});const option=getCounterspellOptions({actor:await read(['characters','reactor']),kind:'characters',token:await read(['tokens','reactor'])})[0];assert.equal(option.spell.id,copy.id);const result=await castCounterspell(deps(client(),{...command,optionKey:option.key}));assert.equal(result.frame.spellId,copy.id);assert.equal(result.frame.spellName,copy.name);await continueCastInterruption(deps(client(),{frameId:command.counterId}));assert.equal((await read(['characters','reactor'])).magic.slotUsage.normal[3],1);assert.equal((await read(['characters','mage'])).combat.spellOutcomes[0].interruption.status,'countered');assert.equal((await read(['characters','victim'])).combat.currentHp,100);
 });

@@ -3,7 +3,7 @@ import {calculateEffectModifiers} from './effectModifiers.js';
 
 export function conditionEffects(actor={},token={}) {
  actor ||= {};token ||= {};
- const ids=new Set([actor.conditions,actor.combat?.conditions,actor.spellcasting?.conditions,token.conditions].flatMap(v=>Array.isArray(v)?v:[]).map(v=>String(v?.id||v||'').trim().toLowerCase()));
+ const ids=new Set([actor.conditions,actor.combat?.conditions,actor.spellcasting?.conditions,token.conditions,...[actor.combat?.effectConditions,actor.spellcasting?.effectConditions,actor.effectConditions,token.effectConditions].map(value=>Object.values(value||{}))].flatMap(v=>Array.isArray(v)?v:[]).map(v=>String(v?.definitionId||v?.id||v?.name||v||'').trim().toLowerCase()));
  return CORE_CONDITION_DEFINITIONS.filter(c=>ids.has(c.id));
 }
 export function getCombatActionBlockReason({actor={},token={},effects=[],resource='free'}={}) {

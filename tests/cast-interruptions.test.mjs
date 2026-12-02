@@ -222,3 +222,30 @@ test('invalid trigger evidence cannot enter a counter frame or reveal unrelated 
  assert.equal(validTrigger({canSeeCasting:true,range:'confirmed-by-dm',reason:'Checked',distanceFeet:Infinity}),false);
  const input=args();input.context.scale={feetPerPercentX:1,feetPerPercentY:1,privateActor:{name:'Hidden'}};assert(!JSON.stringify(capture(input)).includes('privateActor'));
 });
+
+test('Counterspell check bonuses include Bard half proficiency or Improved Abjuration full proficiency without stacking',async()=>{
+ const {getCounterspellCheckContext:get,validCounterspellCheckContext:valid}=await import('../combat/counterspellChecks.js'),{getDefaultSpellById:spell}=await import('../data/defaultSpells.js');
+ const actor={abilities:{scores:{cha:18,int:16}},classProgression:{classes:[{classId:'bard',level:10},{classId:'cleric',level:10}]},magic:{spellSources:[{sourceId:'bard',spellcastingAbility:'cha',selectedSpellIds:['counterspell']}]}};
+ const bard=get({actor,kind:'characters',spell:spell('counterspell'),selection:{castingSourceId:'bard'}});assert(valid(bard));assert.equal(bard.proficiencyBonus,6);assert.equal(bard.baseBonus,4);assert.equal(bard.bonus,7);assert.match(bard.notes.join(' '),/Jack of All Trades/);
+ actor.classProgression.classes=[{classId:'wizard',level:10,subclassId:'abjuration'},{classId:'bard',level:2}];const wizard=get({actor,kind:'characters',spell:spell('counterspell'),selection:{castingSourceId:'bard'}});assert.equal(wizard.bonus,8);assert.equal(wizard.featureBonus,4);assert(!wizard.notes.some(note=>note.includes('Jack')));
+ const otherSchool=get({actor,kind:'characters',spell:{...spell('counterspell'),school:'evocation'},selection:{castingSourceId:'bard'}});assert.equal(otherSchool.bonus,6);assert.match(otherSchool.notes.join(' '),/Jack/);
+});
+
+test('saved Counterspell check context respects legacy poisoned conditions, conditional fear and cancellation of advantage',async()=>{
+ const {getCounterspellCheckContext:get}=await import('../combat/counterspellChecks.js'),{getDefaultSpellById:spell}=await import('../data/defaultSpells.js');
+ const actor={abilities:{scores:{int:18}},classProgression:{classes:[{classId:'wizard',level:5}]},magic:{spellSources:[{sourceId:'wizard',spellcastingAbility:'int',selectedSpellIds:['counterspell']}]},combat:{effectConditions:{old:'poisoned'}}};
+ let context=get({actor,kind:'characters',spell:spell('counterspell'),selection:{castingSourceId:'wizard'}});assert.equal(context.bonus,4);assert.equal(context.mode,'disadvantage');
+ actor.combat.effectConditions={fear:'frightened'};context=get({actor,kind:'characters',spell:spell('counterspell'),selection:{castingSourceId:'wizard'}});assert.equal(context.requiresFearChoice,true);assert.equal(context.disadvantage,false);
+ context=get({actor,kind:'characters',spell:spell('counterspell'),selection:{castingSourceId:'wizard'},fearSourceVisible:true,effects:[{id:'help',modifiers:[{kind:'ability-check',mode:'advantage'}]}]});assert.equal(context.mode,'normal');assert.equal(context.advantage,true);assert.equal(context.disadvantage,true);
+});
+
+test('unknown imported check features and missing monster ability scores require a DM value',async()=>{
+ const {getCounterspellCheckContext:get}=await import('../combat/counterspellChecks.js');
+ assert.equal(get({actor:{abilities:{scores:{int:18}},magic:{spellcastingAbility:'int'}},kind:'characters',spell:{id:'counterspell'}}).bonus,null);
+ assert.equal(get({actor:{spellcasting:{ability:'int'}},kind:'monsters'}).bonus,null);
+ assert.equal(get({actor:{abilities:{int:18},spellcasting:{ability:'int'}},kind:'monsters'}).bonus,4);
+});
+
+test('Counterspell cannot interrupt a weapon attack, recurring area trigger or repeat action as a new spell',()=>{
+ for(const extra of [{attackCategory:'weapon'},{rollOnly:true},{areaTrigger:{phase:'enter'}},{repeatAction:{kind:'repeat'}}]){const input=args();Object.assign(input.request,extra);assert.throws(()=>capture(input),/new public spell cast/);}
+});

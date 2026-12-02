@@ -1,3 +1,4 @@
+import {COUNTERSPELL_2014_PROFILE} from '../data/spellInterruptionProfiles.js';
 import {createSpellPresetBrowser} from './spellPresetBrowser.js';
 import {getSpellBehavior,getSpellBehaviorSpec,spellBehaviorDurationSeconds,SPELL_BEHAVIOR_PRESETS,CREATOR_BEHAVIOR_PRESETS} from './spellBehaviorPresets.js';
 import { createSpellComponentEditor } from "./spellComponentEditor.js";
@@ -375,7 +376,7 @@ export function createSpellCreator({
       saveSuccess:field("saveSuccess").value,
       defenseAcBonus:Number(field("defenseAcBonus").value),defenseWard:field("defenseWard").checked,
       buffKind:field("buffKind").value,buffMode:field("buffMode").value,buffValue:Number(field("buffValue").value),
-      behavior:field("behaviorPreset").value==="keep"?getSpellBehaviorSpec(preservedSpellData):{version:1,presets:[field("behaviorPreset").value],params:field('behaviorPreset').value==='reaction-defense'?{reactionDefense:{version:1,trigger:'hit-or-ward',armorClassBonus:Number(field('defenseAcBonus').value),duration:'until-start-source-turn',...(field('defenseWard').checked?{wardTag:'force-darts'}:{})}}:['buff','debuff-on-save'].includes(field('behaviorPreset').value)?{modifiers:[{kind:field('buffKind').value,mode:field('buffMode').value,value:Number(field('buffValue').value)}]}:{}},
+      behavior:field("behaviorPreset").value==="keep"?getSpellBehaviorSpec(preservedSpellData):{version:1,presets:[field("behaviorPreset").value],params:field('behaviorPreset').value==='spell-interruption'?{interruption:structuredClone(COUNTERSPELL_2014_PROFILE)}:field('behaviorPreset').value==='reaction-defense'?{reactionDefense:{version:1,trigger:'hit-or-ward',armorClassBonus:Number(field('defenseAcBonus').value),duration:'until-start-source-turn',...(field('defenseWard').checked?{wardTag:'force-darts'}:{})}}:['buff','debuff-on-save'].includes(field('behaviorPreset').value)?{modifiers:[{kind:field('buffKind').value,mode:field('buffMode').value,value:Number(field('buffValue').value)}]}:{}},
       description: field("description").value,
       higherLevel: field("higherLevel").value,
       healingDice: field("healingDice").value,
@@ -420,7 +421,7 @@ export function createSpellCreator({
       <p class="spell-card-tags">${spell.tags.map((tag) => `#${escapeHtml(tag)}`).join(" ")}</p>
     </article>`;
     const behavior=getSpellBehavior(spell);
-    screen.querySelector('[data-spell-behavior-help]').textContent=behavior.errors.length?behavior.errors.join(' '):behavior.reactionDefense?'Resolves through the saved incoming-event reaction. The selected spell use and reaction are spent together after DM approval.':behavior.supported?'Uses '+behavior.presets.map(id=>SPELL_BEHAVIOR_PRESETS[id].label).join(' + ')+'. HP and listed conditions can use Spell results; other special rules remain manual.':'Manual rules: no automated HP or conditions will be applied.';
+    screen.querySelector('[data-spell-behavior-help]').textContent=behavior.errors.length?behavior.errors.join(' '):behavior.interruption?'Resolves through a saved spell casting window. Spell uses, reactions, Counterspell chains and ability checks are recorded; private and exploration casting still need DM resolution.':behavior.reactionDefense?'Resolves through the saved incoming-event reaction. The selected spell use and reaction are spent together after DM approval.':behavior.supported?'Uses '+behavior.presets.map(id=>SPELL_BEHAVIOR_PRESETS[id].label).join(' + ')+'. HP and listed conditions can use Spell results; other special rules remain manual.':'Manual rules: no automated HP or conditions will be applied.';
     animationSummaryRoot.textContent = spellAnimationSummary(spell.animations);
   }
 

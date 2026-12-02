@@ -24,7 +24,7 @@ export function getSpellOutcomeSupport(spell={}) {
 }
 
 export function createSpellOutcomeRequest({id,spell,slot,target,casterToken,tokens=[],characterLevel=1,spellcastingModifier=null,spellSaveDc=null,spellAttackBonus=null,castingContext={},mapId='',areaMetrics=null,random=Math.random}={}) {
- const support=getSpellOutcomeSupport(spell);if(!support.supported||support.reactionDefense||casterToken?.visibility==='dm')return null;
+ const support=getSpellOutcomeSupport(spell);if(!support.supported||support.reactionDefense||support.interruption||casterToken?.visibility==='dm')return null;
  const resolution=createCastResolution({spell,slotLevel:slot.level,characterLevel,spellcastingModifier:slot.spellcastingModifier??spellcastingModifier,spellSaveDc:slot.spellSaveDc??spellSaveDc,spellAttackBonus:slot.spellAttackBonus??spellAttackBonus,affectedTokens:target.affectedTokens,projectiles:target.projectiles||[]});
  const area=support.area?captureSpellArea(target.geometry,areaMetrics):null;if(support.area&&!area)return null;
  const entityPlacement=support.entity?.mode==='summon'&&areaMetrics&&target.geometry?{x:target.geometry.anchor.x/areaMetrics.width*100,y:target.geometry.anchor.y/areaMetrics.height*100,stepX:areaMetrics.tokenPixels/areaMetrics.width*100,stepY:areaMetrics.tokenPixels/areaMetrics.height*100}:null;if(support.entity?.mode==='summon'&&!entityPlacement)return null;

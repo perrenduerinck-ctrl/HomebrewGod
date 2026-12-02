@@ -13,7 +13,7 @@ const cast=(s,extra={})=>createSpellOutcomeRequest({id:'test-cast',spell:s,slot:
 
 test('every catalog spell belongs to exactly one of 20 primary families; manual is distinct from supported results',()=>{
  const ids=Object.values(SPELL_BEHAVIOR_FAMILIES).flatMap(f=>f.spells.split(/\s+/));assert.equal(ids.length,new Set(ids).size);assert.equal(ids.length,368);assert.deepEqual([...ids].sort(),DEFAULT_SPELLS.map(s=>s.id).sort());
- const inventory=buildSpellPresetInventory(DEFAULT_SPELLS);assert.equal(inventory.groups.length,20);assert.equal(inventory.total,368);assert.equal(inventory.supportedResults,64);assert.equal(inventory.manual,304);assert.equal(inventory.groups.reduce((n,g)=>n+g.total,0),368);
+ const inventory=buildSpellPresetInventory(DEFAULT_SPELLS);assert.equal(inventory.groups.length,20);assert.equal(inventory.total,368);assert.equal(inventory.supportedResults,65);assert.equal(inventory.manual,303);assert.equal(inventory.groups.reduce((n,g)=>n+g.total,0),368);
  assert.equal(SPELL_FAMILY_BY_ID['armor-of-agathys'],'temporary-hp');assert.equal(SPELL_FAMILY_BY_ID['acid-arrow'],'recurring-action');assert.equal(SPELL_FAMILY_BY_ID['summon-elemental'],'summon');assert.equal(inventory.spells.find(s=>s.id==='mass-heal').coverage,'manual');assert.match(inventory.spells.find(s=>s.id==='spirit-guardians').remaining,/Follows the caster/);
 });
 
@@ -101,4 +101,13 @@ test('defense presets survive independent copies, reject incompatible casting ru
  const {getReactionDefenseProfile}=await import('../combat/reactionDefenses.js'),source=spell('shield'),copy=createIndependentSpellCopy(source);copy.name='Silver Aegis';assert.deepEqual(validateHomebrewSpell(copy),[]);assert.equal(getReactionDefenseProfile(copy).armorClassBonus,5);assert.equal(cast(copy),null);const profile=getSpellBehavior(copy).reactionDefense;
  for(const patch of [{damageDice:'1d6'},{saveAbility:'dex'},{behavior:{...copy.behavior,params:{...copy.behavior.params,maxTargets:3}}},{duration:'1 minute',targeting:{...copy.targeting,duration:{type:'timed',amount:1,unit:'minutes'}}}, {range:'60 feet'},{castingTime:'1 action'},{concentration:true},{behavior:{...copy.behavior,presets:['reaction-defense','buff']}},{behavior:{...copy.behavior,params:{reactionDefense:{...profile,armorClassBonus:0}}}}]){const bad={...copy,...patch};assert(validateSpellBehavior(bad).length);assert.equal(getReactionDefenseProfile(bad),null);}
  const base={...copy,defenseAcBonus:5,defenseWard:true},edited={...copy,defenseAcBonus:3,defenseWard:false};const saved=mergeSpellCreatorDraft(copy,edited,base);assert.equal(saved.behavior.params.reactionDefense.armorClassBonus,3);assert.equal(saved.behavior.params.reactionDefense.wardTag,undefined);assert.equal(saved.defenseAcBonus,undefined);assert.equal(getSpellBehavior(source).reactionDefense.armorClassBonus,5);
+});
+
+
+test('interruption presets retain independent identities and reject silently ignored spell effects',async()=>{
+ const {COUNTERSPELL_2014_PROFILE:profile}=await import('../data/spellInterruptionProfiles.js'),{getCounterspellProfile}=await import('../combat/counterspellOptions.js');
+ const source={...spell('counterspell'),behavior:{version:1,presets:['spell-interruption'],params:{interruption:structuredClone(profile)}}},copy=createIndependentSpellCopy(source);copy.id='silver-interruption';copy.name='Silver Interruption';
+ assert.deepEqual(validateHomebrewSpell(copy),[]);assert.deepEqual(getCounterspellProfile(copy),profile);assert.deepEqual(getSpellBehavior(copy).interruption,profile);assert.equal(cast(copy),null);const characterCopy=homebrewSpellToCharacterCopy(copy,{idFactory:()=> 'owned-interruption'});assert.deepEqual(getCounterspellProfile(characterCopy),profile);
+ for(const patch of [{level:2},{rulesEdition:'2024'},{mechanicsEdition:'2024'},{range:'120 feet'},{castingTime:'1 action'},{duration:'1 minute'},{damageDice:'1d6'},{temporaryHp:5},{temporaryHpBySlotLevel:{3:'1d6'}},{effects:[{type:'condition',condition:'poisoned'}]},{conditions:{}},{conditions:['poisoned']},{targetType:'object'},{areaShape:'sphere'},{healingDice:'1d4'},{concentration:true},{behavior:{...copy.behavior,params:{...copy.behavior.params,maxTargets:2}}}]){const bad={...copy,...patch};assert(validateSpellBehavior(bad).length,JSON.stringify(patch));assert.equal(getCounterspellProfile(bad),null);}
+ assert.deepEqual(getCounterspellProfile(source),profile);
 });

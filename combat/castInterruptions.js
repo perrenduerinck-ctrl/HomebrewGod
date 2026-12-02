@@ -1,3 +1,7 @@
+import {COUNTERSPELL_2014_PROFILE,validCounterspellProfile} from '../data/spellInterruptionProfiles.js';
+export {COUNTERSPELL_2014_PROFILE,validCounterspellProfile} from '../data/spellInterruptionProfiles.js';
+import {validCounterspellCheckContext} from './counterspellChecks.js';
+import {validInterruptionParticipants,validCounterspellOwnerReceipt} from './counterspellChoices.js';
 import {captureInterruptionPosition,validInterruptionPosition,validCounterspellTriggerReceipt} from './counterspellTrigger.js';
 import {validForcedMovementScale} from '../spells/spellForcedMovement.js';
 // A public cast remains paused until the DM settles the current reaction.
@@ -16,15 +20,6 @@ const validContext = value => value && ['mapId', 'sceneId', 'floorId', 'currentC
   ['combatSerial', 'turnCounter'].every(key => Number.isSafeInteger(value[key]) && value[key] >= 0) && (value.scale === null || validForcedMovementScale(value.scale));
 const kinds = new Set(['normal', 'pact', 'special', 'slot', 'daily', 'atWill', 'innate']);
 
-export const COUNTERSPELL_2014_PROFILE = Object.freeze({
-  version: 1, rules: 'legacy-2014', rangeFeet: 60,
-  resolution: 'slot-or-ability-check', checkBase: 10
-});
-export function validCounterspellProfile(profile) {
-  return Boolean(profile && typeof profile === 'object' && !Array.isArray(profile) &&
-    Object.keys(profile).every(key => Object.hasOwn(COUNTERSPELL_2014_PROFILE, key)) &&
-    Object.entries(COUNTERSPELL_2014_PROFILE).every(([key, value]) => profile[key] === value));
-}
 
 export function castInterruptionSignature(request) {
   return canonical([
@@ -40,10 +35,15 @@ export function castInterruptionSignature(request) {
   ]);
 }
 
+export function isInterruptibleSpellCast(request){
+ return Boolean(request&&request.status==='pending'&&request.sourceCollection==='tokens'&&request.attackCategory!=='weapon'&&request.rollOnly!==true&&!request.areaTrigger&&!request.repeatAction);
+}
+
 export function createCastInterruption({ id: stackId, sourceKind, sourceActorId, request, sourceToken, context = {} }) {
   if (!id(stackId) || !['characters', 'monsters'].includes(sourceKind) || !id(sourceActorId) ||
       !id(sourceToken?.id) || !id(request?.id) || request.status !== 'pending' ||
       !id(request.spellId) || !level(request.slotLevel) || !Array.isArray(request.targets) || !request.targets.length || request.targets.length > 24) throw new Error('Choose a saved pending spell cast.');
+  if (!isInterruptibleSpellCast(request)) throw new Error('Only a new public spell cast can be interrupted; weapon attacks and ongoing spell effects use their own reactions.');
   if (Object.keys(request.attackRolls || {}).length || Object.keys(request.saveRolls || {}).length || request.results?.length) {
     throw new Error('This spell has already started resolving. Use its current result or record a DM correction.');
   }
@@ -84,7 +84,7 @@ export function validCastInterruption(stack) {
   for (const [index, frame] of stack.frames.entries()) {
     if (!id(frame?.id) || seen.has(frame.id) || !actorKey(frame.actorKey) || !id(frame.tokenId) ||
         !id(frame.spellId) || typeof frame.spellName !== 'string' || frame.spellName.length > 120 ||
-        !level(frame.level) || !validInterruptionPosition(frame.position ?? null) || frame.trigger != null && !validCounterspellTriggerReceipt(frame.trigger) || frame.optionKey != null && (typeof frame.optionKey !== 'string' || frame.optionKey.length > 1000) || !['open', 'resolved'].includes(frame.status)) return false;
+        frame.checkContext!=null&&!validCounterspellCheckContext(frame.checkContext) || !validCounterspellOwnerReceipt(frame.ownerRequest) || !validInterruptionParticipants(frame.participants??[]) || !level(frame.level) || !validInterruptionPosition(frame.position ?? null) || frame.trigger != null && !validCounterspellTriggerReceipt(frame.trigger) || frame.optionKey != null && (typeof frame.optionKey !== 'string' || frame.optionKey.length > 1000) || !['open', 'resolved'].includes(frame.status)) return false;
     if (!index) {
       if (frame.id !== stack.id || frame.kind !== 'original' || frame.parentId !== '' ||
           frame.actorKey !== stack.sourceKind + ':' + stack.sourceActorId) return false;
@@ -147,15 +147,15 @@ export function addCounterspellFrame(stack, frame) {
   requireStack(stack);
   if (!frame || !id(frame.id) || !id(frame.parentId) || !actorKey(frame.actorKey) || !id(frame.tokenId) ||
       !id(frame.spellId) || !note(frame.spellName) || frame.spellName.length > 120 ||
-      !level(frame.level) || frame.level < 3 || !validCounterspellProfile(frame.profile) ||
+      frame.checkContext!=null&&!validCounterspellCheckContext(frame.checkContext) || !validCounterspellOwnerReceipt(frame.ownerRequest) || !validInterruptionParticipants(frame.participants??[]) || !level(frame.level) || frame.level < 3 || !validCounterspellProfile(frame.profile) ||
       !validCounterspellPayment(frame.payment) || frame.payment.level !== frame.level || !validInterruptionPosition(frame.position ?? null) || frame.trigger != null && !validCounterspellTriggerReceipt(frame.trigger) || frame.optionKey != null && (typeof frame.optionKey !== 'string' || frame.optionKey.length > 1000)) throw new Error('Choose a valid Counterspell and its paid resource.');
   const normalized = { id: frame.id, parentId: frame.parentId, kind: 'counterspell', status: 'open',
     actorKey: frame.actorKey, tokenId: frame.tokenId, spellId: frame.spellId,
     spellName: frame.spellName, level: frame.level, profile: copy(frame.profile), payment: copy(frame.payment),
-    ...(frame.position ? {position:copy(frame.position)} : {}), ...(frame.trigger ? {trigger:copy(frame.trigger)} : {}), ...(frame.optionKey != null ? {optionKey:frame.optionKey} : {}) };
+    ...(frame.checkContext ? {checkContext:copy(frame.checkContext)} : {}), ...(frame.ownerRequest ? {ownerRequest:copy(frame.ownerRequest)} : {}), ...(frame.participants ? {participants:copy(frame.participants)} : {}), ...(frame.position ? {position:copy(frame.position)} : {}), ...(frame.trigger ? {trigger:copy(frame.trigger)} : {}), ...(frame.optionKey != null ? {optionKey:frame.optionKey} : {}) };
   const prior = stack.frames.find(row => row.id === frame.id);
   if (prior) {
-    const comparable = { ...prior, status: 'open' }; delete comparable.resolution;
+    const comparable = { ...prior, status: 'open' }; delete comparable.resolution; delete comparable.responses;
     if (canonical(comparable) !== canonical(normalized)) throw new Error('This Counterspell command was already used for a different event.');
     return { stack: copy(stack), alreadyPresent: true };
   }
@@ -185,12 +185,13 @@ export function createCounterspellCheck({ bonus, mode = 'normal', random = Math.
     return 1 + Math.floor(value * 20);
   });
   const natural = mode === 'advantage' ? Math.max(...dice) : Math.min(...dice);
-  return { external: false, mode, dice, natural, bonus, total: natural + bonus };
+  if(reason!=null&&reason!==''&&!note(reason))throw new Error('Record a bounded reason for the check adjustment.');
+  return { external: false, mode, dice, natural, bonus, total: natural + bonus, ...(note(reason)?{reason:reason.trim()}:{}) };
 }
 export function validCounterspellCheck(check) {
   if (!check || !Number.isInteger(check.total)) return false;
   if (check.external === true) return Object.keys(check).every(key => ['external', 'total', 'reason'].includes(key)) && Math.abs(check.total) <= 200 && note(check.reason);
-  return Object.keys(check).every(key => ['external', 'mode', 'dice', 'natural', 'bonus', 'total'].includes(key)) && check.external === false && ['normal', 'advantage', 'disadvantage'].includes(check.mode) &&
+  return Object.keys(check).every(key => ['external', 'mode', 'dice', 'natural', 'bonus', 'total', 'reason'].includes(key)) && check.external === false && (check.reason==null||note(check.reason)) && ['normal', 'advantage', 'disadvantage'].includes(check.mode) &&
     Array.isArray(check.dice) && check.dice.length === (check.mode === 'normal' ? 1 : 2) &&
     check.dice.every(die => Number.isInteger(die) && die >= 1 && die <= 20) &&
     Number.isInteger(check.bonus) && Math.abs(check.bonus) <= 100 &&
