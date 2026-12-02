@@ -1204,7 +1204,6 @@
       </div>
       <p id="spellCastingResolution" aria-live="polite"></p>
     </section>
-    <details id="spellOutcomesPanel" hidden aria-label="Pending spell results"></details>
 
     <!-- =====================================================
          COLLAPSIBLE BATTLE MANAGER
@@ -1373,6 +1372,9 @@
       </div>
     </details>
   </section>
+
+  <!-- Fixed results stay outside the horizontally scrolling map toolbar. -->
+  <details id="spellOutcomesPanel" hidden aria-label="Pending spell results"></details>
 
   <!-- =====================================================
        MAP SURFACE / TOKEN LAYER WRAPPER
