@@ -149,6 +149,7 @@ export function normalizeEffectInstance(value = {}) {
     id,
     definitionId,
     ...(spell ? {spell: Object.freeze({
+      ...(Array.isArray(spell.wardTags)?{wardTags:[...new Set(spell.wardTags.filter(tag=>tag==='force-darts'))].slice(0,1)}:{}),
       id: text(spell.id,180), castId: identifier(spell.castId,180),
       targetActorKey: text(spell.targetActorKey,240),
       concentrationActorKey: text(spell.concentrationActorKey,240),

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 63,
-  "manual": 305,
+  "supportedResults": 64,
+  "manual": 304,
   "groups": [
     {
       "id": "direct-damage",
@@ -56,7 +56,7 @@
       "id": "buff-defense",
       "label": "Bonuses and defenses",
       "total": 35,
-      "supported": 5
+      "supported": 6
     },
     {
       "id": "aura",
@@ -2790,7 +2790,7 @@
         "projectile-automatic"
       ],
       "coverage": "supported-results",
-      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
+      "remaining": "Slot-scaled darts share their damage roll. Shield blocks every dart assigned to its protected creature, including linked aliases; other targets are unaffected.",
       "warnings": []
     },
     {
@@ -2952,10 +2952,10 @@
       "familyLabel": "Bonuses and defenses",
       "shape": "self",
       "triggers": [
-        "cast / ongoing effect"
+        "incoming hit / wardable projectile"
       ],
       "outcomes": [
-        "bonuses and defenses"
+        "reaction, resource payment, AC defense and projectile ward"
       ],
       "duration": "1 round",
       "concentration": false,
@@ -2967,10 +2967,10 @@
         "wizard"
       ],
       "presets": [
-        "manual"
+        "reaction-defense"
       ],
-      "coverage": "manual",
-      "remaining": "Needs bonuses/defenses, stacking, duration, and ending triggers.",
+      "coverage": "supported-results",
+      "remaining": "During initiative, a saved incoming hit or Magic Missile opens a public reaction. A DM approval spends one selected spell resource and reaction, adds nonstacking +5 AC until the next caster turn and recalculates recorded attacks without rerolling. All Magic Missile darts on the protected creature are negated. External attacks require a confirmed outcome. Private events, non-initiative casting and Counterspell remain separate DM workflows.",
       "warnings": []
     },
     {

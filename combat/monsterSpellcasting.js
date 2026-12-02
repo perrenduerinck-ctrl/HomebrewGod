@@ -67,11 +67,11 @@ export function getMonsterSpellAvailability(monster = {}, reference = {}, select
   });
 }
 
-export function applyConfirmedMonsterSpellCast(monster = {}, reference = {}, spellDefinition = {}, selection = {}, { completingTrackedCast = false } = {}) {
+export function applyConfirmedMonsterSpellCast(monster = {}, reference = {}, spellDefinition = {}, selection = {}, { completingTrackedCast = false, preserveElapsedCasting = false } = {}) {
   const next = clone(monster);
   const blocked = getSpellcasterBlockReason(next, { actorKind: "monster" });
   if (blocked) throw new Error(blocked);
-  if (!completingTrackedCast) interruptElapsedCasting(next.spellcasting);
+  if (!completingTrackedCast && !preserveElapsedCasting) interruptElapsedCasting(next.spellcasting);
   const { spellcasting, spell, changed } = findReference(next, reference);
   if (changed) throw new Error("That monster spell reference changed. Select it again.");
   if (!spell) throw new Error("This monster spell reference no longer exists.");
