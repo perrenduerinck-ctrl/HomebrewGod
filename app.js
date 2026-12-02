@@ -6051,6 +6051,7 @@ function getBattleMapTemplateOptions() {
       activeSpellTemplateInstruction.targetType !== "point"
         ? activeSpellCastingCasterElevationFeet
         : getRulerElevations().endElevationFeet,
+    directionalCube:activeSpellTemplateInstruction?.directionalCube===true,
     angleDegrees: defaults.angleDegrees
   };
 }
@@ -7432,6 +7433,12 @@ function ensureStandingController(){
  return standingController;
 }
 
+function previewSpellForcedMovement(plan){
+ if(plan&&activeSpellCastingSession?.getState()?.phase==="confirmed")cancelActiveSpellCasting();
+ const overlay=E.tokenLayer;overlay?.querySelector('[data-spell-force-preview]')?.remove();E.battleMapSurface?.querySelector('[data-spell-force-review]')?.remove();if(!overlay||!plan)return;
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.dataset.spellForcePreview='';svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');svg.setAttribute('class','hg-spell-force-preview');
+ for(const [tag,attributes] of [['line',{x1:plan.from.x,y1:plan.from.y,x2:plan.to.x,y2:plan.to.y,stroke:'#fbbf24','stroke-width':3,'stroke-dasharray':'7 4','vector-effect':'non-scaling-stroke'}],['circle',{cx:plan.to.x,cy:plan.to.y,r:1,fill:'#fbbf24',stroke:'#fff','stroke-width':1,'vector-effect':'non-scaling-stroke'}]]){const node=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [key,value] of Object.entries(attributes))node.setAttribute(key,String(value));svg.appendChild(node);}overlay.appendChild(svg);const results=document.getElementById('spellOutcomesPanel');if(results)results.open=false;const review=document.createElement('div');review.dataset.spellForceReview='';review.className='hg-spell-force-review';const label=document.createElement('span');label.textContent=plan.distanceFeet+' feet proposed'+(plan.reason?' · '+plan.reason:'');const back=document.createElement('button');back.type='button';back.textContent='Return to spell results';back.addEventListener('click',()=>{if(results){results.open=true;results.scrollIntoView({block:'nearest'});}review.remove();});review.append(label,back);E.battleMapSurface?.appendChild(review);
+}
 function ensureSpellOutcomePanel() {
   if (spellOutcomePanelSystem) return spellOutcomePanelSystem;
   const root=document.getElementById("spellOutcomesPanel");if(!root)return null;
@@ -7440,6 +7447,7 @@ function ensureSpellOutcomePanel() {
     getReactionWindows:()=>Array.isArray(currentRoomData?.reactionWindows)?currentRoomData.reactionWindows:[],
     getContext:gameplayEffectContext,getTokens:()=>tokenSystem?.getRoomTokens?.()||[],
     getAreaScope:()=>({mapId:currentMapId,sceneId:floorSystem?.getState?.().sceneId||'',floorId:floorSystem?.getState?.().floorId||''}),
+    getMovementObjects:()=>mapObjectSystem?.getObjects?.()||[],onMovementPreview:previewSpellForcedMovement,
     getEffects:getGameplayEffectsForToken,getAreaMovePoint:chooseSpellAreaMovePoint,onActorsChanged:()=>{void ensureStandingController().reconcile();reconcileGameplayEffects();movementSystem?.sync?.(currentRoomData||{});combatActionBarSystem?.refresh?.();},
     onCommitted:async(result,roomCode)=>{
       if(currentRoomCode!==roomCode)return;
@@ -8273,7 +8281,7 @@ async function beginCharacterSpellTargeting({
           tokens: tokenSystem?.getRoomTokens?.() || [],
           characterLevel: effectiveCastingLevel,
           ...defaultSpellcastingStats, castingContext: gameplayEffectContext(), mapId: currentMapId,
-          areaMetrics: (()=>{const r=battleMapTemplates?.getOverlayElement()?.getBoundingClientRect();return r?{width:r.width,height:r.height,tokenPixels:Number(currentRoomData?.tokenMediumSize || currentRoomData?.tokenScale?.mediumSize)||64}:null;})()
+          areaMetrics: (()=>{const r=battleMapTemplates?.getOverlayElement()?.getBoundingClientRect();return r?{width:r.width,height:r.height,pixelsPerSquare:getBattleMapGridPixelSize(),feetPerSquare:getRulerFeetPerSquare(),tokenPixels:Number(currentRoomData?.tokenMediumSize || currentRoomData?.tokenScale?.mediumSize)||64}:null;})()
         }) : null;
         activeSpellOutcomeRequestId = outcomeRequest?.id || "";
         return activeSpellCastingConfirm({
@@ -8340,6 +8348,7 @@ async function beginCharacterSpellTargeting({
   );
   battleMapTemplates.setOptions({
     sizeFeet: instruction.sizeFeet,
+    directionalCube:instruction.directionalCube===true,
     widthFeet: instruction.widthFeet,
     heightFeet: instruction.heightFeet,
     elevationFeet:
@@ -8627,6 +8636,7 @@ async function loadSelectedSpellTemplate() {
     );
     battleMapTemplates.setOptions({
       sizeFeet: instruction.sizeFeet,
+      directionalCube:instruction.directionalCube===true,
       widthFeet: instruction.widthFeet,
       heightFeet: instruction.heightFeet,
       elevationFeet:

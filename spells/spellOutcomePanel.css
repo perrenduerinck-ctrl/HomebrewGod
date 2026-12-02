@@ -19,3 +19,9 @@
 
 #spellOutcomesPanel [data-reaction-window] label {display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;}
 #spellOutcomesPanel [data-reaction-window] input, #spellOutcomesPanel [data-reaction-window] select {max-width:100%;min-width:0;box-sizing:border-box;}
+
+.hg-spell-force-preview { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; z-index:12; }
+.hg-spell-forced-movement { width:100%; }
+.hg-spell-forced-movement label { display:block; margin:0.4rem 0; }
+
+.hg-spell-force-review { position:absolute; top:140px; left:50%; transform:translateX(-50%); z-index:9003; display:flex; align-items:center; flex-wrap:wrap; gap:8px; max-width:calc(100% - 24px); padding:10px; border:1px solid #fbbf24; border-radius:10px; background:#141a2c; color:#edf0ff; pointer-events:auto; }

@@ -202,6 +202,7 @@ export function createSpellTemplateInstruction(spell = {}, { allowTouchPreview =
     sourceShape: area.shape,
     templateShape,
     targetType,
+    directionalCube:templateShape==='cube'&&targetType==='direction',
     placementMode:
       targetType === "point"
         ? "point"

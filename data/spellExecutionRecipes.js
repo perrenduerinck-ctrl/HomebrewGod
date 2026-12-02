@@ -60,10 +60,11 @@ const incendiaryEmbers={die:8,baseDice:10,damageType:'fire',saveAbility:'dex',sa
 recipes['incendiary-cloud']={version:1,presets:['recurring-area'],params:{area:{creatureOnly:true,durationSeconds:60,triggers:{cast:incendiaryEmbers,enter:incendiaryEmbers,end:incendiaryEmbers},receiptGroup:'phase',driftFeet:10,notes:'Appearance, first entry each turn, and ending a turn are separate triggers. The cloud drifts away from its caster at the start of the caster turn. Wind dispersal, heavy obscurity and spreading around corners require DM adjudication.'}}};
 for(const [ids,rules] of [
  ['dissonant-whispers','The reaction and required movement on a failed save remain DM adjudication.'],
- ['thunderwave','The push and unattended-object movement remain DM adjudication.'],
+ ['thunderwave','Unattended-object movement and the audible boom remain DM adjudication.'],
  ['shocking-grasp','Advantage against metal armor remains DM adjudication.'],
  ['finger-of-death','Creating and controlling an undead creature after a qualifying death remains DM adjudication.'],
  ['fire-bolt','Ignition and object-specific effects remain DM adjudication.']
 ])for(const id of words(ids))recipes[id].params={...recipes[id].params,manualRules:[rules]};
 recipes.shield={version:1,presets:['reaction-defense'],params:{reactionDefense:SPELL_REACTION_PROFILES.shield}};
+recipes.thunderwave.params={...recipes.thunderwave.params,forcedMovement:{version:1,direction:'push',when:'failed-save',distanceFeet:10}};
 export const SPELL_EXECUTION_RECIPES=Object.freeze(recipes);
