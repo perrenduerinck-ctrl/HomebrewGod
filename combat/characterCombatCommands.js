@@ -312,12 +312,12 @@ export function getCharacterSpellSlotOptions(character = {}, spell = {}) {
       left.castingSourceName.localeCompare(right.castingSourceName));
 }
 
-export function applyConfirmedSpellCast(character = {}, spell = {}, selection = {}, { completingTrackedCast = false } = {}) {
+export function applyConfirmedSpellCast(character = {}, spell = {}, selection = {}, { completingTrackedCast = false, preserveElapsedCasting = false } = {}) {
   if (spell.requiresSpellDefinition === true) throw new Error("This granted spell needs a complete spell definition before casting.");
   const next = clone(character);
   const blocked = getSpellcasterBlockReason(next);
   if (blocked) throw new Error(blocked);
-  if (!completingTrackedCast) interruptElapsedCasting(next.combat);
+  if (!completingTrackedCast && !preserveElapsedCasting) interruptElapsedCasting(next.combat);
   const level = count(spell.level, 0);
   const castingSourceId = text(selection.castingSourceId);
   const castingSources = getCharacterSpellcastingSourceOptions(next, spell);

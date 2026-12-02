@@ -10728,6 +10728,7 @@ export function createCharacterSheetView(options = {}) {
   }
 
   const api = {
+    isOpen: () => state.isOpen,
     init,
     open,
     close,

@@ -1,3 +1,4 @@
+import {SPELL_REACTION_PROFILES} from './spellReactionProfiles.js';
 // Shared executable recipes. Spell IDs select data here, never branches in the resolver.
 const words=value=>value.split(/\s+/).filter(Boolean);
 const recipes={};
@@ -28,7 +29,7 @@ conditions('hypnotic-pattern',['condition-on-save'],[{id:'charmed',when:'failed-
 conditions('hideous-laughter',['condition-on-save'],[{id:'prone',when:'failed-save',duration:'until-removed'},{id:'incapacitated',when:'failed-save',repeatSave:'wis'}]);
 conditions('greater-invisibility',['condition-always'],[{id:'invisible',when:'always'}]);
 recipes['eldritch-blast']={version:1,presets:['projectile-attack'],params:{projectiles:{label:'Beam',damage:'1d10 force',countByCharacterLevel:{1:1,5:2,11:3,17:4},roll:'independent'}}};
-recipes['magic-missile']={version:1,presets:['projectile-automatic'],params:{projectiles:{label:'Dart',damage:'1d4 + 1 force',countBySlotLevel:{1:3,2:4,3:5,4:6,5:7,6:8,7:9,8:10,9:11},roll:'shared'}}};
+recipes['magic-missile']={version:1,presets:['projectile-automatic'],params:{wardTag:'force-darts',projectiles:{label:'Dart',damage:'1d4 + 1 force',countBySlotLevel:{1:3,2:4,3:5,4:6,5:7,6:8,7:9,8:10,9:11},roll:'shared'}}};
 recipes['scorching-ray']={version:1,presets:['projectile-attack'],params:{projectiles:{label:'Ray',damage:'2d6 fire',countBySlotLevel:{2:3,3:4,4:5,5:6,6:7,7:8,8:9,9:10},roll:'independent'}}};
 const beamTrigger={die:10,baseDice:2,baseLevel:2,dicePerSlot:1,damageType:'radiant',saveAbility:'con',saveSuccess:'half'};
 recipes.moonbeam={version:1,presets:['recurring-area'],params:{area:{durationSeconds:60,triggers:{start:beamTrigger,enter:beamTrigger},receiptGroup:'turn',moveFeet:60,moveAction:'action',notes:'Shapechanger disadvantage and reversion use normal adjudication. Moving the area onto a creature is not entry.'}}};
@@ -64,4 +65,5 @@ for(const [ids,rules] of [
  ['finger-of-death','Creating and controlling an undead creature after a qualifying death remains DM adjudication.'],
  ['fire-bolt','Ignition and object-specific effects remain DM adjudication.']
 ])for(const id of words(ids))recipes[id].params={...recipes[id].params,manualRules:[rules]};
+recipes.shield={version:1,presets:['reaction-defense'],params:{reactionDefense:SPELL_REACTION_PROFILES.shield}};
 export const SPELL_EXECUTION_RECIPES=Object.freeze(recipes);

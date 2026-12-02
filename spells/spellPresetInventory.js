@@ -23,6 +23,8 @@ const remaining={
  special:'Needs an explicit sequence of special rules and choices.'
 };
 const notes={
+ shield:'During initiative, a saved incoming hit or Magic Missile opens a public reaction. A DM approval spends one selected spell resource and reaction, adds nonstacking +5 AC until the next caster turn and recalculates recorded attacks without rerolling. All Magic Missile darts on the protected creature are negated. External attacks require a confirmed outcome. Private events, non-initiative casting and Counterspell remain separate DM workflows.',
+ 'magic-missile':'Slot-scaled darts share their damage roll. Shield blocks every dart assigned to its protected creature, including linked aliases; other targets are unaffected.',
  bless:'Timed d4 bonuses apply to saved spell/weapon attack rolls and saved saving throws. Copies of the same spell do not stack. External rolls require acknowledgment; separate concentration-check controls still use DM adjudication.',
  bane:'A failed Charisma save applies timed d4 penalties to saved attack rolls and saving throws. Copies do not stack; target count scales by slot. External rolls require acknowledgment; separate concentration checks remain DM adjudication.',
  'chill-touch':'Hit damage and healing prevention until the caster next turn are supported, including character sheet healing. Undead targets also have disadvantage against the caster through the end of the caster next turn; unknown creature types require a DM choice.',
@@ -47,8 +49,8 @@ const familyTrigger={ 'weapon-rider':'weapon hit / later event','recurring-area'
 export function classifySpellPreset(spell){
  const b=getSpellBehavior(spell),params=b.spec?.params||{};
  const shape=spell.targeting?.area?.shape||spell.areaOfEffect?.type||spell.targeting?.target?.type||'unspecified';
- const triggers=b.area?Object.keys(b.area.triggers):b.presets.includes('manual')?[familyTrigger[b.family]||((spell.attackType||spell.targeting?.attack)?'attack / hit':(spell.saveAbility||spell.targeting?.save)?'saving throw':'cast / ongoing effect')]:b.presets.map(id=>SPELL_BEHAVIOR_PRESETS[id]?.condition||SPELL_BEHAVIOR_PRESETS[id]?.gate).filter(Boolean);
- const outcomes=[...(b.damage||spell.damage?.length?['damage']:[]),...(b.healing||spell.healing?.length?['healing']:[]),...(b.conditions.length?['conditions: '+b.conditions.map(c=>c.id).join(', ')]:[]),...(b.removesConditions.length?['restoration']:[]),...(b.riders.length?['timed secondary effects']:[])];
+ const triggers=b.reactionDefense?['incoming hit / wardable projectile']:b.area?Object.keys(b.area.triggers):b.presets.includes('manual')?[familyTrigger[b.family]||((spell.attackType||spell.targeting?.attack)?'attack / hit':(spell.saveAbility||spell.targeting?.save)?'saving throw':'cast / ongoing effect')]:b.presets.map(id=>SPELL_BEHAVIOR_PRESETS[id]?.condition||SPELL_BEHAVIOR_PRESETS[id]?.gate).filter(Boolean);
+ const outcomes=[...(b.reactionDefense?['reaction, resource payment, AC defense and projectile ward']:[]),...(b.damage||spell.damage?.length?['damage']:[]),...(b.healing||spell.healing?.length?['healing']:[]),...(b.conditions.length?['conditions: '+b.conditions.map(c=>c.id).join(', ')]:[]),...(b.removesConditions.length?['restoration']:[]),...(b.riders.length?['timed secondary effects']:[])];
  if(b.family==='temporary-hp')outcomes.splice(0,outcomes.length,'temporary / maximum HP');
  if(!outcomes.length)outcomes.push(SPELL_BEHAVIOR_FAMILIES[b.family].label.toLowerCase());
  const scaling=[];

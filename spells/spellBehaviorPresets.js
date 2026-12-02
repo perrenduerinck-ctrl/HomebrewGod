@@ -1,3 +1,4 @@
+import {validReactionDefenseProfile} from '../data/spellReactionProfiles.js';
 import {validSpellBuffModifiers} from '../combat/rollDiceModifiers.js';
 import {validSpellRiders} from './spellRiders.js';
 import {isSupportedSpellDice} from './spellDice.js';
@@ -13,6 +14,7 @@ export const SPELL_BEHAVIOR_PRESETS=Object.freeze({
  'projectile-automatic': {label:'Automatic projectiles',damage:true,gate:'automatic',projectiles:true},
  'transform-save':{label:'Transform into a chosen stat block',entity:true,gate:'save'},
  summon: {label:'Summon a chosen stat block',entity:true,gate:'automatic'},
+ 'reaction-defense':{label:'Defensive reaction to a saved hit or projectile',reactionDefense:true,gate:'reaction'},
  buff: {label:'Timed bonuses and defenses',buff:true,gate:'automatic'},
  'debuff-on-save': {label:'Timed penalties after a failed save',buff:true,gate:'save'},
  healing: {label:'Immediate healing',healing:true,gate:'automatic'},
@@ -23,7 +25,7 @@ export const SPELL_BEHAVIOR_PRESETS=Object.freeze({
  'recurring-area': {label:'Persistent area with turn triggers',area:true,gate:'area'},
  manual: {label:'Manual or special rules',gate:'manual'}
 });
-export const CREATOR_BEHAVIOR_PRESETS=Object.freeze(['attack-damage','save-damage','automatic-damage','healing','buff','debuff-on-save','condition-on-save','condition-always','manual']);
+export const CREATOR_BEHAVIOR_PRESETS=Object.freeze(['attack-damage','save-damage','automatic-damage','healing','buff','debuff-on-save','condition-on-save','condition-always','reaction-defense','manual']);
 const clone=v=>structuredClone(v);
 const abilities=new Set(['str','dex','con','int','wis','cha']);
 const conditions=new Set('blinded charmed deafened frightened grappled incapacitated invisible paralyzed petrified poisoned prone restrained stunned unconscious'.split(' '));
@@ -73,7 +75,11 @@ export function validateSpellBehavior(spell={}) {
  if(presets.some(p=>p.healing)&&!hasAmount(records(spell.healing)))errors.push('This preset requires a healing amount or scaling table.');
  if(presets.some(p=>p.healing||p.damage&&!params.initialDamage)&&spell.duration&&!/^instantaneous$/i.test(spell.duration))errors.push('Immediate damage or healing presets require Instantaneous duration. Use a recurring preset for later effects.');
  if(params.maxTargets!=null&&(!Number.isInteger(params.maxTargets)||params.maxTargets<1||params.maxTargets>24))errors.push('Preset target count must be between 1 and 24.');
- for(const key of Object.keys(params))if(!['conditions','removesConditions','chooseRemoval','maxTargets','projectiles','area','initialDamage','manualRules','riders','healingExcludedCreatureTypes','allowedCreatureTypes','modifiers','entity','damagePool','targets'].includes(key))errors.push('Unknown spell preset setting: '+key+'.');
+ for(const key of Object.keys(params))if(!['conditions','removesConditions','chooseRemoval','maxTargets','projectiles','area','initialDamage','manualRules','riders','healingExcludedCreatureTypes','allowedCreatureTypes','modifiers','entity','damagePool','targets','wardTag','reactionDefense'].includes(key))errors.push('Unknown spell preset setting: '+key+'.');
+ if(params.wardTag!=null&&(params.wardTag!=='force-darts'||!spec.presets.includes('projectile-automatic')))errors.push('A projectile ward tag requires automatic projectiles and a supported ward.');
+ if(presets.some(p=>p.reactionDefense)&&(!validReactionDefenseProfile(params.reactionDefense)||spec.presets.length!==1||!String(spell.castingTime||'').toLowerCase().includes('reaction')||!/^self$/i.test(String(spell.range||spell.targeting?.range?.value||''))||spell.concentration||spell.targeting?.duration?.concentration||spellBehaviorDurationSeconds(spell)!==6))errors.push('Defensive reactions require one valid profile, a reaction casting time, Self range, one round duration and no concentration.');
+ if(presets.some(p=>p.reactionDefense)&&(hasAttack(spell)||hasSave(spell)||hasAmount(records(spell.damage).concat(spell.damageDice?[{dice:spell.damageDice}]:[]))||hasAmount(records(spell.healing))||spell.healingDice||Object.keys(params).some(k=>!['reactionDefense','manualRules'].includes(k))))errors.push('A defensive reaction cannot also contain attack, save, damage, healing or other result settings. Use another matching preset or manual handling for those effects.');
+ if(params.reactionDefense&&!presets.some(p=>p.reactionDefense))errors.push('A defensive reaction profile requires its matching preset.');
  const creatureTypes=new Set('aberration beast celestial construct dragon elemental fey fiend giant humanoid monstrosity ooze plant undead'.split(' '));
  for(const key of ['healingExcludedCreatureTypes','allowedCreatureTypes'])if(params[key]!=null&&(!Array.isArray(params[key])||params[key].some(v=>!creatureTypes.has(v))))errors.push('Use known creature types in '+key+'.');
  if(presets.some(p=>p.buff)&&(!params.modifiers?.length||!validSpellBuffModifiers(params.modifiers)))errors.push('Buff presets require supported modifiers.');
@@ -110,11 +116,11 @@ export function validateSpellBehavior(spell={}) {
 export function getSpellBehavior(spell={}) {
  const spec=getSpellBehaviorSpec(spell),errors=validateSpellBehavior(spell),ids=Array.isArray(spec?.presets)?spec.presets:['manual'];
  const presets=ids.map(id=>SPELL_BEHAVIOR_PRESETS[id]).filter(Boolean),params=plain(spec?.params)?spec.params:{};
- const family=(Object.hasOwn(SPELL_BEHAVIOR_FAMILIES,spec?.family)?spec.family:null)|| (presets.some(p=>p.area)?'recurring-area':presets.some(p=>p.healing||p.restoration)?'healing-restoration':presets.some(p=>p.condition)?'condition-control':presets.some(p=>p.damage)?'direct-damage':'special');
+ const family=(Object.hasOwn(SPELL_BEHAVIOR_FAMILIES,spec?.family)?spec.family:null)|| (presets.some(p=>p.area)?'recurring-area':presets.some(p=>p.healing||p.restoration)?'healing-restoration':presets.some(p=>p.condition)?'condition-control':presets.some(p=>p.damage)?'direct-damage':presets.some(p=>p.reactionDefense)?'buff-defense':'special');
  return {version:1,family,familyLabel:SPELL_BEHAVIOR_FAMILIES[family].label,presets:ids,spec,errors,
-  supported:errors.length===0&&!ids.includes('manual'),damage:presets.some(p=>p.damage),healing:presets.some(p=>p.healing),temporaryHp:false,entity:clone(params.entity||null),manualRules:clone(params.manualRules||[]),riders:clone(params.riders||[]),modifiers:clone(params.modifiers||[]),
+  supported:errors.length===0&&!ids.includes('manual'),reactionDefense:clone(params.reactionDefense||null),damage:presets.some(p=>p.damage),healing:presets.some(p=>p.healing),temporaryHp:false,entity:clone(params.entity||null),manualRules:clone(params.manualRules||[]),riders:clone(params.riders||[]),modifiers:clone(params.modifiers||[]),
   conditions:compiledConditions(spell,spec).filter(plain),removesConditions:clone(params.removesConditions||[]),chooseRemoval:params.chooseRemoval===true,maxTargets:params.maxTargets||24,
-  targets:clone(params.targets||null),damagePool:clone(params.damagePool||null),area:clone(params.area||null),projectiles:clone(params.projectiles||null),rules:{...(ids.includes('debuff-on-save')?{modifierWhen:'failed-save'}:{}),healingExcludedCreatureTypes:clone(params.healingExcludedCreatureTypes||[]),allowedCreatureTypes:clone(params.allowedCreatureTypes||[])}};
+  targets:clone(params.targets||null),damagePool:clone(params.damagePool||null),area:clone(params.area||null),projectiles:clone(params.projectiles||null),rules:{...(params.wardTag?{wardTag:params.wardTag}:{}),...(ids.includes('debuff-on-save')?{modifierWhen:'failed-save'}:{}),healingExcludedCreatureTypes:clone(params.healingExcludedCreatureTypes||[]),allowedCreatureTypes:clone(params.allowedCreatureTypes||[])}};
 }
 
 export function getPresetProjectileProfile(spell,slotLevel,characterLevel){
@@ -127,3 +133,11 @@ export function getPresetProjectileProfile(spell,slotLevel,characterLevel){
 export function getPresetTargetCount(spell,slotLevel){const targets=getSpellBehavior(spell).targets;return targets?Math.min(24,targets.baseCount+Math.max(0,Number(slotLevel)-targets.baseLevel)*targets.perSlot):null;}
 
 export function getPresetEntity(spell,slotLevel){const entity=getSpellBehavior(spell).entity;if(!entity)return null;if(entity.mode==='summon'&&entity.countMultipliers){const eligible=Object.entries(entity.countMultipliers).filter(([level])=>Number(level)<=Number(slotLevel)).sort((a,b)=>Number(b[0])-Number(a[0]));const multiplier=eligible[0]?.[1]||1;entity.countCr=Object.fromEntries(Object.entries(entity.countCr).map(([count,cr])=>[Number(count)*multiplier,cr]));}return entity;}
+
+// Older saved built-in projectile requests predate ward tags. Read the current
+// data recipe without renaming or rewriting the saved cast or its dice.
+export function getSpellRequestWardTag(request={}){
+ if(request.attack||!request.units?.length)return '';
+ const tag=request.rules?.wardTag??getSpellBehaviorSpec({id:request.spellId}).params?.wardTag;
+ return tag==='force-darts'?tag:'';
+}

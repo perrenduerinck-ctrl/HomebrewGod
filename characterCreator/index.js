@@ -38933,6 +38933,10 @@ export function createCharacterCreator(options = {}) {
   function refreshCreatorForSection19Cache(
     cacheKey
   ) {
+    // A library snapshot can arrive just after a token opens its sheet.
+    // Keep the active sheet and tab instead of replacing them with the library.
+    if (characterSheetView?.isOpen()) return;
+
     if (!wizardRuntime.shellBuilt) {
       return;
     }

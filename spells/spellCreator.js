@@ -111,7 +111,8 @@ export function mergeSpellCreatorDraft(base = {}, editable = {}, baseline = {}) 
 
   if(merged.behavior?.params?.area&&changed(editable,baseline,"duration")){const seconds=spellBehaviorDurationSeconds(merged);if(seconds)merged.behavior.params.area.durationSeconds=seconds;}
   if(merged.behavior?.params?.modifiers&&["buffKind","buffMode","buffValue"].some(k=>changed(editable,baseline,k))){merged.behavior.params.modifiers=[{kind:editable.buffKind,mode:editable.buffMode,value:Number(editable.buffValue)},...merged.behavior.params.modifiers.slice(1)];}
-  for(const k of ["buffKind","buffMode","buffValue"])delete merged[k];
+  if(merged.behavior?.params?.reactionDefense&&["defenseAcBonus","defenseWard"].some(k=>changed(editable,baseline,k)))merged.behavior.params.reactionDefense={version:1,trigger:"hit-or-ward",armorClassBonus:Number(editable.defenseAcBonus),duration:"until-start-source-turn",...(editable.defenseWard?{wardTag:"force-darts"}:{})};
+  for(const k of ["defenseAcBonus","defenseWard","buffKind","buffMode","buffValue"])delete merged[k];
   merged.damage = mergeStructuredDamage(preserved.damage, editable, baseline);
   if (changed(editable, baseline, "healingDice")) {
     merged.healing = cloneData(preserved.healing || []);
@@ -212,6 +213,7 @@ export function createSpellCreator({
           <section class="spell-creator-panel">
             <h3>Spell Identity</h3>
             <label>Spell behavior<select data-spell-field="behaviorPreset"><option value="keep">Keep saved recipe</option>${CREATOR_BEHAVIOR_PRESETS.map(id=>`<option value="${id}">${escapeHtml(SPELL_BEHAVIOR_PRESETS[id].label)}</option>`).join("")}</select></label><p class="spell-creator-help" data-spell-behavior-help>Choose how this spell resolves. Target shape, amounts, and scaling stay in the fields below.</p>
+            <details><summary>Defensive reaction rules</summary><label>Armor class bonus<input type="number" min="1" max="20" data-spell-field="defenseAcBonus" value="5"></label><label><input type="checkbox" data-spell-field="defenseWard" checked> Protect against force darts such as Magic Missile</label><p>Uses a reaction after a saved hit or matching projectile. Lasts until the reacting creature’s next turn. Requires Self range, one round duration and a reaction casting time.</p></details>
             <label>Name<input required maxlength="120" data-spell-field="name" placeholder="Cinder Lance"></label>
             <div class="spell-creator-row">
               <label>Level<select data-spell-field="level">${levelOptions()}</select></label>
@@ -371,8 +373,9 @@ export function createSpellCreator({
       attackType: field("attackType").value,
       saveAbility: field("saveAbility").value,
       saveSuccess:field("saveSuccess").value,
+      defenseAcBonus:Number(field("defenseAcBonus").value),defenseWard:field("defenseWard").checked,
       buffKind:field("buffKind").value,buffMode:field("buffMode").value,buffValue:Number(field("buffValue").value),
-      behavior:field("behaviorPreset").value==="keep"?getSpellBehaviorSpec(preservedSpellData):{version:1,presets:[field("behaviorPreset").value],params:['buff','debuff-on-save'].includes(field('behaviorPreset').value)?{modifiers:[{kind:field('buffKind').value,mode:field('buffMode').value,value:Number(field('buffValue').value)}]}:{}},
+      behavior:field("behaviorPreset").value==="keep"?getSpellBehaviorSpec(preservedSpellData):{version:1,presets:[field("behaviorPreset").value],params:field('behaviorPreset').value==='reaction-defense'?{reactionDefense:{version:1,trigger:'hit-or-ward',armorClassBonus:Number(field('defenseAcBonus').value),duration:'until-start-source-turn',...(field('defenseWard').checked?{wardTag:'force-darts'}:{})}}:['buff','debuff-on-save'].includes(field('behaviorPreset').value)?{modifiers:[{kind:field('buffKind').value,mode:field('buffMode').value,value:Number(field('buffValue').value)}]}:{}},
       description: field("description").value,
       higherLevel: field("higherLevel").value,
       healingDice: field("healingDice").value,
@@ -417,7 +420,7 @@ export function createSpellCreator({
       <p class="spell-card-tags">${spell.tags.map((tag) => `#${escapeHtml(tag)}`).join(" ")}</p>
     </article>`;
     const behavior=getSpellBehavior(spell);
-    screen.querySelector('[data-spell-behavior-help]').textContent=behavior.errors.length?behavior.errors.join(' '):behavior.supported?'Uses '+behavior.presets.map(id=>SPELL_BEHAVIOR_PRESETS[id].label).join(' + ')+'. HP and listed conditions can use Spell results; other special rules remain manual.':'Manual rules: no automated HP or conditions will be applied.';
+    screen.querySelector('[data-spell-behavior-help]').textContent=behavior.errors.length?behavior.errors.join(' '):behavior.reactionDefense?'Resolves through the saved incoming-event reaction. The selected spell use and reaction are spent together after DM approval.':behavior.supported?'Uses '+behavior.presets.map(id=>SPELL_BEHAVIOR_PRESETS[id].label).join(' + ')+'. HP and listed conditions can use Spell results; other special rules remain manual.':'Manual rules: no automated HP or conditions will be applied.';
     animationSummaryRoot.textContent = spellAnimationSummary(spell.animations);
   }
 
@@ -442,6 +445,7 @@ export function createSpellCreator({
     field("damageDice").value = spell.damageDice;
     field("attackType").value = ["melee", "ranged"].includes(spell.attackType) ? spell.attackType : "";
     const modifier=getSpellBehavior(spell).modifiers[0];field("buffKind").value=modifier?.kind||"ac";field("buffMode").value=modifier?.mode||"bonus";field("buffValue").value=String(modifier?.value??2);
+    const defense=getSpellBehavior(spell).reactionDefense;field("defenseAcBonus").value=String(defense?.armorClassBonus??5);field("defenseWard").checked=defense?defense.wardTag==="force-darts":true;
     field("behaviorPreset").value = "keep";
     field("saveSuccess").value = spell.saveSuccess || spell.targeting?.save?.success || "none";
     field("saveAbility").value = ["str", "dex", "con", "int", "wis", "cha"].includes(spell.saveAbility) ? spell.saveAbility : "";

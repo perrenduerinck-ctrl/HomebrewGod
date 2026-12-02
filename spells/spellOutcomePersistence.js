@@ -1,3 +1,5 @@
+import {offerAvailableDefenseWindows} from '../combat/reactionOpportunities.js';
+import {assertReactionWindowsResolved,reactionNegationForTarget,reactionWindows,matchesReactionEvent} from '../combat/reactionWindows.js';
 import {prepareManualAttackEvents} from '../combat/manualAttackEvents.js';
 import {prepareSpellTurnExpiry} from '../combat/spellTurnClock.js';
 import {summarizeHealingBlock} from '../effects/healingRules.js';
@@ -37,6 +39,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
  if(!['characters','monsters'].includes(sourceKind)||!sourceActorId||!requestId)throw new Error('Select a saved spell result.');
  const assertScope=()=>{const now=getCurrentScope();if(now.roomCode!==roomCode||now.userUid!==userUid)throw new Error('The room or account changed. Spell results were not applied.');};
  decisions=clone(decisions);
+ if(!dismiss){const offered=await offerAvailableDefenseWindows({db,doc,runTransaction,serverTimestamp,roomCode,userUid,sourceKind,sourceActorId,requestId,getCurrentScope,decisions});if(offered.opened)throw new Error('This attack is paused for a defensive reaction. Resolve or pass it before applying results.');}
  let committed;
  await runTransaction(db,async transaction=>{
   assertScope();
@@ -48,7 +51,8 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   const request=(Array.isArray(sourceState.spellOutcomes)?sourceState.spellOutcomes:[]).find(r=>r?.id===requestId);
   if(!request)throw new Error('This spell result is no longer pending.');
   if(request.status!=='pending'){committed={alreadyApplied:true,actors:[],results:request.results||[]};return;}
-  if(dismiss){request.status='dismissed';request.resolvedAtMillis=Date.now();transaction.update(sourceRef,{[sourceKind==='characters'?'combat':'spellcasting']:sourceState,revision:(Number(sourceSnap.data().revision)||0)+1,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});committed={dismissed:true,actors:[],results:[]};return;}
+  if(dismiss){const history=reactionWindows(roomSnap.data()).filter(w=>matchesReactionEvent(w,sourceKind,sourceActorId,request.id));if(history.length){request.reactions=structuredClone(history).map(w=>w.status==='open'?{...w,status:'cancelled',resolution:{decision:'cancel',reason:'The original result was dismissed.',resolvedByUid:userUid,resolvedAtMillis:Date.now()}}:w);const windows=structuredClone(reactionWindows(roomSnap.data()));for(const w of windows)if(matchesReactionEvent(w,sourceKind,sourceActorId,request.id)){w.archived=true;if(w.status==='open'){w.status='cancelled';w.resolution={decision:'cancel',reason:'The original result was dismissed.',resolvedByUid:userUid,resolvedAtMillis:Date.now()};}}transaction.update(roomRef,{reactionWindows:windows,updatedAt:serverTimestamp()});}request.status='dismissed';request.resolvedAtMillis=Date.now();transaction.update(sourceRef,{[sourceKind==='characters'?'combat':'spellcasting']:sourceState,revision:(Number(sourceSnap.data().revision)||0)+1,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});committed={dismissed:true,actors:[],results:[]};return;}
+  assertReactionWindowsResolved(roomSnap.data(),sourceKind,sourceActorId,request,decisions);
   if(!isSpellOutcomeRequest(request))throw new Error('This saved spell result needs manual resolution. Dismiss it after resolving with the DM.');
   if(request.concentration&&(sourceState.concentration?.spellId!==request.spellId||sourceState.concentration?.startedAtMillis!==request.concentrationStartedAtMillis))throw new Error('Concentration has ended or changed. Dismiss this pending spell.');
   if(request.mapId && String(roomSnap.data().currentMap?.id||roomSnap.data().currentMapId||'')!==request.mapId)throw new Error('The current map changed. Dismiss this result and resolve it with the DM.');
@@ -98,7 +102,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   const writes=[],deletes=new Map(),results=[];
   await prepareManualAttackEvents(transaction,{db,doc,roomCode,request,decisions,sourceKind,sourceActorId,sourceToken:sourceTokenSnap.data(),tokenEntries,actors,extraTokens,deletes,context:{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative,spellTurns:roomSnap.data().spellTurns}});
   for(const [index,entry] of tokenEntries.entries()){
-   const linked=actors.get(actorKey(entry.token)),actor=linked?.value||{},amounts=getSpellTargetAmounts(request,entry.id,decisions,actor,entry.token,{effects:[...effects.values()].map(e=>e.value).filter(e=>!deletes.has(e.id)&&(e.targetTokenId===entry.id||e.spell?.targetActorKey===conditionKey(entry.token))),context:{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative}});
+   const linked=actors.get(actorKey(entry.token)),actor=linked?.value||{},amounts=getSpellTargetAmounts(request,entry.id,decisions,actor,entry.token,{reactionNegation:reactionNegationForTarget(roomSnap.data(),sourceKind,sourceActorId,request,entry.id),effects:[...effects.values()].map(e=>e.value).filter(e=>!deletes.has(e.id)&&(e.targetTokenId===entry.id||e.spell?.targetActorKey===conditionKey(entry.token))),context:{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative,spellTurns:roomSnap.data().spellTurns}});
    if(request.areaPlacement)amounts.notes=request.areaInitialDamage?'Area placed. Appearance damage is saved below for its captured targets.':'Area placed. Damage is queued on its turn triggers; casting deals no immediate damage.';
    const conditionActor=actors.get(conditionKey(entry.token));const targetConditions={...(entry.token.effectConditions||{})};let actorState=conditionActor?stateFor(conditionActor.value,conditionActor.kind):null;if(actorState)actorState.effectConditions={...(actorState.effectConditions||{})};
    for(const [id,effect] of effects){if(effect.value.targetTokenId!==entry.id&&effect.value.spell?.targetActorKey!==conditionKey(entry.token))continue;
@@ -155,6 +159,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   if(entities.records.length&&results.length)results[0].notes='Created '+entities.records.length+' independent spell creatures. The DM controls their combat.';
   // HP, every condition, and the completion marker commit together; retries never roll again.
   const completedRequest=stateFor(actors.get(sourceKind+':'+sourceActorId).value,sourceKind).spellOutcomes.find(r=>r.id===requestId);
+  const reactionHistory=reactionWindows(roomSnap.data()).filter(w=>matchesReactionEvent(w,sourceKind,sourceActorId,request.id));if(reactionHistory.length)completedRequest.reactions=structuredClone(reactionHistory);
   completedRequest.status='applied';completedRequest.resolvedAtMillis=Date.now();completedRequest.results=results;
   if(request.areaPlacement&&request.areaInitialDamage){
    const sourceActor=actors.get(sourceKind+':'+sourceActorId).value,zone=stateFor(sourceActor,sourceKind).spellAreas.find(z=>z.id===request.id),seen=new Set(),captured=[];
@@ -162,6 +167,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
    if(captured.length){const initial=createSpellAreaTriggerRequest(zone,captured,'cast',{id:request.areaInitialId,initiative:request.castingContext.initiative,worldTime:request.castingContext.worldTime,damage:request.areaInitialDamage});queueSpellOutcome(sourceActor,initial,sourceKind);for(const token of captured)zone.receipts.push(spellAreaEventKey(zone,token,'cast',request.castingContext.initiative.turnCounter));}
   }
   assertScope();
+  if(reactionHistory.length)transaction.update(roomRef,{reactionWindows:reactionWindows(roomSnap.data()).map(w=>matchesReactionEvent(w,sourceKind,sourceActorId,request.id)?{...w,archived:true}:w),updatedAt:serverTimestamp()});
   for(const entry of tokenEntries)transaction.update(entry.ref,{...(entry.token.currentHp===undefined?{}:{currentHp:entry.token.currentHp}),...(entry.token.hp?{hp:entry.token.hp}:{}),...(entry.token.temporaryHp===undefined?{}:{temporaryHp:entry.token.temporaryHp}),...(entry.token.conditions?{conditions:entry.token.conditions}:{}),effectConditions:entry.token.effectConditions,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
   for(const entry of extraTokens)transaction.update(entry.ref,{effectConditions:entry.token.effectConditions,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
   for(const actor of actors.values())transaction.update(actor.ref,{[actor.kind==='characters'?'combat':'spellcasting']:actor.kind==='characters'?actor.value.combat:actor.value.spellcasting,...(actor.kind==='characters'&&actor.value.currentHp!==undefined?{currentHp:actor.value.currentHp}:{}),revision:actor.revision+1,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});

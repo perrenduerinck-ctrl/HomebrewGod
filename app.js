@@ -1,3 +1,4 @@
+import {getReactionDefenseProfile} from './combat/reactionDefenses.js';
 import {runActorTransaction} from './combat/actorTransaction.js';
 import {submitStandingRequest,cancelStandingRequest,resolveStandingRequest} from './combat/standingPersistence.js';
 import {createStandingController} from './combat/standingController.js';
@@ -2387,6 +2388,7 @@ async function executeCombatActionBarEntry(action, context) {
     const availability = getMonsterSpellAvailability(actor, reference);
     if (!availability.available) throw new Error(availability.reason);
     const spell = await resolveMonsterSpellDefinition(reference, action.raw);
+    if(getReactionDefenseProfile(spell))return beginDefensiveSpellReaction(spell,{casterToken:token});
     const castingKind = getSpellActionKind(spell);
     if ((inCombat && castingKind === "long-cast") || (!inCombat && (castingKind === "long-cast" || context.longCastingSelection?.kind === "ritual"))) {
       return startTrackedLongCasting({ actorKind, token, spell, selection: context.longCastingSelection, reference });
@@ -2463,6 +2465,7 @@ async function executeCombatActionBarEntry(action, context) {
   if (action.kind === "spell") {
     const castEligibility = getSpellCastEligibility(action.raw);
     if (!castEligibility.eligible) throw new Error(castEligibility.reason);
+    if(getReactionDefenseProfile(action.raw))return beginDefensiveSpellReaction(action.raw,{characterId:token.linkedCharacterId,casterToken:token});
     const castingKind = getSpellActionKind(action.raw);
     if ((inCombat && castingKind === "long-cast") || (!inCombat && (castingKind === "long-cast" || context.longCastingSelection?.kind === "ritual"))) {
       return startTrackedLongCasting({ actorKind, token, spell: action.raw, selection: context.longCastingSelection });
@@ -4016,6 +4019,7 @@ function openRoom(roomCode, screenToShow = "room") {
     );
     maybeHandleRequestedTurnAdvance(room);
     void ensureStandingController().reconcile();
+    spellOutcomePanelSystem?.refresh();
 
     text(E.currentRoomNameText, room.roomName || "Unnamed Room");
     text(E.roomCodeText, cleanCode);
@@ -7433,6 +7437,7 @@ function ensureSpellOutcomePanel() {
   const root=document.getElementById("spellOutcomesPanel");if(!root)return null;
   spellOutcomePanelSystem=createSpellOutcomePanel({root,db,collection,doc,onSnapshot,runTransaction,serverTimestamp,
     getRoomCode:()=>currentRoomCode,getUserUid:()=>currentUser?.uid,getIsDm:()=>currentIsDM,
+    getReactionWindows:()=>Array.isArray(currentRoomData?.reactionWindows)?currentRoomData.reactionWindows:[],
     getContext:gameplayEffectContext,getTokens:()=>tokenSystem?.getRoomTokens?.()||[],
     getAreaScope:()=>({mapId:currentMapId,sceneId:floorSystem?.getState?.().sceneId||'',floorId:floorSystem?.getState?.().floorId||''}),
     getEffects:getGameplayEffectsForToken,getAreaMovePoint:chooseSpellAreaMovePoint,onActorsChanged:()=>{void ensureStandingController().reconcile();reconcileGameplayEffects();movementSystem?.sync?.(currentRoomData||{});combatActionBarSystem?.refresh?.();},
@@ -8043,6 +8048,15 @@ async function beginCombatActionTargeting({
 // Sheet casting uses the same current-state command as the combat bar. Saving
 // an entire creator draft here could collide with effect cleanup or overwrite
 // a combat change that arrived after targeting began.
+function beginDefensiveSpellReaction(spell,{characterId,casterToken}={}){
+  if(!currentRoomCode||!currentUser?.uid)throw new Error('Open a room before resolving a defensive reaction.');
+  const actorKey=characterId?'characters:'+characterId:casterToken?.linkedMonsterId||casterToken?.linkedMonster?.id?'monsters:'+(casterToken.linkedMonsterId||casterToken.linkedMonster.id):casterToken?.linkedCharacterId?'characters:'+casterToken.linkedCharacterId:'';
+  if(!actorKey)throw new Error('Choose the linked reacting creature.');
+  if(activeMainScreenName!=='battle')navigateMainScreen('battle');else closeBattleMapMenus();
+  const panel=ensureSpellOutcomePanel();panel.connect();panel.refresh();
+  if(!panel.revealDefense({actorKey,spell}))throw new Error((spell.name||'This defense')+' needs an incoming recorded hit or wardable projectile. During initiative, the DM records the incoming event in Spell results to open the reaction. No spell use has been spent.');
+  return {state:'reaction',message:(spell.name||'Defensive spell')+': choose its resource in Spell results, then request or approve the reaction.'};
+}
 async function beginSheetSpellTargeting(request = {}) {
   const roomCode=currentRoomCode,userUid=currentUser?.uid;
   if(!roomCode||!userUid)throw new Error('Open a room before targeting a spell.');
@@ -8079,6 +8093,7 @@ async function beginCharacterSpellTargeting({
     );
   }
 
+  if(allowWithoutRoom!==true&&getReactionDefenseProfile(spell))return beginDefensiveSpellReaction(spell,{characterId,casterToken});
   const instruction =
     createSpellTemplateInstruction(spell);
   const castEligibility = getSpellCastEligibility(spell);
@@ -11396,9 +11411,10 @@ async function executeTokenContextCommand(command, { token, context = {} } = {})
       snapshot.exists() ? { ...snapshot.data(), id: snapshot.id } : null,
       { kind: "character", id: characterId }
     );
+    navigateMainScreen("characterCreator");
+    creator.ensureStarted();
     const opened = creator.openCharacterSheetById?.(characterId, character);
     if (opened !== true) return false;
-    navigateMainScreen("characterCreator");
     setBattleGameFeelStatus(`Opened ${character.name || token.name || "the linked character"}. Use Battle Map in the sidebar to return.`);
     return true;
   }

@@ -16,3 +16,6 @@
 #spellOutcomesPanel [data-attack-roll-options] label { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:8px 0; }
 #spellOutcomesPanel [data-attack-roll-options] select { min-width:0;max-width:100%; }
 #spellOutcomesPanel [data-record-attack-roll] { padding:8px 12px;min-height:36px; }
+
+#spellOutcomesPanel [data-reaction-window] label {display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;}
+#spellOutcomesPanel [data-reaction-window] input, #spellOutcomesPanel [data-reaction-window] select {max-width:100%;min-width:0;box-sizing:border-box;}

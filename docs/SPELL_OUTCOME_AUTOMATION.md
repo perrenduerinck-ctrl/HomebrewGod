@@ -26,7 +26,7 @@ so no production permission-rule change is needed.
 
 ## Current coverage
 
-The generated [spell preset catalog](SPELL_PRESET_CATALOG.md) is the current inventory: 61 spells have supported result recipes. See [expansion work](SPELL_EXPANSION_WORK.md) for the shared area, buff, summon, transformation and healing rules and their limits.
+The generated [spell preset catalog](SPELL_PRESET_CATALOG.md) is the current inventory: 64 spells have supported result recipes, including the saved Shield reaction workflow. See [expansion work](SPELL_EXPANSION_WORK.md) for the shared area, buff, summon, transformation and healing rules and their limits.
 
 Persistent hazards support sphere, cylinder and cube geometry. Appearance damage retains a single cast roll and a captured target list, grouped into one result with separate creature saves. First entry and start/end-turn triggers use saved receipts. Movable areas spend the action or bonus action from the same combat-turn ledger used by ordinary actions; Flaming Sphere can move and ram with one bonus action.
 
@@ -36,9 +36,9 @@ Ray of Frost saves a nonstacking 10-foot speed reduction on a hit. Shocking Gras
 
 ## Healing prevention and recorded attacks
 
-Chill Touch saves healing prevention until the start of the caster next turn. Spell-result healing checks the active effect and the character sheet disables Heal with an explanation. Its actor summary is saved and removed alongside the effect, preserving protection across reloads and linked aliases. Direct Set Current remains an explicit DM/player correction control. The undead-specific attack penalty remains manual.
+Chill Touch saves healing prevention until the start of the caster next turn. Spell-result healing checks the active effect and the character sheet disables Heal with an explanation. Its actor summary is saved and removed alongside the effect, preserving protection across reloads and linked aliases. Direct Set Current remains an explicit DM/player correction control. Against known undead creatures, attacks against the caster have disadvantage through the end of the caster next turn. Unknown creature types need a DM choice.
 
-Spell attack cards offer an optional DM roll step. Two d20 values, the applied roll mode, total and outcome are saved once, with target AC and known condition modifiers. Natural 1/20, proximity criticals on paralyzed/unconscious targets, and advantage/disadvantage cancellation are supported. Unknown visibility, fear-source sight, target proximity or ranged threats require DM facts or an explicit mode override. Saved hit/critical/miss results become the default outcome; HP application remains a separate confirmation. Rerolling the same event cannot consume another one-use effect. Weapon attack integration and the next-attack catalog recipes are still pending.
+Spell attack cards offer an optional DM roll step. Two d20 values, the applied roll mode, total and outcome are saved once, with target AC and known condition modifiers. Natural 1/20, proximity criticals on paralyzed/unconscious targets, and advantage/disadvantage cancellation are supported. Unknown visibility, fear-source sight, target proximity or ranged threats require DM facts or an explicit mode override. Saved hit/critical/miss results become the default outcome; HP application remains a separate confirmation. Rerolling the same event cannot consume another one-use effect. Weapon and spell rolls share this saved-event workflow. Guiding Bolt, Frostbite and Vicious Mockery use it to consume their matching next-attack effects once.
 
 Ordinary actions, bonus actions and reactions now use condition restrictions, including legacy actor condition arrays. Spell damage includes active effect-based defenses and Petrified resistance to all damage.
 
@@ -125,4 +125,19 @@ Bless adds and Bane subtracts a separately saved d4 on recorded spell/weapon att
 
 Bane applies only on a failed Charisma save. Both recipes select up to three creatures at first level, plus one for each higher slot, and stop contributing when their duration or concentration ends. Prone and other roll-mode rules continue to apply. A natural 1/20 attack keeps its normal attack rule; ordinary saving throws still compare the adjusted total, and automatic-failure conditions are never overturned by a bonus die.
 
-When entering an external attack/save result, acknowledge the listed extra-die effects. The history records that acknowledgment without inventing a die result. Private roll workflows and the separate sheet concentration-check controls retain DM adjudication; ability checks do not use Bless or Bane. The preset editor supports bounded attack/save bonus or penalty dice and rejects incompatible rules. These changes still require release verification.
+When entering an external attack/save result, acknowledge the listed extra-die effects. The history records that acknowledgment without inventing a die result. Private roll workflows and the separate sheet concentration-check controls retain DM adjudication; ability checks do not use Bless or Bane. The preset editor supports bounded attack/save bonus or penalty dice and rejects incompatible rules. Bless and Bane were released and verified in PR 78; the full roadmap remains open.
+
+
+## Saved defensive reactions
+
+During initiative, the DM records an incoming hit in **Spell results**. Use **Record external hit / miss** for dice rolled elsewhere; no die value is invented. Known eligible defenses automatically open a saved public reaction window, and wardable Magic Missile projectiles can open it without an attack roll. **Offer reactions before damage** also allows the DM to pause a recorded hit explicitly. Applying HP is blocked while the window is open. Unknown facts remain a DM decision, rather than a timer that silently skips a player.
+
+An owned public character can pass, describe another reaction, request a selected defensive spell use, or withdraw the pending request. Only the actual room DM approves the shared result. Shield approval rechecks current ownership, actor/form, map/floor, combat phase, conditions, spell access, the selected pool and the reaction ledger. The spell resource, reaction, timed effect and adjusted original result commit together. A changed or cancelled request cannot charge a resource; separate DM clients cannot charge it twice.
+
+Shield adds a nonstacking +5 AC until the reacting creature's next turn. Saved d20s and extra dice remain unchanged; natural critical hits stay critical. Every already-recorded projectile hit on that creature is reviewed together, and later attacks use the active defense. External hits need a confirmed resulting outcome. All Magic Missile darts aimed at the protected creature are negated, including linked token aliases; other targets are unaffected. An active ward covers later missiles without another spell use. The saved interruption preserves its ward when damage application is delayed until after effect expiry.
+
+The ordinary Shield button on the sheet or combat bar opens this same incoming-event flow. No resource is spent merely opening it. Copies can retain the **Defensive reaction** preset, change the bounded AC bonus and optionally disable the force-dart ward. Incompatible casting time, range, concentration or mixed presets are rejected.
+
+Reconnects restore room windows and owner requests. Closed responses retain spell/payment/reason metadata; applying or dismissing the original cast saves its reaction receipts with the cast. The bounded room queue never discards an unapplied defense to make space: resolve pending results when it reaches its limit. This is recent cast history, not the complete durable history/correction system still on the roadmap.
+
+Private events, outside-initiative triggers, Counterspell and interruption chains, other reactive spell types and larger queues remain unfinished. The DM can record explicit adjustments with reasons and use existing resource controls for unsupported reactions. Cancel a stale window or dismiss its original result without inventing a spell payment.
