@@ -1,3 +1,4 @@
+import {recoverRoomPresence} from './shared/roomPresenceRecovery.js';
 import {getCounterspellProfile} from './combat/counterspellOptions.js';
 import {captureForcedMovementScale} from './spells/spellForcedMovement.js';
 import {getReactionDefenseProfile} from './combat/reactionDefenses.js';
@@ -893,6 +894,7 @@ let activeSessionId = makeActiveSessionId();
 let activeSessionRoomCode = null;
 let activeSessionRole = null;
 let activePlayerHeartbeatTimer = null;
+let activePlayerPresenceAttempt = null;
 const staleActivePlayerCleanupAttempts = new Map();
 
 const ACTIVE_PLAYER_HEARTBEAT_MS = 25000;
@@ -4051,11 +4053,13 @@ function openRoom(roomCode, screenToShow = "room") {
     const nextActiveSessionRole = currentIsDM ? "dm" : "player";
 
     if (activeSessionRoomCode !== cleanCode) {
-      await setActivePlayerSession(cleanCode, nextActiveSessionRole);
+      await setActivePlayerSession(cleanCode, nextActiveSessionRole, { isCurrent });
     } else if (activeSessionRole !== nextActiveSessionRole) {
       activeSessionRole = nextActiveSessionRole;
       await touchActivePlayerSession();
     }
+
+    if (!isCurrent() || currentRoomCode !== cleanCode) return;
 
     const roomViewIsVisible =
       activeMainScreenName === "room" ||
@@ -4545,38 +4549,63 @@ function cleanupStaleActivePlayerSession(roomCode, sessionId) {
     });
 }
 
-async function setActivePlayerSession(roomCode, role) {
-  if (!currentUser || !roomCode) return;
-
-  const cleanCode = normalizeRoomCode(roomCode);
-
-  if (activeSessionRoomCode && activeSessionRoomCode !== cleanCode) {
-    await removeActivePlayerSession();
-  }
-
-  const nextRole = role || "player";
-  const sessionRef = doc(db, "rooms", cleanCode, "activePlayers", activeSessionId);
-
-  await runTransaction(db, async function (transaction) {
-    const sessionSnap = await transaction.get(sessionRef);
-    const sessionData = {
-      sessionId: activeSessionId,
-      uid: currentUser.uid,
-      displayName: currentUser.displayName || "Unnamed",
-      role: nextRole,
-      lastSeenAt: serverTimestamp()
-    };
-
-    if (!sessionSnap.exists()) {
-      sessionData.joinedAt = serverTimestamp();
+async function setActivePlayerSession(roomCode, role, { isCurrent = () => true } = {}) {
+  if (!currentUser || !roomCode) return false;
+  const cleanCode = normalizeRoomCode(roomCode), user = currentUser, sessionId = activeSessionId;
+  const currentScope = () => isCurrent() && currentUser?.uid === user.uid && auth.currentUser?.uid === user.uid && currentRoomCode === cleanCode;
+  if (!currentScope()) return false;
+  const previous = activePlayerPresenceAttempt;
+  if (previous?.roomCode === cleanCode && previous.uid === user.uid && previous.sessionId === sessionId && previous.isCurrent === isCurrent) return previous.promise;
+  const pending = { roomCode: cleanCode, uid: user.uid, sessionId, isCurrent, promise: null };
+  pending.promise = (async () => {
+    if (activeSessionRoomCode && activeSessionRoomCode !== cleanCode) await removeActivePlayerSession();
+    if (!currentScope()) return false;
+    const sessionRef = doc(db, "rooms", cleanCode, "activePlayers", sessionId);
+    let savedRole = role || "player";
+    const assertCurrent = () => { if (!currentScope()) throw Object.assign(new Error('The room presence scope changed.'), { code: 'presence-context-changed' }); };
+    const result = await recoverRoomPresence({
+      isCurrent: currentScope,
+      write: () => runTransaction(db, async function (transaction) {
+        assertCurrent();
+        const sessionSnap = await transaction.get(sessionRef);
+        assertCurrent();
+        savedRole = currentRoomData?.dmUid === user.uid ? "dm" : "player";
+        const sessionData = { sessionId, uid: user.uid, displayName: user.displayName || "Unnamed", role: savedRole, lastSeenAt: serverTimestamp() };
+        if (!sessionSnap.exists()) sessionData.joinedAt = serverTimestamp();
+        transaction.set(sessionRef, sessionData, { merge: true });
+      }),
+      // A transaction reads from the server rather than reusing an active
+      // room listener snapshot while a membership change is propagating.
+      verify: () => runTransaction(db, async transaction => {
+        if (!currentScope()) return false;
+        const roomSnap = await transaction.get(doc(db, "rooms", cleanCode));
+        if (!currentScope() || !roomSnap.exists() || roomSnap.data().deletingAt != null) return false;
+        const sessionSnap = await transaction.get(sessionRef);
+        return currentScope() && (!sessionSnap.exists() || sessionSnap.data().uid === user.uid);
+      })
+    });
+    if (result.status === 'stale') {
+      if (result.committed && currentUser?.uid === user.uid && currentRoomCode !== cleanCode) {
+        try { await deleteDoc(sessionRef); } catch (error) { console.warn('Could not remove the departed room presence:', error); }
+      }
+      return false;
     }
-
-    transaction.set(sessionRef, sessionData, { merge: true });
-  });
-
-  activeSessionRoomCode = cleanCode;
-  activeSessionRole = nextRole;
-  startActivePlayerHeartbeat();
+    const notice = 'Online status is unavailable. Rejoin the room to retry.';
+    if (result.status !== 'saved') {
+      console.warn('Could not register active player session:', result.error);
+      if (currentScope()) text(E.roomStatusText, notice);
+      return false;
+    }
+    if (!currentScope()) return false;
+    activeSessionRoomCode = cleanCode;
+    activeSessionRole = savedRole;
+    if (E.roomStatusText?.textContent === notice) text(E.roomStatusText, '');
+    startActivePlayerHeartbeat();
+    return true;
+  })();
+  activePlayerPresenceAttempt = pending;
+  try { return await pending.promise; }
+  finally { if (activePlayerPresenceAttempt === pending) activePlayerPresenceAttempt = null; }
 }
 
 async function removeActivePlayerSession() {
