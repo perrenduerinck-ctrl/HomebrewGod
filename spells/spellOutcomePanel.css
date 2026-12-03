@@ -1,4 +1,4 @@
-#spellOutcomesPanel { position:fixed;right:14px;bottom:14px;z-index:1400;width:min(500px,calc(100vw - 28px));max-height:44dvh;overflow:auto;overflow-wrap:anywhere;box-sizing:border-box;margin:0;padding:14px;border:1px solid #47476c;border-radius:12px;background:#141a2c;color:#edf0ff; }
+#spellOutcomesPanel { position:fixed;right:14px;bottom:14px;z-index:7900;width:min(500px,calc(100vw - 28px));max-height:44dvh;overflow:auto;overflow-wrap:anywhere;box-sizing:border-box;margin:0;padding:14px;border:1px solid #47476c;border-radius:12px;background:#141a2c;color:#edf0ff; }
 #spellOutcomesPanel[hidden] { display:none; }
 #spellOutcomesPanel h4 { margin:0 0 8px; }
 #spellOutcomesPanel p { margin:6px 0; }
@@ -25,3 +25,13 @@
 .hg-spell-forced-movement label { display:block; margin:0.4rem 0; }
 
 .hg-spell-force-review { position:absolute; top:140px; left:50%; transform:translateX(-50%); z-index:9003; display:flex; align-items:center; flex-wrap:wrap; gap:8px; max-width:calc(100% - 24px); padding:10px; border:1px solid #fbbf24; border-radius:10px; background:#141a2c; color:#edf0ff; pointer-events:auto; }
+
+#spellOutcomesPanel.has-cast-interruption { z-index:8300; max-height:76dvh; width:min(580px,calc(100vw - 28px)); }
+[data-cast-interruption] label {display:block;margin:8px 0;}
+[data-cast-interruption] input:not([type=checkbox]), [data-cast-interruption] select {max-width:100%;box-sizing:border-box;}
+[data-cast-interruption] details {margin:8px 0;padding:8px;border:1px solid #3b4260;border-radius:8px;}
+[data-cast-interruption] summary {cursor:pointer;font-weight:600;}
+[data-cast-interruption] button {min-height:36px;margin:4px;}
+
+[data-cast-interruption] label:has(input[type=checkbox]) {display:flex;align-items:center;gap:8px;}
+[data-cast-interruption] input[type=checkbox] {flex:0 0 auto;width:auto;margin:0;}

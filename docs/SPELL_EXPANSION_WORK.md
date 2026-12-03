@@ -1,6 +1,6 @@
 # Spell preset expansion
 
-The five requested follow-up areas now have shared implementations and representative catalog recipes. Coverage is 64 supported result recipes out of 368 categorized spells; 304 spell rule sets remain explicitly manual. Supported results do not imply every special rule of a spell is automatic.
+The five requested follow-up areas now have shared implementations and representative catalog recipes. Coverage is 65 supported result recipes out of 368 categorized spells; 303 spell rule sets remain explicitly manual. Supported results do not imply every special rule of a spell is automatic.
 
 ## Catalog and immediate outcomes
 
@@ -59,3 +59,10 @@ Other catalog spells remain manual until they have reviewed recipes. Examples in
 ## Verification and release
 
 Focused checks cover mixed damage, selection boundaries, timed completion, moving auras, exclusions, same-spell modifier stacking, pass-through entry, beast CR restrictions, form overflow, concentration, self-transformation, monster forms, token deletion, expiry, 32-creature upcasting and multiplayer/browser reload behavior. Full regression and publishing results are recorded in the release PR.
+
+
+## Saved spell interruptions
+
+Counterspell uses a reusable legacy 2014 preset. During initiative, a connected DM offers reaction windows for newly saved public spell results before their attacks, saves or HP resolve. The owner can request, pass or withdraw; the DM verifies sight and any unknown range, then approves one canonical spell resource and reaction in the same transaction. A source caster can counter a Counterspell. Each chain resolves from its latest interruption and retains checks, payments and decisions across reloads. Bard Jack of All Trades and Wizard Improved Abjuration use canonical class levels without double-counting proficiency. Known check conditions are included; uncertain fear visibility and unknown bonuses need DM decisions. External checks require acknowledgment.
+
+Copies retain independent interruption identities and the editor rejects incompatible range, casting time, duration, targets and ignored effects. Original spell payment is retained when countered; only matching new concentration is cleared. DM cancellation/adjudication and missing-source cleanup record reasons. Owner requests cannot be silently skipped or approved after reassignment. Pending receipts are retained rather than evicted. Shared windows exclude private casters/targets. Private casting, exploration, spells without saved result recipes, other editions, delayed impact animations and general corrections remain roadmap work. Local verification passed all 48 fresh multiplayer spell journeys, nine spell-resource checks, 46 outcome-permission checks, 19 interruption-permission checks, 131 focused model/cache checks, 14 editor browser checks, full pnpm test, the Pages build and an 83-file read-only local probe. Hosted release verification is pending. This implementation is not yet described as published.

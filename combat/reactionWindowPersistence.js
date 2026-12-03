@@ -1,3 +1,4 @@
+import {assertCastInterruptionReleased,castInterruptionRows} from './castInterruptions.js';
 import {getSpellRequestWardTag} from '../spells/spellBehaviorPresets.js';
 import {runActorTransaction} from './actorTransaction.js';
 import {isSpellOutcomeRequest} from '../spells/spellOutcomes.js';
@@ -26,6 +27,7 @@ export async function openAttackReactionWindow(d) {
     const room=roomSnap.data(),sourceSnap=await tx.get(doc(db,'rooms',roomCode,sourceKind,sourceActorId));capture(sourceSnap);
     const request=sourceSnap.exists()?state(sourceSnap.data(),sourceKind).spellOutcomes?.find(r=>r.id===requestId):null;
     if(!request||request.status!=='pending'||!isSpellOutcomeRequest(request))throw new Error('The attack is no longer awaiting a result.');
+  assertCastInterruptionReleased(castInterruptionRows(room),sourceKind,sourceActorId,request);
     const unit=!request.attack&&getSpellRequestWardTag(request)?request.targets.find(t=>t.tokenId===unitId):request.units.length?request.units.find(u=>u.id===unitId):request.targets.find(t=>t.tokenId===unitId),targetId=unit?.targetId||unit?.tokenId;
     if(!targetId)throw new Error('Choose an attack target.');
     const fromSnap=await tx.get(doc(db,'rooms',roomCode,'tokens',request.sourceTokenId)),toSnap=await tx.get(doc(db,'rooms',roomCode,'tokens',targetId));

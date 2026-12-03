@@ -1,3 +1,4 @@
+import {assertCastInterruptionReleased,castInterruptionRows} from './castInterruptions.js';
 import {runActorTransaction} from './actorTransaction.js';
 import {createRollDiceRecorder} from './rollDiceModifiers.js';
 import {getSavingThrowContext,resolveSavingThrow} from './savingThrows.js';
@@ -16,6 +17,7 @@ export async function recordSavingThrow({db,doc,runTransaction,serverTimestamp,r
   const sourceRef=doc(db,'rooms',roomCode,sourceKind,sourceActorId),sourceSnap=await tx.get(sourceRef);if(!sourceSnap.exists())throw new Error('The spellcaster no longer exists.');capture(sourceSnap);
   const source=structuredClone(sourceSnap.data()),state=stateFor(source,sourceKind),request=state.spellOutcomes?.find(r=>r.id===requestId);
   if(!request||request.status!=='pending'||!isSpellOutcomeRequest(request)||!request.save)throw new Error('This spell is no longer awaiting a saving throw.');
+  assertCastInterruptionReleased(castInterruptionRows(room.data()),sourceKind,sourceActorId,request);
   if(request.concentration&&(state.concentration?.spellId!==request.spellId||state.concentration?.startedAtMillis!==request.concentrationStartedAtMillis))throw new Error('The spell concentration has ended.');
   if(request.saveRolls?.[targetId])return {alreadyRolled:true,roll:request.saveRolls[targetId]};
   const captured=request.targets.find(t=>t.tokenId===targetId);if(!captured||captured.collection!=='tokens'||request.sourceCollection!=='tokens')throw new Error('Private saves require a private DM workflow.');

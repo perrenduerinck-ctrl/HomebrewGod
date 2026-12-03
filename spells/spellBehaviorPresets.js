@@ -1,3 +1,4 @@
+import {validInterruptionSpellDefinition} from '../data/spellInterruptionProfiles.js';
 import {validForcedMovementProfile} from './spellForcedMovement.js';
 import {validReactionDefenseProfile} from '../data/spellReactionProfiles.js';
 import {validSpellBuffModifiers} from '../combat/rollDiceModifiers.js';
@@ -15,6 +16,7 @@ export const SPELL_BEHAVIOR_PRESETS=Object.freeze({
  'projectile-automatic': {label:'Automatic projectiles',damage:true,gate:'automatic',projectiles:true},
  'transform-save':{label:'Transform into a chosen stat block',entity:true,gate:'save'},
  summon: {label:'Summon a chosen stat block',entity:true,gate:'automatic'},
+ 'spell-interruption':{label:'Interrupt a spell being cast',interruption:true,gate:'reaction'},
  'reaction-defense':{label:'Defensive reaction to a saved hit or projectile',reactionDefense:true,gate:'reaction'},
  buff: {label:'Timed bonuses and defenses',buff:true,gate:'automatic'},
  'debuff-on-save': {label:'Timed penalties after a failed save',buff:true,gate:'save'},
@@ -26,7 +28,7 @@ export const SPELL_BEHAVIOR_PRESETS=Object.freeze({
  'recurring-area': {label:'Persistent area with turn triggers',area:true,gate:'area'},
  manual: {label:'Manual or special rules',gate:'manual'}
 });
-export const CREATOR_BEHAVIOR_PRESETS=Object.freeze(['attack-damage','save-damage','automatic-damage','healing','buff','debuff-on-save','condition-on-save','condition-always','reaction-defense','manual']);
+export const CREATOR_BEHAVIOR_PRESETS=Object.freeze(['attack-damage','save-damage','automatic-damage','healing','buff','debuff-on-save','condition-on-save','condition-always','reaction-defense','spell-interruption','manual']);
 const clone=v=>structuredClone(v);
 const abilities=new Set(['str','dex','con','int','wis','cha']);
 const conditions=new Set('blinded charmed deafened frightened grappled incapacitated invisible paralyzed petrified poisoned prone restrained stunned unconscious'.split(' '));
@@ -76,12 +78,14 @@ export function validateSpellBehavior(spell={}) {
  if(presets.some(p=>p.healing)&&!hasAmount(records(spell.healing)))errors.push('This preset requires a healing amount or scaling table.');
  if(presets.some(p=>p.healing||p.damage&&!params.initialDamage)&&spell.duration&&!/^instantaneous$/i.test(spell.duration))errors.push('Immediate damage or healing presets require Instantaneous duration. Use a recurring preset for later effects.');
  if(params.maxTargets!=null&&(!Number.isInteger(params.maxTargets)||params.maxTargets<1||params.maxTargets>24))errors.push('Preset target count must be between 1 and 24.');
- for(const key of Object.keys(params))if(!['conditions','removesConditions','chooseRemoval','maxTargets','projectiles','area','initialDamage','manualRules','riders','healingExcludedCreatureTypes','allowedCreatureTypes','modifiers','entity','damagePool','targets','wardTag','reactionDefense','forcedMovement'].includes(key))errors.push('Unknown spell preset setting: '+key+'.');
+ for(const key of Object.keys(params))if(!['conditions','removesConditions','chooseRemoval','maxTargets','projectiles','area','initialDamage','manualRules','riders','healingExcludedCreatureTypes','allowedCreatureTypes','modifiers','entity','damagePool','targets','wardTag','reactionDefense','forcedMovement','interruption'].includes(key))errors.push('Unknown spell preset setting: '+key+'.');
  if(params.forcedMovement&&(!validForcedMovementProfile(params.forcedMovement)||presets.some(p=>p.projectiles)||!presets.some(p=>p.gate===(params.forcedMovement.when==='hit'?'attack':params.forcedMovement.when==='failed-save'?'save':'automatic'))))errors.push('Forced movement requires a bounded push or pull and the matching hit/save trigger.');
  if(params.wardTag!=null&&(params.wardTag!=='force-darts'||!spec.presets.includes('projectile-automatic')))errors.push('A projectile ward tag requires automatic projectiles and a supported ward.');
  if(presets.some(p=>p.reactionDefense)&&(!validReactionDefenseProfile(params.reactionDefense)||spec.presets.length!==1||!String(spell.castingTime||'').toLowerCase().includes('reaction')||!/^self$/i.test(String(spell.range||spell.targeting?.range?.value||''))||spell.concentration||spell.targeting?.duration?.concentration||spellBehaviorDurationSeconds(spell)!==6))errors.push('Defensive reactions require one valid profile, a reaction casting time, Self range, one round duration and no concentration.');
  if(presets.some(p=>p.reactionDefense)&&(hasAttack(spell)||hasSave(spell)||hasAmount(records(spell.damage).concat(spell.damageDice?[{dice:spell.damageDice}]:[]))||hasAmount(records(spell.healing))||spell.healingDice||Object.keys(params).some(k=>!['reactionDefense','manualRules'].includes(k))))errors.push('A defensive reaction cannot also contain attack, save, damage, healing or other result settings. Use another matching preset or manual handling for those effects.');
  if(params.reactionDefense&&!presets.some(p=>p.reactionDefense))errors.push('A defensive reaction profile requires its matching preset.');
+ if(presets.some(p=>p.interruption)&&(!validInterruptionSpellDefinition(spell,params.interruption)||spec.presets.length!==1||Object.keys(params).some(key=>!['interruption','manualRules'].includes(key))))errors.push('Spell interruptions require a legacy 2014 level 3 or higher spell, one reaction, 60 feet, a creature target, Instantaneous duration and only its interruption settings.');
+ if(Object.hasOwn(params,'interruption')&&!presets.some(p=>p.interruption))errors.push('An interruption profile requires its matching preset.');
  const creatureTypes=new Set('aberration beast celestial construct dragon elemental fey fiend giant humanoid monstrosity ooze plant undead'.split(' '));
  for(const key of ['healingExcludedCreatureTypes','allowedCreatureTypes'])if(params[key]!=null&&(!Array.isArray(params[key])||params[key].some(v=>!creatureTypes.has(v))))errors.push('Use known creature types in '+key+'.');
  if(presets.some(p=>p.buff)&&(!params.modifiers?.length||!validSpellBuffModifiers(params.modifiers)))errors.push('Buff presets require supported modifiers.');
@@ -120,7 +124,7 @@ export function getSpellBehavior(spell={}) {
  const presets=ids.map(id=>SPELL_BEHAVIOR_PRESETS[id]).filter(Boolean),params=plain(spec?.params)?spec.params:{};
  const family=(Object.hasOwn(SPELL_BEHAVIOR_FAMILIES,spec?.family)?spec.family:null)|| (presets.some(p=>p.area)?'recurring-area':presets.some(p=>p.healing||p.restoration)?'healing-restoration':presets.some(p=>p.condition)?'condition-control':presets.some(p=>p.damage)?'direct-damage':presets.some(p=>p.reactionDefense)?'buff-defense':'special');
  return {version:1,family,familyLabel:SPELL_BEHAVIOR_FAMILIES[family].label,presets:ids,spec,errors,
-  forcedMovement:clone(params.forcedMovement||null),supported:errors.length===0&&!ids.includes('manual'),reactionDefense:clone(params.reactionDefense||null),damage:presets.some(p=>p.damage),healing:presets.some(p=>p.healing),temporaryHp:false,entity:clone(params.entity||null),manualRules:clone(params.manualRules||[]),riders:clone(params.riders||[]),modifiers:clone(params.modifiers||[]),
+  interruption:clone(params.interruption||null),forcedMovement:clone(params.forcedMovement||null),supported:errors.length===0&&!ids.includes('manual'),reactionDefense:clone(params.reactionDefense||null),damage:presets.some(p=>p.damage),healing:presets.some(p=>p.healing),temporaryHp:false,entity:clone(params.entity||null),manualRules:clone(params.manualRules||[]),riders:clone(params.riders||[]),modifiers:clone(params.modifiers||[]),
   conditions:compiledConditions(spell,spec).filter(plain),removesConditions:clone(params.removesConditions||[]),chooseRemoval:params.chooseRemoval===true,maxTargets:params.maxTargets||24,
   targets:clone(params.targets||null),damagePool:clone(params.damagePool||null),area:clone(params.area||null),projectiles:clone(params.projectiles||null),rules:{...(params.wardTag?{wardTag:params.wardTag}:{}),...(ids.includes('debuff-on-save')?{modifierWhen:'failed-save'}:{}),healingExcludedCreatureTypes:clone(params.healingExcludedCreatureTypes||[]),allowedCreatureTypes:clone(params.allowedCreatureTypes||[])}};
 }

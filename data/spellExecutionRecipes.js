@@ -1,3 +1,4 @@
+import {COUNTERSPELL_2014_PROFILE} from './spellInterruptionProfiles.js';
 import {SPELL_REACTION_PROFILES} from './spellReactionProfiles.js';
 // Shared executable recipes. Spell IDs select data here, never branches in the resolver.
 const words=value=>value.split(/\s+/).filter(Boolean);
@@ -66,5 +67,6 @@ for(const [ids,rules] of [
  ['fire-bolt','Ignition and object-specific effects remain DM adjudication.']
 ])for(const id of words(ids))recipes[id].params={...recipes[id].params,manualRules:[rules]};
 recipes.shield={version:1,presets:['reaction-defense'],params:{reactionDefense:SPELL_REACTION_PROFILES.shield}};
+recipes.counterspell={version:1,presets:['spell-interruption'],params:{interruption:COUNTERSPELL_2014_PROFILE}};
 recipes.thunderwave.params={...recipes.thunderwave.params,forcedMovement:{version:1,direction:'push',when:'failed-save',distanceFeet:10}};
 export const SPELL_EXECUTION_RECIPES=Object.freeze(recipes);
