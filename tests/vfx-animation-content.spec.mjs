@@ -189,6 +189,15 @@ test("temporary remixes cannot become saved spell references and normal characte
 });
 
 test("reusable attack stage UI writes content refs, not global assignments, and preserves attack mechanics", async ({ page }) => {
+  // Closing the inner spell editor and completing the outer attack editor are
+  // separate asynchronous steps. Hold that continuation to verify the public
+  // completion promise instead of depending on browser/CDP microtask timing.
+  await page.route("**/vfx/attackAnimationPanel.js*", async route => {
+    const response=await route.fetch(),source=await response.text();
+    const marker='  if (stages) { attack.animation';
+    expect(source).toContain(marker);
+    await route.fulfill({response,body:source.replace(marker,'  await new Promise(resolve => { window.__RESUME_ATTACK_COMPLETION__ = resolve; });\n'+marker)});
+  });
   await mockAnimationServices(page, { room: "UXA-123" }); await battle(page);
   await page.evaluate(async () => {
     const { openAttackAnimationPanel } = await import("/vfx/attackAnimationPanel.js");
@@ -199,7 +208,13 @@ test("reusable attack stage UI writes content refs, not global assignments, and 
   await expect(panel.locator("[data-spell-animation-sync]")).toContainText("Prepare → Projectile → Impact");
   for (const [slot, id] of [["cast", "cold_burst_01"], ["travel", "cold_burst_01"], ["impact", "fireball_explosion_01"]]) await choose(page, panel.locator(`[data-spell-animation-slot="${slot}"]`), id);
   await panel.getByRole("button", { name: "Use attack stages", exact: true }).click(); await expect(panel).toHaveCount(0);
-  const saved = await page.evaluate(() => window.savedAttack);
+  await expect.poll(() => page.evaluate(() => typeof window.__RESUME_ATTACK_COMPLETION__)).toBe('function');
+  expect(await page.evaluate(() => window.savedAttack)).toBeUndefined();
+  const saved = await page.evaluate(async () => {
+    window.__RESUME_ATTACK_COMPLETION__();
+    await window.attackResult;
+    return window.savedAttack;
+  });
   expect(Object.keys(saved.animation.stages)).toEqual(["prepare", "projectile", "impact"]); expect(saved.damage).toBe("1d8 piercing"); expect(saved.range).toBe(150);
   expect(await page.evaluate(async () => (await import("/vfx/animationWorkspace.js")).getAnimationSession(document).library.getAnimationUsage("cold_burst_01").map(x => x.name))).toEqual(["Longbow"]);
   expect(await page.evaluate(async () => (await import("/vfx/animationWorkspace.js")).getAnimationSession(document).bindings.exportAssignments())).toEqual({});
