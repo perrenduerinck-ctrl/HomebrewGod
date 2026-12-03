@@ -1,4 +1,4 @@
-import {isGuidedSpellCast,guidedCastPrompts,guidedSpellCastEnding} from './guidedSpellCasts.js';
+import {isGuidedSpellCast,guidedCastPrompts,guidedSpellCastEnding,guidedDurationNeedsReview} from './guidedSpellCasts.js';
 import {recordGuidedSpellDecision} from './guidedSpellPersistence.js';
 const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const title=value=>String(value||'').replace(/-/g,' ').replace(/\b\w/g,char=>char.toUpperCase());
@@ -42,6 +42,7 @@ export function createGuidedSpellPanel({root,eventRoot=root,getActors,getIsDm,ge
    '<p>'+escape(source.value.identity?.name||source.value.name||'Caster')+' · '+escape(selection.level?'Level '+selection.level+' '+(['normal','pact','slot'].includes(selection.kind)?'slot':title(selection.kind)):title(selection.kind))+(selection.castingSourceId?' · '+escape(title(selection.castingSourceId)):'')+(stats.saveDc!==null?' · save DC '+stats.saveDc:'')+'</p>'+
    '<p class="hg-guided-text">'+escape(record.declaration.intent)+'</p>'+(record.declaration.targets?'<p>Declared targets: '+escape(record.declaration.targets)+'</p>':'')+
    '<p>'+escape(request.spellDuration||'Special duration')+(record.duration.concentration?' · Concentration':'')+'. Outcome decided by the DM.</p>'+
+   (guidedDurationNeedsReview(record)?'<p>This saved upcast uses earlier duration rules. The DM must review its duration and concentration; automatic expiration is paused.</p>':'')+
    (pending?interruptionControl({...entry,key}):'')+
    '<details data-guided-detail="rules"><summary>Rules and DM checklist</summary><ul>'+guidedCastPrompts(record.spell.family).map(prompt=>'<li>'+escape(prompt)+'</li>').join('')+'</ul><p class="hg-guided-text">'+escape(record.spell.rules)+'</p></details>'+
    (record.decisions.length?'<ol class="hg-guided-decisions">'+record.decisions.map(row=>'<li><strong>'+escape(title(row.outcome))+'</strong><p class="hg-guided-text">'+escape(row.summary)+'</p></li>').join('')+'</ol>':'')+

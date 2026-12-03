@@ -19,8 +19,8 @@ const deps=(db=client(),extra={})=>({db,doc,runTransaction,serverTimestamp,roomC
 const read=async(path=[],db=client())=>(await getDoc(doc(db,'rooms',roomCode,...path))).data();
 const caster=async()=>(await read(['characters','mage']));
 const saved=async()=>(await caster()).combat.spellOutcomes[0];
-async function seed({withToken=true}={}){
- const definition=getDefaultSpellById('major-image'),actor={id:'mage',roomCode,ownerUid:'guided-owner',revision:1,level:10,abilities:{scores:{int:18}},combat:{currentHp:40,maxHp:40,proficiencyBonus:4},magic:{spellSourceModelVersion:3,slots:{3:3},spellSources:[{sourceId:'wizard-main',sourceType:'class',classId:'wizard',sourceName:'Wizard',spellcastingAbility:'int',selectedSpellIds:[definition.id],spellStates:{[definition.id]:{prepared:true}}}]}};
+async function seed({withToken=true,slotLevel=3,spellId='major-image'}={}){
+ const definition=getDefaultSpellById(spellId),actor={id:'mage',roomCode,ownerUid:'guided-owner',revision:1,level:10,abilities:{scores:{int:18}},combat:{currentHp:40,maxHp:40,proficiencyBonus:4,...(slotLevel>=6?{concentration:{spellId:'blur',spellName:'Blur',startedAtMillis:1}}:{})},magic:{spellSourceModelVersion:3,slots:{[slotLevel]:3},spellSources:[{sourceId:'wizard-main',sourceType:'class',classId:'wizard',sourceName:'Wizard',spellcastingAbility:'int',selectedSpellIds:[definition.id],spellStates:{[definition.id]:{prepared:true}}}]}};
  const option=getCharacterSpellSlotOptions(actor,definition).find(row=>row.kind==='normal'),token={id:'caster',ownerUid:'guided-owner',visibility:'shared',linkedCharacterId:'mage',x:40,y:50,elevation:0};
  const request=createGuidedSpellCast({id:'guided-cast',spell:definition,source:{kind:'characters',id:'mage'},sourceToken:withToken?token:null,requesterUid:'guided-owner',resourceSelection:option,castingStats:{ability:option.spellcastingAbility,modifier:option.spellcastingModifier,saveDc:option.spellSaveDc,attackBonus:option.spellAttackBonus},declaration:{intent:'An illusion of a locked iron door.',targets:'The eastern doorway'},context:{roomCode,mapId:'map'},castingContext:{worldTime:100}});
  const paid=applyConfirmedSpellCast(actor,definition,{...option,outcomeRequest:request});
@@ -83,4 +83,21 @@ test('changed map or caster context requires a recorded DM review and cannot reu
 test('a room or account change before commit leaves the declaration and resource receipt intact',async()=>{
  await seed();let reads=0,current={roomCode,userUid:'guided-dm'};const wrappedRun=(db,fn)=>runTransaction(db,tx=>fn({get:async ref=>{const snap=await tx.get(ref);if(++reads===3)current={roomCode:'OTHER',userUid:'guided-dm'};return snap;},update:tx.update.bind(tx)}));
  await assert.rejects(recordGuidedSpellDecision(deps(client(),{runTransaction:wrappedRun,getCurrentScope:()=>current})),/room or account changed/);assert.equal((await saved()).guided.decisions.length,0);assert.equal((await caster()).magic.slotUsage.normal[3],1);assert.equal((await read()).guidedSpellDecisionRevision,undefined);
+});
+
+
+test('a paid upcast keeps other concentration through two DM clients and a room-clock advance',async()=>{
+ await seed({slotLevel:6});const first=await caster(),declaration=await saved();assert.equal(declaration.spellDuration,'Until dispelled');assert.equal(declaration.concentration,false);assert.equal(first.combat.concentration.spellId,'blur');
+ const results=await Promise.all([recordGuidedSpellDecision(deps()),recordGuidedSpellDecision(deps(client()))]);assert.equal(results.filter(result=>result.changed).length,1);
+ await updateDoc(doc(client(),'rooms',roomCode),{worldTime:100000000});const after=await caster();assert.equal(after.combat.concentration.spellId,'blur');assert.equal(after.combat.spellOutcomes[0].guided.status,'active');assert.equal(after.magic.slotUsage.normal[6],1);assert.equal(after.combat.currentHp,40);
+ assert.equal((await recordGuidedSpellDecision(deps(client(),{sync:true,commandId:'wrong-expiry'}))).changed,false);
+ await recordGuidedSpellDecision(deps(client(),{commandId:'end-image',outcome:'end',summary:'The DM dispelled the image.'}));const ended=await caster();assert.equal(ended.combat.concentration.spellId,'blur');assert.equal(ended.combat.spellOutcomes[0].guided.status,'completed');assert.equal(ended.magic.slotUsage.normal[6],1);
+});
+
+
+test('a year-and-day paid effect expires once at its saved boundary across two real DM clients',async()=>{
+ await seed({slotLevel:9,spellId:'mass-suggestion'});await recordGuidedSpellDecision(deps());const before=await saved();assert.equal(before.guided.duration.seconds,31622400);
+ await updateDoc(doc(client(),'rooms',roomCode),{worldTime:31622499});assert.equal((await recordGuidedSpellDecision(deps(client(),{sync:true,commandId:'early'}))).changed,false);
+ await updateDoc(doc(client(),'rooms',roomCode),{worldTime:31622500});const results=await Promise.all([recordGuidedSpellDecision(deps(client(),{sync:true,commandId:'expiry'})),recordGuidedSpellDecision(deps(client(),{sync:true,commandId:'expiry'}))]);assert.equal(results.filter(result=>result.changed).length,1);
+ const after=await caster();assert.equal(after.magic.slotUsage.normal[9],1);assert.equal(after.combat.spellOutcomes[0].guided.status,'expired');assert.equal(after.combat.spellOutcomes[0].guided.decisions.length,2);assert.equal(after.combat.currentHp,40);assert.equal(after.combat.concentration.spellId,'blur');
 });

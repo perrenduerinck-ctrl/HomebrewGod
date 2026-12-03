@@ -1,3 +1,4 @@
+import {getPresetSpellDuration} from '../spells/spellBehaviorPresets.js';
 import {assertGuidedSpellPayment} from "../spells/guidedSpellCasts.js";
 import {queueSpellOutcome} from "../spells/spellOutcomes.js";
 import { getSpellcasterBlockReason } from "../spells/spellCastingRules.js";
@@ -91,8 +92,7 @@ export function applyConfirmedMonsterSpellCast(monster = {}, reference = {}, spe
   else if (stored.usage !== "atWill") stored.usesUsed += 1;
 
   if (
-    spellDefinition.concentration === true ||
-    spellDefinition.targeting?.duration?.concentration === true
+    getPresetSpellDuration(spellDefinition,spell.usage==='slot'?availability.level:Number(spellDefinition.level)||0).concentration
   ) {
     const replacedSpellName = text(spellcasting.concentration?.spellName);
     clearConcentrationChecks(spellcasting);

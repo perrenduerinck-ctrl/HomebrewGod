@@ -1,3 +1,4 @@
+import {baseSpellDurationSeconds,validateSpellDurationProfile,resolveSpellDuration} from './spellDuration.js';
 import {validInterruptionSpellDefinition} from '../data/spellInterruptionProfiles.js';
 import {validForcedMovementProfile} from './spellForcedMovement.js';
 import {validReactionDefenseProfile} from '../data/spellReactionProfiles.js';
@@ -44,11 +45,8 @@ export function getSpellBehaviorSpec(spell={}) {
  const spec=clone((Object.hasOwn(SPELL_EXECUTION_RECIPES,spell.id)?SPELL_EXECUTION_RECIPES[spell.id]:null)||{version:1,presets:['manual'],params:{}});
  if(Object.hasOwn(SPELL_FAMILY_BY_ID,spell.id))spec.family=SPELL_FAMILY_BY_ID[spell.id];return spec;
 }
-export function spellBehaviorDurationSeconds(spell={}) {
- const duration=spell.targeting?.duration,units={second:1,seconds:1,round:6,rounds:6,minute:60,minutes:60,hour:3600,hours:3600,day:86400,days:86400};
- if(duration?.type==='timed'&&Number(duration.amount)>0&&units[duration.unit])return Number(duration.amount)*units[duration.unit];
- const match=String(spell.duration||'').match(/(\d+)\s*(second|round|minute|hour|day)s?/i);return match?Number(match[1])*units[match[2].toLowerCase()]:null;
-}
+export const spellBehaviorDurationSeconds=baseSpellDurationSeconds;
+export function getPresetSpellDuration(spell={},slotLevel=spell.level){return resolveSpellDuration(spell,slotLevel,getSpellBehaviorSpec(spell)?.params?.duration??null);}
 export function normalizeSpellBehavior(value) {return value==null?null:clone(value);}
 function compiledConditions(spell,spec){
  if(Array.isArray(spec?.params?.conditions))return clone(spec.params.conditions);
@@ -64,7 +62,12 @@ export function validateSpellBehavior(spell={}) {
  if(new Set(spec.presets).size!==spec.presets.length)errors.push('A behavior preset can appear only once.');
  const presets=spec.presets.map(id=>SPELL_BEHAVIOR_PRESETS[id]),params=spec.params??{};
  if(!plain(params))return ['Spell preset settings must be an object.'];
- if(spec.presets.includes('manual'))return spec.presets.length===1?errors:['Manual handling cannot be combined with automated presets.'];
+ if(params.duration!=null){errors.push(...validateSpellDurationProfile(params.duration,spell));if(!spec.presets.includes('manual'))errors.push('Slot-dependent duration currently requires guided DM handling.');}
+ if(spec.presets.includes('manual')){
+  for(const key of Object.keys(params))if(!['duration','manualRules'].includes(key))errors.push('Unknown manual spell preset setting: '+key+'.');
+  if(params.manualRules!=null&&(!Array.isArray(params.manualRules)||params.manualRules.length>24||params.manualRules.some(rule=>typeof rule!=='string'||rule.length>3000)))errors.push('Manual rules must be a bounded list of instructions.');
+  return spec.presets.length===1?errors:[...errors,'Manual handling cannot be combined with automated presets.'];
+ }
  const gates=new Set(presets.map(p=>p.gate));if(gates.size>1)errors.push('Combine presets with the same hit, save, or automatic resolution rule.');
  if(presets.some(p=>p.gate==='attack')&&!hasAttack(spell)&&!presets.some(p=>p.projectiles))errors.push('This preset requires a melee or ranged spell attack.');
  if(presets.some(p=>p.gate==='save')&&!hasSave(spell))errors.push('This preset requires a saving throw ability.');

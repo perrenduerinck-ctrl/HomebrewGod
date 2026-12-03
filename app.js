@@ -1,3 +1,4 @@
+import {getPresetSpellDuration} from './spells/spellBehaviorPresets.js';
 import {createGuidedSpellCast} from './spells/guidedSpellCasts.js';
 import {recoverRoomPresence} from './shared/roomPresenceRecovery.js';
 import {getCounterspellProfile} from './combat/counterspellOptions.js';
@@ -6554,6 +6555,8 @@ function renderSpellCastingPanel() {
     }
   }
 
+  const durationLine=document.getElementById('spellCastingDuration');
+  if(durationLine){try{const duration=getPresetSpellDuration(sessionState.spell,decodeSpellSlotOption(E.spellCastingSlotSelect?.value)?.level??sessionState.spell.level);durationLine.textContent=duration.label+(duration.concentration?' · Concentration required':' · No concentration required');}catch(error){durationLine.textContent=error.message;}}
   const castPreview = sessionState.resolution || activeSpellCastingSession?.preview?.(decodeSpellSlotOption(E.spellCastingSlotSelect?.value));
   renderSpellProjectileTargets(sessionState, castPreview);
   const affectedTokens =

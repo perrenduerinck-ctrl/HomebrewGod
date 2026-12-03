@@ -1,3 +1,4 @@
+import {createSpellDurationEditor} from './spellDurationEditor.js';
 import {COUNTERSPELL_2014_PROFILE} from '../data/spellInterruptionProfiles.js';
 import {createSpellPresetBrowser} from './spellPresetBrowser.js';
 import {getSpellBehavior,getSpellBehaviorSpec,spellBehaviorDurationSeconds,SPELL_BEHAVIOR_PRESETS,CREATOR_BEHAVIOR_PRESETS} from './spellBehaviorPresets.js';
@@ -110,6 +111,12 @@ export function mergeSpellCreatorDraft(base = {}, editable = {}, baseline = {}) 
     }
   }
 
+  if(editable.durationProfile){
+    const settings=editable.durationProfile;merged.behavior=getSpellBehaviorSpec(merged);merged.behavior.params??={};
+    if(settings.enabled)merged.behavior.params.duration={version:1,rulesEdition:settings.rulesEdition,levels:[{slotLevel:Number(merged.level),seconds:spellBehaviorDurationSeconds(merged),concentration:merged.concentration===true||merged.targeting?.duration?.concentration===true,ending:spellBehaviorDurationSeconds(merged)?'timed':'until-ended'},...settings.steps]};
+    else delete merged.behavior.params.duration;
+    delete merged.durationProfile;
+  }
   if(merged.behavior?.params?.area&&changed(editable,baseline,"duration")){const seconds=spellBehaviorDurationSeconds(merged);if(seconds)merged.behavior.params.area.durationSeconds=seconds;}
   if(merged.behavior?.params?.modifiers&&["buffKind","buffMode","buffValue"].some(k=>changed(editable,baseline,k))){merged.behavior.params.modifiers=[{kind:editable.buffKind,mode:editable.buffMode,value:Number(editable.buffValue)},...merged.behavior.params.modifiers.slice(1)];}
   if(merged.behavior?.params?.reactionDefense&&["defenseAcBonus","defenseWard"].some(k=>changed(editable,baseline,k)))merged.behavior.params.reactionDefense={version:1,trigger:"hit-or-ward",armorClassBonus:Number(editable.defenseAcBonus),duration:"until-start-source-turn",...(editable.defenseWard?{wardTag:"force-darts"}:{})};
@@ -230,7 +237,7 @@ export function createSpellCreator({
               <label>Range<input maxlength="160" data-spell-field="range" placeholder="120 feet"></label>
             </div>
             <div class="spell-creator-row">
-              <label>Duration<input maxlength="160" data-spell-field="duration" placeholder="Instantaneous"></label>
+              <label>Duration<input maxlength="160" data-spell-field="duration" placeholder="Instantaneous"></label><div data-spell-duration-editor></div>
               <label>Components<input maxlength="500" data-spell-field="components" placeholder="V, S, M"></label>
             </div>
             <label>Material Component<input maxlength="1000" data-spell-field="material" placeholder="Optional material details"></label>
@@ -341,6 +348,7 @@ export function createSpellCreator({
     setCreatorControlsBusy(screen, value);
   };
 
+  const durationEditor=createSpellDurationEditor(screen.querySelector('[data-spell-duration-editor]'));
   const damageComponents = createSpellComponentEditor({ root: screen.querySelector("[data-spell-extra-damage]"), kind: "damage", onChange: renderPreview });
   const healingComponents = createSpellComponentEditor({ root: screen.querySelector("[data-spell-extra-healing]"), kind: "healing", onChange: renderPreview });
   const scalingDraft = (attribute, base) => {
@@ -365,6 +373,7 @@ export function createSpellCreator({
       castingTime: field("castingTime").value,
       range: field("range").value,
       duration: field("duration").value,
+      durationProfile:durationEditor.read(),
       components: field("components").value,
       material: field("material").value,
       concentration: field("concentration").checked,
@@ -408,6 +417,7 @@ export function createSpellCreator({
   function renderPreview() {
     const draft = rawDraft();
     const spell = normalizeHomebrewSpell({ ...draft, name: draft.name || "Unnamed Spell" });
+    durationEditor.preview(spell);
     const metadata = [spellLevelLabel(spell.level), spell.school, spell.ritual ? "ritual" : ""].filter(Boolean).join(" · ");
     const resolution = [spell.damageDice, spell.damageType, spell.attackType ? `${spell.attackType} spell attack` : "", spell.saveAbility ? `${spell.saveAbility.toUpperCase()} save` : ""].filter(Boolean).join(" · ");
     previewRoot.innerHTML = `<article class="spell-card">
@@ -438,6 +448,7 @@ export function createSpellCreator({
     field("castingTime").value = spell.castingTime;
     field("range").value = spell.range;
     field("duration").value = spell.duration;
+    durationEditor.write(getSpellBehaviorSpec(spell)?.params?.duration);
     field("components").value = spell.components;
     field("material").value = spell.material;
     field("concentration").checked = spell.concentration;
@@ -614,6 +625,7 @@ export function createSpellCreator({
     applySpell(createIndependentSpellCopy(spell));draftLifecycle.markChanged();setStatus('Independent '+spell.name+' template opened. Edit it and save to My Library.');
   }});
   on(form, "input", renderPreview);
+  on(screen.querySelector('[data-spell-duration-editor]'),"change",renderPreview);
   on(field('behaviorPreset'),'change',()=>{
     const id=field('behaviorPreset').value;if(id==='keep')return;
     if(id!=='manual'&&!field('areaShape').value)field('targetType').value='creature';

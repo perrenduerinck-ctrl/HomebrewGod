@@ -1,3 +1,4 @@
+import {SPELL_DURATION_PROFILES} from './spellDurationProfiles.js';
 import {COUNTERSPELL_2014_PROFILE} from './spellInterruptionProfiles.js';
 import {SPELL_REACTION_PROFILES} from './spellReactionProfiles.js';
 // Shared executable recipes. Spell IDs select data here, never branches in the resolver.
@@ -69,4 +70,5 @@ for(const [ids,rules] of [
 recipes.shield={version:1,presets:['reaction-defense'],params:{reactionDefense:SPELL_REACTION_PROFILES.shield}};
 recipes.counterspell={version:1,presets:['spell-interruption'],params:{interruption:COUNTERSPELL_2014_PROFILE}};
 recipes.thunderwave.params={...recipes.thunderwave.params,forcedMovement:{version:1,direction:'push',when:'failed-save',distanceFeet:10}};
+for(const [id,duration] of Object.entries(SPELL_DURATION_PROFILES))assign(id,['manual'],{duration:structuredClone(duration)});
 export const SPELL_EXECUTION_RECIPES=Object.freeze(recipes);

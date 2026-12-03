@@ -3682,3 +3682,6 @@ a:hover {
   #spellCastingAimToggle { display:block; }
   .battleSpellCastingPanel.is-aiming > :not(:first-child):not(#spellCastingInstructions):not(#spellCastingAimToggle) { display:none !important; }
 }
+
+/* Keep saved results out of the phone map hit area while choosing a target. */
+@media(max-width:700px){body:has(#spellCastingPanel.is-aiming:not(.hidden)) #spellOutcomesPanel{display:none}}

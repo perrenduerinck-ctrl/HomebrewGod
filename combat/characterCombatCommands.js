@@ -1,3 +1,4 @@
+import {getPresetSpellDuration} from '../spells/spellBehaviorPresets.js';
 import {assertGuidedSpellPayment} from "../spells/guidedSpellCasts.js";
 import {queueSpellOutcome} from "../spells/spellOutcomes.js";
 import { clearConcentrationChecks, interruptElapsedCasting } from "./concentrationChecks.js";
@@ -408,7 +409,7 @@ export function applyConfirmedSpellCast(character = {}, spell = {}, selection = 
   if (level === 0 && !getCharacterSpellSlotOptions(next, spell).some((option) => option.kind === "cantrip" && (!castingSourceId || option.castingSourceId === castingSourceId))) {
     throw new Error("That cantrip is no longer available on this character.");
   }
-  if (spell.concentration === true || spell.targeting?.duration?.concentration === true) {
+  if (getPresetSpellDuration(spell,count(selection.level,level)).concentration) {
     next.combat = object(next.combat);
     const replacedSpellName = text(next.combat.concentration?.spellName);
     clearConcentrationChecks(next.combat);
