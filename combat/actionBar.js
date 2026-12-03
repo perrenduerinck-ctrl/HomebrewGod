@@ -132,6 +132,16 @@ export function createCombatActionBar({
   let stopActorWatch = null;
   let stopEconomyWatch = null;
   const unsubscribers = [];
+  const view=document.defaultView;
+  const updatePanelClearance=()=>{
+    const rect=dock.getBoundingClientRect(),height=view?.innerHeight||document.documentElement.clientHeight;
+    const clearance=rect.height>0&&!dock.classList.contains('hidden')?Math.max(14,height-rect.top+10):14;
+    document.documentElement.style.setProperty('--hg-combat-panel-clearance',clearance+'px');
+  };
+  const Resize=view?.ResizeObserver;
+  if(typeof Resize==='function'){const observer=new Resize(updatePanelClearance);observer.observe(dock);unsubscribers.push(()=>observer.disconnect());}
+  view?.addEventListener('resize',updatePanelClearance);unsubscribers.push(()=>{view?.removeEventListener('resize',updatePanelClearance);document.documentElement.style.removeProperty('--hg-combat-panel-clearance');});
+
 
   try {
     const savedMode = storage?.getItem?.(DISPLAY_MODE_STORAGE_KEY);

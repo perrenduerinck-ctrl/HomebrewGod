@@ -1,4 +1,4 @@
-#spellOutcomesPanel { position:fixed;right:14px;bottom:14px;z-index:7900;width:min(500px,calc(100vw - 28px));max-height:44dvh;overflow:auto;overflow-wrap:anywhere;box-sizing:border-box;margin:0;padding:14px;border:1px solid #47476c;border-radius:12px;background:#141a2c;color:#edf0ff; }
+#spellOutcomesPanel { position:fixed;right:14px;bottom:var(--hg-combat-panel-clearance,14px);z-index:7900;width:min(500px,calc(100vw - 28px));max-height:min(44dvh,calc(100dvh - var(--hg-combat-panel-clearance,14px) - 14px));overflow:auto;overflow-wrap:anywhere;box-sizing:border-box;margin:0;padding:14px;border:1px solid #47476c;border-radius:12px;background:#141a2c;color:#edf0ff; }
 #spellOutcomesPanel[hidden] { display:none; }
 #spellOutcomesPanel h4 { margin:0 0 8px; }
 #spellOutcomesPanel p { margin:6px 0; }

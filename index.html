@@ -9,7 +9,7 @@
 
   <title>Homebrew God</title>
 
-  <link rel="stylesheet" href="./assets/styles/app.css?v=spell-targets-and-grants-20261124">
+  <link rel="stylesheet" href="./assets/styles/app.css?v=guided-mapped-20261203">
   <link rel="stylesheet" href="./assets/styles/tier-vfx.css?v=2d5-vfx-polish-20260902">
   <link id="monsterCreatorModernStyles" rel="stylesheet" href="./monsters/monsterCreator.css?v=ui-polish-20261004">
   <link id="magicItemCreatorStyles" rel="stylesheet" href="./items/magicItemCreator.css?v=ui-polish-20261004">
@@ -1184,9 +1184,14 @@
       <p id="spellCastingInstructions">
         Place and lock the spell template before confirming the cast.
       </p>
+      <button id="spellCastingAimToggle" type="button" aria-expanded="true">Choose targets on map</button>
       <label for="spellCastingSlotSelect">
         <span>Cast using</span>
         <select id="spellCastingSlotSelect"></select>
+      </label>
+      <label id="spellCastingIntentLabel" hidden for="spellCastingIntentInput">
+        <span>Intended effect for the DM (optional)</span>
+        <input id="spellCastingIntentInput" maxlength="3000" placeholder="Describe what you want this spell to do">
       </label>
       <div id="spellProjectileTargets" class="hidden" aria-label="Projectile targets"></div>
       <p id="spellCastingAffected" aria-live="polite">
@@ -1757,10 +1762,10 @@
         "./effects/combatRules.js": "./effects/combatRules.js?v=cast-interruptions-20261202",
         "./effects/healingRules.js": "./effects/healingRules.js?v=combat-roadmap-20261129",
         "./combat/movementSystem.js?v=movement-robustness-20260906": "./combat/movementSystem.js?v=prone-movement-20261129",
-        "./combat/actionBar.js?v=battle-game-feel-20261016": "./combat/actionBar.js?v=prone-movement-20261129",
+        "./combat/actionBar.js?v=battle-game-feel-20261016": "./combat/actionBar.js?v=guided-mapped-20261203",
         "./combat/movementSystem.js": "./combat/movementSystem.js?v=prone-movement-20261129",
         "./combat/actionIconRegistry.js": "./combat/actionIconRegistry.js?v=prone-movement-20261129",
-        "./combat/actionBar.js": "./combat/actionBar.js?v=prone-movement-20261129",
+        "./combat/actionBar.js": "./combat/actionBar.js?v=guided-mapped-20261203",
         "./effects/movementEffectPersistence.js": "./effects/movementEffectPersistence.js?v=next-attack-effects-20261129",
         "./effects/combatEffects.js": "./effects/combatEffects.js?v=combat-roadmap-20261129",
         "./spells/spellRiders.js": "./spells/spellRiders.js?v=next-attack-effects-20261129",
@@ -1877,12 +1882,12 @@
         "./characterCreator/viewPosition.js": "./characterCreator/viewPosition.js?v=creator-choice-audit-20261122",
         "./characterCreator/viewPosition.js?v=bard-cleric-choices-20261122": "./characterCreator/viewPosition.js?v=creator-choice-audit-20261122",
         "./characterCreator/steps/classStep.js?v=bard-cleric-choices-20261122": "./characterCreator/steps/classStep.js?v=creator-choice-audit-20261122",
-        "./battleMap/castingSession.js": "./battleMap/castingSession.js?v=spell-expansion-20261127",
-        "./battleMap/castingSession.js?v=map-single-target-20260829": "./battleMap/castingSession.js?v=spell-expansion-20261127",
+        "./battleMap/castingSession.js": "./battleMap/castingSession.js?v=guided-mapped-20261203",
+        "./battleMap/castingSession.js?v=map-single-target-20260829": "./battleMap/castingSession.js?v=guided-mapped-20261203",
         "./spells/spellCastingRules.js": "./spells/spellCastingRules.js?v=spell-expansion-20261127",
         "./combat/characterCombatCommands.js": "./combat/characterCombatCommands.js?v=guided-dm-20261203",
         "./vfx/animationPreviewStage.js": "./vfx/animationPreviewStage.js?v=preview-world-placement-20261125",
-        "./app.js": "./app.js?v=room-presence-recovery-20261203",
+        "./app.js": "./app.js?v=guided-mapped-20261203",
         "./battleMap/spellTemplates.js": "./battleMap/spellTemplates.js?v=forced-movement-20261202",
         "./battleMap/spellTemplates.js?v=status-sprites-20260831": "./battleMap/spellTemplates.js?v=forced-movement-20261202",
         "./battleMap/spellTemplates.js?v=map-single-target-20260829": "./battleMap/spellTemplates.js?v=forced-movement-20261202",
@@ -1944,7 +1949,7 @@
   </script>
   <script
     type="module"
-    src="./app.js?v=room-presence-recovery-20261203"
+    src="./app.js?v=guided-mapped-20261203"
     onerror="window.__HOMEBREW_GOD_SMOKE__?.record('app.js or one of its module imports failed to load')"
   ></script>
   <dialog id="animationLibraryDialog" class="hg-animation-library" aria-labelledby="animationLibraryTitle"></dialog>

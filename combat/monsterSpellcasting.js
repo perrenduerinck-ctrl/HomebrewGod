@@ -153,5 +153,6 @@ export function resolveMonsterSpellcastingStats(monster = {}) {
   const casting=monster.spellcasting || {},ability=String(casting.ability || "int").toLowerCase();
   const score=monster.abilities?.[ability];
   const modifier=score != null && String(score).trim()!=="" && Number.isFinite(Number(score)) ? Math.floor((Number(score)-10)/2) : null;
-  return {spellcastingModifier:modifier,spellSaveDc:casting.saveDc,spellAttackBonus:casting.attackBonus};
+  const numberOrUnknown=value=>value==null||String(value).trim()===''||!Number.isFinite(Number(value))?null:Number(value);
+  return {spellcastingModifier:modifier,spellSaveDc:numberOrUnknown(casting.saveDc),spellAttackBonus:numberOrUnknown(casting.attackBonus)};
 }

@@ -109,3 +109,11 @@ test('a full guided queue refuses another cast without evicting active declarati
  for(let i=0;i<20;i++){const row=structuredClone(active);row.id=row.guided.id='lasting-'+i;row.guided.spell.rules='x'.repeat(30000);actor.combat.spellOutcomes.push(row);}
  const before=structuredClone(actor.combat.spellOutcomes);assert.throws(()=>queueSpellOutcome(actor,event()),/Existing casts were retained/);assert.deepEqual(actor.combat.spellOutcomes,before);
 });
+
+
+test('editing an older monster preserves unknown statistics instead of changing them from blank strings to zero',()=>{
+ const unknown=resolveMonsterSpellcastingStats({spellcasting:{ability:'int',saveDc:'',attackBonus:''}});
+ assert.deepEqual(unknown,{spellcastingModifier:null,spellSaveDc:null,spellAttackBonus:null});
+ const actual=resolveMonsterSpellcastingStats({abilities:{int:8},spellcasting:{ability:'int',saveDc:'12',attackBonus:0}});
+ assert.deepEqual(actual,{spellcastingModifier:-1,spellSaveDc:12,spellAttackBonus:0});
+});

@@ -1190,7 +1190,7 @@ body:has(#battleMapScreen:not(.hidden)) > .persistenceConnectionStatus {
 
 .battleSpellCastingPanel {
   display: grid;
-  grid-template-columns: minmax(170px, 0.75fr) minmax(220px, 1fr) minmax(190px, auto);
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px 14px;
   align-items: center;
   margin-bottom: 10px;
@@ -3673,3 +3673,12 @@ a:hover {
 #spellProjectileTargets { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 8px 12px; min-width: 0; }
 #spellProjectileTargets > p { grid-column: 1 / -1; }
 #spellProjectileTargets label, #spellProjectileTargets select { min-width: 0; width: 100%; box-sizing: border-box; }
+
+/* Leave the map reachable while choosing spell targets on a phone. */
+.battleSpellCastingPanel [hidden] { display:none !important; }
+#spellCastingAimToggle { display:none; }
+#spellCastingIntentInput { width:100%; box-sizing:border-box; }
+@media (max-width: 700px) {
+  #spellCastingAimToggle { display:block; }
+  .battleSpellCastingPanel.is-aiming > :not(:first-child):not(#spellCastingInstructions):not(#spellCastingAimToggle) { display:none !important; }
+}

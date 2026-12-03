@@ -62,12 +62,10 @@ function normalizeSlotOption(option = {}) {
     castingSourceName: cleanText(option.castingSourceName),
     spellcastingAbility: cleanText(option.spellcastingAbility).toLowerCase(),
     spellcastingModifier: optionalInteger(option.spellcastingModifier),
-    spellSaveDc: Number.isFinite(Number(option.spellSaveDc))
+    spellSaveDc: option.spellSaveDc != null && String(option.spellSaveDc).trim() !== "" && Number.isFinite(Number(option.spellSaveDc))
       ? finiteInteger(option.spellSaveDc, 0, 0)
       : null,
-    spellAttackBonus: Number.isFinite(Number(option.spellAttackBonus))
-      ? Math.round(Number(option.spellAttackBonus))
-      : null,
+    spellAttackBonus: optionalInteger(option.spellAttackBonus),
     castingTime: cleanText(option.castingTime),
     label: cleanText(
       option.label,
