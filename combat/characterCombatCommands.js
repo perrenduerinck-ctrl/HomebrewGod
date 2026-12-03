@@ -1,3 +1,4 @@
+import {assertGuidedSpellPayment} from "../spells/guidedSpellCasts.js";
 import {queueSpellOutcome} from "../spells/spellOutcomes.js";
 import { clearConcentrationChecks, interruptElapsedCasting } from "./concentrationChecks.js";
 import {
@@ -326,6 +327,10 @@ export function applyConfirmedSpellCast(character = {}, spell = {}, selection = 
   }
   if (castingSources.length > 1 && !castingSourceId) {
     throw new Error("Choose which spellcasting source is casting this spell.");
+  }
+  if(selection.outcomeRequest?.kind==='guided'){
+    const option=getCharacterSpellSlotOptions(next,spell).find(row=>row.kind===selection.kind&&row.level===selection.level&&text(row.sourceId)===text(selection.sourceId)&&text(row.castingSourceId)===castingSourceId);
+    assertGuidedSpellPayment(selection.outcomeRequest,spell,option,{sourceKind:'characters',sourceActorId:text(next.id),ability:option?.spellcastingAbility,modifier:option?.spellcastingModifier,saveDc:option?.spellSaveDc,attackBonus:option?.spellAttackBonus});
   }
   if (next.combat?.classFeatureStates?.rageActive === true) {
     throw new Error("Spellcasting is blocked while Rage is active.");

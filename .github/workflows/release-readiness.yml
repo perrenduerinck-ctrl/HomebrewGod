@@ -167,7 +167,7 @@ jobs:
       - name: Run every spell journey across isolated emulator shards
         run: >-
           pnpm exec firebase emulators:exec --only firestore,auth --project demo-homebrew-god
-          "pnpm exec playwright test tests/spell-audit-multiplayer.spec.mjs --fully-parallel --workers=1 --shard=${{ matrix.shard }}"
+          "pnpm exec playwright test tests/spell-audit-multiplayer.spec.mjs tests/guided-spell-casts.spec.mjs --fully-parallel --workers=1 --shard=${{ matrix.shard }}"
       - name: Upload spell playtest report on failure
         if: failure() || cancelled()
         uses: actions/upload-artifact@v4

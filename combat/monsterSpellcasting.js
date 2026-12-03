@@ -1,3 +1,4 @@
+import {assertGuidedSpellPayment} from "../spells/guidedSpellCasts.js";
 import {queueSpellOutcome} from "../spells/spellOutcomes.js";
 import { getSpellcasterBlockReason } from "../spells/spellCastingRules.js";
 import { enqueueConcentrationCheck, clearConcentrationChecks, resolveConcentrationCheck, interruptElapsedCasting } from "./concentrationChecks.js";
@@ -81,6 +82,10 @@ export function applyConfirmedMonsterSpellCast(monster = {}, reference = {}, spe
   if (spell.usage === "slot" && availability.level < Number(spellDefinition.level || 0)) throw new Error("That monster slot is too low for the saved spell definition.");
   if (!availability.available) throw new Error(availability.reason);
 
+  if(selection.outcomeRequest?.kind==='guided'){
+    const stats=resolveMonsterSpellcastingStats(next),option={kind:spell.usage==='slot'?'slot':'special',level:spell.usage==='slot'?availability.level:Number(spellDefinition.level)||0,sourceId:spell.id,castingSourceId:''};
+    assertGuidedSpellPayment(selection.outcomeRequest,spellDefinition,option,{sourceKind:'monsters',sourceActorId:text(next.id),ability:String(next.spellcasting?.ability||'int').toLowerCase(),modifier:stats.spellcastingModifier,saveDc:stats.spellSaveDc,attackBonus:stats.spellAttackBonus});
+  }
   const stored = spellcasting.spells.find((entry) => entry.id === spell.id);
   if (stored.usage === "slot") spellcasting.slotPools[availability.level].used += 1;
   else if (stored.usage !== "atWill") stored.usesUsed += 1;

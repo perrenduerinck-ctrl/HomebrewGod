@@ -1,0 +1,78 @@
+import {isGuidedSpellCast,guidedCastPrompts,guidedSpellCastEnding} from './guidedSpellCasts.js';
+import {recordGuidedSpellDecision} from './guidedSpellPersistence.js';
+const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const title=value=>String(value||'').replace(/-/g,' ').replace(/\b\w/g,char=>char.toUpperCase());
+const keyFor=entry=>JSON.stringify([entry.source.kind,entry.source.id,entry.request.id]);
+const live=entry=>['awaiting-dm','active'].includes(entry.request.guided.status);
+
+export function createGuidedSpellPanel({root,eventRoot=root,getActors,getIsDm,getUserUid,getDependencies,getContext,interruptionControl=()=>'',offerReactions=async()=>({}),onNotice=()=>{},onReveal=()=>{}}){
+ const drafts=new Map();let entries=new Map(),signature='',generation=0,busy=false,again=false;
+ function collect(){
+  const result=[];
+  for(const source of getActors()){
+   if(!getIsDm()&&source.value.ownerUid!==getUserUid())continue;
+   const state=source.kind==='characters'?source.value.combat:source.value.spellcasting;
+   for(const request of Array.isArray(state?.spellOutcomes)?state.spellOutcomes:[])if(isGuidedSpellCast(request))result.push({source,request});
+  }
+  return result;
+ }
+ function refresh(){
+  const all=collect();entries=new Map(all.map(entry=>[keyFor(entry),entry]));
+  const next=JSON.stringify([all.map(entry=>[keyFor(entry),entry.request,entry.source.value.revision]),getIsDm(),getContext().worldTime]);
+  if(next===signature)return;signature=next;
+  const focused=root.contains(root.ownerDocument.activeElement)?root.ownerDocument.activeElement:null,card=focused?.closest('[data-guided-cast]');
+  const focus=card&&focused.dataset.guidedField?{key:card.dataset.guidedCast,field:focused.dataset.guidedField,start:focused.selectionStart,end:focused.selectionEnd}:null;
+  const scrollTop=eventRoot.scrollTop;
+  const detailKey=detail=>JSON.stringify([detail.closest('[data-guided-cast]')?.dataset.guidedCast||'',detail.dataset.guidedDetail||'history']);
+  const opened=new Set([...root.querySelectorAll('details[open]')].map(detailKey));
+  const active=all.filter(live),history=all.filter(entry=>!live(entry)).sort((a,b)=>(b.request.resolvedAtMillis||0)-(a.request.resolvedAtMillis||0)).slice(0,10);
+  root.hidden=!active.length&&!history.length;
+  root.innerHTML=active.map(renderCard).join('')+(history.length?'<details data-guided-history><summary>Recent DM decisions ('+history.length+')</summary>'+history.map(renderCard).join('')+'</details>':'');
+  for(const detail of root.querySelectorAll('details'))if(opened.has(detailKey(detail)))detail.open=true;
+  if(focus){const saved=[...root.querySelectorAll('[data-guided-cast]')].find(row=>row.dataset.guidedCast===focus.key)?.querySelector('[data-guided-field="'+focus.field+'"]');if(saved){saved.focus({preventScroll:true});if(focus.start!=null)try{saved.setSelectionRange(focus.start,focus.end);}catch{}}}
+  eventRoot.scrollTop=scrollTop;
+  for(const key of drafts.keys())if(!entries.has(key))drafts.delete(key);
+  queueMicrotask(()=>void reconcile());
+ }
+ function renderCard(entry){
+  const {source,request}=entry,record=request.guided,key=keyFor(entry),draft=drafts.get(key)||{},active=record.status==='active',pending=record.status==='awaiting-dm',dm=getIsDm(),selection=record.resourceSelection,stats=record.castingStats;
+  const field=(name,label,value,type='textarea')=>'<label>'+label+(type==='textarea'?'<textarea maxlength="'+(name==='contextReview'?500:3000)+'" rows="2" data-guided-field="'+name+'">'+escape(value||'')+'</textarea>':'<input type="checkbox" data-guided-field="'+name+'" '+(value?'checked':'')+'>')+'</label>';
+  const ending=guidedSpellCastEnding(request,source.kind==='characters'?source.value.combat:source.value.spellcasting,getContext());
+  return '<article data-guided-cast="'+escape(key)+'" data-guided-cast-id="'+escape(request.id)+'"><h4>'+escape(record.spell.name)+' · '+(pending?'Waiting for DM':active?'Active':title(record.status))+'</h4>'+
+   '<p>'+escape(source.value.identity?.name||source.value.name||'Caster')+' · '+escape(selection.level?'Level '+selection.level+' '+(['normal','pact','slot'].includes(selection.kind)?'slot':title(selection.kind)):title(selection.kind))+(selection.castingSourceId?' · '+escape(title(selection.castingSourceId)):'')+(stats.saveDc!==null?' · save DC '+stats.saveDc:'')+'</p>'+
+   '<p class="hg-guided-text">'+escape(record.declaration.intent)+'</p>'+(record.declaration.targets?'<p>Declared targets: '+escape(record.declaration.targets)+'</p>':'')+
+   '<p>'+escape(request.spellDuration||'Special duration')+(record.duration.concentration?' · Concentration':'')+'. Outcome decided by the DM.</p>'+
+   (pending?interruptionControl({...entry,key}):'')+
+   '<details data-guided-detail="rules"><summary>Rules and DM checklist</summary><ul>'+guidedCastPrompts(record.spell.family).map(prompt=>'<li>'+escape(prompt)+'</li>').join('')+'</ul><p class="hg-guided-text">'+escape(record.spell.rules)+'</p></details>'+
+   (record.decisions.length?'<ol class="hg-guided-decisions">'+record.decisions.map(row=>'<li><strong>'+escape(title(row.outcome))+'</strong><p class="hg-guided-text">'+escape(row.summary)+'</p></li>').join('')+'</ol>':'')+
+   (ending&&dm?'<p>'+escape(ending.summary)+'</p><button type="button" data-guided-action="sync">Refresh ended spell</button>':
+    (pending||active)&&dm?'<div class="hg-guided-form">'+(pending?'<label>Outcome<select data-guided-field="outcome">'+[['resolved','Resolved'],['ongoing','Keep active'],['no-effect','No effect']].map(([value,label])=>'<option value="'+value+'" '+((draft.outcome||'resolved')===value?'selected':'')+'>'+label+'</option>').join('')+'</select></label>':'')+
+    field('summary',active?'Why is the spell ending?':'Shared outcome or cancellation reason',draft.summary)+
+    (pending?field('reviewedRules','I reviewed the spell rules and checklist.',draft.reviewedRules,'checkbox'):'')+
+    '<details data-guided-detail="context"><summary>Changed map or caster context</summary>'+field('contextReview','DM review, if the location or caster changed',draft.contextReview)+'</details>'+
+    '<div class="hg-spell-outcome-actions"><button type="button" data-guided-action="record">'+(active?'End spell':'Record DM decision')+'</button>'+(pending?'<button type="button" data-guided-action="cancel">Cancel cast</button>':'')+'</div></div>':pending?'<p>Waiting for the DM to record the outcome.</p>':'')+'</article>';
+ }
+ root.addEventListener('input',event=>{
+  const field=event.target.closest('[data-guided-field]'),card=field?.closest('[data-guided-cast]');if(!card)return;
+  const draft={...(drafts.get(card.dataset.guidedCast)||{})};draft[field.dataset.guidedField]=field.type==='checkbox'?field.checked:field.value;drafts.set(card.dataset.guidedCast,draft);
+ });
+ root.addEventListener('change',event=>{if(event.target.closest('[data-guided-field]'))event.target.dispatchEvent(new root.ownerDocument.defaultView.Event('input',{bubbles:true}));});
+ root.addEventListener('click',async event=>{
+  const button=event.target.closest('[data-guided-action]'),card=button?.closest('[data-guided-cast]'),entry=card&&entries.get(card.dataset.guidedCast);if(!entry||!getIsDm())return;
+  const current=generation,draft=structuredClone(drafts.get(card.dataset.guidedCast)||{}),action=button.dataset.guidedAction;
+  for(const control of card.querySelectorAll('button,input,select,textarea'))control.disabled=true;
+  try{
+   if(action==='record'&&entry.request.status==='pending'){const offered=await offerReactions({...entry,key:keyFor(entry)});if(current!==generation)return;if(offered.stack?.status==='open')throw Error('This spell is paused for Counterspell reactions. Resolve or pass them before recording its outcome.');}
+   const result=await recordGuidedSpellDecision({...getDependencies(),sourceKind:entry.source.kind,sourceActorId:entry.source.id,requestId:entry.request.id,commandId:globalThis.crypto.randomUUID(),outcome:action==='cancel'?'cancelled':entry.request.guided.status==='active'?'end':draft.outcome||'resolved',summary:draft.summary||'',contextReview:draft.contextReview||'',reviewedRules:draft.reviewedRules===true,sync:action==='sync'});
+   if(current!==generation)return;drafts.delete(card.dataset.guidedCast);onNotice(result.changed?'Guided spell decision saved.':'This guided spell was already updated.');onReveal();
+  }catch(error){if(current===generation)onNotice(error.message||'The guided spell decision was not saved.');}
+  finally{if(current===generation)for(const control of card.querySelectorAll('button,input,select,textarea'))control.disabled=false;}
+ });
+ async function reconcile(){
+  if(!getIsDm())return;if(busy){again=true;return;}busy=true;const current=generation;
+  try{for(const entry of collect().filter(live)){if(current!==generation)return;const state=entry.source.kind==='characters'?entry.source.value.combat:entry.source.value.spellcasting;if(!guidedSpellCastEnding(entry.request,state,getContext()))continue;await recordGuidedSpellDecision({...getDependencies(),sourceKind:entry.source.kind,sourceActorId:entry.source.id,requestId:entry.request.id,sync:true});}}
+  catch(error){if(current===generation)onNotice(error.message||'Guided spell endings could not synchronize.');}
+  finally{busy=false;if(again){again=false;queueMicrotask(()=>void reconcile());}}
+ }
+ return {refresh,reconcile,hasVisible:()=>!root.hidden,stop(){generation++;entries.clear();drafts.clear();signature='';root.replaceChildren();root.hidden=true;}};
+}

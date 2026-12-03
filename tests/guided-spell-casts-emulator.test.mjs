@@ -1,0 +1,86 @@
+import test,{before,after,beforeEach} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {initializeTestEnvironment,assertFails} from '@firebase/rules-unit-testing';
+import {doc,getDoc,setDoc,updateDoc,runTransaction,serverTimestamp} from 'firebase/firestore';
+import {getDefaultSpellById} from '../data/defaultSpells.js';
+import {createGuidedSpellCast,isGuidedSpellCast} from '../spells/guidedSpellCasts.js';
+import {recordGuidedSpellDecision} from '../spells/guidedSpellPersistence.js';
+import {applyConfirmedSpellCast,getCharacterSpellSlotOptions} from '../combat/characterCombatCommands.js';
+import {applySpellOutcome} from '../spells/spellOutcomePersistence.js';
+import {openCastInterruption,continueCastInterruption} from '../combat/castInterruptionPersistence.js';
+import {castCounterspell} from '../combat/counterspellPersistence.js';
+import {getCounterspellOptions} from '../combat/counterspellOptions.js';
+let environment;const roomCode='GUIDED-CASTS';
+before(async()=>{assert(process.env.FIRESTORE_EMULATOR_HOST);environment=await initializeTestEnvironment({projectId:'demo-homebrew-god',firestore:{rules:await readFile(new URL('../firestore.rules',import.meta.url),'utf8')}});});
+after(async()=>environment?.cleanup());beforeEach(async()=>environment.clearFirestore());
+const client=(uid='guided-dm')=>environment.authenticatedContext(uid).firestore();
+const deps=(db=client(),extra={})=>({db,doc,runTransaction,serverTimestamp,roomCode,userUid:'guided-dm',sourceKind:'characters',sourceActorId:'mage',requestId:'guided-cast',stackId:'guided-window',commandId:'decision-1',outcome:'ongoing',summary:'The declared illusion remains in the doorway.',reviewedRules:true,...extra});
+const read=async(path=[],db=client())=>(await getDoc(doc(db,'rooms',roomCode,...path))).data();
+const caster=async()=>(await read(['characters','mage']));
+const saved=async()=>(await caster()).combat.spellOutcomes[0];
+async function seed({withToken=true}={}){
+ const definition=getDefaultSpellById('major-image'),actor={id:'mage',roomCode,ownerUid:'guided-owner',revision:1,level:10,abilities:{scores:{int:18}},combat:{currentHp:40,maxHp:40,proficiencyBonus:4},magic:{spellSourceModelVersion:3,slots:{3:3},spellSources:[{sourceId:'wizard-main',sourceType:'class',classId:'wizard',sourceName:'Wizard',spellcastingAbility:'int',selectedSpellIds:[definition.id],spellStates:{[definition.id]:{prepared:true}}}]}};
+ const option=getCharacterSpellSlotOptions(actor,definition).find(row=>row.kind==='normal'),token={id:'caster',ownerUid:'guided-owner',visibility:'shared',linkedCharacterId:'mage',x:40,y:50,elevation:0};
+ const request=createGuidedSpellCast({id:'guided-cast',spell:definition,source:{kind:'characters',id:'mage'},sourceToken:withToken?token:null,requesterUid:'guided-owner',resourceSelection:option,castingStats:{ability:option.spellcastingAbility,modifier:option.spellcastingModifier,saveDc:option.spellSaveDc,attackBonus:option.spellAttackBonus},declaration:{intent:'An illusion of a locked iron door.',targets:'The eastern doorway'},context:{roomCode,mapId:'map'},castingContext:{worldTime:100}});
+ const paid=applyConfirmedSpellCast(actor,definition,{...option,outcomeRequest:request});
+ await environment.withSecurityRulesDisabled(async context=>{const db=context.firestore();for(const [path,value] of [
+  [[],{roomCode,dmUid:'guided-dm',worldTime:100,currentMap:{id:'map'},initiativeState:{combatActive:true,roundNumber:1,turnCounter:1,currentCombatantId:'caster',initiativeOrder:[{tokenId:'caster'},{tokenId:'reactor'}]}}],
+  [['players','guided-owner'],{uid:'guided-owner',role:'player'}],
+  [['characters','mage'],paid],
+  [['characters','victim'],{roomCode,ownerUid:'guided-owner',revision:1,combat:{currentHp:50,maxHp:50}}],
+  ...(withToken?[[['tokens','caster'],token]]:[])
+ ])await setDoc(doc(db,'rooms',roomCode,...path),value);});
+ return request;
+}
+
+test('two real DM clients record one paid zero-target story decision, which survives a fresh read without HP effects',async()=>{
+ await seed({withToken:false});const results=await Promise.all([recordGuidedSpellDecision(deps()),recordGuidedSpellDecision(deps(client()))]);assert.equal(results.filter(r=>r.changed).length,1);
+ const record=await saved();assert(isGuidedSpellCast(record));assert.equal(record.guided.status,'active');assert.equal(record.guided.decisions.length,1);assert.equal(record.targets.length,0);assert.equal(record.guided.resourceSelection.castingSourceId,'wizard-main');assert.equal((await caster()).magic.slotUsage.normal[3],1);assert.equal((await caster()).combat.currentHp,40);assert.equal((await read(['characters','victim'])).combat.currentHp,50);assert.equal((await read()).guidedSpellDecisionRevision,1);
+ const replay=await recordGuidedSpellDecision(deps());assert.equal(replay.changed,false);assert.equal((await read()).guidedSpellDecisionRevision,1);
+ await assert.rejects(recordGuidedSpellDecision(deps(client(),{summary:'A different decision.'})),/another command/);
+});
+
+test('an actual owner cannot impersonate the DM to record a decision on their own otherwise writable actor',async()=>{
+ await seed();const before=await caster();await assertFails(recordGuidedSpellDecision(deps(client('guided-owner'))));assert.deepEqual(await caster(),before);assert.equal((await read()).guidedSpellDecisionRevision,undefined);
+ await assert.rejects(recordGuidedSpellDecision(deps(client('guided-owner'),{userUid:'guided-owner'})),/Only the current room DM/);
+});
+
+test('a guided cast requires rules review and rejects ordinary apply or dismiss controls without rewriting its payment or declaration',async()=>{
+ await seed();await assert.rejects(recordGuidedSpellDecision(deps(client(),{reviewedRules:false})),/review/);
+ await assert.rejects(applySpellOutcome({...deps(),dismiss:false}),/guided spell decision/);
+ await assert.rejects(applySpellOutcome({...deps(),dismiss:true}),/guided spell decision/);
+ assert.equal((await saved()).guided.decisions.length,0);assert.equal((await caster()).magic.slotUsage.normal[3],1);
+});
+
+test('the real Counterspell pause protects zero-target guided casts and archives its released receipt with the DM outcome',async()=>{
+ await seed();await openCastInterruption(deps());await assert.rejects(recordGuidedSpellDecision(deps()),/paused for Counterspell/);
+ await continueCastInterruption(deps(client(),{frameId:'guided-window'}));await recordGuidedSpellDecision(deps(client(),{outcome:'resolved',summary:'Resolved at the table.'}));
+ const record=await saved();assert(isGuidedSpellCast(record));assert.equal(record.guided.status,'completed');assert.equal(record.interruption.status,'released');assert.equal((await read()).castInterruptions[0].archived,true);assert.equal((await caster()).magic.slotUsage.normal[3],1);assert.equal((await caster()).combat.concentration,null);
+});
+
+test('an actual paid Counterspell stops a guided declaration and retains both resources, reaction and cancellation history',async()=>{
+ await seed();await environment.withSecurityRulesDisabled(async context=>{const db=context.firestore();await setDoc(doc(db,'rooms',roomCode,'tokens','reactor'),{ownerUid:'guided-owner',visibility:'shared',linkedCharacterId:'reactor',x:50,y:50,elevation:0});await setDoc(doc(db,'rooms',roomCode,'characters','reactor'),{roomCode,ownerUid:'guided-owner',revision:1,magic:{knownSpellIds:['counterspell'],slots:{3:2}},combat:{currentHp:30,maxHp:30}});});
+ await openCastInterruption(deps(client(),{scale:{feetPerPercentX:1,feetPerPercentY:1}}));
+ const option=getCounterspellOptions({actor:await read(['characters','reactor']),kind:'characters',token:await read(['tokens','reactor'])})[0];assert(option);
+ await castCounterspell(deps(client(),{counterId:'counter',commandId:'counter-payment',parentFrameId:'guided-window',reactorKind:'characters',reactorActorId:'reactor',reactorTokenId:'reactor',optionKey:option.key,trigger:{canSeeCasting:true}}));
+ await continueCastInterruption(deps(client(),{frameId:'counter'}));const record=await saved();assert(isGuidedSpellCast(record));assert.equal(record.guided.status,'countered');assert.equal(record.status,'dismissed');assert.equal(record.guided.decisions.length,1);assert.equal((await caster()).magic.slotUsage.normal[3],1);assert.equal((await read(['characters','reactor'])).magic.slotUsage.normal[3],1);assert.equal((await read(['combatTurns','reactor'])).reactionAvailable,false);assert.equal((await caster()).combat.concentration,null);assert.equal((await read(['characters','victim'])).combat.currentHp,50);
+});
+
+test('duration reconciliation after reload records one expiration and never clears a replacement concentration',async()=>{
+ await seed();await recordGuidedSpellDecision(deps());await updateDoc(doc(client(),'rooms',roomCode),{worldTime:700});
+ const result=await recordGuidedSpellDecision(deps(client(),{sync:true,commandId:'expiry'}));assert(result.changed);assert.equal((await saved()).guided.status,'expired');assert.equal((await saved()).guided.decisions.length,2);assert.equal((await recordGuidedSpellDecision(deps(client(),{sync:true,commandId:'expiry'}))).changed,false);
+ await seed();const source=await caster();await updateDoc(doc(client(),'rooms',roomCode,'characters','mage'),{'combat.concentration':{spellId:'major-image',startedAtMillis:source.combat.concentration.startedAtMillis+1},revision:source.revision+1});
+ await recordGuidedSpellDecision(deps(client(),{sync:true,commandId:'lost-concentration'}));assert.equal((await saved()).guided.status,'completed');assert.equal((await saved()).guided.decisions[0].outcome,'concentration-ended');assert.equal((await caster()).combat.concentration.startedAtMillis,source.combat.concentration.startedAtMillis+1);assert.equal((await caster()).magic.slotUsage.normal[3],1);
+});
+
+test('changed map or caster context requires a recorded DM review and cannot reuse a command for another declaration',async()=>{
+ await seed();await updateDoc(doc(client(),'rooms',roomCode),{currentMap:{id:'another-map'}});await assert.rejects(recordGuidedSpellDecision(deps()),/context review/);
+ const decision={contextReview:'The DM confirms the doorway remains relevant.'};await recordGuidedSpellDecision(deps(client(),decision));assert.match((await saved()).guided.decisions[0].summary,/DM context review/);assert.equal((await recordGuidedSpellDecision(deps(client(),decision))).changed,false);
+ await assert.rejects(recordGuidedSpellDecision(deps(client(),{...decision,summary:'Change the effect.'})),/another command/);assert.equal((await saved()).guided.decisions.length,1);
+});
+
+test('a room or account change before commit leaves the declaration and resource receipt intact',async()=>{
+ await seed();let reads=0,current={roomCode,userUid:'guided-dm'};const wrappedRun=(db,fn)=>runTransaction(db,tx=>fn({get:async ref=>{const snap=await tx.get(ref);if(++reads===3)current={roomCode:'OTHER',userUid:'guided-dm'};return snap;},update:tx.update.bind(tx)}));
+ await assert.rejects(recordGuidedSpellDecision(deps(client(),{runTransaction:wrappedRun,getCurrentScope:()=>current})),/room or account changed/);assert.equal((await saved()).guided.decisions.length,0);assert.equal((await caster()).magic.slotUsage.normal[3],1);assert.equal((await read()).guidedSpellDecisionRevision,undefined);
+});

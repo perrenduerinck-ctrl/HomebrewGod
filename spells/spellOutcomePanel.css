@@ -35,3 +35,9 @@
 
 [data-cast-interruption] label:has(input[type=checkbox]) {display:flex;align-items:center;gap:8px;}
 [data-cast-interruption] input[type=checkbox] {flex:0 0 auto;width:auto;margin:0;}
+
+#spellOutcomesPanel [data-guided-cast] label { display:block; margin:8px 0; }
+#spellOutcomesPanel [data-guided-cast] textarea, #spellOutcomesPanel [data-guided-cast] select { display:block; width:100%; max-width:100%; box-sizing:border-box; background:#1c2338; color:#edf0ff; border:1px solid #58617e; border-radius:7px; padding:8px; }
+#spellOutcomesPanel [data-guided-cast] input[type=checkbox] { margin:0 6px; }
+#spellOutcomesPanel .hg-guided-text { white-space:pre-wrap; }
+#spellOutcomesPanel .hg-guided-decisions { padding-left:20px; }

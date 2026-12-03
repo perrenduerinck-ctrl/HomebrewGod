@@ -1,3 +1,4 @@
+import {isGuidedSpellCast} from '../spells/guidedSpellCasts.js';
 import {COUNTERSPELL_2014_PROFILE,validCounterspellProfile} from '../data/spellInterruptionProfiles.js';
 export {COUNTERSPELL_2014_PROFILE,validCounterspellProfile} from '../data/spellInterruptionProfiles.js';
 import {validCounterspellCheckContext} from './counterspellChecks.js';
@@ -22,7 +23,7 @@ const kinds = new Set(['normal', 'pact', 'special', 'slot', 'daily', 'atWill', '
 
 
 export function castInterruptionSignature(request) {
-  return canonical([
+  const fields = [
     request.id, request.createdAtMillis, request.spellId, request.slotLevel,
     request.sourceCollection, request.sourceTokenId, request.mapId, request.sceneId, request.floorId,
     request.targets, request.damage, request.healing, request.temporaryHp, request.damagePool,
@@ -32,17 +33,21 @@ export function castInterruptionSignature(request) {
     request.entity, request.entityPlacement, request.entityInitiativeRoll, request.forcedMovement,
     request.spellDuration, request.castingContext, request.concentrationStartedAtMillis,
     request.areaRadiusFeet, request.areaCharacterLevel, request.areaSaveDc, request.areaCandidates, request.areaCastTargetIds
-  ]);
+  ];
+  // Keep the historical automatic-cast fingerprint byte-for-byte unchanged.
+  if(request.kind==='guided')fields.push(['guided-cast',request.guided]);
+  return canonical(fields);
 }
 
 export function isInterruptibleSpellCast(request){
- return Boolean(request&&request.status==='pending'&&request.sourceCollection==='tokens'&&request.attackCategory!=='weapon'&&request.rollOnly!==true&&!request.areaTrigger&&!request.repeatAction);
+ return Boolean(request&&request.status==='pending'&&(request.kind!=='guided'||isGuidedSpellCast(request))&&request.sourceCollection==='tokens'&&request.attackCategory!=='weapon'&&request.rollOnly!==true&&!request.areaTrigger&&!request.repeatAction);
 }
 
 export function createCastInterruption({ id: stackId, sourceKind, sourceActorId, request, sourceToken, context = {} }) {
   if (!id(stackId) || !['characters', 'monsters'].includes(sourceKind) || !id(sourceActorId) ||
       !id(sourceToken?.id) || !id(request?.id) || request.status !== 'pending' ||
-      !id(request.spellId) || !level(request.slotLevel) || !Array.isArray(request.targets) || !request.targets.length || request.targets.length > 24) throw new Error('Choose a saved pending spell cast.');
+      !id(request.spellId) || !level(request.slotLevel) || !Array.isArray(request.targets) || (!request.targets.length && !isGuidedSpellCast(request)) || request.targets.length > 24) throw new Error('Choose a saved pending spell cast.');
+  if (request.kind==='guided'&&(!isGuidedSpellCast(request)||request.sourceActorKey!==sourceKind+':'+sourceActorId))throw new Error('The guided casting source changed.');
   if (!isInterruptibleSpellCast(request)) throw new Error('Only a new public spell cast can be interrupted; weapon attacks and ongoing spell effects use their own reactions.');
   if (Object.keys(request.attackRolls || {}).length || Object.keys(request.saveRolls || {}).length || request.results?.length) {
     throw new Error('This spell has already started resolving. Use its current result or record a DM correction.');
