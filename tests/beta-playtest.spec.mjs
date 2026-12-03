@@ -121,6 +121,16 @@ async function firestoreList(page, path) {
   });
 }
 
+async function firestoreTransactionGet(page, path) {
+  return page.evaluate(async ({ firestoreUrl, path }) => {
+    const { doc, runTransaction, getFirestore } = await import(firestoreUrl);
+    return runTransaction(getFirestore(), async transaction => {
+      const snapshot = await transaction.get(doc(getFirestore(), ...path));
+      return snapshot.exists() ? snapshot.data() : null;
+    });
+  }, { firestoreUrl: FIREBASE_FIRESTORE_URL, path });
+}
+
 async function expectPermissionDenied(operation) {
   let error;
   try {
@@ -197,7 +207,7 @@ function mapObject(roomCode, id, type, stateId, visibility = "shared", overrides
   };
 }
 
-test("Beta 1.0 campaign survives a real DM/player emulator session", async ({ browser }) => {
+test("Beta 1.0 campaign survives a real DM/player emulator session", async ({ browser }, testInfo) => {
   test.setTimeout(300000);
   const dmContext = await browser.newContext({ viewport: { width: 1600, height: 900 } });
   const playerContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -207,7 +217,7 @@ test("Beta 1.0 campaign survives a real DM/player emulator session", async ({ br
   const unexpectedErrors = [];
   const playerAccount = {
     name: "Beta Player",
-    email: "beta.player@example.test",
+    email: `beta.player.${testInfo.retry}@example.test`,
     password: "BetaPass123!"
   };
 
@@ -701,6 +711,13 @@ test("Beta 1.0 campaign survives a real DM/player emulator session", async ({ br
     const rejoinPage = await rejoinContext.newPage();
     rejoinPage.on("pageerror", (error) => unexpectedErrors.push(`Rejoined player: ${error.message}`));
     rejoinPage.on("dialog", (dialog) => dialog.accept());
+    await rejoinPage.addInitScript(() => { window.__presenceWriteProbe = { attempts: 0, injectedFailures: 0 }; });
+    await rejoinPage.route('**/app.js?*', async route => {
+      const response = await route.fetch(), body = await response.text();
+      const needle = 'transaction.set(sessionRef, sessionData, { merge: true });';
+      expect(body).toContain(needle);
+      await route.fulfill({ response, body: body.replace(needle, "window.__presenceWriteProbe.sessionId = sessionData.sessionId; window.__presenceWriteProbe.attempts++; if (window.__presenceWriteProbe.injectedFailures === 0) { window.__presenceWriteProbe.injectedFailures++; const error = new Error('Controlled room-presence rejection'); error.code = 'permission-denied'; throw error; } " + needle) });
+    });
     await signInRegistered(rejoinPage, playerAccount);
     expect(await currentUid(rejoinPage)).toBe(playerUid);
     await expectPermissionDenied(() => firestoreGet(rejoinPage, roomPath));
@@ -714,6 +731,10 @@ test("Beta 1.0 campaign survives a real DM/player emulator session", async ({ br
     }));
     await expectPermissionDenied(() => firestoreGet(rejoinPage, [...roomPath, "dmJournal", "dm-secret"]));
 
+    const recoveredSessionId = await rejoinPage.evaluate(() => window.__presenceWriteProbe.sessionId);
+    await expect.poll(async () => (await firestoreList(dmPage, [...roomPath, 'activePlayers'])).some(session => session.uid === playerUid && session.sessionId === recoveredSessionId), { timeout: 15000 }).toBe(true);
+    expect(await rejoinPage.evaluate(() => window.__presenceWriteProbe.injectedFailures)).toBe(1);
+    expect(await rejoinPage.evaluate(() => window.__presenceWriteProbe.attempts)).toBeGreaterThanOrEqual(2);
     expect(unexpectedErrors).toEqual([]);
   } finally {
     await Promise.all([
@@ -722,4 +743,16 @@ test("Beta 1.0 campaign survives a real DM/player emulator session", async ({ br
       rejoinContext?.close()
     ]);
   }
+});
+
+
+test('presence recovery cannot restore membership revoked while a rejected write is pending',async({browser})=>{
+ test.setTimeout(120000);const dmContext=await browser.newContext(),playerContext=await browser.newContext(),dm=await dmContext.newPage(),player=await playerContext.newPage(),errors=[];
+ for(const page of [dm,player]){page.on('pageerror',error=>errors.push(error.message));page.on('dialog',dialog=>dialog.accept());}
+ try{
+  await signInGuest(dm,'Presence DM');await dm.locator('#roomNameInput').fill('Presence revocation');await dm.locator('#createRoomButton').click();await expect(dm.locator('#roomCodeText')).toHaveText(/^[A-Z0-9]+-[A-Z0-9]+$/);const roomCode=(await dm.locator('#roomCodeText').textContent()).trim(),room=['rooms',roomCode];
+  await player.addInitScript(()=>{let release;const wait=new Promise(resolve=>{release=resolve;});window.__presenceBlock={wait,release,entered:false,finished:false,attempts:0};});
+  await player.route('**/app.js?*',async route=>{const response=await route.fetch(),body=await response.text(),write='transaction.set(sessionRef, sessionData, { merge: true });',settled="if (result.status === 'stale') {";expect(body).toContain(write);expect(body).toContain(settled);await route.fulfill({response,body:body.replace(write,"window.__presenceBlock.attempts++; if (!window.__presenceBlock.entered) { window.__presenceBlock.entered=true; await window.__presenceBlock.wait; const error=new Error('Controlled revoked presence'); error.code='permission-denied'; throw error; } "+write).replace(settled,"window.__presenceBlock.finished=true; "+settled)});});
+  await signInGuest(player,'Removed Presence Player');const uid=await currentUid(player);await player.locator('#joinRoomCodeInput').fill(roomCode);await player.locator('#joinRoomButton').click();await expect.poll(()=>player.evaluate(()=>window.__presenceBlock.entered)).toBe(true);await firestoreDelete(dm,[...room,'players',uid]);await expectPermissionDenied(()=>firestoreTransactionGet(player,room));await player.evaluate(()=>window.__presenceBlock.release());await expect.poll(()=>player.evaluate(()=>window.__presenceBlock.finished)).toBe(true);expect(await player.evaluate(()=>window.__presenceBlock.attempts)).toBe(1);expect((await firestoreList(dm,[...room,'activePlayers'])).filter(session=>session.uid===uid)).toEqual([]);await expectPermissionDenied(()=>firestoreTransactionGet(player,room));expect(errors).toEqual([]);
+ }finally{let timer;try{await Promise.race([Promise.all([dmContext.close(),playerContext.close()]),new Promise(resolve=>{timer=setTimeout(resolve,5000);})]);}finally{clearTimeout(timer);}}
 });
