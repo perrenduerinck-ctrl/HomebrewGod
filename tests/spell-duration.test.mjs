@@ -1,3 +1,4 @@
+import {createCastResolution} from '../battleMap/castingSession.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {getDefaultSpellById as spell} from '../data/defaultSpells.js';
@@ -38,6 +39,7 @@ const actor=()=>({id:'mage',level:20,abilities:{scores:{int:18}},combat:{profici
 function cast(definition,option,extra={}){return createGuidedSpellCast({id:'duration-cast',spell:definition,source:{kind:'characters',id:'mage'},requesterUid:'owner',resourceSelection:option,castingStats:{ability:option.spellcastingAbility,modifier:option.spellcastingModifier,saveDc:option.spellSaveDc,attackBonus:option.spellAttackBonus},declaration:{intent:'Create the declared effect.'},castingContext:{worldTime:100},...extra});}
 test('a level 6 Major Image pays once, retains existing character concentration and never expires as a base-level image',()=>{
  const source=actor(),definition=spell('major-image'),option=getCharacterSpellSlotOptions(source,definition).find(row=>row.kind==='normal'&&row.level===6),request=cast(definition,option);
+ assert.equal(createCastResolution({spell:definition,slotLevel:6}).concentration,false);assert.equal(createCastResolution({spell:definition,slotLevel:3}).concentration,true);
  assert.equal(request.guided.schemaVersion,2);assert.match(request.guided.spell.rules,/At higher levels:/);assert.equal(request.spellDuration,'Until dispelled');
  const paid=applyConfirmedSpellCast(source,definition,{...option,outcomeRequest:request}),saved=paid.combat.spellOutcomes[0];
  assert.deepEqual(paid.combat.concentration,source.combat.concentration);assert.equal(paid.magic.slotUsage.normal[6],1);assert.equal(saved.concentrationStartedAtMillis,0);assert(isGuidedSpellCast(saved));

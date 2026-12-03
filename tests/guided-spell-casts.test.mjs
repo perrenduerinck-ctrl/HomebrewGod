@@ -117,3 +117,9 @@ test('editing an older monster preserves unknown statistics instead of changing 
  const actual=resolveMonsterSpellcastingStats({abilities:{int:8},spellcasting:{ability:'int',saveDc:'12',attackBonus:0}});
  assert.deepEqual(actual,{spellcastingModifier:-1,spellSaveDc:12,spellAttackBonus:0});
 });
+
+
+test('shared guided declarations reject private source actors, private collections and mixed private targets',async()=>{
+ const {isPublicGuidedSpellContext}=await import('../spells/guidedSpellCasts.js');assert.equal(isPublicGuidedSpellContext({source:{id:'actor'},sourceToken:{id:'caster'},targets:[{id:'public'}]}),true);
+ for(const input of [{source:{visibility:'dm'}},{sourceToken:{collection:'dmTokens'}},{sourceToken:{visibility:'dm'}},{targets:[{id:'public'},{id:'private',visibility:'dm'}]},{targets:[{id:'private',collection:'dmTokens'}]}])assert.equal(isPublicGuidedSpellContext(input),false);
+});

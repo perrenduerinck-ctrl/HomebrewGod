@@ -3674,14 +3674,13 @@ a:hover {
 #spellProjectileTargets > p { grid-column: 1 / -1; }
 #spellProjectileTargets label, #spellProjectileTargets select { min-width: 0; width: 100%; box-sizing: border-box; }
 
-/* Leave the map reachable while choosing spell targets on a phone. */
+/* Leave the map reachable while choosing spell targets. */
 .battleSpellCastingPanel [hidden] { display:none !important; }
-#spellCastingAimToggle { display:none; }
+#spellCastingAimToggle { display:block; }
 #spellCastingIntentInput { width:100%; box-sizing:border-box; }
-@media (max-width: 700px) {
-  #spellCastingAimToggle { display:block; }
-  .battleSpellCastingPanel.is-aiming > :not(:first-child):not(#spellCastingInstructions):not(#spellCastingAimToggle) { display:none !important; }
-}
+.battleSpellCastingPanel.is-aiming > :not(:first-child):not(#spellCastingInstructions):not(#spellCastingAimToggle) { display:none !important; }
 
-/* Keep saved results out of the phone map hit area while choosing a target. */
-@media(max-width:700px){body:has(#spellCastingPanel.is-aiming:not(.hidden)) #spellOutcomesPanel{display:none}}
+/* Keep saved results out of the map hit area while choosing a target. */
+body:has(#spellCastingPanel.is-aiming:not(.hidden)) #spellOutcomesPanel{display:none}
+
+.hg-guided-declaration{width:min(620px,calc(100vw - 32px));max-height:85vh;overflow:auto}.hg-guided-declaration label{display:grid;gap:6px;margin-block:10px}.hg-guided-declaration textarea,.hg-guided-declaration select{width:100%;min-width:0;box-sizing:border-box}.hg-guided-declaration [data-guided-token-choices] label{display:flex;align-items:center}.hg-guided-declaration [data-guided-error]{color:#fca5a5}

@@ -16,7 +16,8 @@ test("fixed minute/hour casting times have explicit round counts; ambiguous time
   assert.equal(getLongCastingRounds(spell), 10);
   assert.equal(getLongCastingRounds({ ...spell, castingTime: "2 hours" }), 1200);
   assert.equal(getLongCastingRounds({ ...spell, castingTime: "1 action or 1 hour" }), null);
-  assert.equal(supportsTrackedLongCasting({ ...spell, range: "Special" }), false);
+  assert.equal(supportsTrackedLongCasting({ ...spell, range: "Special" }), true);
+  assert.equal(supportsTrackedLongCasting({ ...spell, range: "Special",behavior:{version:1,presets:["save-damage"],params:{}} }), false);
 });
 test("long casts spend their slot once at completion and release temporary concentration", () => {
   const original = hero(); const started = start(original);
@@ -165,4 +166,13 @@ test("casting another spell interrupts exploration casting without spending its 
 
 test('Prayer of Healing queues its saved healing result only when the longer cast completes and spends one slot',async()=>{
  const {getDefaultSpellById}=await import('../data/defaultSpells.js');const {createSpellOutcomeRequest}=await import('../spells/spellOutcomes.js');const prayer={...getDefaultSpellById('prayer-of-healing'),known:true};const actor={combat:{currentHp:20,maxHp:20},magic:{knownSpellIds:[prayer.id],slots:{2:2}}};const selection=getCharacterSpellSlotOptions(actor,prayer)[0];const started=timedStart(actor,prayer,selection);assert.equal(started.combat.spellOutcomes,undefined);assert.equal(started.magic.slotUsage,undefined);const request=createSpellOutcomeRequest({id:'prayer-result',spell:prayer,slot:{...selection,spellcastingModifier:4},casterToken:{id:'hero'},target:{affectedTokens:[{id:'friend'}]},tokens:[{id:'friend',currentHp:1,maxHp:30}],castingContext:{worldTime:600},random:()=>.5});const complete=applyLongCastingCommand(started,{type:'complete',attemptId:'timed',outcomeRequest:request},exploration(600));assert.equal(complete.magic.slotUsage.normal[2],1);assert.equal(complete.combat.spellOutcomes[0].healing[0].total,14);assert.equal(complete.combat.spellOutcomes[0].status,'pending');assert.equal(complete.combat.concentration,null);assert.throws(()=>applyLongCastingCommand(complete,{type:'complete',attemptId:'timed',outcomeRequest:request},exploration(600)),/no longer active/);
+});
+
+
+test('Dream keeps its real casting time, survives reload, spends once at completion and queues a guided declaration',async()=>{
+ const {getDefaultSpellById}=await import('../data/defaultSpells.js'),{createGuidedSpellCast}=await import('../spells/guidedSpellCasts.js'),dream={...getDefaultSpellById('dream'),known:true},actor={id:'hero',combat:{currentHp:20,maxHp:20},magic:{knownSpellIds:['dream'],slots:{5:2}}},selection=getCharacterSpellSlotOptions(actor,dream)[0];
+ assert.equal(supportsTrackedLongCasting(dream),true);const started=timedStart(actor,dream,selection);assert.equal(started.magic.slotUsage,undefined);assert.match(started.combat.concentration.spellId,/casting:/);assert.throws(()=>applyLongCastingCommand(started,{type:'complete',attemptId:'timed'},exploration(59)),/finish.*casting time/);
+ const reloaded=JSON.parse(JSON.stringify(started)),request=createGuidedSpellCast({id:'dream-outcome',spell:dream,source:{kind:'characters',id:'hero'},requesterUid:'owner',resourceSelection:selection,castingStats:{ability:selection.spellcastingAbility,modifier:selection.spellcastingModifier,saveDc:selection.spellSaveDc,attackBonus:selection.spellAttackBonus},declaration:{intent:'Deliver the declared dream.',targets:'A known sleeping recipient.'},castingContext:{worldTime:60}}),completed=applyLongCastingCommand(reloaded,{type:'complete',attemptId:'timed',outcomeRequest:request},exploration(60));
+ assert.equal(completed.magic.slotUsage.normal[5],1);assert.equal(completed.combat.concentration,null);assert.equal(completed.combat.spellOutcomes[0].guided.status,'awaiting-dm');assert.equal(completed.combat.spellOutcomes[0].castingContext.worldTime,60);assert.equal(completed.combat.spellOutcomes[0].guided.declaration.targets,'A known sleeping recipient.');assert.equal(completed.combat.currentHp,20);assert.throws(()=>applyLongCastingCommand(completed,{type:'complete',attemptId:'timed',outcomeRequest:request},exploration(60)),/no longer active/);
+ const cancelled=applyLongCastingCommand(started,{type:'cancel',attemptId:'timed'},exploration(10));assert.equal(cancelled.magic.slotUsage,undefined);assert.equal(cancelled.combat.spellOutcomes,undefined);
 });

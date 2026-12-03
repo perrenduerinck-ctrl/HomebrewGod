@@ -101,12 +101,15 @@ test("legacy pool migration is idempotent, preserves references, and does not mi
   assert.equal(normalized.spells.length, 3);
 });
 
-test("combat availability excludes ritual-only and longer casts before clicking", () => {
+test("combat availability requires an actual resource, permits tracked longer casts and rejects unsupported rituals", () => {
   const action = { kind: "spell", raw: { ...spell, castingTime: "1 minute" } };
-  assert.match(getActionAvailability({ action }).reason, /more than one action/i);
+  assert.match(getActionAvailability({ action }).reason, /No eligible spell slot/i);
+  assert.equal(getActionAvailability({action,spellSlotOptions:[{kind:"normal",remaining:1}]}).available,true);
+  assert.match(getActionAvailability({action:{...action,raw:{...spell,castingTime:"1 minute or 1 hour"}}}).reason,/more than one action/i);
   assert.equal(getActionAvailability({ action: { ...action, raw: spell }, spellSlotOptions: [{ kind: "ritual", remaining: 1 }] }).available, false);
   assert.equal(getActionAvailability({ action: { ...action, raw: spell }, spellSlotOptions: [{ kind: "normal", remaining: 1 }] }).available, true);
   assert.equal(getActionAvailability({ action, inCombat: false, spellSlotOptions: [{ kind: "ritual", remaining: 1 }] }).available, false);
+  assert.equal(getActionAvailability({action:{...action,raw:{...action.raw,ritual:true}},inCombat:false,spellSlotOptions:[{kind:"ritual",remaining:1}]}).available,true);
 });
 
 test("monster concentration responds to damage, failed saves, incapacitation, and manual ending", async () => {

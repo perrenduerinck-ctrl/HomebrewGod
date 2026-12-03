@@ -491,7 +491,7 @@ async function saveEffectCaster(page,context,{area=false}={}) {
 async function startEffectCast(page,context,spellId,{caster='cleric',level=2,targetId='effect-caster',kind='normal'}={}) {
   await openJourneySheet(page,context.id);await page.locator('[data-character-sheet-tab="spells"]').click();await page.locator('[data-sheet-spell-id="'+spellId+'"] [data-character-sheet-action="target-spell"]').click();
   const slots=page.locator('#spellCastingSlotSelect');await expect(slots).toBeVisible();const value=await slots.locator('option').evaluateAll((options,{caster,level,kind})=>options.find(o=>!o.disabled&&o.value.startsWith(kind+'|'+level+'|')&&o.textContent.toLowerCase().includes(caster))?.value,{caster,level,kind});expect(value).toBeTruthy();await slots.selectOption(value);
-  if(targetId){const target=await page.locator('.hg-token[data-token-id="'+targetId+'"]').boundingBox();await page.mouse.click(target.x+target.width/2,target.y+target.height/2);}
+  if(targetId){const aiming=page.locator('#spellCastingAimToggle');if(await aiming.isVisible())await aiming.click();const target=await page.locator('.hg-token[data-token-id="'+targetId+'"]').boundingBox();await page.mouse.click(target.x+target.width/2,target.y+target.height/2);}
   await expect(page.locator('#confirmSpellCastButton')).toBeEnabled();
 }
 

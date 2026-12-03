@@ -1,5 +1,6 @@
+import {openGuidedSpellDeclaration} from './spells/guidedSpellDeclaration.js';
 import {getPresetSpellDuration} from './spells/spellBehaviorPresets.js';
-import {createGuidedSpellCast} from './spells/guidedSpellCasts.js';
+import {isPublicGuidedSpellContext,canDeclareGuidedSpell,createGuidedSpellCast} from './spells/guidedSpellCasts.js';
 import {recoverRoomPresence} from './shared/roomPresenceRecovery.js';
 import {getCounterspellProfile} from './combat/counterspellOptions.js';
 import {captureForcedMovementScale} from './spells/spellForcedMovement.js';
@@ -836,6 +837,7 @@ let spellPreviewTargetMarker = null;
 let spellPreviewRangeLine = null;
 let lastSpellPreviewVfxEvent = null;
 let lastSpellPreviewVfxResult = null;
+let activeGuidedSpellDeclaration = null;
 let activeSpellCastingSession = null;
 let activeSpellCastingCasterPoint = null;
 let activeSpellCastingCasterElevationFeet = 0;
@@ -6482,7 +6484,7 @@ function renderSpellCastingPanel() {
   if (!visible) return;
   if(E.spellCastingAimToggle){const aiming=E.spellCastingPanel.classList.contains('is-aiming');E.spellCastingAimToggle.textContent=aiming?'Show casting controls':'Choose targets on map';E.spellCastingAimToggle.setAttribute('aria-expanded',String(!aiming));}
   const behavior=getSpellOutcomeSupport(sessionState.spell),guided=behavior.errors.length===0&&!behavior.supported&&behavior.presets.length===1&&behavior.presets[0]==='manual';
-  if(E.spellCastingIntentLabel)E.spellCastingIntentLabel.hidden=!guided;
+  if(E.spellCastingIntentLabel){E.spellCastingIntentLabel.hidden=!guided;const publicIntent=isPublicGuidedSpellContext({sourceToken:sessionState.casterToken,targets:(sessionState.target?.affectedTokens||[]).map(token=>(tokenSystem?.getRoomTokens?.()||[]).find(row=>row.id===token.id)).filter(Boolean)});text(E.spellCastingIntentLabel.querySelector('span'),publicIntent?'Intended effect, shared with the room (optional)':'DM note for this private cast (not recorded)');}
   if(E.spellCastingIntentInput)E.spellCastingIntentInput.disabled=['confirming','confirmed'].includes(sessionState.phase);
 
   text(
@@ -6776,6 +6778,7 @@ function cancelActiveSpellCasting({
   releaseInteraction = true,
   lifecycleMessage = "Spell targeting cancelled."
 } = {}) {
+  activeGuidedSpellDeclaration?.cancel();activeGuidedSpellDeclaration=null;
   const sessionState =
     activeSpellCastingSession?.getState();
 
@@ -8210,11 +8213,12 @@ async function beginCharacterSpellTargeting({
     );
   }
 
-  if (!instruction.supported) {
+  if (!instruction.supported && !canDeclareGuidedSpell(spell)) {
     throw new Error(instruction.reason);
   }
 
   mapInteractionController.cancel("spell-start");
+  cancelActiveSpellCasting({clearTemplate:true,lifecycleMessage:"Spell targeting replaced by another spell."});
   activeSpellInteractionRelease = mapInteractionController.acquire({
     id: "spell-targeting",
     label: `${spell?.name || "Spell"} targeting`,
@@ -8310,6 +8314,28 @@ async function beginCharacterSpellTargeting({
     `${spell?.name || "Spell"} targeting started.`
   );
 
+  if(!instruction.supported&&canDeclareGuidedSpell(spell)){
+    const capturedRoom=currentRoomCode,capturedUser=currentUser?.uid,capturedMap=currentMapId,capturedToken=linkedToken;
+    const source=capturedToken?.linkedCharacterId?{kind:'characters',id:capturedToken.linkedCharacterId}:{kind:'monsters',id:capturedToken?.linkedMonsterId||capturedToken?.linkedMonster?.id};
+    const lifecycle=activeSpellActionLifecycle,declarationId=globalThis.crypto.randomUUID(),sharedDeclaration=isPublicGuidedSpellContext({source:character,sourceToken:capturedToken});
+    const declarationDialog=openGuidedSpellDeclaration({spell,shared:sharedDeclaration,slotOptions:availableSlotOptions,tokens:tokenSystem?.getRoomTokens?.()||[],onConfirm:async({slot,declaration,tokens})=>{
+      if(currentRoomCode!==capturedRoom||currentUser?.uid!==capturedUser||currentMapId!==capturedMap)throw Error('The room, account or map changed. Close this declaration and select the spell again.');
+      const actualCaster=(tokenSystem?.getRoomTokens?.()||[]).find(row=>row.id===capturedToken?.id),actorKey=actualCaster?.linkedCharacterId?'characters:'+actualCaster.linkedCharacterId:actualCaster?.linkedMonsterId||actualCaster?.linkedMonster?.id?'monsters:'+(actualCaster.linkedMonsterId||actualCaster.linkedMonster.id):'';
+      if(actorKey!==source.kind+':'+source.id||isPublicGuidedSpellContext({source:character,sourceToken:actualCaster})!==sharedDeclaration||String(actualCaster.sceneId||'')!==String(capturedToken.sceneId||'')||String(actualCaster.floorId||'')!==String(capturedToken.floorId||''))throw Error('The casting creature or its location changed. Select the spell again.');
+      const actualTargets=tokens.map(token=>{const current=(tokenSystem?.getRoomTokens?.()||[]).find(row=>row.id===token.id);if(!current||current.visibility==='dm')throw Error('A declared public target changed. Review the declaration.');return current;});
+      if(!sharedDeclaration){if(currentRoomData?.dmUid!==currentUser?.uid)throw Error('Only the DM can confirm a private spell.');return onConfirmCast({...slot},{casterToken:actualCaster});}
+      const outcomeRequest=createGuidedSpellCast({id:declarationId,spell,source,sourceToken:{...actualCaster,...(source.kind==='monsters'?{linkedMonsterId:source.id}:{})},targets:actualTargets,resourceSelection:slot,requesterUid:capturedUser,castingStats:{ability:slot.spellcastingAbility||(source.kind==='monsters'?String(character?.spellcasting?.ability||'int').toLowerCase():''),modifier:slot.spellcastingModifier??null,saveDc:slot.spellSaveDc??null,attackBonus:slot.spellAttackBonus??null},declaration,context:{roomCode:capturedRoom,mapId:capturedMap,sceneId:actualCaster.sceneId||'',floorId:actualCaster.floorId||''},castingContext:gameplayEffectContext()});
+      return onConfirmCast({...slot,outcomeRequest},{casterToken:actualCaster});
+    }});
+    activeGuidedSpellDeclaration=declarationDialog;
+    void declarationDialog.result.then(result=>{
+      if(activeGuidedSpellDeclaration===declarationDialog){activeGuidedSpellDeclaration=null;activeSpellInteractionRelease?.();activeSpellInteractionRelease=null;}
+      dispatchCombatActionLifecycle(lifecycle,result.state==='confirmed'?'confirmed':'cancelled',result.state==='confirmed'?(sharedDeclaration?spell.name+' cast; waiting for the DM.':'Private spell cast; resolve the outcome manually. No shared result was recorded.'):'Spell declaration cancelled; no resource was spent.');
+      if(result.state==='confirmed'&&sharedDeclaration){const panel=ensureSpellOutcomePanel();panel.connect();panel.refresh();}
+    }).catch(error=>{console.error('Spell declaration presentation failed:',error);combatActionBarSystem?.setStatus?.('The cast was saved, but its results panel could not refresh. Reopen Spell results.','error');});
+    return {state:'targeting',message:spell.name+': declare its target and intended effect, then confirm.'};
+  }
+
   activeSpellCastingCasterElevationFeet =
     normalizeElevation(
       linkedToken?.elevation ??
@@ -8354,10 +8380,10 @@ async function beginCharacterSpellTargeting({
           const targets=declaredTokenTargets.map(captured=>{const token=allTokens.find(row=>row.id===captured.id);if(!token)throw new Error('A declared spell target no longer exists.');return token;});
           const source=actualCaster?.linkedCharacterId?{kind:'characters',id:actualCaster.linkedCharacterId}:{kind:'monsters',id:actualCaster?.linkedMonsterId||actualCaster?.linkedMonster?.id};
           const bounds=battleMapTemplates?.getOverlayElement()?.getBoundingClientRect(),anchor=target.geometry?.anchor,point=anchor&&bounds?.width&&bounds?.height?{x:anchor.x/bounds.width*100,y:anchor.y/bounds.height*100,elevation:activeSpellCastingCasterElevationFeet}:null;
-          outcomeRequest=createGuidedSpellCast({id:outcomeRequestId,spell,source,sourceToken:{...actualCaster,...(source.kind==='monsters'?{linkedMonsterId:source.id}:{})},targets,resourceSelection:slot,requesterUid:currentUser.uid,
+          outcomeRequest=isPublicGuidedSpellContext({source:character,sourceToken:actualCaster,targets:(target.affectedTokens||[]).map(captured=>allTokens.find(row=>row.id===captured.id)).filter(Boolean)})?createGuidedSpellCast({id:outcomeRequestId,spell,source,sourceToken:{...actualCaster,...(source.kind==='monsters'?{linkedMonsterId:source.id}:{})},targets,resourceSelection:slot,requesterUid:currentUser.uid,
             castingStats:{ability:slot.spellcastingAbility||(source.kind==='monsters'?String(character?.spellcasting?.ability||'int').toLowerCase():''),modifier:slot.spellcastingModifier??null,saveDc:slot.spellSaveDc??null,attackBonus:slot.spellAttackBonus??null},
             declaration:{intent:E.spellCastingIntentInput?.value?.trim()||'Cast '+spell.name+' using its listed spell rules.',targets:targets.map(token=>token.name||'Creature').join(', '),point},
-            context:{roomCode:currentRoomCode,mapId:currentMapId,sceneId:actualCaster?.sceneId||'',floorId:actualCaster?.floorId||''},castingContext:gameplayEffectContext()});
+            context:{roomCode:currentRoomCode,mapId:currentMapId,sceneId:actualCaster?.sceneId||'',floorId:actualCaster?.floorId||''},castingContext:gameplayEffectContext()}):null;
         }
         activeSpellOutcomeRequestId = outcomeRequest?.id || "";
         return activeSpellCastingConfirm({

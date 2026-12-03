@@ -1,4 +1,4 @@
-import {getPresetProjectileProfile,getPresetTargetCount,getSpellBehavior} from '../spells/spellBehaviorPresets.js';
+import {getPresetSpellDuration,getPresetProjectileProfile,getPresetTargetCount,getSpellBehavior} from '../spells/spellBehaviorPresets.js';
 import {
   createSpellTemplateInstruction
 } from "./spellTemplates.js?v=map-single-target-20260829";
@@ -181,10 +181,7 @@ export function createCastResolution({
       cleanText(entry?.dice, entry?.amount)
     ))
     .filter(Boolean).map(expression => `${spell.healingTiming ? `${spell.healingTiming}: ` : ""}${resolveCastingModifier(expression, spellcastingModifier)}`);
-  const concentration = (
-    spell.concentration === true ||
-    spell.targeting?.duration?.concentration === true
-  );
+  const concentration = getPresetSpellDuration(spell,slotLevel).concentration;
   const hasSaveDc = !(
     spellSaveDc === null ||
     spellSaveDc === undefined ||
