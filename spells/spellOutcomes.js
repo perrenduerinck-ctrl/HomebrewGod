@@ -1,3 +1,4 @@
+import {validConditionDamageSave} from '../effects/conditionDamageEvents.js';
 import {validSpellConditionModifiers,validSpellTargetRules,getSpellTargetEligibility,validSpellConditionDependencies} from './spellConditionRules.js';
 import {isGuidedSpellCast} from './guidedSpellCasts.js';
 import {captureForcedMovementScale,captureSpellMovementOrigin,validSpellForcedMovementCapture} from './spellForcedMovement.js';
@@ -120,6 +121,6 @@ export function isSpellOutcomeRequest(value) {
   &&Array.isArray(value.healing)&&value.healing.length<=4&&value.healing.every(amount)
   &&Array.isArray(value.units)&&value.units.length<=24&&value.units.every(u=>u&&typeof u.id==='string'&&value.targets.some(t=>t.tokenId===u.targetId)&&Array.isArray(u.damage)&&u.damage.length<=8&&u.damage.every(c=>amount(c)&&typeof c.damageType==='string'))
   &&validSpellTargetRules(value.rules||{})
-  &&validSpellConditionDependencies(value.conditions)&&Array.isArray(value.conditions)&&value.conditions.length<=8&&value.conditions.every(c=>c&&validSpellConditionModifiers(c.modifiers)&&knownConditions.has(c.id)&&['hit','failed-save','always'].includes(c.when)&&(!c.choice||Array.isArray(c.choice)&&c.choice.every(id=>knownConditions.has(id))))
+  &&validSpellConditionDependencies(value.conditions)&&Array.isArray(value.conditions)&&value.conditions.length<=8&&value.conditions.every(c=>c&&validConditionDamageSave(c.damageSave)&&validSpellConditionModifiers(c.modifiers)&&knownConditions.has(c.id)&&['hit','failed-save','always'].includes(c.when)&&(!c.choice||Array.isArray(c.choice)&&c.choice.every(id=>knownConditions.has(id))))
   &&Array.isArray(value.removesConditions)&&value.removesConditions.every(id=>knownConditions.has(id)));
 }

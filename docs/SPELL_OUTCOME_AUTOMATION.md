@@ -30,6 +30,12 @@ Linked character damage (including hits entirely absorbed by temporary HP), lowe
 
 The pending actor queue rejects saturation before HP changes. Recent cleanup receipts are a bounded summary, not full-session history. Unlinked/private tokens, older snapshots missing these rules and aliases beyond retained receipts still need DM review. No production permission-rule change is required.
 
+## Damage-triggered condition saves
+
+Condition recipes can declare a saving throw triggered by tracked damage. Hideous Laughter uses Wisdom with advantage. Each accepted damage event creates one saved opportunity on its condition. The DM opens the affected creature from the pending-save shortcut and rolls using current known statistics, condition rules and extra save dice. Unknown bonuses require a recorded confirmation. Failure consumes one opportunity; success ends the affected condition and dependencies without removing unrelated Prone.
+
+The result, dice and ending effects commit together with a DM-only-write room receipt. Concurrent clients cannot settle the same opportunity twice; player-edited actor history cannot authorize it. Later monster actions preserve the history, and trusted receipts repair aliases loaded after a save. The resolver loads when needed. Private/unlinked targets, older snapshots, untracked damage and automatic ordinary end-of-turn saves remain outside this workflow.
+
 ## Current coverage
 
 The generated [spell preset catalog](SPELL_PRESET_CATALOG.md) is the current inventory: 65 spells have supported result recipes, including the saved Shield and Counterspell reaction workflows. See [expansion work](SPELL_EXPANSION_WORK.md) for the shared area, buff, summon, transformation and healing rules and their limits.

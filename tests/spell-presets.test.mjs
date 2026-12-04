@@ -120,3 +120,7 @@ test('renamed condition presets retain exclusions, dependencies and movement rul
   else {assert.deepEqual(request.conditions.find(row=>row.id==='incapacitated').modifiers,[{kind:'standing-restriction',mode:'restricted'}]);assert.deepEqual(request.rules.abilityScoreLimit,{ability:'int',minimum:5});}
  }
 });
+
+test('damage-triggered save profiles survive independently renamed library and character spell copies',()=>{
+ const copy=createIndependentSpellCopy(spell('hideous-laughter'));copy.name='Independent Laughter';const library=normalizeHomebrewSpell({...copy,id:'independent-laughter'}),character=homebrewSpellToCharacterCopy(library);for(const value of [copy,library,character])assert.deepEqual(getSpellBehavior(value).conditions.find(condition=>condition.id==='incapacitated').damageSave,{ability:'wis',rollMode:'advantage'});
+});

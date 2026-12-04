@@ -1,3 +1,4 @@
+import {validConditionDamageSave} from '../effects/conditionDamageEvents.js';
 import {validSpellConditionModifiers,validSpellTargetRules,validSpellConditionDependencies} from './spellConditionRules.js';
 import {baseSpellDurationSeconds,validateSpellDurationProfile,resolveSpellDuration} from './spellDuration.js';
 import {validInterruptionSpellDefinition} from '../data/spellInterruptionProfiles.js';
@@ -102,6 +103,7 @@ export function validateSpellBehavior(spell={}) {
  if(!validSpellTargetRules(params))errors.push('Use bounded, compatible creature types and ability-score limits.');
  const entries=compiledConditions(spell,spec);
  if(!validSpellConditionDependencies(entries))errors.push('Condition prerequisites must name another condition in this spell without cycles.');
+ if(entries.some(condition=>!validConditionDamageSave(condition?.damageSave)))errors.push('Damage-triggered saves require a supported ability and roll mode.');
  if(entries.some(condition=>!validSpellConditionModifiers(condition?.modifiers)))errors.push('Use supported additional condition rules.');
  if(presets.some(p=>p.condition)&&!entries.length)errors.push('This preset requires a condition.');
  if(entries.length>8||entries.some(c=>!plain(c)||!conditions.has(c.id)||!presets.some(p=>p.condition===c.when)||c.choice&&(!Array.isArray(c.choice)||!c.choice.length||c.choice.some(id=>!conditions.has(id)))||c.repeatSave&&!abilities.has(c.repeatSave)||c.escapeCheck&&!abilities.has(c.escapeCheck)||c.repeatWhen&&!['end-turn-out-of-sight'].includes(c.repeatWhen)))errors.push('Use supported conditions and the trigger required by the preset.');

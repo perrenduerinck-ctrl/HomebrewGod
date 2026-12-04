@@ -80,6 +80,7 @@ export function normalizeMonsterSpellcasting(value) {
     ...(source.effectConditions && typeof source.effectConditions === "object" ? {effectConditions: {...source.effectConditions}} : {}),
     ...(Array.isArray(source.conditionDamageEvents)?{conditionDamageEvents:JSON.parse(JSON.stringify(source.conditionDamageEvents))}:{}),
     ...(Array.isArray(source.conditionDamageHistory)?{conditionDamageHistory:JSON.parse(JSON.stringify(source.conditionDamageHistory))}:{}),
+    ...(Array.isArray(source.conditionSavingThrowHistory)?{conditionSavingThrowHistory:JSON.parse(JSON.stringify(source.conditionSavingThrowHistory))}:{}),
     slotPools: normalizeMonsterSlotPools(source.slotPools, spells),
     spells,
     pendingConcentrationChecks: readConcentrationChecks(source),

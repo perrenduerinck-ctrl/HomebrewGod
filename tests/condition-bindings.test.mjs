@@ -113,3 +113,14 @@ test('sheet conditions combine manual, legacy and spell-backed sources without l
 test('removing a personal condition preserves a separate spell source and its sheet entry',()=>{
  const actor={combat:{currentHp:20,maxHp:20,conditions:['Charmed'],effectConditions:{spell:'charmed'}}};let entries=getCharacterConditionEntries(actor);assert.equal(entries.length,1);assert.equal(entries[0].manual,true);assert.equal(entries[0].managed,true);applyGameplayAction(actor,{type:'toggle-condition',condition:'Charmed'});entries=getCharacterConditionEntries(actor);assert.equal(entries.length,1);assert.equal(entries[0].manual,false);assert.equal(entries[0].managed,true);assert.deepEqual(actor.combat.effectConditions,{spell:'charmed'});delete actor.combat.effectConditions.spell;assert.deepEqual(getCharacterConditionEntries(actor),[]);
 });
+
+test('malformed saved damage-save metadata retains the condition but requires explicit review',()=>{
+ const base={id:'damaged-effect',definitionId:'incapacitated',type:'condition',name:'Incapacitated',roomCode:'ROOM',targetTokenId:'target',duration:{mode:'until-removed'},modifiers:[{kind:'standing-restriction',mode:'restricted'}]};for(const spell of [{id:'spell',damageSave:{ability:'speed',rollMode:'advantage'}},{id:'spell',damageSave:{ability:'wis',rollMode:'advantage'},pendingDamageSaves:[{id:'broken'}]}]){const normalized=normalizeEffectInstance({...base,spell});assert.equal(normalized.spell.damageSaveNeedsReview,true);assert.equal(normalized.definitionId,'incapacitated');assert.equal(normalized.modifiers[0].kind,'standing-restriction');}
+});
+test('pending damage saves retain exact event identities and reject duplicate event metadata',()=>{
+ const base={id:'damaged-effect',definitionId:'incapacitated',type:'condition',name:'Incapacitated',roomCode:'ROOM',targetTokenId:'target',duration:{mode:'until-removed'},spell:{id:'spell',damageSave:{ability:'wis',rollMode:'advantage'},pendingDamageSaves:[{id:'hit-1',createdAtMillis:0,damage:3},{id:'hit-2',createdAtMillis:1,damage:1}]}};const normalized=normalizeEffectInstance(base);assert.deepEqual(normalized.spell.pendingDamageSaves,base.spell.pendingDamageSaves);assert.deepEqual(normalizeEffectInstance(serializeEffectInstance(normalized)).spell.pendingDamageSaves,base.spell.pendingDamageSaves);base.spell.pendingDamageSaves.push(base.spell.pendingDamageSaves[0]);assert.equal(normalizeEffectInstance(base).spell.damageSaveNeedsReview,true);
+});
+
+test('monster spellcasting normalization preserves saved condition-save history through later damage',()=>{
+ const history=[{effectId:'effect',damageEventId:'hit',passed:false,roll:{mode:'advantage',dice:[2,3],total:3}}],monster={spellcasting:{conditionSavingThrowHistory:history}},next=applyMonsterConcentrationEvent(monster,{type:'damage',amount:1,currentHp:10});assert.deepEqual(next.spellcasting.conditionSavingThrowHistory,history);assert.notEqual(next.spellcasting.conditionSavingThrowHistory,history);
+});

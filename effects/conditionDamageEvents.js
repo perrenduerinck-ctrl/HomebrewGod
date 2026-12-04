@@ -1,4 +1,13 @@
 const validId=value=>typeof value==='string'&&value.length>0&&value.length<=180&&!value.includes('/');
+export function validConditionDamageSave(value){
+ return value===undefined||Boolean(value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).every(key=>['ability','rollMode'].includes(key))&&['str','dex','con','int','wis','cha'].includes(value.ability)&&['normal','advantage','disadvantage'].includes(value.rollMode));
+}
+export function normalizeConditionDamageSaveMetadata(spell={}){
+ if(spell.damageSave===undefined&&spell.pendingDamageSaves===undefined&&spell.damageSaveNeedsReview!==true)return {};
+ const pending=spell.pendingDamageSaves??[];
+ if(spell.damageSaveNeedsReview===true||!spell.damageSave||!validConditionDamageSave(spell.damageSave)||!Array.isArray(pending)||pending.length>128||new Set(pending.map(value=>value?.id)).size!==pending.length||pending.some(value=>!value||Object.keys(value).some(key=>!['id','createdAtMillis','damage'].includes(key))||!validId(value.id)||!Number.isSafeInteger(value.createdAtMillis)||value.createdAtMillis<0||!Number.isFinite(value.damage)||value.damage<=0))return {damageSaveNeedsReview:true};
+ return {damageSave:structuredClone(spell.damageSave),pendingDamageSaves:structuredClone(pending)};
+}
 export function validConditionDamageEvent(value){
  return Boolean(value&&Object.keys(value).every(key=>['id','createdAtMillis','damage','effectIds'].includes(key))&&validId(value.id)&&Number.isSafeInteger(value.createdAtMillis)&&value.createdAtMillis>=0&&Number.isFinite(value.damage)&&value.damage>0&&Array.isArray(value.effectIds)&&value.effectIds.length>0&&value.effectIds.length<=100&&new Set(value.effectIds).size===value.effectIds.length&&value.effectIds.every(validId));
 }
