@@ -612,3 +612,28 @@ test("Eldritch Blast beam counts follow total character level and preserve separ
 test('shared creature choice preserves several distinct targets and rejects excess, empty or missing choices before spending',async()=>{
  let casts=0,received;const session=createSpellCastingSession({onConfirm:value=>{casts++;received=value.target;return true;}});const spell=getDefaultSpellById('longstrider');session.begin({spell,casterToken:{id:'caster'},slotOptions:[{kind:'normal',level:2,remaining:1}]});const available=[{id:'first',name:'First'},{id:'second',name:'Second'},{id:'third',name:'Third'}];session.updateTarget({locked:true,affectedTokens:[available[0]],availableTokens:available});session.setCreatureTargets(['first','second','third']);assert.equal(session.preview({level:2}).targetSelection.valid,false);assert.equal((await session.confirm({level:2})).ok,false);assert.equal(casts,0);session.setCreatureTargets([]);assert.equal((await session.confirm({level:2})).ok,false);session.setCreatureTargets(['first','gone']);assert.equal((await session.confirm({level:2})).ok,false);session.setCreatureTargets(['first','second','first']);assert.equal(session.preview({level:2}).targetSelection.max,2);assert.equal((await session.confirm({level:2})).ok,true);assert.deepEqual(received.affectedTokens.map(t=>t.id),['first','second']);assert.equal(casts,1);
 });
+
+
+test('unknown imported spell statistics remain unknown through slot normalization instead of becoming zero',()=>{
+  for(const unknown of [null,undefined,'']){
+    const session=createSpellCastingSession();
+    session.begin({spell:getDefaultSpellById('blur'),casterToken:{id:'caster'},slotOptions:[{kind:'normal',level:2,remaining:1,spellSaveDc:unknown,spellAttackBonus:unknown,spellcastingModifier:unknown}]});
+    const option=session.getState().slotOptions[0];assert.equal(option.spellSaveDc,null);assert.equal(option.spellAttackBonus,null);assert.equal(option.spellcastingModifier,null);
+  }
+  const session=createSpellCastingSession();session.begin({spell:getDefaultSpellById('blur'),casterToken:{id:'caster'},slotOptions:[{kind:'normal',level:2,remaining:1,spellSaveDc:12,spellAttackBonus:0,spellcastingModifier:-1}]});
+  const option=session.getState().slotOptions[0];assert.equal(option.spellSaveDc,12);assert.equal(option.spellAttackBonus,0);assert.equal(option.spellcastingModifier,-1);
+});
+
+
+test('older casting-session imports resolve to the same current module as new imports',async()=>{
+ const {readFile}=await import('node:fs/promises'),html=await readFile(new URL('../index.html',import.meta.url),'utf8'),imports=JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
+ assert.equal(imports['./battleMap/castingSession.js?v=map-single-target-20260829'],imports['./battleMap/castingSession.js']);
+ assert.match(imports['./battleMap/castingSession.js'],/spell-duration-20261203/);
+});
+
+
+test('the startup script and special-casting modules use the current import-map versions',async()=>{
+ const {readFile}=await import('node:fs/promises'),html=await readFile(new URL('../index.html',import.meta.url),'utf8'),imports=JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
+ assert.equal(html.match(/src="(\.\/app\.js\?v=[^"]+)"/)[1],imports['./app.js']);
+ for(const path of ['combat/longCasting.js','spells/guidedSpellDeclaration.js','spells/guidedSpellCasts.js'])assert.equal(imports['./'+path],'./'+path+'?v=guided-special-20261203');
+});

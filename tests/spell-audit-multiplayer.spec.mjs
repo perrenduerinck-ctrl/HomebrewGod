@@ -103,10 +103,25 @@ test("player and DM confirm real spells, synchronize resources and concentration
     await dm.locator('[data-time-rest="long"]').first().evaluate((button) => button.click());
     await expect.poll(() => record(player, [...room, "monsters", "mage"])).toMatchObject({ spellcasting: { slotPools: { 2: { used: 0 } }, spells: expect.arrayContaining([expect.objectContaining({ id: "blur-entry", usesUsed: 0 })]) } });
     await Promise.all([dm.reload(), player.reload()]);
-    await expect.poll(() => record(player, [...room, "characters", "hero"])).toMatchObject({ magic: { slotUsage: { normal: { 2: 1 } } }, combat: { concentration: { spellId: "blur" } } });
+    await Promise.all([expect(dm.locator('#roomCodeText')).toHaveText(roomCode),expect(player.locator('#roomCodeText')).toHaveText(roomCode)]);
+    // The original one-minute spell must expire during the campaign rest.
+    await expect.poll(() => record(player, [...room, "characters", "hero"])).toMatchObject({ magic: { slotUsage: { normal: { 2: 1 } } }, combat: { concentration: null } });
+    await expect.poll(async () => (await record(player, [...room, "characters", "hero"])).combat.spellOutcomes[0].guided.status).toBe('expired');
     await expect.poll(() => record(dm, [...room, "monsters", "mage"])).toMatchObject({ spellcasting: { concentration: null, slotPools: { 2: { used: 0 } }, spells: expect.arrayContaining([expect.objectContaining({ id: "blur-entry", usesUsed: 0 })]) } });
 
+    // This deliberately minimal legacy combat fixture has no creator class
+    // progression. Restore its test slot and use the actual bar to cast a new
+    // Blur for the concentration checks; never revive the expired receipt.
+    await player.evaluate(async({base,room})=>{
+      const {getFirestore,doc,runTransaction}=await import(base+'firebase-firestore.js'),db=getFirestore(),ref=doc(db,...room,'characters','hero');
+      await runTransaction(db,async tx=>{const current=(await tx.get(ref)).data();tx.update(ref,{'magic.slotUsage.normal.2':0,revision:current.revision+1});});
+    },{base:firebase,room});
     for (const page of [dm, player]) await page.evaluate(() => window.__HOMEBREW_GOD_RELEASE_TEST__.openScreen("battle"));
+    await player.locator('.hg-token[data-token-id="hero-token"]').click();await player.locator('#combatActionBar').getByRole('tab',{name:/^Spells/}).click();
+    await player.locator('#combatActionBar [data-action-list]').getByRole('button',{name:/Blur/}).click();
+    await expect(player.locator('#confirmSpellCastButton')).toBeEnabled();await player.locator('#confirmSpellCastButton').click();
+    await expect(player.locator('#confirmSpellCastButton')).toHaveText('Cast Confirmed');await player.locator('#cancelSpellCastButton').click();
+    await expect.poll(() => record(player,[...room,'characters','hero'])).toMatchObject({magic:{slotUsage:{normal:{2:1}}},combat:{concentration:{spellId:'blur'}}});
     const editHero = async (hp, hidden = false) => {
       await dm.locator('.hg-token[data-token-id="hero-token"]').click({ button: "right" });
       await dm.getByRole("menuitem", { name: "Edit Token", exact: true }).click();
@@ -173,6 +188,7 @@ test("player and DM confirm real spells, synchronize resources and concentration
       await updateDoc(doc(getFirestore(), ...room), { worldTime });
     }, { base: firebase, room, worldTime: elapsedAttempt.startedWorldTime + 60 });
     await expect(player.locator('[data-long-casting-command="continue"]')).toBeEnabled();
+    await expect.poll(async()=>player.locator('#spellOutcomesPanel').evaluate(node=>node.getBoundingClientRect().bottom)).toBeLessThanOrEqual((await player.locator('#combatActionBar').boundingBox()).y-4);
     await player.locator('[data-long-casting-command="continue"]').click();
     await player.locator("#confirmSpellCastButton").click();
     await expect(player.locator("#confirmSpellCastButton")).toHaveText("Cast Confirmed");
@@ -234,6 +250,9 @@ test("player and DM confirm real spells, synchronize resources and concentration
       const targetRef=doc(db,...room,'tokens','mage-token');await updateDoc(targetRef,{armorClass:15});const sourceRef=doc(db,...room,'characters','hero'),deps={db,doc,runTransaction,roomCode,userUid:getAuth().currentUser.uid,sourceKind:'characters',sourceActorId:'hero'};await runActorTransaction(deps,async(tx,capture)=>{const snap=await tx.get(sourceRef);capture(snap);const hero=snap.data(),caster={...(await tx.get(doc(db,...room,'tokens','hero-token'))).data(),id:'hero-token'},target={...(await tx.get(targetRef)).data(),id:'mage-token'},request=createWeaponAttackRequest({id:'off-turn-defense-hit',action:{id:'test-sword',kind:'weapon',name:'Incoming sword',raw:{attackBonus:7}},casterToken:caster,targetIds:[target.id],tokens:[target],mapId:'spell-map'});queueSpellOutcome(hero,request);tx.update(sourceRef,{combat:hero.combat,revision:hero.revision+1,updatedAt:serverTimestamp(),updatedAtMillis:Date.now()});});await recordAttackRoll({...deps,serverTimestamp,requestId:'off-turn-defense-hit',unitId:'mage-token',random:()=>.5});
     },{base:firebase,room});
     await expect(dm.locator('[data-reaction-window]')).toBeVisible();
+    // Use the ordinary collapse control to select a map token behind results;
+    // opening Shield from the bar must reveal the same saved window again.
+    const defenseResults=dm.locator('#spellOutcomesPanel');if(await defenseResults.evaluate(node=>node.open))await defenseResults.locator(':scope > summary').click();
     await dm.locator('.hg-token[data-token-id="mage-token"]').click();
     await dm.locator('#combatActionBar').getByRole('tab',{name:/^Spells/}).click();
     await dm.locator('#combatActionBar [data-action-list]').getByRole('button',{name:/^Shield/}).click();
@@ -472,7 +491,7 @@ async function saveEffectCaster(page,context,{area=false}={}) {
 async function startEffectCast(page,context,spellId,{caster='cleric',level=2,targetId='effect-caster',kind='normal'}={}) {
   await openJourneySheet(page,context.id);await page.locator('[data-character-sheet-tab="spells"]').click();await page.locator('[data-sheet-spell-id="'+spellId+'"] [data-character-sheet-action="target-spell"]').click();
   const slots=page.locator('#spellCastingSlotSelect');await expect(slots).toBeVisible();const value=await slots.locator('option').evaluateAll((options,{caster,level,kind})=>options.find(o=>!o.disabled&&o.value.startsWith(kind+'|'+level+'|')&&o.textContent.toLowerCase().includes(caster))?.value,{caster,level,kind});expect(value).toBeTruthy();await slots.selectOption(value);
-  if(targetId){const target=await page.locator('.hg-token[data-token-id="'+targetId+'"]').boundingBox();await page.mouse.click(target.x+target.width/2,target.y+target.height/2);}
+  if(targetId){const aiming=page.locator('#spellCastingAimToggle');if(await aiming.isVisible())await aiming.click();const target=await page.locator('.hg-token[data-token-id="'+targetId+'"]').boundingBox();await page.mouse.click(target.x+target.width/2,target.y+target.height/2);}
   await expect(page.locator('#confirmSpellCastButton')).toBeEnabled();
 }
 

@@ -1,4 +1,4 @@
-#spellOutcomesPanel { position:fixed;right:14px;bottom:14px;z-index:7900;width:min(500px,calc(100vw - 28px));max-height:44dvh;overflow:auto;overflow-wrap:anywhere;box-sizing:border-box;margin:0;padding:14px;border:1px solid #47476c;border-radius:12px;background:#141a2c;color:#edf0ff; }
+#spellOutcomesPanel { position:fixed;right:14px;bottom:var(--hg-combat-panel-clearance,14px);z-index:7900;width:min(500px,calc(100vw - 28px));max-height:min(44dvh,calc(100dvh - var(--hg-combat-panel-clearance,14px) - 14px));overflow:auto;overflow-wrap:anywhere;box-sizing:border-box;margin:0;padding:14px;border:1px solid #47476c;border-radius:12px;background:#141a2c;color:#edf0ff; }
 #spellOutcomesPanel[hidden] { display:none; }
 #spellOutcomesPanel h4 { margin:0 0 8px; }
 #spellOutcomesPanel p { margin:6px 0; }
@@ -35,3 +35,9 @@
 
 [data-cast-interruption] label:has(input[type=checkbox]) {display:flex;align-items:center;gap:8px;}
 [data-cast-interruption] input[type=checkbox] {flex:0 0 auto;width:auto;margin:0;}
+
+#spellOutcomesPanel [data-guided-cast] label { display:block; margin:8px 0; }
+#spellOutcomesPanel [data-guided-cast] textarea, #spellOutcomesPanel [data-guided-cast] select { display:block; width:100%; max-width:100%; box-sizing:border-box; background:#1c2338; color:#edf0ff; border:1px solid #58617e; border-radius:7px; padding:8px; }
+#spellOutcomesPanel [data-guided-cast] input[type=checkbox] { margin:0 6px; }
+#spellOutcomesPanel .hg-guided-text { white-space:pre-wrap; }
+#spellOutcomesPanel .hg-guided-decisions { padding-left:20px; }

@@ -1,3 +1,4 @@
+import {stopGuidedSpellCast,decideGuidedSpellCast} from '../spells/guidedSpellCasts.js';
 import {prepareCounterspellResponses} from './counterspellResponses.js';
 import {collectInterruptionParticipants} from './castInterruptionParticipants.js';
 import {clearConcentrationForSpell} from './concentrationChecks.js';
@@ -36,7 +37,7 @@ export async function readCastInterruptionEvent(tx, d, captureRevision = () => {
   captureRevision(sourceSnap);
   const room = copy(roomSnap.data()), actor = copy(sourceSnap.data()), actorState = state(actor, d.sourceKind);
   const request = actorState.spellOutcomes?.find(row => row.id === d.requestId);
-  if (!request || !isSpellOutcomeRequest(request)) throw new Error('The saved spell cast is unavailable.');
+  if (!request || !isSpellOutcomeRequest(request) || request.kind==='guided'&&request.sourceActorKey!==d.sourceKind+':'+d.sourceActorId) throw new Error('The saved spell cast is unavailable.');
   const rows = copy(castInterruptionRows(room));
   const stack = rows.find(row => row.sourceKind === d.sourceKind && row.sourceActorId === d.sourceActorId && row.requestId === d.requestId);
   if (stack && (!validCastInterruption(stack) || d.stackId && stack.id !== d.stackId)) throw new Error('This saved interruption needs DM review.');
@@ -63,7 +64,11 @@ export function writeCastInterruption(tx, d, event, stack, sourcePatch = {}) {
     ...(stack.status === 'open' ? {} : { frames: copy(stack.frames), context: copy(stack.context), ...(stack.manualResolution?{manualResolution:copy(stack.manualResolution)}:{}) }) };
   if (['countered', 'dismissed'].includes(stack.status)) {
     if (event.request.concentration) clearConcentrationForSpell(event.actorState, event.request.spellId, event.request.concentrationStartedAtMillis);
-    event.request.status = 'dismissed'; event.request.resolvedAtMillis = Date.now();
+    if(event.request.kind==='guided'){
+      const decision={commandId:stack.id,byUid:d.userUid,summary:stack.status==='countered'?'The spell was countered before its effects resolved.':'The DM cancelled this cast.',atMillis:Date.now()};
+      const result=stack.status==='countered'?stopGuidedSpellCast(event.request,{...decision,outcome:'countered'}):decideGuidedSpellCast(event.request,{...decision,outcome:'cancelled'});
+      Object.assign(event.request,result.record);
+    }else{event.request.status = 'dismissed'; event.request.resolvedAtMillis = Date.now();}
     event.request.dismissalReason = stack.status === 'countered' ? 'The spell was countered before its effects resolved.' : 'The DM cancelled this cast.';
   }
   scope(d);

@@ -1,4 +1,4 @@
-import {getPresetProjectileProfile,getPresetTargetCount,getSpellBehavior} from '../spells/spellBehaviorPresets.js';
+import {getPresetSpellDuration,getPresetProjectileProfile,getPresetTargetCount,getSpellBehavior} from '../spells/spellBehaviorPresets.js';
 import {
   createSpellTemplateInstruction
 } from "./spellTemplates.js?v=map-single-target-20260829";
@@ -62,12 +62,10 @@ function normalizeSlotOption(option = {}) {
     castingSourceName: cleanText(option.castingSourceName),
     spellcastingAbility: cleanText(option.spellcastingAbility).toLowerCase(),
     spellcastingModifier: optionalInteger(option.spellcastingModifier),
-    spellSaveDc: Number.isFinite(Number(option.spellSaveDc))
+    spellSaveDc: option.spellSaveDc != null && String(option.spellSaveDc).trim() !== "" && Number.isFinite(Number(option.spellSaveDc))
       ? finiteInteger(option.spellSaveDc, 0, 0)
       : null,
-    spellAttackBonus: Number.isFinite(Number(option.spellAttackBonus))
-      ? Math.round(Number(option.spellAttackBonus))
-      : null,
+    spellAttackBonus: optionalInteger(option.spellAttackBonus),
     castingTime: cleanText(option.castingTime),
     label: cleanText(
       option.label,
@@ -183,10 +181,7 @@ export function createCastResolution({
       cleanText(entry?.dice, entry?.amount)
     ))
     .filter(Boolean).map(expression => `${spell.healingTiming ? `${spell.healingTiming}: ` : ""}${resolveCastingModifier(expression, spellcastingModifier)}`);
-  const concentration = (
-    spell.concentration === true ||
-    spell.targeting?.duration?.concentration === true
-  );
+  const concentration = getPresetSpellDuration(spell,slotLevel).concentration;
   const hasSaveDc = !(
     spellSaveDc === null ||
     spellSaveDc === undefined ||

@@ -9,7 +9,7 @@
 
   <title>Homebrew God</title>
 
-  <link rel="stylesheet" href="./assets/styles/app.css?v=spell-targets-and-grants-20261124">
+  <link rel="stylesheet" href="./assets/styles/app.css?v=guided-special-20261203">
   <link rel="stylesheet" href="./assets/styles/tier-vfx.css?v=2d5-vfx-polish-20260902">
   <link id="monsterCreatorModernStyles" rel="stylesheet" href="./monsters/monsterCreator.css?v=ui-polish-20261004">
   <link id="magicItemCreatorStyles" rel="stylesheet" href="./items/magicItemCreator.css?v=ui-polish-20261004">
@@ -1184,9 +1184,15 @@
       <p id="spellCastingInstructions">
         Place and lock the spell template before confirming the cast.
       </p>
+      <button id="spellCastingAimToggle" type="button" aria-expanded="true">Choose targets on map</button>
       <label for="spellCastingSlotSelect">
         <span>Cast using</span>
         <select id="spellCastingSlotSelect"></select>
+      </label>
+      <p id="spellCastingDuration" aria-live="polite"></p>
+      <label id="spellCastingIntentLabel" hidden for="spellCastingIntentInput">
+        <span>Intended effect, shared with the room (optional)</span>
+        <input id="spellCastingIntentInput" maxlength="3000" placeholder="Describe what you want this spell to do">
       </label>
       <div id="spellProjectileTargets" class="hidden" aria-label="Projectile targets"></div>
       <p id="spellCastingAffected" aria-live="polite">
@@ -1750,17 +1756,17 @@
         "./combat/savingThrows.js": "./combat/savingThrows.js?v=roll-buffs-20261129",
         "./combat/actionBarModel.js": "./combat/actionBarModel.js?v=prone-movement-20261129",
         "./combat/weaponAttackRequests.js": "./combat/weaponAttackRequests.js?v=next-attack-effects-20261129",
-        "./combat/spellTurnClock.js": "./combat/spellTurnClock.js?v=next-attack-effects-20261129",
+        "./combat/spellTurnClock.js": "./combat/spellTurnClock.js?v=guided-dm-20261203",
         "./combat/manualAttackEvents.js": "./combat/manualAttackEvents.js?v=roll-buffs-20261129",
         "./combat/attackRollPersistence.js": "./combat/attackRollPersistence.js?v=cast-interruptions-20261202",
         "./combat/attackRolls.js": "./combat/attackRolls.js?v=roll-buffs-20261129",
         "./effects/combatRules.js": "./effects/combatRules.js?v=cast-interruptions-20261202",
         "./effects/healingRules.js": "./effects/healingRules.js?v=combat-roadmap-20261129",
         "./combat/movementSystem.js?v=movement-robustness-20260906": "./combat/movementSystem.js?v=prone-movement-20261129",
-        "./combat/actionBar.js?v=battle-game-feel-20261016": "./combat/actionBar.js?v=prone-movement-20261129",
+        "./combat/actionBar.js?v=battle-game-feel-20261016": "./combat/actionBar.js?v=guided-mapped-20261203",
         "./combat/movementSystem.js": "./combat/movementSystem.js?v=prone-movement-20261129",
-        "./combat/actionIconRegistry.js": "./combat/actionIconRegistry.js?v=prone-movement-20261129",
-        "./combat/actionBar.js": "./combat/actionBar.js?v=prone-movement-20261129",
+        "./combat/actionIconRegistry.js": "./combat/actionIconRegistry.js?v=guided-special-20261203",
+        "./combat/actionBar.js": "./combat/actionBar.js?v=guided-mapped-20261203",
         "./effects/movementEffectPersistence.js": "./effects/movementEffectPersistence.js?v=next-attack-effects-20261129",
         "./effects/combatEffects.js": "./effects/combatEffects.js?v=combat-roadmap-20261129",
         "./spells/spellRiders.js": "./spells/spellRiders.js?v=next-attack-effects-20261129",
@@ -1877,53 +1883,60 @@
         "./characterCreator/viewPosition.js": "./characterCreator/viewPosition.js?v=creator-choice-audit-20261122",
         "./characterCreator/viewPosition.js?v=bard-cleric-choices-20261122": "./characterCreator/viewPosition.js?v=creator-choice-audit-20261122",
         "./characterCreator/steps/classStep.js?v=bard-cleric-choices-20261122": "./characterCreator/steps/classStep.js?v=creator-choice-audit-20261122",
-        "./battleMap/castingSession.js": "./battleMap/castingSession.js?v=spell-expansion-20261127",
-        "./battleMap/castingSession.js?v=map-single-target-20260829": "./battleMap/castingSession.js?v=spell-expansion-20261127",
+        "./battleMap/castingSession.js": "./battleMap/castingSession.js?v=spell-duration-20261203",
+        "./battleMap/castingSession.js?v=map-single-target-20260829": "./battleMap/castingSession.js?v=spell-duration-20261203",
         "./spells/spellCastingRules.js": "./spells/spellCastingRules.js?v=spell-expansion-20261127",
-        "./combat/characterCombatCommands.js": "./combat/characterCombatCommands.js?v=reaction-windows-20261129",
+        "./combat/characterCombatCommands.js": "./combat/characterCombatCommands.js?v=spell-duration-20261203",
         "./vfx/animationPreviewStage.js": "./vfx/animationPreviewStage.js?v=preview-world-placement-20261125",
-        "./app.js": "./app.js?v=room-presence-recovery-20261203",
+        "./app.js": "./app.js?v=guided-special-20261203",
         "./battleMap/spellTemplates.js": "./battleMap/spellTemplates.js?v=forced-movement-20261202",
         "./battleMap/spellTemplates.js?v=status-sprites-20260831": "./battleMap/spellTemplates.js?v=forced-movement-20261202",
         "./battleMap/spellTemplates.js?v=map-single-target-20260829": "./battleMap/spellTemplates.js?v=forced-movement-20261202",
         "./data/additionalSpellDetails.js": "./data/additionalSpellDetails.js?v=playable-subclass-spells-20261124",
         "./data/spellTargeting.js": "./data/spellTargeting.js?v=playable-subclass-spells-20261124",
-        "./spells/spellCreator.js": "./spells/spellCreator.js?v=cast-interruptions-20261202",
+        "./spells/spellCreator.js": "./spells/spellCreator.js?v=spell-duration-20261203",
         "./spells/spellDice.js": "./spells/spellDice.js?v=spell-expansion-20261127",
-        "./spells/spellBehaviorPresets.js": "./spells/spellBehaviorPresets.js?v=cast-interruptions-20261202",
+        "./spells/spellBehaviorPresets.js": "./spells/spellBehaviorPresets.js?v=spell-duration-20261203",
         "./spells/spellPresetBrowser.js": "./spells/spellPresetBrowser.js?v=spell-expansion-20261127",
         "./spells/spellPresetInventory.js": "./spells/spellPresetInventory.js?v=cast-interruptions-20261202",
         "./data/spellBehaviorCatalog.js": "./data/spellBehaviorCatalog.js?v=spell-expansion-20261127",
-        "./data/spellCatalogRepairs.js": "./data/spellCatalogRepairs.js?v=forced-movement-20261202",
+        "./data/spellCatalogRepairs.js": "./data/spellCatalogRepairs.js?v=spell-duration-20261203",
         "./data/defaultSpells.js": "./data/defaultSpells.js?v=spell-source-labels-20261128",
         "./data/defaultSpells.js?v=stage8-20260826": "./data/defaultSpells.js?v=spell-source-labels-20261128",
         "./data/defaultSpells.js?v=phase15-20260726": "./data/defaultSpells.js?v=spell-source-labels-20261128",
         "./data/defaultSpells.js?v=priority10-20260822": "./data/defaultSpells.js?v=spell-source-labels-20261128",
         "./data/defaultSpells.js?v=spell-expansion-20261127": "./data/defaultSpells.js?v=spell-source-labels-20261128",
-        "./data/spellExecutionRecipes.js": "./data/spellExecutionRecipes.js?v=cast-interruptions-20261202",
+        "./data/spellExecutionRecipes.js": "./data/spellExecutionRecipes.js?v=spell-duration-20261203",
         "./spells/spellModel.js": "./spells/spellModel.js?v=spell-expansion-20261127",
         "./vfx/spellVfxProfiles.js": "./vfx/spellVfxProfiles.js?v=playable-subclass-spells-20261124",
         "./vfx/additionalSpellProfiles.js": "./vfx/additionalSpellProfiles.js?v=playable-subclass-spells-20261124",
-        "./combat/monsterSpellcasting.js": "./combat/monsterSpellcasting.js?v=reaction-windows-20261129",
+        "./combat/monsterSpellcasting.js": "./combat/monsterSpellcasting.js?v=spell-duration-20261203",
         "./monsters/spellcastingEditor.js": "./monsters/spellcastingEditor.js?v=spell-expansion-20261127",
         "./effects/conditionPersistence.js": "./effects/conditionPersistence.js?v=combat-roadmap-20261129",
         "./effects/effectDuration.js": "./effects/effectDuration.js?v=next-attack-effects-20261129",
         "./effects/effectModel.js": "./effects/effectModel.js?v=reaction-windows-20261129",
         "./effects/effectRuntime.js": "./effects/effectRuntime.js?v=spell-expansion-20261127",
         "./effects/effectPanel.js": "./effects/effectPanel.js?v=roll-buffs-20261129",
-        "./combat/longCasting.js": "./combat/longCasting.js?v=spell-expansion-20261127",
+        "./combat/longCasting.js": "./combat/longCasting.js?v=guided-special-20261203",
         "./spells/spellEntities.js": "./spells/spellEntities.js?v=next-attack-effects-20261129",
         "./spells/spellAreas.js": "./spells/spellAreas.js?v=persistent-hazards-20261128",
         "./spells/spellAreaPersistence.js": "./spells/spellAreaPersistence.js?v=condition-saves-20261129",
-        "./spells/spellOutcomes.js": "./spells/spellOutcomes.js?v=cast-interruptions-20261202",
-        "./spells/spellOutcomePersistence.js": "./spells/spellOutcomePersistence.js?v=cast-interruptions-20261202",
+        "./spells/spellDuration.js": "./spells/spellDuration.js?v=spell-duration-20261203",
+        "./spells/spellDurationEditor.js": "./spells/spellDurationEditor.js?v=spell-duration-20261203",
+        "./data/spellDurationProfiles.js": "./data/spellDurationProfiles.js?v=spell-duration-20261203",
+        "./spells/guidedSpellDeclaration.js": "./spells/guidedSpellDeclaration.js?v=guided-special-20261203",
+        "./spells/guidedSpellCasts.js": "./spells/guidedSpellCasts.js?v=guided-special-20261203",
+        "./spells/guidedSpellPersistence.js": "./spells/guidedSpellPersistence.js?v=guided-dm-20261203",
+        "./spells/guidedSpellPanel.js": "./spells/guidedSpellPanel.js?v=spell-duration-20261203",
+        "./spells/spellOutcomes.js": "./spells/spellOutcomes.js?v=guided-dm-20261203",
+        "./spells/spellOutcomePersistence.js": "./spells/spellOutcomePersistence.js?v=guided-dm-20261203",
         "./battleMap/tokenCollision.js": "./battleMap/tokenCollision.js?v=spell-expansion-20261127",
         "./battleMap/tokenCollision.js?v=stage8-20260826": "./battleMap/tokenCollision.js?v=spell-expansion-20261127",
         "./effects/effectModifiers.js": "./effects/effectModifiers.js?v=prone-movement-20261129",
         "./effects/effectPersistence.js": "./effects/effectPersistence.js?v=spell-expansion-20261127",
-        "./spells/spellOutcomePanel.js": "./spells/spellOutcomePanel.js?v=cast-interruptions-20261202",
-        "./combat/castInterruptionPersistence.js": "./combat/castInterruptionPersistence.js?v=cast-interruptions-20261202",
-        "./combat/castInterruptions.js": "./combat/castInterruptions.js?v=cast-interruptions-20261202",
+        "./spells/spellOutcomePanel.js": "./spells/spellOutcomePanel.js?v=guided-dm-20261203",
+        "./combat/castInterruptionPersistence.js": "./combat/castInterruptionPersistence.js?v=guided-dm-20261203",
+        "./combat/castInterruptions.js": "./combat/castInterruptions.js?v=guided-dm-20261203",
         "./combat/concentrationChecks.js": "./combat/concentrationChecks.js?v=cast-interruptions-20261202",
         "./combat/counterspellOptions.js": "./combat/counterspellOptions.js?v=cast-interruptions-20261202",
         "./combat/counterspellPersistence.js": "./combat/counterspellPersistence.js?v=cast-interruptions-20261202",
@@ -1941,7 +1954,7 @@
   </script>
   <script
     type="module"
-    src="./app.js?v=room-presence-recovery-20261203"
+    src="./app.js?v=guided-special-20261203"
     onerror="window.__HOMEBREW_GOD_SMOKE__?.record('app.js or one of its module imports failed to load')"
   ></script>
   <dialog id="animationLibraryDialog" class="hg-animation-library" aria-labelledby="animationLibraryTitle"></dialog>

@@ -220,7 +220,7 @@ export function getActionAvailability({
   }
   if (action.kind === "spell") {
     const slots = Array.isArray(spellSlotOptions) ? spellSlotOptions : [];
-    if (!slots.some((slot) => (!inCombat || slot.kind !== "ritual") && Number(slot.remaining) > 0)) {
+    if (!slots.some((slot) => (!inCombat || slot.kind !== "ritual") && (slot.kind !== "ritual" || action.raw?.ritual === true) && Number(slot.remaining) > 0)) {
       return Object.freeze({ state: "needs-slot", available: false, reason: Number(action.raw?.level || 0) === 0 ? "This cantrip is no longer known or granted by an eligible source." : inCombat && slots.some((slot) => slot.kind === "ritual" && slot.remaining > 0) ? "Only ritual casting is available. Rituals are unavailable during active initiative." : "No eligible spell slot remains." });
     }
   }

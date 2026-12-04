@@ -1,0 +1,87 @@
+{
+  "input": {
+    "id": "legacy-stack",
+    "sourceKind": "characters",
+    "sourceActorId": "legacy-wizard",
+    "request": {
+      "schemaVersion": 1,
+      "id": "legacy-cast",
+      "status": "pending",
+      "spellId": "fireball",
+      "spellName": "Fireball",
+      "sourceTokenId": "caster",
+      "sourceCollection": "tokens",
+      "sceneId": "",
+      "floorId": "",
+      "mapId": "",
+      "createdAtMillis": 100,
+      "slotLevel": 4,
+      "maxTargets": 24,
+      "rules": {
+        "healingExcludedCreatureTypes": [],
+        "allowedCreatureTypes": []
+      },
+      "targets": [
+        {
+          "tokenId": "target",
+          "name": "Target",
+          "collection": "tokens",
+          "characterId": "",
+          "monsterId": "",
+          "sceneId": "",
+          "floorId": ""
+        }
+      ],
+      "damage": [
+        {
+          "formula": "9d6",
+          "total": 36,
+          "rolls": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "criticalBonus": 0,
+          "damageType": "fire"
+        }
+      ],
+      "healing": [],
+      "temporaryHp": 0,
+      "modifiers": [],
+      "conditions": [],
+      "removesConditions": [],
+      "chooseRemoval": false,
+      "castingContext": {
+        "worldTime": 0,
+        "initiative": {
+          "combatActive": false,
+          "currentCombatantId": "",
+          "turnCounter": 0,
+          "initiativeOrder": []
+        }
+      },
+      "save": {
+        "ability": "dex",
+        "dc": 16,
+        "success": "half"
+      },
+      "attack": null,
+      "units": [],
+      "concentration": false,
+      "spellDuration": "Instantaneous",
+      "notes": ""
+    },
+    "sourceToken": {
+      "id": "caster",
+      "linkedCharacterId": "legacy-wizard"
+    },
+    "context": {}
+  },
+  "signature": "[\"legacy-cast\",100,\"fireball\",4,\"tokens\",\"caster\",\"\",\"\",\"\",[{\"characterId\":\"\",\"collection\":\"tokens\",\"floorId\":\"\",\"monsterId\":\"\",\"name\":\"Target\",\"sceneId\":\"\",\"tokenId\":\"target\"}],[{\"criticalBonus\":0,\"damageType\":\"fire\",\"formula\":\"9d6\",\"rolls\":[4,4,4,4,4,4,4,4,4],\"total\":36}],[],0,null,[],[],null,[],false,{\"allowedCreatureTypes\":[],\"healingExcludedCreatureTypes\":[]},24,{\"ability\":\"dex\",\"dc\":16,\"success\":\"half\"},null,[],false,null,null,null,null,null,null,null,\"Instantaneous\",{\"initiative\":{\"combatActive\":false,\"currentCombatantId\":\"\",\"initiativeOrder\":[],\"turnCounter\":0},\"worldTime\":0},null,null,null,null,null,null]"
+}

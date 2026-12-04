@@ -1,3 +1,4 @@
+import {canDeclareGuidedSpell} from '../spells/guidedSpellCasts.js';
 import { clearConcentrationChecks } from "./concentrationChecks.js";
 import { getSpellcasterBlockReason, getSpellActionKind } from "../spells/spellCastingRules.js";
 import { createSpellTemplateInstruction } from "../battleMap/spellTemplates.js";
@@ -20,14 +21,14 @@ export function getLongCastingRounds(spell = {}) {
 }
 
 export function supportsTrackedLongCasting(spell = {}) {
-  return getLongCastingRounds(spell) !== null && createSpellTemplateInstruction(spell).supported;
+  return getLongCastingRounds(spell) !== null && (createSpellTemplateInstruction(spell).supported||canDeclareGuidedSpell(spell));
 }
 
 export function getTimedCastingSeconds(spell = {}, selection = {}) {
   const rounds = getLongCastingRounds(spell);
   const kind = getSpellActionKind(spell);
   const base = rounds !== null ? rounds * 6 : ["action", "bonus-action"].includes(kind) ? 6 : null;
-  if (base === null || !createSpellTemplateInstruction(spell).supported) return null;
+  if (base === null || !(createSpellTemplateInstruction(spell).supported||canDeclareGuidedSpell(spell))) return null;
   if (selection.kind === "ritual") return spell.ritual === true ? base + 600 : null;
   return rounds !== null ? base : null;
 }

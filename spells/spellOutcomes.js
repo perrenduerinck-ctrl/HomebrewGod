@@ -1,3 +1,4 @@
+import {isGuidedSpellCast} from './guidedSpellCasts.js';
 import {captureForcedMovementScale,captureSpellMovementOrigin,validSpellForcedMovementCapture} from './spellForcedMovement.js';
 import {validSpellBuffModifiers,getRollDiceModifiers} from '../combat/rollDiceModifiers.js';
 import {getSavingThrowContext,validSavedSavingThrows} from '../combat/savingThrows.js';
@@ -52,13 +53,16 @@ export function queueSpellOutcome(actor, request, kind='characters') {
  const state=kind==='monsters'?(actor.spellcasting ||= {}):(actor.combat ||= {});
  const previous=Array.isArray(state.spellOutcomes)?state.spellOutcomes.filter(r=>r&&typeof r==='object'&&typeof r.id==='string'):[];
  if(previous.some(r=>r.id===request.id))throw new Error('This spell cast was already recorded.');
- const pending=previous.filter(r=>r.status==='pending');if(pending.length>=24)throw new Error('Resolve the pending spell results before casting another automated spell.');
- state.spellOutcomes=[...previous.filter(r=>r.status!=='pending').slice(-7),...pending,{...clone(request),concentrationStartedAtMillis:request.concentration?state.concentration?.startedAtMillis||0:0}];
+ const pending=previous.filter(r=>r.status==='pending'),active=previous.filter(r=>r.status!=='pending'&&r.kind==='guided'&&r.guided?.status==='active');if(pending.length>=24)throw new Error('Resolve the pending spell results before casting another automated spell.');
+ const next=[...previous.filter(r=>r.status!=='pending'&&!(r.kind==='guided'&&r.guided?.status==='active')).slice(-7),...active,...pending,{...clone(request),concentrationStartedAtMillis:request.concentration?state.concentration?.startedAtMillis||0:0}];
+ if(new TextEncoder().encode(JSON.stringify(next)).length>600000)throw new Error('Resolve active or pending spells before adding more results. Existing casts were retained.');
+ state.spellOutcomes=next;
  return actor;
 }
 
 const list = (actor,field) => [actor?.[field],actor?.combat?.[field],actor?.derived?.[field],actor?.defenses?.[field]].flatMap(v=>Array.isArray(v)?v:typeof v==='string'?v.split(','):[]).map(v=>String(v).trim().toLowerCase());
 export function getSpellTargetAmounts(request, targetId, decisions={}, actor={},token={},effectContext={}) {
+ if(request?.kind==='guided')throw new Error('Record this guided cast through the DM decision workflow; it has no automatic HP or condition results.');
  const activeEffects=(effectContext.effects||[]).filter(e=>!effectContext.context||!getEffectExpirationReason(e,effectContext.context));
  const wardTag=getSpellRequestWardTag(request),ward=wardTag&&(effectContext.reactionNegation||activeEffects.find(e=>(e.spell||e.timing?.spell)?.wardTags?.includes(wardTag))?.name);
  const responses=collectDamageResponses([...conditionEffects(actor,token),...activeEffects]);
@@ -101,6 +105,7 @@ export function getSpellTargetAmounts(request, targetId, decisions={}, actor={},
 
 
 export function isSpellOutcomeRequest(value) {
+ if(value?.kind==='guided')return isGuidedSpellCast(value);
  const amount=c=>c&&Number.isSafeInteger(c.total)&&c.total>=0&&c.total<=100000&&typeof c.formula==='string'&&Number.isSafeInteger(c.criticalBonus??0)&&(c.criticalBonus??0)>=0&&(c.criticalBonus??0)<=100000;
  return Boolean(value&&(!value.forcedMovement||validSpellForcedMovementCapture(value.forcedMovement))&&(!value.rules?.wardTag||value.rules.wardTag==='force-darts'&&!value.attack&&Array.isArray(value.units)&&value.units.length>0)&&validSavedSavingThrows(value.saveRolls,Array.isArray(value.targets)?value.targets.map(t=>t?.tokenId):[])&&(!value.saveRolls||Object.values(value.saveRolls).every(r=>r.ability===value.save?.ability))&&(!value.attackCategory||['weapon','spell'].includes(value.attackCategory))&&(!value.rollOnly||value.rollOnly===true&&value.attack&&value.damage?.length===0&&value.healing?.length===0)&&validSavedAttackRolls(value.attackRolls,Array.isArray(value.units)&&value.units.length?value.units.map(u=>u?.id):Array.isArray(value.targets)?value.targets.map(t=>t?.tokenId):[])&&(!value.riders||validSpellRiders(value.riders))&&(!value.areaInitialDamage||Array.isArray(value.areaInitialDamage)&&value.areaInitialDamage.length>0&&value.areaInitialDamage.length<=8&&value.areaInitialDamage.every(c=>amount(c)&&typeof c.damageType==='string')&&typeof value.areaInitialId==='string'&&value.areaInitialId.length>0&&value.areaInitialId.length<=150&&Array.isArray(value.areaCastTargetIds)&&value.areaCastTargetIds.length<=24&&Array.isArray(value.targets)&&value.targets.every(t=>t&&typeof t.tokenId==='string')&&value.areaCastTargetIds.every(id=>value.targets.some(t=>t.tokenId===id)))&&(!value.damagePool||amount(value.damagePool)&&Array.isArray(value.damagePool.choices)&&value.damagePool.choices.length>0&&value.damagePool.choices.length<=13&&value.damagePool.choices.every(t=>['acid','bludgeoning','cold','fire','force','lightning','necrotic','piercing','poison','psychic','radiant','slashing','thunder'].includes(t)))&&(!value.entity||['summon','transform'].includes(value.entity.mode)&&Number.isInteger(value.entity.durationSeconds)&&value.entity.durationSeconds>0&&value.entity.durationSeconds<=86400&&(value.entity.mode==='transform'||value.entityPlacement&&Number.isFinite(value.entityPlacement.x)&&Number.isFinite(value.entityPlacement.y)))&&(!value.modifiers||validSpellBuffModifiers(value.modifiers))&&(!value.rules?.modifierWhen||value.rules.modifierWhen==='failed-save')&&(!value.areaPlacement || Boolean(getSpellAreaProfile(value))&&isValidSpellArea(value.areaPlacement))&&value.schemaVersion===1&&typeof value.id==='string'&&value.id.length>0&&value.id.length<=180&&['pending','applied','dismissed'].includes(value.status)
   &&Array.isArray(value.targets)&&value.targets.length>0&&value.targets.length<=24&&value.targets.every(t=>t&&typeof t.tokenId==='string'&&t.tokenId.length>0)

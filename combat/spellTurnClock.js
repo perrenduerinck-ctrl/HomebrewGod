@@ -1,3 +1,4 @@
+import {isGuidedSpellCast} from '../spells/guidedSpellCasts.js';
 // Public turn counters contain only keys derived from verified public tokens.
 // Counters are monotonic within a fight; order edits and navigation do not invent
 // additional turns. Effects store a compact threshold, not a copy of history.
@@ -33,6 +34,7 @@ export async function prepareSpellTurnTransition(transaction,{db,doc,roomCode,cl
  return advanceSpellTurns(clock,previous,next,{fromToken,toToken,participants});
 }
 export function captureSpellTurnAnchor(request,room,sourceActorKey='') {
+ if(request?.kind==='guided'&&(!isGuidedSpellCast(request)||sourceActorKey&&request.sourceActorKey!==sourceActorKey))throw new Error('The guided cast does not belong to this casting creature.');
  if(room?.spellTurns?.schemaVersion!==1||!Array.isArray(request?.targets))return request;
  const clock=normalizeSpellTurns(room.spellTurns),keys=[sourceActorKey||request.sourceActorKey||'token:'+request.sourceTokenId,...request.targets.map(t=>t.characterId?'characters:'+t.characterId:t.monsterId?'monsters:'+t.monsterId:'token:'+t.tokenId)];
  return {...request,sourceActorKey:sourceActorKey||request.sourceActorKey||'',castingContext:{...request.castingContext,worldTime:room.worldTime==null?Number(request.castingContext?.worldTime)||0:Number(room.worldTime)||0,initiative:{combatActive:room.initiativeState?.combatActive===true,currentCombatantId:room.initiativeState?.currentCombatantId||'',turnCounter:Number(room.initiativeState?.turnCounter)||0,initiativeOrder:(room.initiativeState?.initiativeOrder||[]).map(t=>({tokenId:t.tokenId||t.id||t}))},spellTurns:{schemaVersion:1,combatSerial:clock.combatSerial,revision:clock.revision,activeKey:clock.activeKey,tokens:Object.fromEntries([...new Set(keys)].map(key=>[key,clock.tokens[key]||{starts:0,ends:0}]))}}};
