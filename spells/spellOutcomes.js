@@ -1,4 +1,4 @@
-import {validSpellConditionModifiers,validSpellCreatureTypeRules,getSpellTargetEligibility,validSpellConditionDependencies} from './spellConditionRules.js';
+import {validSpellConditionModifiers,validSpellTargetRules,getSpellTargetEligibility,validSpellConditionDependencies} from './spellConditionRules.js';
 import {isGuidedSpellCast} from './guidedSpellCasts.js';
 import {captureForcedMovementScale,captureSpellMovementOrigin,validSpellForcedMovementCapture} from './spellForcedMovement.js';
 import {validSpellBuffModifiers,getRollDiceModifiers} from '../combat/rollDiceModifiers.js';
@@ -72,10 +72,10 @@ export function getSpellTargetAmounts(request, targetId, decisions={}, actor={},
  if(!Array.isArray(request.damage)||!Array.isArray(request.healing)||!Array.isArray(request.units)||!request.damage.every(validComponent)||!request.healing.every(validComponent)||!request.units.every(u=>Array.isArray(u.damage)&&u.damage.every(validComponent)))throw new Error('Invalid stored spell amounts.');
  if(request.damagePool&&(!validComponent(request.damagePool)||!request.damagePool.choices.includes(decisions.$spell?.damageType)))throw new Error('Choose the damage type for the extra slot damage.');
  const units=request.units.length?request.units.filter(u=>u.targetId===targetId):[{id:targetId,damage:request.damage}];
- const eligibility=getSpellTargetEligibility({rules:request.rules||{},actor,token,choice:decisions[targetId]?.targetCreatureType||''});
+ const eligibility=getSpellTargetEligibility({rules:request.rules||{},actor,token,choice:decisions[targetId]?.targetCreatureType||'',abilityScoreChoice:decisions[targetId]?.targetAbilityScore??null});
  const skipped=units.every(unit=>decisions[unit.id]?.outcome==='skip');
  if(eligibility.needsReview&&!skipped)throw Error(eligibility.reason);
- if(eligibility.eligible===false||skipped)return {damage:0,healing:0,temporaryHp:0,notes:skipped?'Target skipped.':eligibility.reason,riders:[],modifiers:[],conditions:[],removesConditions:[],results:units.map(unit=>({unitId:unit.id,outcome:skipped?'skip':'automatic',adjustment:'normal',conditionStatus:'normal',damage:0,...(!skipped?{targetEligibility:eligibility.reason}:{})}))};
+ if(eligibility.eligible===false||skipped)return {damage:0,healing:0,temporaryHp:0,notes:skipped?'Target skipped.':[eligibility.reason,eligibility.reviewNote].filter(Boolean).join(' '),riders:[],modifiers:[],conditions:[],removesConditions:[],results:units.map(unit=>({unitId:unit.id,outcome:skipped?'skip':'automatic',adjustment:'normal',conditionStatus:'normal',damage:0,...(!skipped?{targetEligibility:eligibility.reason}:{})}))};
  if(ward)return {damage:0,healing:0,temporaryHp:0,notes:String(ward)+' negated all projectiles aimed at this creature.',riders:[],modifiers:[],conditions:[],removesConditions:[],results:units.map(u=>({unitId:u.id,outcome:'automatic',adjustment:'immune',conditionStatus:'normal',damage:0,ward:String(ward)}))};
  let damage=0;const appliedConditions=new Set();const results=[];
  for(const unit of units){let outcome=decisions[unit.id]?.outcome||(['hit','critical','miss'].includes(request.attackRolls?.[unit.id]?.outcome)?request.attackRolls[unit.id].outcome:'')||(request.saveRolls?.[unit.id]?.outcome||'')||(!request.attack&&!request.save?'automatic':'');
@@ -98,7 +98,7 @@ export function getSpellTargetAmounts(request, targetId, decisions={}, actor={},
    if(immune)value=0;else {if(resist)value=Math.floor(value/2);if(vulnerable)value*=2;}
    amount+=value;
   }
-  damage+=amount;results.push({unitId:unit.id,outcome,adjustment,conditionStatus,damage:amount,...(saveRuleNote?{saveRuleNote}:{})});
+  damage+=amount;results.push({unitId:unit.id,outcome,adjustment,conditionStatus,damage:amount,...(eligibility.reviewNote?{targetFactReview:eligibility.reviewNote}:{}),...(saveRuleNote?{saveRuleNote}:{})});
   for(const c of request.conditions){if(conditionStatus==='immune'||outcome==='skip'||c.when==='hit'&&!['hit','critical'].includes(outcome)||c.when==='failed-save'&&outcome!=='failed-save'||c.when==='always'&&!success)continue;const id=c.choice?decisions[unit.id]?.condition||c.id:c.id;if(!knownConditions.has(id)||c.choice&&!c.choice.includes(id))throw new Error('Choose a valid spell condition.');if(!(id==='poisoned'&&[...conditionEffects(actor,token),...activeEffects].some(e=>e.type==='condition'&&(e.definitionId||e.id)==='petrified'))&&!list(actor,'conditionImmunities').includes(id)&&!list(token,'conditionImmunities').includes(id))appliedConditions.add(id);}
  }
  for(let pass=0;pass<request.conditions.length;pass++)for(const condition of request.conditions)if(condition.requiresCondition&&!appliedConditions.has(condition.requiresCondition))appliedConditions.delete(condition.id);
@@ -106,6 +106,7 @@ export function getSpellTargetAmounts(request, targetId, decisions={}, actor={},
  if(removal.some(id=>!request.removesConditions.includes(id)))throw new Error('Choose a condition this spell can end.');
  const riders=(request.riders||[]).filter(r=>results.some(v=>r.when==='hit'?['hit','critical'].includes(v.outcome):r.when==='failed-save'?v.outcome==='failed-save':v.outcome==='automatic'));
  const movement=request.forcedMovement?.profile||getSpellBehaviorSpec({id:request.spellId}).params?.forcedMovement;const forcedMovement=movement&&results.some(r=>movement.when==='hit'?['hit','critical'].includes(r.outcome):movement.when==='failed-save'?r.outcome==='failed-save':r.outcome==='automatic')?clone(movement):null;
+ notes=[notes,eligibility.reviewNote].filter(Boolean).join(' ');
  return {...(forcedMovement?{forcedMovement}:{}),damage,notes,riders,modifiers:(request.rules?.modifierWhen==='failed-save'?results.some(r=>r.outcome==='failed-save'):any)?(request.modifiers||[]):[],removesConditions:(any&&!cannotHeal)?removal:[],healing:(canHeal?1:0)*request.healing.reduce((sum,e)=>sum+e.total,0),temporaryHp:any?request.temporaryHp:0,conditions:[...appliedConditions],results};
 }
 
@@ -118,7 +119,7 @@ export function isSpellOutcomeRequest(value) {
   &&Array.isArray(value.damage)&&value.damage.length<=8&&value.damage.every(c=>amount(c)&&typeof c.damageType==='string')
   &&Array.isArray(value.healing)&&value.healing.length<=4&&value.healing.every(amount)
   &&Array.isArray(value.units)&&value.units.length<=24&&value.units.every(u=>u&&typeof u.id==='string'&&value.targets.some(t=>t.tokenId===u.targetId)&&Array.isArray(u.damage)&&u.damage.length<=8&&u.damage.every(c=>amount(c)&&typeof c.damageType==='string'))
-  &&validSpellCreatureTypeRules(value.rules||{})
+  &&validSpellTargetRules(value.rules||{})
   &&validSpellConditionDependencies(value.conditions)&&Array.isArray(value.conditions)&&value.conditions.length<=8&&value.conditions.every(c=>c&&validSpellConditionModifiers(c.modifiers)&&knownConditions.has(c.id)&&['hit','failed-save','always'].includes(c.when)&&(!c.choice||Array.isArray(c.choice)&&c.choice.every(id=>knownConditions.has(id))))
   &&Array.isArray(value.removesConditions)&&value.removesConditions.every(id=>knownConditions.has(id)));
 }

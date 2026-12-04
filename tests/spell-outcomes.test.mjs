@@ -14,7 +14,7 @@ function fixture(request=makeRequest(),{retry=false,targetOverrides={},victimOve
  const store=new Map(Object.entries({
   'rooms/OUTCOME':{dmUid:'dm'},
   'rooms/OUTCOME/characters/source':caster,
-  'rooms/OUTCOME/characters/victim':{creatureType:'humanoid',roomCode:'OUTCOME',ownerUid:'player',revision:1,combat:{currentHp:40,maxHp:40,temporaryHp:5,concentration:{spellId:'bless',spellName:'Bless',startedAtMillis:2}},...victimOverrides},
+  'rooms/OUTCOME/characters/victim':{creatureType:'humanoid',abilities:{scores:{int:10}},roomCode:'OUTCOME',ownerUid:'player',revision:1,combat:{currentHp:40,maxHp:40,temporaryHp:5,concentration:{spellId:'bless',spellName:'Bless',startedAtMillis:2}},...victimOverrides},
   'rooms/OUTCOME/tokens/caster':{linkedCharacterId:'source'},
   'rooms/OUTCOME/tokens/target':{name:'Target',linkedCharacterId:'victim',currentHp:40,maxHp:40,...targetOverrides}
  }));
@@ -32,7 +32,7 @@ test('spell dice accept bounded formulas, preserve rolls, and reject unsupported
 test('all supported built-in spells build valid persisted outcomes across slot levels and cantrip tiers',()=>{
  const supported=DEFAULT_SPELLS.filter(s=>getSpellOutcomeSupport(s).supported&&!getSpellOutcomeSupport(s).interruption&&!getSpellOutcomeSupport(s).reactionDefense&&!getSpellOutcomeSupport(s).area&&!getSpellOutcomeSupport(s).entity);assert.equal(supported.length,53);
  for(const s of supported)for(const level of [Math.max(1,s.level),9])for(const characterLevel of [1,5,11,17]){
-  const r=makeRequest(s.id,{slot:{level,spellcastingModifier:-1,spellSaveDc:12,spellAttackBonus:4},characterLevel});assert.ok(r,s.id);assert.doesNotThrow(()=>getSpellTargetAmounts(r,'target',{target:{outcome:r.attack?'hit':r.save?'failed-save':'automatic'},...(r.damagePool?{$spell:{damageType:r.damagePool.choices[0]}}:{})},{creatureType:'humanoid'}),s.id);
+  const r=makeRequest(s.id,{slot:{level,spellcastingModifier:-1,spellSaveDc:12,spellAttackBonus:4},characterLevel});assert.ok(r,s.id);assert.doesNotThrow(()=>getSpellTargetAmounts(r,'target',{target:{outcome:r.attack?'hit':r.save?'failed-save':'automatic'},...(r.damagePool?{$spell:{damageType:r.damagePool.choices[0]}}:{})},{creatureType:'humanoid',abilities:{scores:{int:10}}}),s.id);
  }
  assert.equal(Boolean(getSpellOutcomeSupport(spell('hunger-of-hadar')).area),true);assert.equal(getSpellOutcomeSupport(spell('mass-heal')).supported,false);
 });
@@ -599,4 +599,35 @@ test('removing a prerequisite condition atomically ends only its own cast depend
 test('condition prerequisite cycles, missing parents and unsafe modifiers are rejected in saved and custom presets',async()=>{
  const {isSpellOutcomeRequest}=await import('../spells/spellOutcomes.js'),{validateSpellBehavior,getSpellBehaviorSpec}=await import('../spells/spellBehaviorPresets.js');
  for(const change of [rows=>rows[0].requiresCondition='incapacitated',rows=>rows[1].requiresCondition='not-present',rows=>rows[1].requiresCondition='incapacitated',rows=>rows[1].requiresCondition=null]){const r=makeRequest('hypnotic-pattern');change(r.conditions);assert.equal(isSpellOutcomeRequest(r),false);const custom={...spell('hypnotic-pattern'),id:'custom-invalid-condition',behavior:getSpellBehaviorSpec(spell('hypnotic-pattern'))};custom.behavior.params.conditions=r.conditions;assert(validateSpellBehavior(custom).some(error=>error.includes('prerequisites')));}
+});
+
+test('ability-score target requirements enforce the exact Intelligence boundary using known scores',()=>{
+ const r=makeRequest('hideous-laughter');assert.deepEqual(r.rules.abilityScoreLimit,{ability:'int',minimum:5});
+ for(const score of [0,1,4,5,10,30,100]){const result=getSpellTargetAmounts(r,'target',{target:{outcome:'failed-save'}},{abilities:{scores:{int:score}}});assert.deepEqual(result.conditions,score<5?[]:['prone','incapacitated']);if(score<5)assert.match(result.notes,new RegExp('INT '+score));}
+ assert.deepEqual(getSpellTargetAmounts(r,'target',{}, {abilities:{int:'4'}}).conditions,[]);
+});
+
+test('unknown ability scores need an explicit DM fact and the fact is retained in saved results',async()=>{
+ const r=makeRequest('hideous-laughter');assert.throws(()=>getSpellTargetAmounts(r,'target',{target:{outcome:'failed-save'}},{}),/Confirm the target's INT score/);
+ const f=fixture(r,{victimOverrides:{abilities:{}}}),before=clone([...f.store]);await assert.rejects(f.apply(),/Confirm the target's INT score/);assert.deepEqual([...f.store],before);await f.apply({decisions:{target:{outcome:'failed-save',targetAbilityScore:'10'}}});assert.equal(Object.keys(f.victim().combat.effectConditions).length,2);assert.match(f.caster().combat.spellOutcomes[0].results[0].notes,/DM confirmed target INT score: 10/);
+});
+
+test('fresh authoritative scores cannot be overridden by a stale DM choice or a cached token score',()=>{
+ const r=makeRequest('hideous-laughter');assert.throws(()=>getSpellTargetAmounts(r,'target',{target:{outcome:'failed-save',targetAbilityScore:18}},{abilities:{scores:{int:3}}}),/score changed to 3/);
+ assert.throws(()=>getSpellTargetAmounts(r,'target',{target:{outcome:'failed-save'}},{abilities:{scores:{int:null},int:18},stats:{int:18}},{linkedCharacterId:'victim',abilities:{int:18}}),/Confirm the target's INT score/);
+ assert.throws(()=>getSpellTargetAmounts(r,'target',{target:{outcome:'failed-save'}},{},{linkedMonsterId:'victim',abilities:{int:18}}),/Confirm the target's INT score/);
+ assert.deepEqual(getSpellTargetAmounts(r,'target',{}, {},{abilities:{int:4}}).conditions,[]);
+});
+
+test('invalid or absent score decisions do not become an invented ten and skipped targets need no fact',()=>{
+ const r=makeRequest('hideous-laughter');for(const choice of ['',null,undefined,-1,101,1.5,'ten',true,{},[10]])assert.throws(()=>getSpellTargetAmounts(r,'target',{target:{outcome:'failed-save',targetAbilityScore:choice}},{}),/Confirm/);
+ assert.deepEqual(getSpellTargetAmounts(r,'target',{target:{outcome:'skip'}}).conditions,[]);const zero=getSpellTargetAmounts(r,'target',{target:{targetAbilityScore:0}},{});assert.deepEqual(zero.conditions,[]);assert.match(zero.notes,/DM confirmed target INT score: 0/);
+});
+
+test('independent target ability presets support minimum and maximum bounds without matching spell names',async()=>{
+ const {getSpellBehaviorSpec}=await import('../spells/spellBehaviorPresets.js'),custom={...spell('hideous-laughter'),id:'bounded-custom-control',name:'Measured Resolve',behavior:getSpellBehaviorSpec(spell('hideous-laughter'))};custom.behavior.params.abilityScoreLimit={ability:'wis',minimum:8,maximum:12};const r=makeRequest('hideous-laughter',{spell:custom});for(const score of [7,8,12,13])assert.deepEqual(getSpellTargetAmounts(r,'target',{target:{outcome:'failed-save'}},{abilities:{wis:score}}).conditions,score>=8&&score<=12?['prone','incapacitated']:[]);
+});
+
+test('unsafe ability-score limits cannot enter templates or saved requests',async()=>{
+ const {isSpellOutcomeRequest}=await import('../spells/spellOutcomes.js'),{getSpellBehaviorSpec,validateSpellBehavior}=await import('../spells/spellBehaviorPresets.js');for(const limit of [null,{},[],{ability:'int'},{ability:'speed',minimum:5},{ability:'int',minimum:101},{ability:'int',minimum:5.5},{ability:'int',minimum:8,maximum:3},{ability:'int',minimum:5,unhandled:true}]){const r=makeRequest('hideous-laughter');r.rules.abilityScoreLimit=limit;assert.equal(isSpellOutcomeRequest(r),false);const custom={...spell('hideous-laughter'),id:'bad-limit',behavior:getSpellBehaviorSpec(spell('hideous-laughter'))};custom.behavior.params.abilityScoreLimit=limit;assert(validateSpellBehavior(custom).some(error=>error.includes('ability-score')));}
 });

@@ -117,6 +117,6 @@ test('renamed condition presets retain exclusions, dependencies and movement rul
   const independent=createIndependentSpellCopy(spell(id));independent.id='custom-'+id;independent.name='Independent '+spell(id).name;const library=normalizeHomebrewSpell(independent);assert.deepEqual(validateHomebrewSpell(library),[]);const character=homebrewSpellToCharacterCopy(library,{idFactory:()=> 'character-'+id});assert.deepEqual(character.behavior,library.behavior);const request=cast(character);
   if(id==='hold-monster'){assert.deepEqual(request.rules.excludedCreatureTypes,['undead']);assert.deepEqual(getSpellTargetAmounts(request,'target',{}, {creatureType:'undead'}).conditions,[]);}
   else if(id==='hypnotic-pattern'){const condition=request.conditions.find(row=>row.id==='incapacitated');assert.equal(condition.requiresCondition,'charmed');assert.deepEqual(condition.modifiers,[{kind:'speed',mode:'maximum',value:0}]);}
-  else assert.deepEqual(request.conditions.find(row=>row.id==='incapacitated').modifiers,[{kind:'standing-restriction',mode:'restricted'}]);
+  else {assert.deepEqual(request.conditions.find(row=>row.id==='incapacitated').modifiers,[{kind:'standing-restriction',mode:'restricted'}]);assert.deepEqual(request.rules.abilityScoreLimit,{ability:'int',minimum:5});}
  }
 });

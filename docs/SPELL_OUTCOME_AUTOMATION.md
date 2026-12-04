@@ -26,9 +26,15 @@ so no production permission-rule change is needed.
 
 ## Current coverage
 
-The generated [spell preset catalog](SPELL_PRESET_CATALOG.md) is the current inventory: 64 spells have supported result recipes, including the saved Shield reaction workflow. See [expansion work](SPELL_EXPANSION_WORK.md) for the shared area, buff, summon, transformation and healing rules and their limits.
+The generated [spell preset catalog](SPELL_PRESET_CATALOG.md) is the current inventory: 65 spells have supported result recipes, including the saved Shield and Counterspell reaction workflows. See [expansion work](SPELL_EXPANSION_WORK.md) for the shared area, buff, summon, transformation and healing rules and their limits.
 
 Persistent hazards support sphere, cylinder and cube geometry. Appearance damage retains a single cast roll and a captured target list, grouped into one result with separate creature saves. First entry and start/end-turn triggers use saved receipts. Movable areas spend the action or bonus action from the same combat-turn ledger used by ordinary actions; Flaming Sphere can move and ram with one bonus action.
+
+## Target eligibility
+
+Creature-type restrictions and target ability-score bounds belong to validated recipe fields. Hold Monster excludes undead. Hideous Laughter requires Intelligence 5 or higher. The current linked actor supplies known facts; missing facts require a DM confirmation recorded with the result. A stale confirmation cannot replace a newer known type or score. Ineligible targets receive no damage, healing or conditions from that recipe. These checks preserve independently renamed library and character copies. Older saved snapshots retain their original fields and require review; they are not silently upgraded.
+
+The score control keeps input focus and pending decisions while updating its explanation. Resolving a result still requires the current DM. Damage-triggered repeat saves and a safe upgrade/correction workflow remain separate work.
 
 ## Timed secondary effects
 
