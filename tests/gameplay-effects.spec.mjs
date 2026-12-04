@@ -39,3 +39,11 @@ test("custom modifiers work, members are read-only, and mobile does not overflow
   await expect(page.locator("[data-effect-status]")).toContainText("Only the DM");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
 });
+
+test('effect targets populate after loading without losing drafts or silently replacing removed creatures',async({page})=>{
+ await page.goto('/tests/browser-pages/gameplay-effects-self-test.html');const source=page.locator('[data-effect-field="sourceId"]'),target=page.locator('[data-effect-field="targetTokenId"]'),name=page.locator('[data-effect-field="name"]');
+ await page.evaluate(()=>window.effectTest.setTokens([]));await expect(target).toContainText('No tokens');await page.evaluate(()=>window.effectTest.setTokens([{id:'caster',name:'Source'},{id:'target',name:'Target'}]));await target.selectOption('target');await source.selectOption('caster');await name.fill('Unfinished effect draft');await name.focus();
+ await page.evaluate(()=>window.effectTest.setTokens([{id:'caster',name:'Source'},{id:'target',name:'Target'},{id:'other',name:'Other creature'}]));await expect(source).toHaveValue('caster');await expect(target).toHaveValue('target');await expect(name).toHaveValue('Unfinished effect draft');await expect(name).toBeFocused();
+ await page.evaluate(()=>window.effectTest.setTokens([{id:'target',name:'Target'},{id:'other',name:'Other creature'}]));await expect(source).toHaveValue('caster');await page.getByRole('button',{name:'Apply Effect',exact:true}).click();await expect(page.locator('[data-effect-status]')).toContainText('source is no longer available');expect(await page.evaluate(()=>window.effectTest.runtime.getSnapshot().length)).toBe(0);
+ await source.selectOption('');await page.evaluate(()=>window.effectTest.setTokens([{id:'other',name:'Other creature'}]));await expect(target).toHaveValue('');await expect(target).toContainText('Choose a target again');await page.evaluate(()=>window.effectTest.setTokens([{id:'other',name:'Other creature'},{id:'new',name:'New creature'}]));await expect(target).toHaveValue('');
+});

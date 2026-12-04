@@ -76,13 +76,27 @@ export function collectDamageResponses(effects = []) {
   ));
 }
 
-export function calculateEffectModifiers({ base = {}, effects = [], ability = "" } = {}) {
+// Condition-aware ability checks require a visibility fact. The lower-level
+// roll-mode reducer still combines the explicitly supplied modifiers, as used
+// by saved Counterspell checks and other specialized command contexts.
+export function getAbilityCheckEffectContext({effects=[],ability="",fearSourceVisible=null}={}) {
+  if(fearSourceVisible!==null&&typeof fearSourceVisible!=='boolean')throw Error('Confirm whether at least one fear source is visible.');
+  const frightened=effect=>effect?.type==='condition'&&(effect.definitionId||effect.id)==='frightened';
+  const rows=Array.isArray(effects)?effects:[];
+  const hasFear=rows.some(frightened);
+  const active=rows.filter(effect=>!frightened(effect)||fearSourceVisible===true);
+  return Object.freeze({rollMode:resolveRollMode('ability-check',active,{ability}),needsReview:hasFear&&fearSourceVisible===null});
+}
+
+export function calculateEffectModifiers({ base = {}, effects = [], ability = "", fearSourceVisible = null } = {}) {
+  const abilityCheck=getAbilityCheckEffectContext({effects,ability,fearSourceVisible});
   return Object.freeze({
     ac: resolveNumericEffectValue("ac", base.ac, effects),
     speed: hasEffectRestriction("movement-restriction",effects)?0:Math.max(0, resolveNumericEffectValue("speed", base.speed, effects)),
     damageBonus: resolveNumericEffectValue("damage-bonus", base.damageBonus, effects),
     attackRoll: resolveRollMode("attack-roll", effects),
-    abilityCheck: resolveRollMode("ability-check", effects, { ability }),
+    abilityCheck: abilityCheck.rollMode,
+    abilityCheckNeedsReview: abilityCheck.needsReview,
     savingThrow: resolveRollMode("saving-throw", effects, { ability }),
     movementRestricted: hasEffectRestriction("movement-restriction", effects),
     actionRestricted: hasEffectRestriction("action-restriction", effects),

@@ -1,3 +1,6 @@
+import {previewConditionMovement,prepareConditionMovementGuard} from './combat/conditionMovementGuard.js';
+import {prepareConditionActionGuard} from './combat/conditionActionGuard.js';
+import {conditionActorKey} from './effects/conditionSourceRules.js';
 import {openGuidedSpellDeclaration} from './spells/guidedSpellDeclaration.js';
 import {getPresetSpellDuration} from './spells/spellBehaviorPresets.js';
 import {isPublicGuidedSpellContext,canDeclareGuidedSpell,createGuidedSpellCast} from './spells/guidedSpellCasts.js';
@@ -775,9 +778,9 @@ gameplayEffectPersistence = createEffectPersistence({
   getUserId: () => currentUser?.uid || "",
   getIsDm: () => currentIsDM === true,
   runTransaction,
-  prepareTargetMutation: async (transaction, record, remove) => {
+  prepareTargetMutation: async (transaction, record, remove, captureActorRevision) => {
     const { prepareConditionMutation } = await import("./effects/conditionPersistence.js");
-    return prepareConditionMutation(transaction, { db, doc, roomCode: record.roomCode, userUid: currentUser?.uid, record, remove, serverTimestamp, tokenCollection: tokenCollectionForRecord(tokenSystem?.getRoomTokens?.().find((token) => token.id === record.targetTokenId) || {}) });
+    return prepareConditionMutation(transaction, { db, doc, roomCode: record.roomCode, userUid: currentUser?.uid, record, remove, serverTimestamp, captureActorRevision, tokenCollection: tokenCollectionForRecord(tokenSystem?.getRoomTokens?.().find((token) => token.id === record.targetTokenId) || {}) });
   },
   onTargetCommitted: (target, roomCode) => { if (currentRoomCode === roomCode && target) reconcileCombatPresentationEffects(target); },
   onWarning: (message) => console.warn(message)
@@ -1208,6 +1211,7 @@ movementSystem = createMovementSystem({
     return tokenSystem?.getRoomTokens?.() || [];
   },
   getMovementCost: function(token,mode){return getMovementCostRules({effects:getGameplayEffectsForToken(token?.id||token?.tokenId),mode});},
+  validateMovement: (token,command) => previewConditionMovement({actor:spellOutcomePanelSystem?.getActorForToken(token)||{},token,effects:getGameplayEffectsForToken(token.id),tokens:tokenSystem?.getRoomTokens?.()||[],command}),
   getEffectiveBaseSpeed: function (token, baseSpeed) {
     return calculateEffectModifiers({
       base: { speed: baseSpeed },
@@ -1746,6 +1750,8 @@ async function commitMovementCommand(command, context) {
     if (!command.measurement) {
       throw new Error("That movement preview is missing map measurement data. Preview the move again.");
     }
+    if (['sceneId','floorId'].some(key=>Object.hasOwn(command,key)&&String(command[key])!==String(token[key]||''))) throw new Error('The token changed map or floor. Preview its movement again.');
+    await prepareConditionMovementGuard(transaction,{db,doc,roomCode,token,command,context:{initiative,worldTime:latestRoom.worldTime||0,spellTurns:latestRoom.spellTurns},sourceTokenIds:(tokenSystem?.getRoomTokens?.()||[]).filter(t=>t.visibility!=='dm').map(t=>t.id)});
     const costRules=getMovementCostRules({effects:activeEffects,mode:movementMode});
     if(costRules.requiresFlightDecision)throw new Error('Prone flight needs the DM to resolve hovering, magical support or falling before this move.');
     if((Number(command.costMultiplier)||1)!==costRules.costMultiplier)throw new Error('Movement conditions changed. Preview this move again.');
@@ -2040,6 +2046,23 @@ async function commitCombatActionBarMutation({
       if (blocked) throw new Error(blocked);
     }
 
+    // Prepare actor mutations and every condition read before any write.
+    let nextCharacter = null, nextMonster = null;
+    if (characterMutator || (trackSpellTurn && characterRef)) {
+      if (!characterSnapshot?.exists()) throw new Error("The linked character no longer exists.");
+      const remote = characterSnapshot.data() || {};
+      if (!isDm && String(remote.ownerUid || "") !== userUid) throw new Error("You cannot change another player's character.");
+      nextCharacter = characterMutator ? characterMutator(structuredClone(remote), { initiative, token: latestToken, room: latestRoom, roomCode }) : structuredClone(remote);
+      await prepareConditionActionGuard(transaction,{db,doc,roomCode,token:latestToken,before:remote,after:nextCharacter,context:{initiative,worldTime:latestRoom.worldTime||0,spellTurns:latestRoom.spellTurns}});
+    }
+    if (monsterMutator || (trackSpellTurn && monsterRef)) {
+      if (!isDm) throw new Error("Only the room DM can change monster spell resources.");
+      if (!monsterSnapshot?.exists()) throw new Error("The linked monster no longer exists.");
+      const remote = monsterSnapshot.data() || {};
+      nextMonster = monsterMutator ? monsterMutator(structuredClone(remote), { initiative, token: latestToken, room: latestRoom, roomCode }) : structuredClone(remote);
+      await prepareConditionActionGuard(transaction,{db,doc,roomCode,token:latestToken,before:remote,after:nextMonster,actorKind:'monsters',context:{initiative,worldTime:latestRoom.worldTime||0,spellTurns:latestRoom.spellTurns}});
+    }
+
     if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw new Error('The room or account changed.');
     if (activeCombatTurn && economyCommand) {
       let latestEconomy = offTurnReaction
@@ -2086,7 +2109,7 @@ async function commitCombatActionBarMutation({
       if (!isDm && String(remote.ownerUid || "") !== userUid) {
         throw new Error("You cannot change another player's character.");
       }
-      const next = characterMutator ? characterMutator(remote, { initiative, token: latestToken, room: latestRoom, roomCode }) : structuredClone(remote);
+      const next = nextCharacter;
       {const state=next.combat||next.spellcasting,oldState=remote.combat||remote.spellcasting,oldIds=new Set((Array.isArray(oldState?.spellOutcomes)?oldState.spellOutcomes:[]).map(r=>r?.id));if(Array.isArray(state?.spellOutcomes))state.spellOutcomes=state.spellOutcomes.map(r=>oldIds.has(r?.id)?r:captureSpellTurnAnchor(r,latestRoom,characterRef?'characters:'+characterId:'monsters:'+monsterId));}
       if (committedEconomy && trackSpellTurn) {
         next.combat ||= {};
@@ -2108,7 +2131,7 @@ async function commitCombatActionBarMutation({
       if (!isDm) throw new Error("Only the room DM can change monster spell resources.");
       if (!monsterSnapshot?.exists()) throw new Error("The linked monster no longer exists.");
       const remote = monsterSnapshot.data() || {};
-      const next = monsterMutator ? monsterMutator(remote, { initiative, token: latestToken, room: latestRoom, roomCode }) : structuredClone(remote);
+      const next = nextMonster;
       {const oldIds=new Set((Array.isArray(remote.spellcasting?.spellOutcomes)?remote.spellcasting.spellOutcomes:[]).map(r=>r?.id));if(Array.isArray(next.spellcasting?.spellOutcomes))next.spellcasting.spellOutcomes=next.spellcasting.spellOutcomes.map(r=>oldIds.has(r.id)?r:captureSpellTurnAnchor(r,latestRoom,'monsters:'+monsterId));}
       if (committedEconomy && trackSpellTurn) {
         next.spellcasting ||= {};
@@ -7611,7 +7634,7 @@ function clearGameplayEffectsForRoomExit() {
 
 function getGameplayEffectsForToken(tokenId, token = null) {
   const target=token || tokenSystem?.getRoomTokens?.().find(t=>t.id===tokenId);
-  const actorKey=target?.linkedCharacterId ? "characters:"+target.linkedCharacterId : (target?.linkedMonsterId || target?.linkedMonster?.id) ? "monsters:"+(target.linkedMonsterId || target.linkedMonster.id) : "";
+  const actorKey=conditionActorKey(target);
   return [...new Map([...conditionEffects(spellOutcomePanelSystem?.getActorForToken(target)||{},target||{}),...gameplayEffectRuntime.getForToken(tokenId),...gameplayEffectRuntime.getForActor(actorKey),...spellAuraEffects((spellOutcomePanelSystem?.getAreas()||[]).map(e=>e.zone),target)].map(e=>[e.id,e])).values()];
 }
 
@@ -7634,12 +7657,13 @@ async function applyGameplayEffect(input, context = gameplayEffectContext()) {
   if (currentIsDM !== true) throw new Error("Only the room DM can apply gameplay effects.");
   const record = gameplayEffectRuntime.applyEffect(input, context);
   try {
-    await gameplayEffectPersistence.save(record);
+    const saved=await gameplayEffectPersistence.save(record);
+    gameplayEffectRuntime.hydrate([saved],{replace:false});
+    return saved;
   } catch (error) {
     gameplayEffectRuntime.removeEffect(record.id, "save-failed", { visualPhase: true, emitChange: true });
     throw error;
   }
-  return record;
 }
 
 async function resolveSpellConditionSave(record) {
@@ -11018,8 +11042,10 @@ if (!tokenSystem) {
     },
 
     previewTokenMovement: function (preview) {
-      mapObjectSystem?.assertMovementAllowed?.(preview);
-      return movementSystem.previewMove(preview);
+      try {
+        mapObjectSystem?.assertMovementAllowed?.(preview);
+        return movementSystem.previewMove(preview);
+      } catch (error) { movementSystem.cancelPreview("preview-blocked"); throw error; }
     },
 
     getPendingMovement: function () {
@@ -11038,6 +11064,7 @@ if (!tokenSystem) {
     },
 
     onTokensChanged: function (tokens) {
+      gameplayEffectPanelSystem?.refreshTargets?.();
       visionSystem?.updateTokens(tokens);
       spellOutcomePanelSystem?.observeMovement(tokens);
       void standingController?.reconcile();

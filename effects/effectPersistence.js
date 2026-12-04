@@ -1,3 +1,4 @@
+import {runActorTransaction} from '../combat/actorTransaction.js';
 import { normalizeEffectInstance, serializeEffectInstance } from "./effectModel.js";
 
 const text = (value, maximum = 240) => String(value ?? "").trim().slice(0, maximum);
@@ -34,16 +35,21 @@ export function createEffectPersistence({
     });
     if (!record || !createdByUid) throw new Error("A signed-in DM, room, and target are required.");
     const saved = { ...serializeEffectInstance(record), updatedAt: serverTimestamp() };
+    let committedRecord=record;
     if (runTransaction && prepareTargetMutation) {
       let target;
-      await runTransaction(db, async (transaction) => {
-        target = await prepareTargetMutation(transaction, record, false);
-        transaction.set(path(roomCode, record.id), saved);
+      const userUid=text(getUserId(),180),scope=()=>({roomCode:text(getRoomId(),32).toUpperCase(),userUid:text(getUserId(),180)});
+      await runActorTransaction({db,doc,runTransaction,roomCode,userUid,getCurrentScope:scope}, async (transaction,captureActorRevision) => {
+        if(scope().roomCode!==roomCode||scope().userUid!==userUid)throw Error('The room or account changed.');
+        target = await prepareTargetMutation(transaction, record, false,captureActorRevision);
+        if(scope().roomCode!==roomCode||scope().userUid!==userUid)throw Error('The room or account changed.');
+        committedRecord=target?.record||record;
+        transaction.set(path(roomCode, record.id), {...serializeEffectInstance(committedRecord),updatedAt:serverTimestamp()});
         target?.write?.();
       });
       try { await onTargetCommitted?.(target, roomCode); } catch (error) { onWarning(error.message); }
     } else await setDoc(path(roomCode, record.id), saved);
-    return record;
+    return committedRecord;
   }
 
   async function remove(value) {
@@ -53,8 +59,11 @@ export function createEffectPersistence({
     if (!roomCode || !id) return false;
     if (runTransaction && prepareTargetMutation && value?.targetTokenId) {
       let target;
-      await runTransaction(db, async (transaction) => {
-        target = await prepareTargetMutation(transaction, value, true);
+      const userUid=text(getUserId(),180),scope=()=>({roomCode:text(getRoomId(),32).toUpperCase(),userUid:text(getUserId(),180)});
+      await runActorTransaction({db,doc,runTransaction,roomCode,userUid,getCurrentScope:scope}, async (transaction,captureActorRevision) => {
+        if(scope().roomCode!==roomCode||scope().userUid!==userUid)throw Error('The room or account changed.');
+        target = await prepareTargetMutation(transaction, value, true,captureActorRevision);
+        if(scope().roomCode!==roomCode||scope().userUid!==userUid)throw Error('The room or account changed.');
         transaction.delete(path(roomCode, id));
         target?.write?.();
       });

@@ -1,3 +1,4 @@
+import {normalizeConditionBinding} from './conditionSourceRules.js';
 export const EFFECT_TYPES = Object.freeze(["condition", "buff", "debuff", "other"]);
 export const EFFECT_DURATION_MODES = Object.freeze([
   "permanent",
@@ -139,6 +140,8 @@ export function normalizeEffectInstance(value = {}) {
   const name = text(value.name, 120);
   const roomCode = text(value.roomCode, 32).toUpperCase();
   const targetTokenId = text(value.targetTokenId, 180);
+  const conditionBinding=normalizeConditionBinding(value.timing?.conditionBinding,{sourceTokenId:text(value.sourceId,180),targetTokenId});
+  if(conditionBinding===null)return null;
   if (!id || !definitionId || !name || !roomCode || !targetTokenId) {
     return null;
   }
@@ -172,6 +175,7 @@ export function normalizeEffectInstance(value = {}) {
     targetCharacterId: text(value.targetCharacterId, 180),
     duration: normalizeEffectDuration(value.duration),
     timing: Object.freeze({
+      ...(conditionBinding?{conditionBinding}:{}),
       apply: text(value.timing?.apply, 40) || "immediate",
       startOfTurn: value.timing?.startOfTurn === true,
       endOfTurn: value.timing?.endOfTurn === true

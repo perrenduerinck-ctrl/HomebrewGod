@@ -1,16 +1,18 @@
+import {collectConditionSources,reviewCharmedHarm,assertCharmedHarmAllowed} from '../effects/conditionSourceRules.js';
 import {getRollDiceModifiers,resolveRollDice,validRecordedRollDice,recordedRollDiceTotal,describeRecordedRollDice} from './rollDiceModifiers.js';
 import {conditionEffects} from '../effects/combatRules.js';
 import {calculateEffectModifiers,resolveRollMode} from '../effects/effectModifiers.js';
 
-const ids=(actor,token,effects)=>new Set([...conditionEffects(actor,token),...effects].filter(e=>e.type==='condition').map(e=>e.definitionId||e.id));
+const ids=(actor,token,effects,inactiveEffectIds=[])=>new Set([...conditionEffects(actor,token,{inactiveEffectIds}),...effects].filter(e=>e.type==='condition').map(e=>e.definitionId||e.id));
 const actorKey=t=>t?.linkedCharacterId?'characters:'+t.linkedCharacterId:(t?.linkedMonsterId||t?.linkedMonster?.id)?'monsters:'+(t.linkedMonsterId||t.linkedMonster.id):'';
 const matches=(modifier,category,effect,target)=>
  (!modifier.attackCategory||modifier.attackCategory==='any'||modifier.attackCategory===category)&&
  (modifier.against!=='source'||effect.sourceId===target?.id||Boolean(effect.spell?.sourceActorKey&&effect.spell.sourceActorKey===actorKey(target)));
 
-export function getAttackRollContext({attacker={},target={},attackerToken={},targetToken={},attackerEffects=[],targetEffects=[],category='spell',withinFiveFeet=null,attackerCanSeeTarget=null,targetCanSeeAttacker=null,fearSourceVisible=null,rangedAttack=false,nearbyThreat=null}={}) {
- const own=[...conditionEffects(attacker,attackerToken),...attackerEffects],other=[...conditionEffects(target,targetToken),...targetEffects];
- const attackerConditions=ids(attacker,attackerToken,attackerEffects),targetConditions=ids(target,targetToken,targetEffects);
+export function getAttackRollContext({attacker={},target={},attackerToken={},targetToken={},attackerEffects=[],targetEffects=[],category='spell',withinFiveFeet=null,attackerCanSeeTarget=null,targetCanSeeAttacker=null,fearSourceVisible=null,rangedAttack=false,nearbyThreat=null,attackerInactiveEffectIds=[],targetInactiveEffectIds=[],attackerConditionSources=null,tokens=[]}={}) {
+ const own=[...conditionEffects(attacker,attackerToken,{inactiveEffectIds:attackerInactiveEffectIds}),...attackerEffects],other=[...conditionEffects(target,targetToken,{inactiveEffectIds:targetInactiveEffectIds}),...targetEffects];
+ const attackerConditions=ids(attacker,attackerToken,attackerEffects,attackerInactiveEffectIds),targetConditions=ids(target,targetToken,targetEffects,targetInactiveEffectIds);
+ const charmRestriction=reviewCharmedHarm({conditions:attackerConditionSources||collectConditionSources({actor:attacker,token:attackerToken,effects:attackerEffects,inactiveEffectIds:attackerInactiveEffectIds}),target:targetToken,tokens});
  const ownEffects=own.map(e=>({...e,modifiers:(e.modifiers||[]).filter(m=>matches(m,category,e,targetToken))}));
  const incoming=other.map(e=>({...e,modifiers:(e.modifiers||[]).filter(m=>m.kind==='incoming-attack-roll'&&matches(m,category,e,attackerToken)).map(m=>({...m,kind:'attack-roll'}))}));
  const modes=[],notes=[];
@@ -28,18 +30,19 @@ export function getAttackRollContext({attacker={},target={},attackerToken={},tar
  const rollMode=modes.includes('advantage')&&modes.includes('disadvantage')?'normal':modes.includes('advantage')?'advantage':modes.includes('disadvantage')?'disadvantage':mode;
  const effectiveAc=calculateEffectModifiers({base:{ac:Number(targetToken.armorClass??target.armorClass??target.ac)||0},effects:other}).ac;
  const consume=[...own.filter(e=>e.spell?.consumeOn==='attack-made'&&(e.modifiers||[]).some(m=>m.kind==='attack-roll'&&matches(m,category,e,targetToken))),...other.filter(e=>e.spell?.consumeOn==='attack-against-target'&&(e.modifiers||[]).some(m=>m.kind==='incoming-attack-roll'&&matches(m,category,e,attackerToken)))].map(e=>e.id);
- return {bonusDice:getRollDiceModifiers(own,'attack-roll-die',{category}),rollMode,notes,armorClass:effectiveAc>0?effectiveAc:null,criticalOnHit:withinFiveFeet===true&&['paralyzed','unconscious'].some(id=>targetConditions.has(id)),consumeEffectIds:[...new Set(consume)]};
+ return {charmRestriction,bonusDice:getRollDiceModifiers(own,'attack-roll-die',{category}),rollMode,notes,armorClass:effectiveAc>0?effectiveAc:null,criticalOnHit:withinFiveFeet===true&&['paralyzed','unconscious'].some(id=>targetConditions.has(id)),consumeEffectIds:[...new Set(consume)]};
 }
 
-export function resolveAttackRoll({dice,bonus,context,rollMode='auto',extraDice=[]}) {
+export function resolveAttackRoll({dice,bonus,context,rollMode='auto',extraDice=[],conditionReview=''}) {
  if(!Array.isArray(dice)||dice.length!==2||dice.some(n=>!Number.isInteger(n)||n<1||n>20)||!Number.isInteger(bonus)||Math.abs(bonus)>100)throw new Error('A valid attack bonus and two saved d20 results are required.');
+ const charmReviewNote=assertCharmedHarmAllowed(context.charmRestriction,conditionReview);
  if(rollMode==='auto'&&context.notes.length)throw new Error(context.notes.join(' ')+' Confirm these facts or choose an explicit roll mode.');
  const mode=rollMode==='auto'?context.rollMode:rollMode;
  if(!['normal','advantage','disadvantage'].includes(mode))throw new Error('Choose a valid attack roll mode.');
  const natural=mode==='advantage'?Math.max(...dice):mode==='disadvantage'?Math.min(...dice):dice[0],total=natural+bonus+resolveRollDice(context.bonusDice,extraDice);
  const hit=natural===20||natural!==1&&context.armorClass!==null&&total>=context.armorClass;
  const outcome=natural===1?'miss':hit?(natural===20||context.criticalOnHit?'critical':'hit'):context.armorClass===null?'unresolved':'miss';
- return {dice:[...dice],mode,natural,bonus,total,armorClass:context.armorClass,outcome,notes:[...context.notes,...extraDice.map(d=>describeRecordedRollDice([d]))],...(extraDice.length?{extraDice}:{} )};
+ return {dice:[...dice],mode,natural,bonus,total,armorClass:context.armorClass,outcome,notes:[...context.notes,...(charmReviewNote?[charmReviewNote]:[]),...extraDice.map(d=>describeRecordedRollDice([d]))],...(extraDice.length?{extraDice}:{} )};
 }
 
 export function validSavedAttackRolls(value,unitIds=[]) {

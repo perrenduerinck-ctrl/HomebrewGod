@@ -1,4 +1,5 @@
-import {readCombatEffects} from '../effects/combatEffects.js';
+import {assertCharmedHarmAllowed} from '../effects/conditionSourceRules.js';
+import {readCombatEffectContext} from '../effects/combatEffects.js';
 import {getAttackRollContext} from './attackRolls.js';
 
 const play=(entry)=>entry.kind==='characters'?(entry.value.combat||={}):(entry.value.spellcasting||={});
@@ -7,17 +8,20 @@ const play=(entry)=>entry.kind==='characters'?(entry.value.combat||={}):(entry.v
 // the caller's single transaction. Previously recorded rolls are left intact.
 export async function prepareManualAttackEvents(transaction,{db,doc,roomCode,request,decisions,sourceKind,sourceActorId,sourceToken,tokenEntries,actors,extraTokens,deletes,context}) {
  if(!request.attack)return;
- const source=actors.get(sourceKind+':'+sourceActorId),own=await readCombatEffects(transaction,{db,doc,roomCode,token:{...sourceToken,id:request.sourceTokenId},context});
+ const source=actors.get(sourceKind+':'+sourceActorId),ownContext=await readCombatEffectContext(transaction,{db,doc,roomCode,token:{...sourceToken,id:request.sourceTokenId},context}),own=ownContext.effects;
  const used=new Set(),targetEffects=new Map();
- for(const entry of tokenEntries)targetEffects.set(entry.id,await readCombatEffects(transaction,{db,doc,roomCode,token:{...entry.token,id:entry.id},context}));
+ for(const entry of tokenEntries)targetEffects.set(entry.id,await readCombatEffectContext(transaction,{db,doc,roomCode,token:{...entry.token,id:entry.id},context}));
+ const conditionTokens=[{...sourceToken,id:request.sourceTokenId},...tokenEntries.map(entry=>({...entry.token,id:entry.id}))];
+ for(const row of ownContext.conditionSources)if(row.sourceId&&!row.sourceActorKey&&!conditionTokens.some(token=>token.id===row.sourceId)){const snap=await transaction.get(doc(db,'rooms',roomCode,'tokens',row.sourceId));if(snap.exists())conditionTokens.push({...snap.data(),id:row.sourceId});}
  const units=request.units.length?request.units:request.targets.map(t=>({id:t.tokenId,targetId:t.tokenId}));
  for(const unit of units){
   if(request.attackRolls?.[unit.id])continue;
   const outcome=decisions[unit.id]?.outcome;if(!['hit','critical','miss'].includes(outcome))continue;
   const entry=tokenEntries.find(t=>t.id===unit.targetId);if(!entry)throw new Error('An attack target no longer exists.');
   const targetKey=entry.token.linkedCharacterId?'characters:'+entry.token.linkedCharacterId:(entry.token.linkedMonsterId||entry.token.linkedMonster?.id)?'monsters:'+(entry.token.linkedMonsterId||entry.token.linkedMonster.id):'';
-  const ownActive=own.filter(e=>!used.has(e.id)),targetActive=targetEffects.get(entry.id).filter(e=>!used.has(e.id));
-  const info=getAttackRollContext({attacker:source.value,target:actors.get(targetKey)?.value||{},attackerToken:{...sourceToken,id:request.sourceTokenId},targetToken:{...entry.token,id:entry.id},attackerEffects:ownActive,targetEffects:targetActive,category:request.attackCategory||'spell',rangedAttack:request.attack.type==='ranged'});
+  const ownActive=own.filter(e=>!used.has(e.id)),targetActive=targetEffects.get(entry.id).effects.filter(e=>!used.has(e.id));
+  const info=getAttackRollContext({attacker:source.value,target:actors.get(targetKey)?.value||{},attackerToken:{...sourceToken,id:request.sourceTokenId},targetToken:{...entry.token,id:entry.id},attackerEffects:ownActive,targetEffects:targetActive,attackerConditionSources:ownContext.conditionSources,attackerInactiveEffectIds:ownContext.inactiveEffectIds,targetInactiveEffectIds:targetEffects.get(entry.id).inactiveEffectIds,tokens:conditionTokens,category:request.attackCategory||'spell',rangedAttack:request.attack.type==='ranged'});
+  const charmReviewNote=assertCharmedHarmAllowed(info.charmRestriction,decisions[unit.id]?.conditionReview);
   if((info.consumeEffectIds.length||info.bonusDice.length)&&decisions[unit.id]?.acknowledgeModifiers!==true)throw new Error('Confirm that this external attack used its next-attack and extra-die effects, or record an attack roll first.');
   for(const effect of [...ownActive,...targetActive].filter(e=>info.consumeEffectIds.includes(e.id))){
    used.add(effect.id);deletes.set(effect.id,doc(db,'rooms',roomCode,'effects',effect.id));
@@ -25,7 +29,7 @@ export async function prepareManualAttackEvents(transaction,{db,doc,roomCode,req
    const owner=actors.get(key);if(owner){const state=play(owner);state.effectConditions={...(state.effectConditions||{})};delete state.effectConditions[effect.id];if(state.spellHealingBlocks)delete state.spellHealingBlocks[effect.id];}
    if(effect.targetTokenId&&!tokenEntries.some(t=>t.id===effect.targetTokenId)&&!extraTokens.some(t=>t.id===effect.targetTokenId)){const ref=doc(db,'rooms',roomCode,'tokens',effect.targetTokenId),snap=await transaction.get(ref);if(snap.exists())extraTokens.push({ref,token:structuredClone(snap.data()),id:effect.targetTokenId});}
   }
-  const receipt={external:true,mode:'external',dice:[],natural:null,bonus:Number.isInteger(request.attack.bonus)?request.attack.bonus:null,total:null,armorClass:info.armorClass,outcome,consumedEffectIds:info.consumeEffectIds,notes:['Outcome provided by the DM.',...info.notes,...info.bonusDice.map(d=>'External attack acknowledged '+d.name+' d'+d.sides+'.')],recordedAtMillis:Date.now()};
+  const receipt={external:true,mode:'external',dice:[],natural:null,bonus:Number.isInteger(request.attack.bonus)?request.attack.bonus:null,total:null,armorClass:info.armorClass,outcome,consumedEffectIds:info.consumeEffectIds,notes:['Outcome provided by the DM.',...(charmReviewNote?[charmReviewNote]:[]),...info.notes,...info.bonusDice.map(d=>'External attack acknowledged '+d.name+' d'+d.sides+'.')],recordedAtMillis:Date.now()};
   request.attackRolls={...(request.attackRolls||{}),[unit.id]:receipt};
  }
  for(const entry of [...tokenEntries,...extraTokens]){entry.token.effectConditions={...(entry.token.effectConditions||{})};for(const id of used)delete entry.token.effectConditions[id];}

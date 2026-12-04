@@ -540,6 +540,7 @@ export function createMovementSystem({
   getTokens = () => [],
   getEffectiveBaseSpeed = (_token, baseSpeed) => baseSpeed,
   getMovementCost = () => ({costMultiplier:1,costReason:""}),
+  validateMovement = () => {},
   getUserUid = () => "",
   getIsDm = () => false,
   commit = null
@@ -637,6 +638,8 @@ export function createMovementSystem({
     }
     const cost=getMovementCost(token,state.movementMode);
     if(cost.requiresFlightDecision)throw new Error('Prone flight needs the DM to resolve hovering, magical support or falling before this move.');
+    try { validateMovement(token,details); }
+    catch (error) { state = cancelPendingMovement(state); notify("preview-blocked"); throw error; }
     state = createPendingMovement(state, {...details,...cost});
     notify("preview");
     return getState();
@@ -666,6 +669,8 @@ export function createMovementSystem({
     }
     const command = Object.freeze({
       type: "confirm-movement",
+      sceneId: String(token.sceneId || ""),
+      floorId: String(token.floorId || ""),
       tokenId: pending.tokenId,
       turnKey: pending.turnKey,
       startPosition: { ...pending.startPosition },

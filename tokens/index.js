@@ -3642,6 +3642,7 @@ export function createTokenSystem(options) {
           ? deps.getMovementMeasurementOptions(drag.tokenId)
           : {}
       );
+      try {
       deps.previewTokenMovement({
         tokenId: drag.tokenId,
         startPosition: {
@@ -3663,6 +3664,11 @@ export function createTokenSystem(options) {
             : {})
         }
       });
+        drag.previewError = "";
+      } catch (error) {
+        drag.previewError = error?.message || "This movement preview is blocked.";
+        setStatus(drag.previewError);
+      }
     }
   }
 
@@ -3687,6 +3693,11 @@ export function createTokenSystem(options) {
         }
       }
 
+      if (drag.mode === "tracked" && drag.previewError) {
+        render(deps.getCurrentRoomData ? deps.getCurrentRoomData() : lastRenderedRoom || {});
+        setStatus(drag.previewError);
+        return;
+      }
       if (drag.mode === "tracked") {
         setStatus("Movement preview ready. Confirm or cancel the move.");
         return;
