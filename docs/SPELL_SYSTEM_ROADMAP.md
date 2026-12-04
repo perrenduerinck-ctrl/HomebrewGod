@@ -37,7 +37,7 @@ Constraints: preserve saved characters, monsters and custom spells; keep plain J
 
 - Validated target ability bounds are recipe fields preserved by renamed custom spells and character copies. Hideous Laughter requires INT 5 or higher. A known score below five produces no conditions; missing scores require an explicit DM fact, recorded with the result. No default score is invented.
 - Resolution rereads the linked actor. A newly known score cannot be overridden by a stale DM choice or token projection; malformed limits and invalid scores are rejected. Players cannot authorize a result by supplying a score or claiming to be the DM.
-- The target-score input updates eligibility without replacing the input or the Apply button. The actual three-spell browser journey checks missing Intelligence, scores 4 and 10, focused input, preserved decisions, casting, reload and ending conditions. Full project checks pass; permission and release verification are tracked separately. Damage-triggered saving throws, older saved snapshots and correction history remain open work.
+- The target-score input updates eligibility without replacing the input or the Apply button. The actual three-spell browser journey checks missing Intelligence, scores 4 and 10, focused input, preserved decisions, casting, reload and ending conditions. Full project checks and Pages build pass, along with 121 focused models, all 100 spell permission checks and an independent 97-file local browser probe. Release verification remains pending. Damage-triggered saving throws, older saved snapshots and correction history remain open work.
 
 ## Condition sources — PR 84 published and verified
 
