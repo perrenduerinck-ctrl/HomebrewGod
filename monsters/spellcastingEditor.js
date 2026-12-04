@@ -78,6 +78,8 @@ export function normalizeMonsterSpellcasting(value) {
     ...(Array.isArray(source.spellAreas) ? {spellAreas: JSON.parse(JSON.stringify(source.spellAreas.slice(-8)))} : {}),
     ...(Array.isArray(source.spellOutcomes) ? {spellOutcomes: JSON.parse(JSON.stringify(source.spellOutcomes.slice(-32)))} : {}),
     ...(source.effectConditions && typeof source.effectConditions === "object" ? {effectConditions: {...source.effectConditions}} : {}),
+    ...(Array.isArray(source.conditionDamageEvents)?{conditionDamageEvents:JSON.parse(JSON.stringify(source.conditionDamageEvents))}:{}),
+    ...(Array.isArray(source.conditionDamageHistory)?{conditionDamageHistory:JSON.parse(JSON.stringify(source.conditionDamageHistory))}:{}),
     slotPools: normalizeMonsterSlotPools(source.slotPools, spells),
     spells,
     pendingConcentrationChecks: readConcentrationChecks(source),

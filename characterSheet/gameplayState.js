@@ -1,3 +1,4 @@
+import {enqueueConditionDamageEvent} from '../effects/conditionDamageEvents.js';
 import {getHealingBlockReason} from '../effects/healingRules.js';
 import { synchronizeConcentrationChecks, enqueueConcentrationCheck, clearConcentrationChecks, resolveConcentrationCheck } from "../combat/concentrationChecks.js";
 // Play-session state is intentionally isolated from permanent character choices.
@@ -316,6 +317,7 @@ export function applyGameplayAction(character, action = {}) {
       };
     }
 
+    enqueueConditionDamageEvent(combat,amount);
     const absorbed = Math.min(
       combat.temporaryHp,
       amount
@@ -411,6 +413,7 @@ export function applyGameplayAction(character, action = {}) {
     );
     const changed = next !== combat.currentHp;
     const damage = Math.max(0, combat.currentHp - next);
+    enqueueConditionDamageEvent(combat,damage);
     combat.currentHp = next;
     if (next === 0 && combat.concentration) { combat.concentration = null; clearConcentrationChecks(combat); }
     else if (damage > 0 && combat.concentration) enqueueConcentrationCheck(combat, { dc: Math.max(10, Math.floor(damage / 2)), damage, createdAtMillis: Date.now() });

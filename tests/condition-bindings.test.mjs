@@ -83,3 +83,24 @@ test('dynamic actor revision guards retry only a proven concurrent change under 
   if(scenario==='changed'){assert.equal(await promise,'committed');assert.equal(attempts,2);assert.equal(reads,2);}else{await assert.rejects(promise,error=>error===denied);assert.equal(attempts,1);}
  }
 });
+
+
+import {enqueueConditionDamageEvent,pendingConditionDamageEvents,compactConditionDamageHistory} from '../effects/conditionDamageEvents.js';
+import {applyGameplayAction} from '../characterSheet/gameplayState.js';
+import {applyMonsterConcentrationEvent} from '../combat/monsterSpellcasting.js';
+test('damage events capture only the original effect IDs and keep every pending event across later hits',()=>{
+ const state={effectConditions:{first:'charmed'}},event=enqueueConditionDamageEvent(state,3,{id:'damage-1',createdAtMillis:100});state.effectConditions.later='poisoned';enqueueConditionDamageEvent(state,4,{id:'damage-2',createdAtMillis:101});assert.deepEqual(event.effectIds,['first']);assert.equal(pendingConditionDamageEvents(state).length,2);enqueueConditionDamageEvent(state,3,{id:'damage-1',createdAtMillis:100});assert.equal(state.conditionDamageEvents.length,2);
+});
+test('character damage records a condition event even when temporary HP absorbs the entire hit',()=>{
+ const character={combat:{currentHp:20,maxHp:20,temporaryHp:10,effectConditions:{pattern:'charmed'}}};applyGameplayAction(character,{type:'damage',amount:3});assert.equal(character.combat.currentHp,20);assert.equal(character.combat.temporaryHp,7);assert.equal(character.combat.conditionDamageEvents[0].damage,3);applyGameplayAction(character,{type:'set-current-hp',amount:18});assert.equal(character.combat.conditionDamageEvents.length,2);assert.equal(character.combat.conditionDamageEvents[1].damage,2);applyGameplayAction(character,{type:'heal',amount:1});assert.equal(character.combat.conditionDamageEvents.length,2);
+});
+test('monster damage events survive normalization without requiring monster concentration',()=>{
+ const monster={spellcasting:{effectConditions:{pattern:'charmed'}}},damaged=applyMonsterConcentrationEvent(monster,{type:'damage',amount:5,currentHp:10});assert.equal(damaged.spellcasting.conditionDamageEvents[0].damage,5);const next=applyMonsterConcentrationEvent(damaged,{type:'condition',condition:'poisoned'});assert.deepEqual(next.spellcasting.conditionDamageEvents,damaged.spellcasting.conditionDamageEvents);assert.equal(monster.spellcasting.conditionDamageEvents,undefined);
+});
+test('invalid or saturated damage queues stop before losing old events or changing HP',()=>{
+ const state={effectConditions:{effect:'charmed'},conditionDamageEvents:Array.from({length:128},(_,i)=>({id:'event-'+i,createdAtMillis:i,damage:1,effectIds:['effect']}))};assert.throws(()=>enqueueConditionDamageEvent(state,1),/connected DM/);assert.equal(state.conditionDamageEvents.length,128);const character={combat:{currentHp:20,maxHp:20,effectConditions:{effect:'charmed'},conditionDamageEvents:[{id:'broken'}]}};assert.throws(()=>applyGameplayAction(character,{type:'damage',amount:5}),/DM review/);assert.equal(character.combat.currentHp,20);assert.throws(()=>pendingConditionDamageEvents({conditionDamageEvents:[null]}),/DM review/);
+});
+
+test('damage queues reject oversized metadata before HP changes and recent cleanup receipts stay bounded',()=>{
+ const effectIds=Array.from({length:100},(_,i)=>String(i)+'x'.repeat(170)),state={effectConditions:Object.fromEntries(effectIds.map(id=>[id,'charmed']))};let stopped=false;for(let i=0;i<128;i++){try{enqueueConditionDamageEvent(state,1,{id:'long-'+i,createdAtMillis:i});}catch(error){assert.match(error.message,/connected DM/);stopped=true;break;}}assert.equal(stopped,true);assert(new TextEncoder().encode(JSON.stringify(state.conditionDamageEvents)).length<=200000);assert.throws(()=>pendingConditionDamageEvents({conditionDamageEvents:[{id:'bad',createdAtMillis:1,damage:1,effectIds:['effect'],unbounded:'unexpected'}]}),/DM review/);const history=Array.from({length:100},(_,i)=>({id:'receipt-'+i,endedEffectIds:effectIds})),compact=compactConditionDamageHistory(history);assert(new TextEncoder().encode(JSON.stringify(compact)).length<=100000);assert.equal(compact.at(-1).id,'receipt-99');assert(compact.length<64);
+});

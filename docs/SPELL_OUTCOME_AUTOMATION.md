@@ -24,6 +24,12 @@ Repeat-save effects expose a save-result control; the DM supplies the actual
 saving throw total. Spell timing metadata is stored in the existing `timing` map,
 so no production permission-rule change is needed.
 
+## Damage recorded outside spell results
+
+Linked character damage (including hits entirely absorbed by temporary HP), lower Set Current values and linked monster damage retain saved condition-damage events. A connected DM resolves damage-ending effects against their original actor and captured effect IDs. Pending cleanup survives disconnects; newer casts are preserved, and recent receipts repair aliases that load later. The result panel identifies damage awaiting the DM. These changes do not resolve damage-triggered repeat saving throws.
+
+The pending actor queue rejects saturation before HP changes. Recent cleanup receipts are a bounded summary, not full-session history. Unlinked/private tokens, older snapshots missing these rules and aliases beyond retained receipts still need DM review. No production permission-rule change is required.
+
 ## Current coverage
 
 The generated [spell preset catalog](SPELL_PRESET_CATALOG.md) is the current inventory: 65 spells have supported result recipes, including the saved Shield and Counterspell reaction workflows. See [expansion work](SPELL_EXPANSION_WORK.md) for the shared area, buff, summon, transformation and healing rules and their limits.

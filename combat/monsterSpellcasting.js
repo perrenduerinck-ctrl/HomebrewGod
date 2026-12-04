@@ -1,3 +1,4 @@
+import {enqueueConditionDamageEvent} from '../effects/conditionDamageEvents.js';
 import {getPresetSpellDuration} from '../spells/spellBehaviorPresets.js';
 import {assertGuidedSpellPayment} from "../spells/guidedSpellCasts.js";
 import {queueSpellOutcome} from "../spells/spellOutcomes.js";
@@ -133,6 +134,7 @@ export function applyMonsterConcentrationEvent(monster = {}, event = {}) {
   const next = clone(monster);
   next.spellcasting = normalizeMonsterSpellcasting(next.spellcasting);
   const state = next.spellcasting;
+  if(event.type==='damage')enqueueConditionDamageEvent(state,Number(event.amount));
   if (!state.concentration) return next;
   const endingConditions = ["incapacitated", "paralyzed", "petrified", "stunned", "unconscious", "dead"];
   if (event.type === "end" || event.currentHp === 0 ||
