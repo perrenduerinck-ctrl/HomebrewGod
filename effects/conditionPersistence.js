@@ -31,6 +31,19 @@ export async function prepareConditionMutation(transaction, { db, doc, roomCode,
   const actorRef = ['characters','monsters'].includes(kind) && id ? doc(db,'rooms',roomCode,kind,id) : null;
   const actorSnapshot = actorRef ? await transaction.get(actorRef) : null;
   if(actorSnapshot)captureActorRevision?.(actorSnapshot,{sourceKind:kind,sourceActorId:id});
+  const dependentEffects=[];
+  if(remove&&record.type==='condition'&&spell?.castId){
+    const actorState=actorSnapshot?.exists()?(kind==='characters'?actorSnapshot.data().combat:actorSnapshot.data().spellcasting):null;
+    const ids=[...new Set([...Object.keys(token.effectConditions||{}),...Object.keys(actorState?.effectConditions||{})])].filter(effectId=>effectId!==record.id);
+    if(ids.length>100)throw Error('Too many condition dependencies to verify. Ask the DM to review active effects.');
+    const candidates=[];
+    for(const effectId of ids){
+      const ref=doc(db,'rooms',roomCode,'effects',effectId),snapshot=await transaction.get(ref),effect=snapshot.exists()?normalizeEffectInstance({...snapshot.data(),id:effectId}):null;
+      if(effect?.type==='condition'&&effect.spell?.dependsOnCondition&&effect.spell.castId===spell.castId&&effect.spell.sourceActorKey===spell.sourceActorKey&&effect.sourceId===record.sourceId&&effect.targetTokenId===record.targetTokenId&&effect.spell.targetActorKey===spell.targetActorKey)candidates.push({ref,effect});
+    }
+    const ended=new Set([record.definitionId]),seen=new Set();
+    for(let pass=0;pass<candidates.length;pass++)for(const candidate of candidates)if(!seen.has(candidate.effect.id)&&ended.has(candidate.effect.spell.dependsOnCondition)){seen.add(candidate.effect.id);ended.add(candidate.effect.definitionId);dependentEffects.push(candidate);delete effectConditions[candidate.effect.id];}
+  }
   if(!remove&&key&&!actorSnapshot?.exists())throw Error('The linked condition target no longer exists. Select the creature again.');
   if(!remove&&record.type==='condition'&&!spell){
     if(stored){
@@ -55,7 +68,7 @@ export async function prepareConditionMutation(transaction, { db, doc, roomCode,
     const remote = actorSnapshot.data(); actor = structuredClone(remote);
     const state = kind === 'characters' ? (actor.combat ||= {}) : (actor.spellcasting ||= {});
     state.effectConditions = { ...(state.effectConditions || {}) };
-    if (remove) {delete state.effectConditions[record.id];if(state.spellHealingBlocks)delete state.spellHealingBlocks[record.id];}
+    if (remove) {for(const effectId of [record.id,...dependentEffects.map(row=>row.effect.id)]){delete state.effectConditions[effectId];if(state.spellHealingBlocks)delete state.spellHealingBlocks[effectId];}}
     else {state.effectConditions[record.id] = record.definitionId;const block=summarizeHealingBlock(record);if(block)state.spellHealingBlocks={...(state.spellHealingBlocks||{}),[record.id]:block};}
     if (ending) {
       if (kind === 'characters') applyGameplayAction(actor, {type:'end-concentration'});
@@ -68,6 +81,7 @@ export async function prepareConditionMutation(transaction, { db, doc, roomCode,
     character: kind === 'characters' ? actor : null, characterId: kind === 'characters' ? id : '',
     monster: kind === 'monsters' ? actor : null, monsterId: kind === 'monsters' ? id : '',
     write() {
+      for(const dependent of dependentEffects)transaction.delete(dependent.ref);
       if (tokenSnapshot.exists()) transaction.update(tokenRef, { effectConditions, updatedAtMillis: Date.now(), updatedAt: serverTimestamp() });
       if (actor) transaction.update(actorRef, { [kind === 'characters' ? 'combat' : 'spellcasting']: actor[kind === 'characters' ? 'combat' : 'spellcasting'], revision: actor.revision, updatedAtMillis: Date.now(), updatedAt: serverTimestamp() });
     }

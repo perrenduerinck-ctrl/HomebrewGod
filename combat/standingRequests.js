@@ -1,5 +1,5 @@
 import {conditionEffects} from '../effects/combatRules.js';
-import {calculateEffectModifiers} from '../effects/effectModifiers.js';
+import {calculateEffectModifiers,hasEffectRestriction} from '../effects/effectModifiers.js';
 import {createMovementTurnKey,readMovementModeSpeed,synchronizeMovementState,applyStandingMovement} from './movementSystem.js';
 import {getMovementCostRules} from './movementCostRules.js';
 const play=(actor,kind)=>kind==='characters'?(actor.combat||={}):(actor.spellcasting||={});
@@ -12,6 +12,7 @@ export function getStandingActorKey(token={}){
 export function getStandingAvailability({actor={},token={},effects=[],room={}}={}){
  const active=[...conditionEffects(actor,token),...effects],initiative=room.initiativeState||{};
  if(!active.some(e=>e.type==='condition'&&(e.definitionId||e.id)==='prone'))return {available:false,reason:'This creature is not prone.'};
+ if(hasEffectRestriction('standing-restriction',active))return {available:false,reason:'An active spell effect prevents standing up.'};
  const sameTurn=room.movementState?.movementTurnKey===createMovementTurnKey(initiative),mode=initiative.combatActive&&sameTurn?room.movementState?.movementMode||'walk':'walk';
  if(getMovementCostRules({effects:active,mode}).requiresFlightDecision)return {available:false,reason:'Resolve hovering, magical support or falling with the DM before standing.'};
  const speed=calculateEffectModifiers({base:{speed:readMovementModeSpeed(token,mode)},effects:active}).speed;

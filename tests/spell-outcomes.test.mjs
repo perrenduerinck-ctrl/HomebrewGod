@@ -32,7 +32,7 @@ test('spell dice accept bounded formulas, preserve rolls, and reject unsupported
 test('all supported built-in spells build valid persisted outcomes across slot levels and cantrip tiers',()=>{
  const supported=DEFAULT_SPELLS.filter(s=>getSpellOutcomeSupport(s).supported&&!getSpellOutcomeSupport(s).interruption&&!getSpellOutcomeSupport(s).reactionDefense&&!getSpellOutcomeSupport(s).area&&!getSpellOutcomeSupport(s).entity);assert.equal(supported.length,53);
  for(const s of supported)for(const level of [Math.max(1,s.level),9])for(const characterLevel of [1,5,11,17]){
-  const r=makeRequest(s.id,{slot:{level,spellcastingModifier:-1,spellSaveDc:12,spellAttackBonus:4},characterLevel});assert.ok(r,s.id);assert.doesNotThrow(()=>getSpellTargetAmounts(r,'target',{target:{outcome:r.attack?'hit':r.save?'failed-save':'automatic'},...(r.damagePool?{$spell:{damageType:r.damagePool.choices[0]}}:{})}),s.id);
+  const r=makeRequest(s.id,{slot:{level,spellcastingModifier:-1,spellSaveDc:12,spellAttackBonus:4},characterLevel});assert.ok(r,s.id);assert.doesNotThrow(()=>getSpellTargetAmounts(r,'target',{target:{outcome:r.attack?'hit':r.save?'failed-save':'automatic'},...(r.damagePool?{$spell:{damageType:r.damagePool.choices[0]}}:{})},{creatureType:'humanoid'}),s.id);
  }
  assert.equal(Boolean(getSpellOutcomeSupport(spell('hunger-of-hadar')).area),true);assert.equal(getSpellOutcomeSupport(spell('mass-heal')).supported,false);
 });
@@ -551,4 +551,52 @@ test('an origin token read to resolve an older condition alias is not rewritten 
 
 test('a prohibited attack is rejected before drawing new attack dice',async()=>{
  const {recordAttackRoll}=await import('../combat/attackRollPersistence.js'),f=fixture(makeRequest('fire-bolt'));attachCharmForAttack(f);let calls=0;await assert.rejects(recordAttackRoll({...f.deps,unitId:'target',random:()=>{calls++;return .5;}}),/cannot attack/);assert.equal(calls,0);
+});
+
+test('creature-type presets exclude undead from Hold Monster without applying HP or conditions',async()=>{
+ const r=makeRequest('hold-monster'),f=fixture(r,{victimOverrides:{creatureType:'undead'}});await f.apply();assert.equal(f.victim().combat.currentHp,40);assert.deepEqual(f.victim().combat.effectConditions,{});assert.equal(f.effects().length,0);assert.match(f.caster().combat.spellOutcomes[0].results[0].notes,/no effect on undead/);
+});
+
+test('unknown creature types require an explicit choice and cannot override a freshly known type',()=>{
+ const r=makeRequest('hold-monster');assert.throws(()=>getSpellTargetAmounts(r,'target',{target:{outcome:'failed-save'}}),/Confirm the target creature type/);
+ assert.deepEqual(getSpellTargetAmounts(r,'target',{target:{outcome:'failed-save',targetCreatureType:'undead'}}).conditions,[]);
+ assert.deepEqual(getSpellTargetAmounts(r,'target',{target:{outcome:'failed-save',targetCreatureType:'humanoid'}}).conditions,['paralyzed']);
+ assert.throws(()=>getSpellTargetAmounts(r,'target',{target:{outcome:'failed-save',targetCreatureType:'humanoid'}},{creatureType:'undead'}),/type changed/);
+ assert.deepEqual(getSpellTargetAmounts(r,'target',{target:{outcome:'skip'}}).conditions,[]);
+});
+
+test('type exclusions are shared preset rules for independent spells, not a Hold Monster name branch',async()=>{
+ const {getSpellBehaviorSpec,validateSpellBehavior}=await import('../spells/spellBehaviorPresets.js');const copied={...spell('fireball'),id:'copied-exclusion',name:'Construct-safe blast',behavior:getSpellBehaviorSpec(spell('fireball'))};copied.behavior.params.excludedCreatureTypes=['construct'];assert.deepEqual(validateSpellBehavior(copied),[]);
+ const r=makeRequest('fireball',{spell:copied}),amounts=getSpellTargetAmounts(r,'target',{}, {creatureType:'construct'});assert.equal(amounts.damage,0);assert.deepEqual(amounts.riders,[]);assert.deepEqual(amounts.modifiers,[]);assert.deepEqual(amounts.removesConditions,[]);assert.match(amounts.notes,/no effect on construct/);
+});
+
+test('Hypnotic Pattern stores its speed restriction on the damage-ending condition and restores movement after damage',async()=>{
+ const {calculateEffectModifiers}=await import('../effects/effectModifiers.js'),f=fixture(makeRequest('hypnotic-pattern'));await f.apply();let active=f.effects().map(normalizeEffectInstance);assert.equal(calculateEffectModifiers({base:{speed:30},effects:active}).speed,0);assert.equal(calculateEffectModifiers({base:{speed:30},effects:[...active,{id:'haste',modifiers:[{kind:'speed',mode:'bonus',value:30}]}]}).speed,0);
+ const condition=active.find(effect=>effect.definitionId==='incapacitated');assert.equal(condition.spell.endsOnDamage,true);assert.equal(normalizeEffectInstance(JSON.parse(JSON.stringify(condition))).modifiers.some(modifier=>modifier.kind==='speed'&&modifier.mode==='maximum'&&modifier.value===0),true);
+ const damage={...makeRequest('fire-bolt'),id:'later-hit'};f.caster().combat.spellOutcomes.push(damage);await f.apply({requestId:'later-hit',decisions:{target:{outcome:'hit'}}});active=f.effects().map(normalizeEffectInstance);assert.deepEqual(f.victim().combat.effectConditions,{});assert.equal(calculateEffectModifiers({base:{speed:30},effects:active}).speed,30);
+});
+
+test('Hideous Laughter prevents standing without changing crawling speed or ordinary Incapacitated',async()=>{
+ const {calculateEffectModifiers}=await import('../effects/effectModifiers.js'),{getStandingAvailability}=await import('../combat/standingRequests.js'),{getMovementCostRules}=await import('../combat/movementCostRules.js'),{conditionEffects}=await import('../effects/combatRules.js'),{prepareConditionMutation}=await import('../effects/conditionPersistence.js');const f=fixture(makeRequest('hideous-laughter'));await f.apply();let effects=f.effects().map(normalizeEffectInstance);assert.equal(calculateEffectModifiers({base:{speed:30},effects}).speed,30);assert.equal(getMovementCostRules({effects,mode:'walk'}).costMultiplier,2);assert.equal(getStandingAvailability({actor:f.victim(),token:f.token(),effects}).available,false);
+ const incapacitated=effects.find(effect=>effect.definitionId==='incapacitated');await f.deps.runTransaction({},async tx=>{const prepared=await prepareConditionMutation(tx,{...f.deps,record:incapacitated,remove:true});tx.delete('rooms/OUTCOME/effects/'+incapacitated.id);prepared.write();});effects=f.effects().map(normalizeEffectInstance);assert.equal(getStandingAvailability({actor:f.victim(),token:f.token(),effects}).available,true);assert.equal(conditionEffects(f.victim(),f.token()).some(effect=>effect.id==='prone'),true);assert.equal(getStandingAvailability({actor:{conditions:['prone','incapacitated']},token:{movementSpeed:30}}).available,true);
+});
+
+test('invalid condition modifiers and contradictory type rules cannot enter saved spell requests',async()=>{
+ const {isSpellOutcomeRequest}=await import('../spells/spellOutcomes.js');for(const modifier of [{kind:'standing-restriction',mode:'bonus',value:1},{kind:'speed',mode:'maximum',value:Infinity},{kind:'hp',mode:'set',value:0},{kind:'speed',mode:'maximum',value:-1}]){const r=makeRequest('hypnotic-pattern');r.conditions[0].modifiers=[modifier];assert.equal(isSpellOutcomeRequest(r),false);}
+ for(const rules of [{excludedCreatureTypes:['fiction']},{excludedCreatureTypes:['undead','undead']},{allowedCreatureTypes:['undead'],excludedCreatureTypes:['undead']}]){const r=makeRequest('hold-monster');r.rules={...r.rules,...rules};assert.equal(isSpellOutcomeRequest(r),false);}
+});
+
+test('a creature immune to the prerequisite charm receives neither Hypnotic Pattern condition nor its speed restriction',async()=>{
+ const f=fixture(makeRequest('hypnotic-pattern'),{victimOverrides:{creatureType:'humanoid',conditionImmunities:['charmed']}});await f.apply();assert.deepEqual(f.victim().combat.effectConditions,{});assert.deepEqual(f.effects(),[]);
+});
+
+test('removing a prerequisite condition atomically ends only its own cast dependent effects',async()=>{
+ const {prepareConditionMutation}=await import('../effects/conditionPersistence.js'),f=fixture(makeRequest('hypnotic-pattern'));await f.apply();const effects=f.effects().map(normalizeEffectInstance),parent=effects.find(effect=>effect.definitionId==='charmed'),child=effects.find(effect=>effect.definitionId==='incapacitated');assert.equal(child.spell.dependsOnCondition,'charmed');
+ const other={...f.effects().find(effect=>effect.definitionId==='incapacitated'),id:'another-cast-child',timing:{...f.effects().find(effect=>effect.definitionId==='incapacitated').timing,spell:{...child.spell,castId:'different-cast'}}};f.store.set('rooms/OUTCOME/effects/another-cast-child',other);f.victim().combat.effectConditions['another-cast-child']='incapacitated';f.token().effectConditions['another-cast-child']='incapacitated';
+ await f.deps.runTransaction({},async tx=>{const prepared=await prepareConditionMutation(tx,{...f.deps,record:parent,remove:true});tx.delete('rooms/OUTCOME/effects/'+parent.id);prepared.write();});assert.equal(f.store.has('rooms/OUTCOME/effects/'+parent.id),false);assert.equal(f.store.has('rooms/OUTCOME/effects/'+child.id),false);assert.equal(f.store.has('rooms/OUTCOME/effects/another-cast-child'),true);assert.deepEqual(f.victim().combat.effectConditions,{'another-cast-child':'incapacitated'});assert.deepEqual(f.token().effectConditions,{'another-cast-child':'incapacitated'});
+});
+
+test('condition prerequisite cycles, missing parents and unsafe modifiers are rejected in saved and custom presets',async()=>{
+ const {isSpellOutcomeRequest}=await import('../spells/spellOutcomes.js'),{validateSpellBehavior,getSpellBehaviorSpec}=await import('../spells/spellBehaviorPresets.js');
+ for(const change of [rows=>rows[0].requiresCondition='incapacitated',rows=>rows[1].requiresCondition='not-present',rows=>rows[1].requiresCondition='incapacitated',rows=>rows[1].requiresCondition=null]){const r=makeRequest('hypnotic-pattern');change(r.conditions);assert.equal(isSpellOutcomeRequest(r),false);const custom={...spell('hypnotic-pattern'),id:'custom-invalid-condition',behavior:getSpellBehaviorSpec(spell('hypnotic-pattern'))};custom.behavior.params.conditions=r.conditions;assert(validateSpellBehavior(custom).some(error=>error.includes('prerequisites')));}
 });
