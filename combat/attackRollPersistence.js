@@ -1,7 +1,8 @@
+import {assertCharmedHarmAllowed} from '../effects/conditionSourceRules.js';
 import {assertCastInterruptionReleased,castInterruptionRows} from './castInterruptions.js';
 import {runActorTransaction} from './actorTransaction.js';
 import {createRollDiceRecorder} from './rollDiceModifiers.js';
-import {readCombatEffects} from '../effects/combatEffects.js';
+import {readCombatEffectContext} from '../effects/combatEffects.js';
 import {getAttackRollContext,resolveAttackRoll} from './attackRolls.js';
 import {isSpellOutcomeRequest} from '../spells/spellOutcomes.js';
 
@@ -13,8 +14,9 @@ const linkKey=token=>token.linkedCharacterId?'characters:'+token.linkedCharacter
 export async function recordAttackRoll({db,doc,runTransaction,serverTimestamp,roomCode,userUid,sourceKind,sourceActorId,requestId,unitId,options={},getCurrentScope=()=>({roomCode,userUid}),random=Math.random}) {
  if(!['characters','monsters'].includes(sourceKind))throw new Error('Choose a spellcaster or attacker.');
  for(const key of ['withinFiveFeet','attackerCanSeeTarget','targetCanSeeAttacker','fearSourceVisible','nearbyThreat'])if(options[key]!=null&&typeof options[key]!=='boolean')throw new Error('Confirm valid attack context choices.');
+ if(options.conditionReview!=null&&(typeof options.conditionReview!=='string'||options.conditionReview.length>500))throw Error('Keep the DM charm-source review within 500 characters.');
  if(options.externalOutcome!=null&&!['hit','critical','miss'].includes(options.externalOutcome))throw new Error('Confirm a hit, critical hit or miss for this external attack.');
- const dice=options.externalOutcome?[]:[1+Math.floor(random()*20),1+Math.floor(random()*20)];options=structuredClone(options);const recordDice=createRollDiceRecorder(random);
+ let dice=null;options=structuredClone(options);const recordDice=createRollDiceRecorder(random);
  return runActorTransaction({db,doc,runTransaction,roomCode,userUid,sourceKind,sourceActorId,getCurrentScope},async(tx,capture)=>{
   const scope=()=>{const s=getCurrentScope();if(s.roomCode!==roomCode||s.userUid!==userUid)throw new Error('The room or account changed.');};scope();
   const room=await tx.get(doc(db,'rooms',roomCode));if(!room.exists()||room.data().dmUid!==userUid)throw new Error('Only the current room DM can record attack rolls.');
@@ -27,21 +29,24 @@ export async function recordAttackRoll({db,doc,runTransaction,serverTimestamp,ro
   if(request.attackRolls?.[unitId])return {alreadyRolled:true,roll:request.attackRolls[unitId]};
   const unit=request.units.length?request.units.find(u=>u.id===unitId):request.targets.some(t=>t.tokenId===unitId)?{id:unitId,targetId:unitId}:null;
   const captured=unit&&request.targets.find(t=>t.tokenId===unit.targetId);if(!captured||captured.collection!=='tokens'||request.sourceCollection!=='tokens')throw new Error('Private attacks require a private DM workflow.');
-  const tokens=new Map();
+  const tokens=new Map(),touchedTokens=new Set([request.sourceTokenId,captured.tokenId]);
   async function readToken(id){if(tokens.has(id))return tokens.get(id);const ref=doc(db,'rooms',roomCode,'tokens',id),snap=await tx.get(ref);if(!snap.exists())return null;const entry={ref,value:{...structuredClone(snap.data()),id}};tokens.set(id,entry);return entry;}
   const from=await readToken(request.sourceTokenId),to=await readToken(captured.tokenId);if(!from||!to||linkKey(from.value)!==sourceKind+':'+sourceActorId||linkKey(to.value)!==(captured.characterId?'characters:'+captured.characterId:captured.monsterId?'monsters:'+captured.monsterId:''))throw new Error('An attack token was removed or relinked.');
   if([from.value,to.value].some(t=>String(t.sceneId||'')!==request.sceneId||String(t.floorId||'')!==request.floorId))throw new Error('An attack token changed map or floor.');
   if(request.mapId&&String(room.data().currentMap?.id||room.data().currentMapId||'')!==request.mapId)throw new Error('The current map changed.');
   const target=await readActor(linkKey(to.value));const context={worldTime:Number(room.data().worldTime)||0,initiative:room.data().initiativeState||{},spellTurns:room.data().spellTurns};
-  const ownEffects=await readCombatEffects(tx,{db,doc,roomCode,token:from.value,context}),targetEffects=await readCombatEffects(tx,{db,doc,roomCode,token:to.value,context});
-  const attackContext=getAttackRollContext({attacker:source.value,target:target?.value||{},attackerToken:from.value,targetToken:to.value,attackerEffects:ownEffects,targetEffects,category:request.attackCategory||'spell',withinFiveFeet:options.withinFiveFeet??null,attackerCanSeeTarget:options.attackerCanSeeTarget??null,targetCanSeeAttacker:options.targetCanSeeAttacker??null,fearSourceVisible:options.fearSourceVisible??null,rangedAttack:request.attack.type==='ranged',nearbyThreat:options.nearbyThreat??null});
+  const ownContext=await readCombatEffectContext(tx,{db,doc,roomCode,token:from.value,context}),targetContext=await readCombatEffectContext(tx,{db,doc,roomCode,token:to.value,context}),ownEffects=ownContext.effects,targetEffects=targetContext.effects;
+  for(const condition of ownContext.conditionSources)if(condition.sourceId&&!condition.sourceActorKey)await readToken(condition.sourceId);
+  const attackContext=getAttackRollContext({attacker:source.value,target:target?.value||{},attackerToken:from.value,targetToken:to.value,attackerEffects:ownEffects,targetEffects,attackerConditionSources:ownContext.conditionSources,attackerInactiveEffectIds:ownContext.inactiveEffectIds,targetInactiveEffectIds:targetContext.inactiveEffectIds,tokens:[...tokens.values()].map(entry=>entry.value),category:request.attackCategory||'spell',withinFiveFeet:options.withinFiveFeet??null,attackerCanSeeTarget:options.attackerCanSeeTarget??null,targetCanSeeAttacker:options.targetCanSeeAttacker??null,fearSourceVisible:options.fearSourceVisible??null,rangedAttack:request.attack.type==='ranged',nearbyThreat:options.nearbyThreat??null});
+  const charmReviewNote=assertCharmedHarmAllowed(attackContext.charmRestriction,options.conditionReview);
   if(options.externalOutcome&&(attackContext.consumeEffectIds.length||attackContext.bonusDice.length)&&options.acknowledgeModifiers!==true)throw new Error('Confirm that this external attack used its next-attack and extra-die effects.');
-  const roll=options.externalOutcome?{external:true,mode:'external',dice:[],natural:null,bonus:Number.isInteger(request.attack.bonus)?request.attack.bonus:null,total:null,armorClass:attackContext.armorClass,outcome:options.externalOutcome,notes:['Outcome provided by the DM.',...attackContext.notes,...attackContext.bonusDice.map(d=>'External attack acknowledged '+d.name+' d'+d.sides+'.')]}:resolveAttackRoll({dice,bonus:request.attack.bonus,context:attackContext,extraDice:recordDice(attackContext.bonusDice),rollMode:options.rollMode||'auto'});
+  const attackDice=options.externalOutcome?[]:(dice||=[1+Math.floor(random()*20),1+Math.floor(random()*20)]);
+  const roll=options.externalOutcome?{external:true,mode:'external',dice:[],natural:null,bonus:Number.isInteger(request.attack.bonus)?request.attack.bonus:null,total:null,armorClass:attackContext.armorClass,outcome:options.externalOutcome,notes:['Outcome provided by the DM.',...(charmReviewNote?[charmReviewNote]:[]),...attackContext.notes,...attackContext.bonusDice.map(d=>'External attack acknowledged '+d.name+' d'+d.sides+'.')]}:resolveAttackRoll({dice:attackDice,bonus:request.attack.bonus,context:attackContext,extraDice:recordDice(attackContext.bonusDice),rollMode:options.rollMode||'auto',conditionReview:options.conditionReview});
   const consumed=[...ownEffects,...targetEffects].filter(e=>attackContext.consumeEffectIds.includes(e.id));
-  for(const effect of consumed){const owner=await readActor(effect.spell?.targetActorKey||'');if(owner){const state=stateFor(owner.value,owner.kind);state.effectConditions={...(state.effectConditions||{})};delete state.effectConditions[effect.id];if(state.spellHealingBlocks)delete state.spellHealingBlocks[effect.id];}await readToken(effect.targetTokenId);}
+  for(const effect of consumed){const owner=await readActor(effect.spell?.targetActorKey||'');if(owner){const state=stateFor(owner.value,owner.kind);state.effectConditions={...(state.effectConditions||{})};delete state.effectConditions[effect.id];if(state.spellHealingBlocks)delete state.spellHealingBlocks[effect.id];}await readToken(effect.targetTokenId);touchedTokens.add(effect.targetTokenId);}
   roll.consumedEffectIds=attackContext.consumeEffectIds;roll.recordedAtMillis=Date.now();request.attackRolls={...(request.attackRolls||{}),[unitId]:roll};
   scope();for(const effect of consumed){tx.delete(doc(db,'rooms',roomCode,'effects',effect.id));for(const token of tokens.values())if(token.value.effectConditions?.[effect.id]){token.value.effectConditions={...token.value.effectConditions};delete token.value.effectConditions[effect.id];}}
-  for(const token of tokens.values())tx.update(token.ref,{effectConditions:token.value.effectConditions||{},updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
+  for(const token of tokens.values())if(touchedTokens.has(token.value.id))tx.update(token.ref,{effectConditions:token.value.effectConditions||{},updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
   for(const actor of actors.values())tx.update(actor.ref,{[actor.kind==='characters'?'combat':'spellcasting']:stateFor(actor.value,actor.kind),revision:actor.revision+1,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
   return {alreadyRolled:false,roll};
  });

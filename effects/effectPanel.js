@@ -1,3 +1,4 @@
+import {captureConditionBinding} from './conditionSourceRules.js';
 import {
   EFFECT_DURATION_MODES,
   EFFECT_MODIFIER_KINDS,
@@ -43,6 +44,8 @@ export function createEffectPanel({
   ensureStyles(document);
   let customModifiers = [];
   let focusedTokenId = "";
+  let tokenOptionsSignature = null;
+  let targetNeedsChoice = false;
   root.innerHTML = `
     <section class="hg-gameplay-effects">
       <div class="hg-effect-intro"><div><span>GAMEPLAY STATE</span><h3>Conditions, Buffs & Debuffs</h3><p>Rules remain authoritative. Visual effects are optional and cannot block changes.</p></div></div>
@@ -121,6 +124,9 @@ export function createEffectPanel({
 
   function refreshTokens() {
     const tokens = getTokens() || [];
+    const signature = JSON.stringify(tokens.map(token=>[token.id||token.tokenId,token.name||'Token']));
+    if (signature === tokenOptionsSignature) return;
+    tokenOptionsSignature = signature;
     const selectedTarget = targetSelect.value;
     const selectedSource = sourceSelect.value;
     const options = tokens.map((token) =>
@@ -129,6 +135,9 @@ export function createEffectPanel({
     sourceSelect.innerHTML = '<option value="">No source</option>' + options;
     if ([...targetSelect.options].some((option) => option.value === selectedTarget)) targetSelect.value = selectedTarget;
     if ([...sourceSelect.options].some((option) => option.value === selectedSource)) sourceSelect.value = selectedSource;
+    else if (selectedSource) { sourceSelect.add(new Option('Source no longer available — choose again',selectedSource,true,true)); }
+    if (selectedTarget && !tokens.some(token=>(token.id||token.tokenId)===selectedTarget)) targetNeedsChoice = true;
+    if (targetNeedsChoice) { targetSelect.insertBefore(new Option('Choose a target again','',true,true),targetSelect.firstChild);targetSelect.value=''; }
   }
 
   function refreshAnimations() {
@@ -238,6 +247,7 @@ export function createEffectPanel({
     updateDurationFields();
   }
 
+  targetSelect.addEventListener("change", () => { targetNeedsChoice = !targetSelect.value; });
   definitionSelect.addEventListener("change", updateDefinitionFields);
   field("durationMode").addEventListener("change", updateDurationFields);
   root.querySelector('[data-effect-action="add-modifier"]').addEventListener("click", () => {
@@ -259,6 +269,9 @@ export function createEffectPanel({
     if (getIsDm() !== true) return;
     try {
       const definition = registry.get(definitionSelect.value);
+      const available=getTokens();
+      if(!available.some(token=>(token.id||token.tokenId)===targetSelect.value))throw Error('Choose an available target before applying this effect.');
+      if(sourceSelect.value&&!available.some(token=>(token.id||token.tokenId)===sourceSelect.value))throw Error('The selected source is no longer available. Choose its source again.');
       const input = {
         definitionId: definition?.id || `custom:${Date.now()}`,
         name: nameInput.value,
@@ -280,6 +293,9 @@ export function createEffectPanel({
           endAnimationId: field("endAnimationId").value
         }
       };
+      if(input.type==='condition'){
+        const tokens=getTokens();input.timing={conditionBinding:captureConditionBinding({sourceToken:tokens.find(token=>token.id===input.sourceId),targetToken:tokens.find(token=>token.id===input.targetTokenId),sourceTokenId:input.sourceId,targetTokenId:input.targetTokenId})};
+      }
       const applied = onApply
         ? await onApply(input, getContext())
         : runtime.applyEffect(input, getContext());
@@ -296,6 +312,7 @@ export function createEffectPanel({
   updateDefinitionFields();
   return Object.freeze({
     refresh,
+    refreshTargets() { refreshTokens(); renderActive(); },
     renderActive,
     setStatus,
     focusToken(tokenId, { edit = false } = {}) {

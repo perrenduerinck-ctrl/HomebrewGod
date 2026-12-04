@@ -1,3 +1,4 @@
+import {collectConditionSources} from './conditionSourceRules.js';
 import {conditionEffects} from './combatRules.js';
 import {normalizeEffectInstance} from './effectModel.js';
 import {getEffectExpirationReason} from './effectDuration.js';
@@ -10,7 +11,7 @@ const keyFor=token=>token.spellForm
 
 // Read current records inside the command transaction. Linked aliases share their
 // actor's IDs, so selecting another token cannot bypass a timed restriction.
-export async function readCombatEffects(transaction,{db,doc,roomCode,token,context={},areaSources=[]}) {
+export async function readCombatEffectContext(transaction,{db,doc,roomCode,token,context={},areaSources=[]}) {
  const actors=new Map();
  async function readActor(key) {
   if(actors.has(key))return actors.get(key);
@@ -25,20 +26,20 @@ export async function readCombatEffects(transaction,{db,doc,roomCode,token,conte
   ...Object.keys(actor?.combat?.effectConditions||actor?.spellcasting?.effectConditions||{})
  ])];
  if(ids.length>100)throw new Error('Too many effects to verify this action. Ask the DM to resolve expired effects.');
- const effects=[];
+ const effects=[],inactiveEffectIds=[];
  for(const id of ids) {
   const snap=await transaction.get(doc(db,'rooms',roomCode,'effects',id));if(!snap.exists())continue;
   const record=normalizeEffectInstance({...snap.data(),id});if(!record)continue;
-  const matches=record.spell?.targetActorKey?record.spell.targetActorKey===actorKey
-   : record.targetTokenId===token.id||Boolean(record.targetCharacterId&&record.targetCharacterId===token.linkedCharacterId);
-  if(!matches)continue;
+  const boundTarget=record.spell?.targetActorKey||record.timing?.conditionBinding?.targetActorKey||(record.targetCharacterId?'characters:'+record.targetCharacterId:'');
+  const matches=boundTarget?boundTarget===actorKey:record.targetTokenId===token.id;
+  if(!matches){if(boundTarget)inactiveEffectIds.push(id);continue;}
   let currentContext=context;
   const sourceKey=record.spell?.concentrationActorKey;
   if(sourceKey) {
    const source=await readActor(sourceKey);
    currentContext={...context,concentrationByActor:{...context.concentrationByActor,[sourceKey]:sourceKey.startsWith('characters:')?source?.combat?.concentration:source?.spellcasting?.concentration}};
   }
-  if(!getEffectExpirationReason(record,currentContext))effects.push(record);
+  if(!getEffectExpirationReason(record,currentContext))effects.push(record);else inactiveEffectIds.push(id);
  }
  const seen=new Set();
  for(const source of areaSources) {
@@ -53,5 +54,9 @@ export async function readCombatEffects(transaction,{db,doc,roomCode,token,conte
    effects.push(...spellAuraEffects([followSpellArea(zone,caster.data())],token));
   }
  }
- return [...conditionEffects(actor||{},token),...effects];
+ return {effects:[...conditionEffects(actor||{},token,{inactiveEffectIds}),...effects],inactiveEffectIds,conditionSources:collectConditionSources({actor:actor||{},token,effects,inactiveEffectIds})};
 }
+
+// Existing callers retain the effect-array interface. Source-aware commands use
+// the context to distinguish a missing record from a verified expired effect.
+export async function readCombatEffects(transaction,options){return (await readCombatEffectContext(transaction,options)).effects;}

@@ -41,6 +41,7 @@
     window.effectTest = {
       runtime,
       panel,
+      setTokens(value) { tokens.splice(0,tokens.length,...value); panel.refreshTargets(); },
       setDm(value) { isDm = value; panel.refresh(); },
       effectiveTarget() {
         return calculateEffectModifiers({

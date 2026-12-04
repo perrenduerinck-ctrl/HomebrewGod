@@ -21,7 +21,7 @@ export function createEffectRuntime({
   const records = new Map();
   const recordsByTarget = new Map();
   const recordsByActor = new Map();
-  const actorKey = record => record?.spell?.targetActorKey || (record?.targetCharacterId ? "characters:"+record.targetCharacterId : "");
+  const actorKey = record => record?.spell?.targetActorKey || record?.timing?.conditionBinding?.targetActorKey || (record?.targetCharacterId ? "characters:"+record.targetCharacterId : "");
   const pendingExpirations = new Map();
 
   function indexRecord(record) {

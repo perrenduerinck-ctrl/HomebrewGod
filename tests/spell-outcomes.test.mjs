@@ -509,3 +509,46 @@ test('successful saves do not push, immunity does not prevent failed-save moveme
  ({f,decision}=await pushFixture());f.victim().damageImmunities=['thunder'];await f.apply({decisions:{target:decision}});assert.equal(f.token().x,60);assert.equal(f.victim().combat.currentHp,40);
  ({f}=await pushFixture());delete f.caster().combat.spellOutcomes[0].forcedMovement;await assert.rejects(f.apply({decisions:{target:{outcome:'failed-save',forcedMoveAction:'manual'}}}),/Record why/);await f.apply({decisions:{target:{outcome:'failed-save',forcedMoveAction:'manual',forcedMoveReason:'Legacy cast: the DM resolved its displacement on the map.'}}});assert.equal(f.token().x,50);assert.equal(f.victim().combat.currentHp,35);assert.equal(f.caster().combat.spellOutcomes[0].results[0].forcedMovement.status,'manual');
 });
+
+
+function attachCharmForAttack(f,{known=true,legacy=false,sourceTokenId='target',expired=false}={}){
+ const actor=f.caster();actor.combat.effectConditions={...(actor.combat.effectConditions||{}),'charm-guard':'charmed'};const token=f.store.get('rooms/OUTCOME/tokens/caster');token.effectConditions={...(token.effectConditions||{}),'charm-guard':'charmed'};
+ f.store.set('rooms/OUTCOME/effects/charm-guard',{id:'charm-guard',definitionId:'charmed',name:'Charmed',type:'condition',roomCode:'OUTCOME',sourceId:known?sourceTokenId:'',targetTokenId:'caster',targetCharacterId:'source',createdAtMillis:1,duration:expired?{mode:'world-time',value:1,unit:'seconds',expiresAtWorldTime:50}:{mode:'until-removed'},spell:{id:'charm-person',targetActorKey:'characters:source',...(!legacy&&known?{sourceActorKey:'characters:victim'}:{})}});
+}
+
+test('charmed attackers cannot record rolled or external attacks against their known charmer, and no state is consumed',async()=>{
+ const {recordAttackRoll}=await import('../combat/attackRollPersistence.js');
+ for(const options of [{},{rollMode:'normal'},{rollMode:'advantage'},{externalOutcome:'hit'},{externalOutcome:'miss'}]){
+  const f=fixture(makeRequest('fire-bolt'));attachCharmForAttack(f);const before=clone([...f.store]);await assert.rejects(recordAttackRoll({...f.deps,unitId:'target',options:{...options,conditionReview:'This does not override a known source.'},random:()=>.5}),/cannot attack/);assert.deepEqual([...f.store],before);
+ }
+});
+
+test('direct external outcome application cannot bypass a current charm restriction or change HP',async()=>{
+ const f=fixture(makeRequest('fire-bolt'));attachCharmForAttack(f);const before=clone([...f.store]);await assert.rejects(f.apply(),/cannot attack/);assert.deepEqual([...f.store],before);
+});
+
+test('a missing charm source requires an explicit DM review for rolled and directly adjudicated attacks',async()=>{
+ const {recordAttackRoll}=await import('../combat/attackRollPersistence.js');for(const external of [false,true]){const f=fixture(makeRequest('fire-bolt'));attachCharmForAttack(f,{known:false});const options={nearbyThreat:false,...(external?{externalOutcome:'hit'}:{})};await assert.rejects(recordAttackRoll({...f.deps,unitId:'target',options,random:()=>.5}),/source is unknown/);const result=await recordAttackRoll({...f.deps,unitId:'target',options:{...options,conditionReview:'The DM confirms the charmer is another creature.'},random:()=>.5});assert.match(result.roll.notes.join(' '),/DM charm-source review/);assert.equal(f.victim().combat.currentHp,40);}
+ const f=fixture(makeRequest('fire-bolt'));attachCharmForAttack(f,{known:false});await assert.rejects(f.apply(),/source is unknown/);await f.apply({decisions:{target:{outcome:'hit',conditionReview:'The DM confirmed a different creature caused the charm.'}}});assert.match(f.caster().combat.spellOutcomes[0].attackRolls.target.notes.join(' '),/DM charm-source review/);assert(f.victim().combat.currentHp<40);
+});
+
+test('a later charm does not erase or reroll an attack event that was already recorded',async()=>{
+ const {recordAttackRoll}=await import('../combat/attackRollPersistence.js'),f=fixture(makeRequest('fire-bolt'));f.token().armorClass=12;const first=await recordAttackRoll({...f.deps,unitId:'target',options:{nearbyThreat:false},random:()=>.9});attachCharmForAttack(f);const repeated=await recordAttackRoll({...f.deps,unitId:'target',random:()=>{throw Error('Do not reroll a recorded attack.');}});assert.equal(repeated.alreadyRolled,true);assert.deepEqual(repeated.roll,first.roll);await f.apply();assert(f.victim().combat.currentHp<40);
+});
+
+test('expired charm conditions do not block an attack even when the generated actor mirror awaits cleanup',async()=>{
+ const {recordAttackRoll}=await import('../combat/attackRollPersistence.js'),f=fixture(makeRequest('fire-bolt'));attachCharmForAttack(f,{expired:true});f.store.get('rooms/OUTCOME').worldTime=100;f.token().armorClass=12;const result=await recordAttackRoll({...f.deps,unitId:'target',options:{nearbyThreat:false},random:()=>.9});assert.equal(result.roll.outcome,'hit');assert.equal(f.caster().combat.effectConditions['charm-guard'],'charmed');
+});
+
+test('a player cannot claim a DM charm-source review when recording an attack',async()=>{
+ const {recordAttackRoll}=await import('../combat/attackRollPersistence.js'),f=fixture(makeRequest('fire-bolt'));attachCharmForAttack(f,{known:false});const before=clone([...f.store]);await assert.rejects(recordAttackRoll({...f.deps,userUid:'player',unitId:'target',options:{conditionReview:'A forged DM decision.'}}),/Only the current room DM/);assert.deepEqual([...f.store],before);
+});
+
+
+test('an origin token read to resolve an older condition alias is not rewritten as part of another creature attack',async()=>{
+ const {recordAttackRoll}=await import('../combat/attackRollPersistence.js'),f=fixture(makeRequest('fire-bolt'));attachCharmForAttack(f,{legacy:true,sourceTokenId:'old-charmer'});const origin={linkedCharacterId:'third-creature',updatedAtMillis:77,effectConditions:{persistent:'poisoned'}};f.store.set('rooms/OUTCOME/tokens/old-charmer',clone(origin));f.token().armorClass=12;await recordAttackRoll({...f.deps,unitId:'target',options:{nearbyThreat:false,conditionReview:'The DM verified this older source refers to a different creature.'},random:()=>.9});assert.deepEqual(f.store.get('rooms/OUTCOME/tokens/old-charmer'),origin);
+});
+
+test('a prohibited attack is rejected before drawing new attack dice',async()=>{
+ const {recordAttackRoll}=await import('../combat/attackRollPersistence.js'),f=fixture(makeRequest('fire-bolt'));attachCharmForAttack(f);let calls=0;await assert.rejects(recordAttackRoll({...f.deps,unitId:'target',random:()=>{calls++;return .5;}}),/cannot attack/);assert.equal(calls,0);
+});

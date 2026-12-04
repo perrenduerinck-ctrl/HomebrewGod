@@ -1,11 +1,19 @@
+import {normalizeEffectInstance} from './effectModel.js';
+import {captureConditionBinding,conditionActorKey} from './conditionSourceRules.js';
 import {summarizeHealingBlock} from './healingRules.js';
 import { applyGameplayAction } from "../characterSheet/gameplayState.js";
 import { applyMonsterConcentrationEvent } from "../combat/monsterSpellcasting.js";
 import { getSpellcasterBlockReason } from "../spells/spellCastingRules.js";
 
 // Prepare every read before the caller writes the effect and companion records.
-export async function prepareConditionMutation(transaction, { db, doc, roomCode, userUid, record, tokenCollection = "tokens", remove = false, serverTimestamp }) {
+export async function prepareConditionMutation(transaction, { db, doc, roomCode, userUid, record, tokenCollection = "tokens", remove = false, serverTimestamp, captureActorRevision = null }) {
   if (record.type !== "condition" && !record.spell && !record.timing?.spell) return { write() {} };
+  const storedSnapshot=await transaction.get(doc(db,'rooms',roomCode,'effects',record.id));
+  const stored=storedSnapshot.exists()?normalizeEffectInstance({...storedSnapshot.data(),id:record.id}):null;
+  if(storedSnapshot.exists()&&!stored)throw Error('This saved condition needs DM review before changing its origin.');
+  if(remove&&stored)record=stored;
+  else if(stored)record=normalizeEffectInstance({...record,createdAtMillis:stored.createdAtMillis,createdByUid:stored.createdByUid});
+  if(!remove&&stored?.timing?.conditionBinding&&(record.sourceId!==stored.sourceId||record.targetTokenId!==stored.targetTokenId))throw Error('Create a new condition when changing its source or target; retain the existing condition history.');
   const roomRef = doc(db, "rooms", roomCode);
   const tokenRef = doc(db, "rooms", roomCode, tokenCollection, record.targetTokenId);
   const [room, tokenSnapshot] = await Promise.all([transaction.get(roomRef), transaction.get(tokenRef)]);
@@ -17,11 +25,31 @@ export async function prepareConditionMutation(transaction, { db, doc, roomCode,
   if (remove) delete effectConditions[record.id];
   else effectConditions[record.id] = record.definitionId;
   const ending = !remove && Boolean(getSpellcasterBlockReason({ conditions: [record.definitionId] }));
-  const storedKey = remove ? spell?.targetActorKey || (record.targetCharacterId ? 'characters:'+record.targetCharacterId : '') : '';
+  const storedKey = remove ? spell?.targetActorKey || record.timing?.conditionBinding?.targetActorKey || (record.targetCharacterId ? 'characters:'+record.targetCharacterId : '') : '';
   const key = storedKey || (token.spellForm ? token.spellForm.originalActorKind+':'+token.spellForm.originalActorId : '') || (token.linkedCharacterId ? 'characters:'+token.linkedCharacterId : token.linkedMonsterId || token.linkedMonster?.id ? 'monsters:'+(token.linkedMonsterId || token.linkedMonster.id) : '');
   const split = key.indexOf(':'), kind = split >= 0 ? key.slice(0,split) : '', id = split >= 0 ? key.slice(split+1) : '';
   const actorRef = ['characters','monsters'].includes(kind) && id ? doc(db,'rooms',roomCode,kind,id) : null;
   const actorSnapshot = actorRef ? await transaction.get(actorRef) : null;
+  if(actorSnapshot)captureActorRevision?.(actorSnapshot,{sourceKind:kind,sourceActorId:id});
+  if(!remove&&key&&!actorSnapshot?.exists())throw Error('The linked condition target no longer exists. Select the creature again.');
+  if(!remove&&record.type==='condition'&&!spell){
+    if(stored){
+      const binding=stored.timing?.conditionBinding;
+      if(binding?.targetActorKey&&conditionActorKey(token)!==binding.targetActorKey)throw Error('The condition target was relinked. Review the original creature before changing this condition.');
+      const timing={...record.timing};delete timing.conditionBinding;if(binding)timing.conditionBinding=binding;
+      record=normalizeEffectInstance({...record,timing});
+    }else{
+      let sourceToken=null;
+      if(record.sourceId){const snapshot=record.sourceId===record.targetTokenId&&tokenCollection==='tokens'?tokenSnapshot:await transaction.get(doc(db,'rooms',roomCode,'tokens',record.sourceId));if(snapshot.exists())sourceToken={...snapshot.data(),id:record.sourceId,collection:'tokens'};}
+      const publicSourceKey=sourceToken?.visibility!=='dm'&&sourceToken?conditionActorKey(sourceToken):'';
+      if(publicSourceKey&&publicSourceKey!==key){const split=publicSourceKey.indexOf(':'),sourceActor=await transaction.get(doc(db,'rooms',roomCode,publicSourceKey.slice(0,split),publicSourceKey.slice(split+1)));if(!sourceActor.exists())throw Error('The condition source creature no longer exists. Select the source again.');}
+      const binding=captureConditionBinding({sourceToken,targetToken:{...token,id:record.targetTokenId,collection:tokenCollection},sourceTokenId:record.sourceId,targetTokenId:record.targetTokenId}),expected=record.timing?.conditionBinding;
+      if(!binding)throw Error('Choose a valid condition source and target.');
+      if(expected&&['sourceActorKey','sourceVerified','targetActorKey'].some(key=>expected[key]!==binding[key]))throw Error('The condition source or target changed. Select the creatures again.');
+      record=normalizeEffectInstance({...record,timing:{...record.timing,conditionBinding:binding}});
+    }
+    if(!record)throw Error('The condition origin needs a valid public source and target reference.');
+  }
   let actor = null;
   if (actorSnapshot?.exists()) {
     const remote = actorSnapshot.data(); actor = structuredClone(remote);
@@ -36,6 +64,7 @@ export async function prepareConditionMutation(transaction, { db, doc, roomCode,
     actor.revision = Math.max(0, Number(remote.revision) || 0) + 1;
   }
   return {
+    record,
     character: kind === 'characters' ? actor : null, characterId: kind === 'characters' ? id : '',
     monster: kind === 'monsters' ? actor : null, monsterId: kind === 'monsters' ? id : '',
     write() {
