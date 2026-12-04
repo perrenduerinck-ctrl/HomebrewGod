@@ -26,7 +26,7 @@ so no production permission-rule change is needed.
 
 ## Damage recorded outside spell results
 
-Linked character damage (including hits entirely absorbed by temporary HP), lower Set Current values and linked monster damage retain saved condition-damage events. A connected DM resolves damage-ending effects against their original actor and captured effect IDs. Pending cleanup survives disconnects; newer casts are preserved, and recent receipts repair aliases that load later. The result panel identifies damage awaiting the DM. These changes do not resolve damage-triggered repeat saving throws.
+Linked character damage (including hits entirely absorbed by temporary HP), lower Set Current values and linked monster damage retain saved condition-damage events. A connected DM resolves damage-ending effects against their original actor and captured effect IDs. Player-entered character damage requires the DM to confirm the current recorded facts; a changed record requires review again. DM-owned character and room-monster damage records can be processed automatically. Pending cleanup survives disconnects; newer casts are preserved, and DM-written room receipts repair aliases that load later. Player-editable actor history cannot authorize that cleanup or replay a confirmed event. The result panel identifies damage awaiting the DM. These changes do not resolve damage-triggered repeat saving throws.
 
 The pending actor queue rejects saturation before HP changes. Recent cleanup receipts are a bounded summary, not full-session history. Unlinked/private tokens, older snapshots missing these rules and aliases beyond retained receipts still need DM review. No production permission-rule change is required.
 
