@@ -1,4 +1,4 @@
-import {validSpellConditionModifiers,validSpellCreatureTypeRules,validSpellConditionDependencies} from './spellConditionRules.js';
+import {validSpellConditionModifiers,validSpellTargetRules,validSpellConditionDependencies} from './spellConditionRules.js';
 import {baseSpellDurationSeconds,validateSpellDurationProfile,resolveSpellDuration} from './spellDuration.js';
 import {validInterruptionSpellDefinition} from '../data/spellInterruptionProfiles.js';
 import {validForcedMovementProfile} from './spellForcedMovement.js';
@@ -82,7 +82,7 @@ export function validateSpellBehavior(spell={}) {
  if(presets.some(p=>p.healing)&&!hasAmount(records(spell.healing)))errors.push('This preset requires a healing amount or scaling table.');
  if(presets.some(p=>p.healing||p.damage&&!params.initialDamage)&&spell.duration&&!/^instantaneous$/i.test(spell.duration))errors.push('Immediate damage or healing presets require Instantaneous duration. Use a recurring preset for later effects.');
  if(params.maxTargets!=null&&(!Number.isInteger(params.maxTargets)||params.maxTargets<1||params.maxTargets>24))errors.push('Preset target count must be between 1 and 24.');
- for(const key of Object.keys(params))if(!['conditions','removesConditions','chooseRemoval','maxTargets','projectiles','area','initialDamage','manualRules','riders','healingExcludedCreatureTypes','allowedCreatureTypes','excludedCreatureTypes','modifiers','entity','damagePool','targets','wardTag','reactionDefense','forcedMovement','interruption'].includes(key))errors.push('Unknown spell preset setting: '+key+'.');
+ for(const key of Object.keys(params))if(!['conditions','removesConditions','chooseRemoval','maxTargets','projectiles','area','initialDamage','manualRules','riders','healingExcludedCreatureTypes','allowedCreatureTypes','excludedCreatureTypes','abilityScoreLimit','modifiers','entity','damagePool','targets','wardTag','reactionDefense','forcedMovement','interruption'].includes(key))errors.push('Unknown spell preset setting: '+key+'.');
  if(params.forcedMovement&&(!validForcedMovementProfile(params.forcedMovement)||presets.some(p=>p.projectiles)||!presets.some(p=>p.gate===(params.forcedMovement.when==='hit'?'attack':params.forcedMovement.when==='failed-save'?'save':'automatic'))))errors.push('Forced movement requires a bounded push or pull and the matching hit/save trigger.');
  if(params.wardTag!=null&&(params.wardTag!=='force-darts'||!spec.presets.includes('projectile-automatic')))errors.push('A projectile ward tag requires automatic projectiles and a supported ward.');
  if(presets.some(p=>p.reactionDefense)&&(!validReactionDefenseProfile(params.reactionDefense)||spec.presets.length!==1||!String(spell.castingTime||'').toLowerCase().includes('reaction')||!/^self$/i.test(String(spell.range||spell.targeting?.range?.value||''))||spell.concentration||spell.targeting?.duration?.concentration||spellBehaviorDurationSeconds(spell)!==6))errors.push('Defensive reactions require one valid profile, a reaction casting time, Self range, one round duration and no concentration.');
@@ -99,7 +99,7 @@ export function validateSpellBehavior(spell={}) {
  if(params.entity?.countMultipliers&&(!plain(params.entity.countMultipliers)||Object.entries(params.entity.countMultipliers).some(([level,count])=>!Number.isInteger(Number(level))||Number(level)<1||Number(level)>9||!Number.isInteger(count)||count<1||count>4)))errors.push('Summon slot scaling requires bounded creature multipliers.');
  if(params.riders&&(!validSpellRiders(params.riders)||params.riders.some(r=>!presets.some(p=>p.gate===(r.when==='hit'?'attack':r.when==='failed-save'?'save':'automatic')))))errors.push('Timed spell effects require supported modifiers, turn endings and matching hit/save triggers.');
  if(params.manualRules!=null&&(!Array.isArray(params.manualRules)||params.manualRules.length>10||params.manualRules.some(s=>typeof s!=='string'||!s.trim()||s.length>500)))errors.push('Manual rule guidance must use bounded, readable text.');
- if(!validSpellCreatureTypeRules(params))errors.push('Use bounded, distinct and compatible allowed/excluded creature types.');
+ if(!validSpellTargetRules(params))errors.push('Use bounded, compatible creature types and ability-score limits.');
  const entries=compiledConditions(spell,spec);
  if(!validSpellConditionDependencies(entries))errors.push('Condition prerequisites must name another condition in this spell without cycles.');
  if(entries.some(condition=>!validSpellConditionModifiers(condition?.modifiers)))errors.push('Use supported additional condition rules.');
@@ -133,7 +133,7 @@ export function getSpellBehavior(spell={}) {
  return {version:1,family,familyLabel:SPELL_BEHAVIOR_FAMILIES[family].label,presets:ids,spec,errors,
   interruption:clone(params.interruption||null),forcedMovement:clone(params.forcedMovement||null),supported:errors.length===0&&!ids.includes('manual'),reactionDefense:clone(params.reactionDefense||null),damage:presets.some(p=>p.damage),healing:presets.some(p=>p.healing),temporaryHp:false,entity:clone(params.entity||null),manualRules:clone(params.manualRules||[]),riders:clone(params.riders||[]),modifiers:clone(params.modifiers||[]),
   conditions:compiledConditions(spell,spec).filter(plain),removesConditions:clone(params.removesConditions||[]),chooseRemoval:params.chooseRemoval===true,maxTargets:params.maxTargets||24,
-  targets:clone(params.targets||null),damagePool:clone(params.damagePool||null),area:clone(params.area||null),projectiles:clone(params.projectiles||null),rules:{...(params.excludedCreatureTypes?{excludedCreatureTypes:clone(params.excludedCreatureTypes)}:{}),...(params.wardTag?{wardTag:params.wardTag}:{}),...(ids.includes('debuff-on-save')?{modifierWhen:'failed-save'}:{}),healingExcludedCreatureTypes:clone(params.healingExcludedCreatureTypes||[]),allowedCreatureTypes:clone(params.allowedCreatureTypes||[])}};
+  targets:clone(params.targets||null),damagePool:clone(params.damagePool||null),area:clone(params.area||null),projectiles:clone(params.projectiles||null),rules:{...(params.abilityScoreLimit?{abilityScoreLimit:clone(params.abilityScoreLimit)}:{}),...(params.excludedCreatureTypes?{excludedCreatureTypes:clone(params.excludedCreatureTypes)}:{}),...(params.wardTag?{wardTag:params.wardTag}:{}),...(ids.includes('debuff-on-save')?{modifierWhen:'failed-save'}:{}),healingExcludedCreatureTypes:clone(params.healingExcludedCreatureTypes||[]),allowedCreatureTypes:clone(params.allowedCreatureTypes||[])}};
 }
 
 export function getPresetProjectileProfile(spell,slotLevel,characterLevel){

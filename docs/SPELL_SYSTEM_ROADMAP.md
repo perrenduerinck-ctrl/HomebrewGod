@@ -29,9 +29,15 @@ Constraints: preserve saved characters, monsters and custom spells; keep plain J
 
 - Creature-type exclusions, additional condition modifiers and condition prerequisites are shared, validated recipe fields. Hold Monster excludes known undead; an unknown creature type requires an explicit DM choice, and fresh known facts cannot be replaced by a stale choice. Renamed library and character copies keep these rules.
 - Hypnotic Pattern gives its dependent incapacity a speed ceiling of zero. Charm immunity prevents both conditions; removing the charm atomically removes the dependent incapacity from the original creature and token. Damage also clears both. Unrelated casts and ordinary Incapacitated keep their existing behavior.
-- Hideous Laughter prevents standing while its incapacity lasts. It permits crawling at the normal prone cost, and ending that blocking effect makes ordinary standing available again. Intelligence eligibility and damage-triggered saves remain explicit DM work.
+- Hideous Laughter prevents standing while its incapacity lasts. It permits crawling at the normal prone cost, and ending that blocking effect makes ordinary standing available again. Intelligence eligibility is handled by the next checked target-score batch below; damage-triggered saves remain explicit DM work.
 - Existing saved spell/effect snapshots retain their original data. Older casts that lack these new fields require DM review; this batch does not silently rewrite them. Guided upgrades and a recorded correction history remain required by items 11 and 13.
 - Local evidence: 130 focused model checks, twelve actual permission checks, full project checks and a Pages build. The actual three-spell browser journey passed without page errors and includes an unknown-type choice, fresh type updates, reload, dependent cleanup and standing. Full release checks and live verification remain required.
+
+## Target ability requirements — checked locally; release verification pending
+
+- Validated target ability bounds are recipe fields preserved by renamed custom spells and character copies. Hideous Laughter requires INT 5 or higher. A known score below five produces no conditions; missing scores require an explicit DM fact, recorded with the result. No default score is invented.
+- Resolution rereads the linked actor. A newly known score cannot be overridden by a stale DM choice or token projection; malformed limits and invalid scores are rejected. Players cannot authorize a result by supplying a score or claiming to be the DM.
+- The target-score input updates eligibility without replacing the input or the Apply button. The actual three-spell browser journey checks missing Intelligence, scores 4 and 10, focused input, preserved decisions, casting, reload and ending conditions. Full project checks pass; permission and release verification are tracked separately. Damage-triggered saving throws, older saved snapshots and correction history remain open work.
 
 ## Condition sources — PR 84 published and verified
 

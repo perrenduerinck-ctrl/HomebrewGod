@@ -30,7 +30,8 @@ conditions('grease',['condition-on-save'],[{id:'prone',when:'failed-save',durati
 conditions('hypnotic-pattern',['condition-on-save'],[{id:'charmed',when:'failed-save',endsOnDamage:true},{id:'incapacitated',when:'failed-save',endsOnDamage:true,requiresCondition:'charmed',modifiers:[{kind:'speed',mode:'maximum',value:0}]}]);
 conditions('hideous-laughter',['condition-on-save'],[{id:'prone',when:'failed-save',duration:'until-removed'},{id:'incapacitated',when:'failed-save',repeatSave:'wis',modifiers:[{kind:'standing-restriction',mode:'restricted'}]}]);
 recipes['hypnotic-pattern'].params.manualRules=['Another creature spending its action to wake the target requires DM adjudication.'];
-recipes['hideous-laughter'].params.manualRules=['Confirm that the target has Intelligence above 4. Damage-triggered Wisdom saves with advantage and their timing require DM adjudication.'];
+recipes['hideous-laughter'].params.abilityScoreLimit={ability:'int',minimum:5};
+recipes['hideous-laughter'].params.manualRules=['Damage-triggered Wisdom saves with advantage and their timing require DM adjudication.'];
 recipes['charm-person'].params.manualRules=['Use advantage on the save if the caster or companions are fighting the target. Harm by the caster or companions ends this charm; relationship and notification details require DM adjudication.'];
 recipes.entangle.params.manualRules=['The persistent difficult terrain requires DM movement adjudication.'];
 recipes.grease.params.manualRules=['Persistent difficult terrain and later entry/end-turn Dexterity saves require DM adjudication.'];

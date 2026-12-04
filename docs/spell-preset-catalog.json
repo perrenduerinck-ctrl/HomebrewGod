@@ -2538,7 +2538,8 @@
       ],
       "outcomes": [
         "conditions: prone, incapacitated",
-        "Cannot stand up while this effect lasts"
+        "Cannot stand up while this effect lasts",
+        "target INT: at least 5"
       ],
       "duration": "Up to 1 minute",
       "concentration": true,
@@ -2553,7 +2554,7 @@
         "condition-on-save"
       ],
       "coverage": "supported-results",
-      "remaining": "Prone, incapacity, the standing restriction and manual repeat-save controls are supported. Crawling retains its normal speed and cost. Intelligence eligibility and damage-triggered saves with advantage remain DM adjudication; older saved effect snapshots need review.",
+      "remaining": "Prone, incapacity, the standing restriction and manual repeat-save controls are supported. Crawling retains its normal speed and cost. Targets require Intelligence 5 or higher; unknown scores need a saved DM choice. Damage-triggered saves with advantage remain DM adjudication; older saved effect snapshots need review.",
       "warnings": []
     },
     {
