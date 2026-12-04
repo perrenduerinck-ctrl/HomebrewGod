@@ -111,3 +111,12 @@ test('interruption presets retain independent identities and reject silently ign
  for(const patch of [{level:2},{rulesEdition:'2024'},{mechanicsEdition:'2024'},{range:'120 feet'},{castingTime:'1 action'},{duration:'1 minute'},{damageDice:'1d6'},{temporaryHp:5},{temporaryHpBySlotLevel:{3:'1d6'}},{effects:[{type:'condition',condition:'poisoned'}]},{conditions:{}},{conditions:['poisoned']},{targetType:'object'},{areaShape:'sphere'},{healingDice:'1d4'},{concentration:true},{behavior:{...copy.behavior,params:{...copy.behavior.params,maxTargets:2}}}]){const bad={...copy,...patch};assert(validateSpellBehavior(bad).length,JSON.stringify(patch));assert.equal(getCounterspellProfile(bad),null);}
  assert.deepEqual(getCounterspellProfile(source),profile);
 });
+
+test('renamed condition presets retain exclusions, dependencies and movement rules through library and character copies',()=>{
+ for(const id of ['hold-monster','hypnotic-pattern','hideous-laughter']){
+  const independent=createIndependentSpellCopy(spell(id));independent.id='custom-'+id;independent.name='Independent '+spell(id).name;const library=normalizeHomebrewSpell(independent);assert.deepEqual(validateHomebrewSpell(library),[]);const character=homebrewSpellToCharacterCopy(library,{idFactory:()=> 'character-'+id});assert.deepEqual(character.behavior,library.behavior);const request=cast(character);
+  if(id==='hold-monster'){assert.deepEqual(request.rules.excludedCreatureTypes,['undead']);assert.deepEqual(getSpellTargetAmounts(request,'target',{}, {creatureType:'undead'}).conditions,[]);}
+  else if(id==='hypnotic-pattern'){const condition=request.conditions.find(row=>row.id==='incapacitated');assert.equal(condition.requiresCondition,'charmed');assert.deepEqual(condition.modifiers,[{kind:'speed',mode:'maximum',value:0}]);}
+  else assert.deepEqual(request.conditions.find(row=>row.id==='incapacitated').modifiers,[{kind:'standing-restriction',mode:'restricted'}]);
+ }
+});

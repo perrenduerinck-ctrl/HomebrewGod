@@ -2,7 +2,7 @@ import test,{before,after,beforeEach} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {initializeTestEnvironment,assertFails} from '@firebase/rules-unit-testing';
-import {doc,getDoc,setDoc,updateDoc,deleteDoc,runTransaction,serverTimestamp} from 'firebase/firestore';
+import {doc,getDoc,setDoc,updateDoc,deleteDoc,runTransaction,serverTimestamp,getDocs,collection} from 'firebase/firestore';
 import {createEffectPersistence} from '../effects/effectPersistence.js';
 import {prepareConditionMutation} from '../effects/conditionPersistence.js';
 import {captureConditionBinding} from '../effects/conditionSourceRules.js';
@@ -52,4 +52,35 @@ test('a player payment transaction can read the guard but cannot pay to attack i
 });
 test('fresh fear-source reads reject an approaching player movement without changing its token',async()=>{
  await persistence().save(raw('frightened'));const db=client('condition-player');await assert.rejects(runTransaction(db,async tx=>{await prepareConditionMovementGuard(tx,{db,doc,roomCode:ROOM,token:target,context:{worldTime:100},command:{startPosition:{x:40,y:50},endPosition:{x:50,y:50},measurement:{viewportWidth:1000,viewportHeight:500,pixelsPerSquare:50,feetPerSquare:5}}});tx.update(doc(db,'rooms',ROOM,'tokens','affected'),{x:50});}),/moves closer/);assert.equal((await read('tokens','affected')).x,40);
+});
+
+import {getDefaultSpellById} from '../data/defaultSpells.js';
+import {createSpellOutcomeRequest} from '../spells/spellOutcomes.js';
+import {applySpellOutcome} from '../spells/spellOutcomePersistence.js';
+import {normalizeEffectInstance} from '../effects/effectModel.js';
+import {calculateEffectModifiers} from '../effects/effectModifiers.js';
+import {submitStandingRequest} from '../combat/standingPersistence.js';
+
+async function seedConditionSpell(id,extra={}){
+ const spell=getDefaultSpellById(id),request=createSpellOutcomeRequest({id:'condition-cast-'+id,spell,slot:{level:spell.level,spellSaveDc:15,spellAttackBonus:7},target:{affectedTokens:[{id:target.id}]},casterToken:source,tokens:[target],castingContext:{worldTime:100},random:()=>.5});request.concentrationStartedAtMillis=request.concentration?1:0;
+ await environment.withSecurityRulesDisabled(async context=>{const db=context.firestore(),casterRef=doc(db,'rooms',ROOM,'characters','charmer'),actor=(await getDoc(casterRef)).data(),targetRef=doc(db,'rooms',ROOM,'characters','affected');await updateDoc(casterRef,{combat:{...actor.combat,concentration:request.concentration?{spellId:id,startedAtMillis:1}:null,spellOutcomes:[request]},revision:actor.revision+1});if(Object.keys(extra).length)await updateDoc(targetRef,extra);});
+ return request;
+}
+const applyConditionSpell=(request,decisions={affected:{outcome:'failed-save'}})=>applySpellOutcome({db:client(),doc,runTransaction,serverTimestamp,roomCode:ROOM,userUid:'condition-dm',sourceKind:'characters',sourceActorId:'charmer',requestId:request.id,decisions,context:{worldTime:100}});
+const conditionEffects=async()=>(await getDocs(collection(client(),'rooms',ROOM,'effects'))).docs.map(snapshot=>normalizeEffectInstance({...snapshot.data(),id:snapshot.id}));
+
+test('real room rules retain the spell-specific speed restriction and atomically remove its dependency group',async()=>{
+ const request=await seedConditionSpell('hypnotic-pattern');await applyConditionSpell(request);const effects=await conditionEffects();assert.equal(calculateEffectModifiers({base:{speed:30},effects}).speed,0);const parent=effects.find(effect=>effect.definitionId==='charmed'),child=effects.find(effect=>effect.definitionId==='incapacitated');assert.equal(child.spell.dependsOnCondition,'charmed');await persistence().remove(parent);assert.deepEqual(await conditionEffects(),[]);assert.deepEqual((await read('characters','affected')).combat.effectConditions,{});assert.deepEqual((await read('tokens','affected')).effectConditions,{});
+});
+test('charm immunity prevents both Hypnotic Pattern conditions in one real transaction',async()=>{
+ const request=await seedConditionSpell('hypnotic-pattern',{conditionImmunities:['charmed']});await applyConditionSpell(request);assert.deepEqual(await conditionEffects(),[]);assert.deepEqual((await read('characters','affected')).combat.effectConditions,{});
+});
+test('Hold Monster cannot paralyze a known undead creature under real permissions',async()=>{
+ const request=await seedConditionSpell('hold-monster',{creatureType:'undead'});await applyConditionSpell(request);assert.deepEqual(await conditionEffects(),[]);assert.equal((await read('characters','affected')).combat.currentHp,20);assert.match((await read('characters','charmer')).combat.spellOutcomes[0].results[0].notes,/no effect on undead/);
+});
+test('unknown target types require review and a later known type cannot be overridden by a stale choice',async()=>{
+ const request=await seedConditionSpell('hold-monster');await assert.rejects(applyConditionSpell(request),/Confirm the target creature type/);assert.equal((await read('characters','affected')).revision,1);await updateDoc(doc(client(),'rooms',ROOM,'characters','affected'),{creatureType:'undead',revision:2});await assert.rejects(applyConditionSpell(request,{affected:{outcome:'failed-save',targetCreatureType:'humanoid'}}),/type changed/);assert.equal((await read('characters','charmer')).combat.spellOutcomes[0].status,'pending');await applyConditionSpell(request);assert.deepEqual(await conditionEffects(),[]);
+});
+test('an owner cannot stand during Hideous Laughter and becomes eligible after the blocking effect ends',async()=>{
+ const request=await seedConditionSpell('hideous-laughter');await applyConditionSpell(request);const db=client('condition-player'),submit=()=>submitStandingRequest({db,doc,runTransaction,serverTimestamp,roomCode:ROOM,userUid:'condition-player',tokenId:'affected'});await assert.rejects(submit(),/prevents standing/);assert.equal((await read('characters','affected')).combat.standRequests,undefined);const effect=(await conditionEffects()).find(row=>row.definitionId==='incapacitated');await persistence().remove(effect);const result=await submit();assert.equal(result.direct,false);assert.equal((await read('characters','affected')).combat.standRequests[0].status,'pending');assert.equal((await conditionEffects())[0].definitionId,'prone');
 });
