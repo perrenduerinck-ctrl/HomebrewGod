@@ -1,6 +1,6 @@
 # Spell preset expansion
 
-The five requested follow-up areas now have shared implementations and representative catalog recipes. Coverage is 67 supported result recipes out of 368 categorized spells; 301 spell rule sets remain explicitly manual. Supported results do not imply every special rule of a spell is automatic.
+The five requested follow-up areas now have shared implementations and representative catalog recipes. Coverage is 68 supported result recipes out of 368 categorized spells; 300 spell rule sets remain explicitly manual. Supported results do not imply every special rule of a spell is automatic.
 
 ## Catalog and immediate outcomes
 
@@ -15,6 +15,14 @@ The current priority is damage and healing through shared mechanics, followed by
 Toll the Dead uses a validated conditional-damage profile. Both scaled damage rolls are saved at casting; fresh current/maximum target HP chooses the d8 or d12 roll at resolution. Temporary HP does not count as missing HP. A linked character uses canonical combat HP; an active transformation or linked monster uses its token HP. Unknown or invalid HP blocks damaging resolution for review, while a successful no-damage save can complete. Renamed templates and existing approved dice-choice scaling retain the same behavior. Unapproved or mismatched dice choices cannot enable automatic results.
 
 Arms of Hadar reuses save damage and a timed failed-save reaction restriction. Slot scaling, half damage on successful saves, caster exclusion and the start-of-target-turn duration use shared mechanics. A failed save still blocks reactions when necrotic damage is immune. Reload and duplicate confirmation preserve the recorded result and effect.
+
+## Stabilization
+
+Spare the Dying and custom stabilization presets use fresh linked creature state. Eligible living creatures at zero HP become stable without gaining HP or losing unconsciousness; death-save counters reset. Known death and undead/construct exclusions cannot be overridden. A monster at zero HP requires an explicit recorded DM confirmation that it remains alive. The sheet identifies stability and disables ordinary death-save adjustments while it lasts.
+
+Tracked damage, healing and HP edits clear the marker so a later zero-HP episode cannot inherit stale stability. Monster spell-state normalization preserves the marker. Reloads and concurrent DM requests cannot apply the same spell twice. Saved characters without a stable marker retain their existing manual counters; normalization does not silently erase them.
+
+Ordinary death-save rolls, damage-related failures, the 1d4-hour natural recovery rule, private/unlinked targets and active forms remain DM work. This implements stabilization results, not resurrection or a complete death-state engine. The underlying rules are documented in the [2014 Basic Rules](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/combat).
 
 ## Timed secondary effects
 

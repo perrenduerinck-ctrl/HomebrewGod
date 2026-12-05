@@ -11481,8 +11481,8 @@ async function adjustTokenHpFromContext(token) {
       nextHp = remoteMaximum > 0 ? Math.min(remoteMaximum, requested) : requested;
       targetName = latest.name || targetName;
       if(form&&originalSnap?.exists()&&nextHp<previousHp){const original={kind:form.originalActorKind,value:structuredClone(originalSnap.data())};const key=original.kind==='characters'?'combat':'spellcasting';if(original.value[key]?.activeSpellForm?.id!==form.id)throw new Error('The target transformation changed.');applySpellFormDamage(original,previousHp-nextHp,0);transaction.update(originalRef,{[key]:original.value[key],revision:(Number(originalSnap.data().revision)||0)+1,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});}
-      if (monsterSnapshot?.exists() && nextHp < previousHp) {
-        const updated = applyMonsterConcentrationEvent(monsterSnapshot.data(), { type: "damage", amount: previousHp - nextHp, currentHp: nextHp });
+      if (monsterSnapshot?.exists() && nextHp !== previousHp) {
+        const updated = applyMonsterConcentrationEvent(monsterSnapshot.data(), { type: nextHp < previousHp ? "damage" : "hp", amount: Math.max(0,previousHp - nextHp), currentHp: nextHp });
         concentrationMonster = { id: monsterId, monster: updated };
         transaction.update(monsterRef, { spellcasting: updated.spellcasting, revision: Math.max(0, Number(monsterSnapshot.data().revision) || 0) + 1, updatedAtMillis: Date.now(), updatedAt: serverTimestamp() });
       }

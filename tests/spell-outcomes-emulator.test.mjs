@@ -333,3 +333,21 @@ test('failed Arms of Hadar saves persist a reaction restriction despite damage i
  await apply();const victim=await read(['characters','victim']),ids=Object.keys(victim.combat.effectConditions);assert.equal(ids.length,1);assert.equal(victim.combat.currentHp,40);const effect=await read(['effects',ids[0]]);assert.equal(effect.modifiers[0].kind,'reaction-restriction');assert.equal(effect.timing.spell.id,'arms-of-hadar');
  await environment.clearFirestore();await seed('arms-of-hadar',{slot:{level:3,spellSaveDc:15}});await apply(client(),{decisions:{target:{outcome:'saved'}}});assert.equal((await read(['characters','victim'])).combat.currentHp,37);assert.deepEqual((await read(['characters','victim'])).combat.effectConditions||{},{});
 });
+
+
+test('two real DMs stabilize a living character once; players cannot apply it and unconscious zero HP is retained',async()=>{
+ await seed('spare-the-dying');const db=client();await updateDoc(doc(db,'rooms',ROOM,'characters','victim'),{'combat.currentHp':0,'combat.conditions':['unconscious'],'combat.deathSaves':{successes:1,failures:2},revision:2});
+ await assert.rejects(apply(client('outcome-player'),{userUid:'outcome-player'}),/Only the current room DM/);assert.equal((await read(['characters','victim'])).combat.stable,undefined);
+ const results=await Promise.allSettled([apply(client()),apply(client())]);assert.equal(results.filter(r=>r.status==='fulfilled'&&!r.value.alreadyApplied).length,1);const victim=await read(['characters','victim']);assert.equal(victim.combat.stable,true);assert.equal(victim.combat.currentHp,0);assert.deepEqual(victim.combat.deathSaves,{successes:0,failures:0});assert.deepEqual(victim.combat.conditions,['unconscious']);assert.equal((await read(['tokens','target'])).currentHp,0);assert.equal((await read(['characters','source'])).combat.spellOutcomes[0].status,'applied');
+ await apply();assert.equal((await read(['characters','victim'])).revision,victim.revision);
+});
+
+test('real monster stabilization requires living adjudication and does not bypass known death',async()=>{
+ await seed('spare-the-dying',{tokens:[{id:'target',linkedMonsterId:'stable-monster'}]});const db=client(),{linkedCharacterId,...token}=await read(['tokens','target']);await setDoc(doc(db,'rooms',ROOM,'monsters','stable-monster'),{id:'stable-monster',name:'Living monster',roomCode:ROOM,ownerUid:'outcome-dm',revision:1,creatureType:'humanoid',spellcasting:{}});await setDoc(doc(db,'rooms',ROOM,'tokens','target'),{...token,linkedMonsterId:'stable-monster',currentHp:0});
+ await assert.rejects(apply(),/Confirm that this monster is still living/);assert.equal((await read(['monsters','stable-monster'])).spellcasting.stable,undefined);await apply(db,{decisions:{target:{outcome:'automatic',targetLiving:'living'}}});assert.equal((await read(['monsters','stable-monster'])).spellcasting.stable,true);assert.match(JSON.stringify((await read(['characters','source'])).combat.spellOutcomes[0].results),/DM confirmed a living monster/);
+});
+
+test('stabilization cannot revive known dead characters or alter an unknown HP target',async()=>{
+ await seed('spare-the-dying');const db=client();await updateDoc(doc(db,'rooms',ROOM,'characters','victim'),{'combat.currentHp':0,'combat.deathSaves':{successes:0,failures:3},revision:2});await apply();assert.notEqual((await read(['characters','victim'])).combat.stable,true);assert.match(JSON.stringify((await read(['characters','source'])).combat.spellOutcomes[0].results),/cannot restore a dead/);
+ await environment.clearFirestore();await seed('spare-the-dying');await updateDoc(doc(db,'rooms',ROOM,'characters','victim'),{'combat.currentHp':null,revision:2});const before=await read(['characters','victim']);await assert.rejects(apply(),/current and maximum target HP/);assert.deepEqual(await read(['characters','victim']),before);assert.equal((await read(['characters','source'])).combat.spellOutcomes[0].status,'pending');
+});

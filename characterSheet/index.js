@@ -4437,6 +4437,7 @@ function renderHitPointControls(character, canTrack, printMode = false) {
         </div>
         <details class="hg-sheet-death-saves" data-sheet-death-saves data-sheet-utility="death-saves" ${printMode || currentHp<=0 || successes>0 || failures>0 ? "open" : ""}>
           <summary>Death Saves</summary>
+          ${combat.stable===true&&currentHp===0?'<p data-sheet-stability role="status">Stable at 0 HP. Unconscious; no death saves unless damaged. The DM tracks natural recovery.</p>':''}
           ${[
             ["success", "Successes", successes],
             ["failure", "Failures", failures]
@@ -4450,14 +4451,14 @@ function renderHitPointControls(character, canTrack, printMode = false) {
                   data-character-sheet-action="adjust-death-save"
                   data-death-save-kind="${kind}"
                   data-delta="-1"
-                  ${!canTrack || value <= 0 ? "disabled" : ""}
+                  ${!canTrack || combat.stable===true || value <= 0 ? "disabled" : ""}
                 >&minus;</button>
                 <button
                   type="button"
                   data-character-sheet-action="adjust-death-save"
                   data-death-save-kind="${kind}"
                   data-delta="1"
-                  ${!canTrack || value >= 3 ? "disabled" : ""}
+                  ${!canTrack || combat.stable===true || value >= 3 ? "disabled" : ""}
                 >+</button>
               </span>
             </div>

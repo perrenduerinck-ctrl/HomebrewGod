@@ -3305,13 +3305,13 @@ export function createTokenSystem(options) {
       const previousHp = Number(latest.currentHp ?? latest.hp?.current);
       const nextHp = Number(cleanPatch.currentHp ?? cleanPatch.hp?.current ?? previousHp);
       const monsterId = String(latest.linkedMonsterId || latest.linkedMonster?.id || "").trim();
-      if (!monsterId || !Number.isFinite(previousHp) || !Number.isFinite(nextHp) || nextHp >= previousHp) return;
+      if (!monsterId || !Number.isFinite(previousHp) || !Number.isFinite(nextHp) || nextHp === previousHp) return;
       const reference = deps.doc(deps.db, "rooms", roomCode, "monsters", monsterId);
       const snapshot = await transaction.get(reference);
       if (!snapshot.exists()) throw new Error("The linked monster no longer exists. Repair its link before changing HP.");
       const remote = snapshot.data();
-      if (!remote.spellcasting?.concentration) return;
-      const monster = applyMonsterConcentrationEvent(remote, { type: "damage", amount: previousHp - nextHp, currentHp: nextHp });
+      if (!remote.spellcasting?.concentration&&remote.spellcasting?.stable!==true) return;
+      const monster = applyMonsterConcentrationEvent(remote, { type: nextHp < previousHp ? "damage" : "hp", amount: Math.max(0,previousHp - nextHp), currentHp: nextHp });
       linkedHpChange = { reference, monsterId, monster };
       return { spellcasting: monster.spellcasting, revision: Math.max(0, Number(remote.revision) || 0) + 1, updatedAtMillis: Date.now(), updatedAt: deps.serverTimestamp() };
     }

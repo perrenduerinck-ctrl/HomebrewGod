@@ -13,7 +13,7 @@ const cast=(s,extra={})=>createSpellOutcomeRequest({id:'test-cast',spell:s,slot:
 
 test('every catalog spell belongs to exactly one of 20 primary families; manual is distinct from supported results',()=>{
  const ids=Object.values(SPELL_BEHAVIOR_FAMILIES).flatMap(f=>f.spells.split(/\s+/));assert.equal(ids.length,new Set(ids).size);assert.equal(ids.length,368);assert.deepEqual([...ids].sort(),DEFAULT_SPELLS.map(s=>s.id).sort());
- const inventory=buildSpellPresetInventory(DEFAULT_SPELLS);assert.equal(inventory.groups.length,20);assert.equal(inventory.total,368);assert.equal(inventory.supportedResults,67);assert.equal(inventory.manual,301);assert.equal(inventory.groups.reduce((n,g)=>n+g.total,0),368);
+ const inventory=buildSpellPresetInventory(DEFAULT_SPELLS);assert.equal(inventory.groups.length,20);assert.equal(inventory.total,368);assert.equal(inventory.supportedResults,68);assert.equal(inventory.manual,300);assert.equal(inventory.groups.reduce((n,g)=>n+g.total,0),368);
  assert.equal(SPELL_FAMILY_BY_ID['armor-of-agathys'],'temporary-hp');assert.equal(SPELL_FAMILY_BY_ID['acid-arrow'],'recurring-action');assert.equal(SPELL_FAMILY_BY_ID['summon-elemental'],'summon');assert.equal(inventory.spells.find(s=>s.id==='mass-heal').coverage,'manual');assert.match(inventory.spells.find(s=>s.id==='spirit-guardians').remaining,/Follows the caster/);
 });
 
@@ -144,4 +144,12 @@ test('conditional saved damage rejects malformed alternative metadata without en
  for(const mutate of [r=>r.conditionalDamage.damage[0].total=Infinity,r=>r.conditionalDamage.damage[0].formula='1d100',r=>r.conditionalDamage.damage[0].damageType='fire',r=>r.conditionalDamage.damage[0].rolls=[0],r=>r.conditionalDamage.extra=true,r=>r.conditionalDamage.damage.push({...r.conditionalDamage.damage[0]}),r=>r.units=[{id:'unit',targetId:'target',damage:r.damage}],r=>r.conditionalDamage.when='unknown']){
   const bad=structuredClone(r);mutate(bad);assert.equal(isSpellOutcomeRequest(bad),false);assert.throws(()=>getSpellTargetAmounts(bad,'target',{target:{outcome:'failed-save'}},{combat:{currentHp:1,maxHp:2}}),/Invalid stored/);
  }
+});
+
+
+test('stabilization copies retain strict target rules and reject combined or malformed saved automation',async()=>{
+ const copy=createIndependentSpellCopy(spell('spare-the-dying'));copy.id='steady-soul';copy.name='Steady Soul';assert.deepEqual(validateHomebrewSpell(normalizeHomebrewSpell(copy)),[]);const r=cast(copy);assert.equal(r.stabilization,true);
+ const {isSpellOutcomeRequest}=await import('../spells/spellOutcomes.js');assert(isSpellOutcomeRequest(r));
+ for(const mutate of [r=>r.stabilization='true',r=>r.stabilization=false,r=>r.damage=[{formula:'1d8',total:5,damageType:'fire'}],r=>r.conditions=[{id:'unconscious',when:'always'}],r=>r.modifiers=[{kind:'speed',mode:'bonus',value:5}]]){const bad=structuredClone(r);mutate(bad);assert.equal(isSpellOutcomeRequest(bad),false);assert.throws(()=>getSpellTargetAmounts(bad,'target'),/Invalid stored/);}
+ for(const mutate of [s=>s.behavior.presets.push('healing'),s=>s.behavior.params.excludedCreatureTypes=['undead'],s=>s.duration='1 hour',s=>s.concentration=true,s=>s.targeting.duration.concentration=true,s=>s.damageDice='1d8',s=>s.healingDice='1d8',s=>s.damage=[{dice:'1d8',damageType:'fire'}]]){const bad=structuredClone(copy);mutate(bad);assert(validateSpellBehavior(bad).length);assert.equal(getSpellBehavior(bad).supported,false);}
 });

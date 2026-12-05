@@ -1,3 +1,4 @@
+import {reconcileStability,stabilizeCreatureState} from '../spells/spellStabilization.js';
 import {enqueueConditionDamageEvent} from '../effects/conditionDamageEvents.js';
 import {getHealingBlockReason} from '../effects/healingRules.js';
 import { synchronizeConcentrationChecks, enqueueConcentrationCheck, clearConcentrationChecks, resolveConcentrationCheck } from "../combat/concentrationChecks.js";
@@ -140,6 +141,7 @@ export function ensureGameplayState(character) {
       )
     )
   };
+  reconcileStability(combat,{currentHp:combat.currentHp});
   combat.concentration =
     isRecord(combat.concentration) &&
     cleanText(
@@ -329,6 +331,7 @@ export function applyGameplayAction(character, action = {}) {
     }
 
     enqueueConditionDamageEvent(combat,amount);
+    reconcileStability(combat,{damage:amount});
     const absorbed = Math.min(
       combat.temporaryHp,
       amount
@@ -408,6 +411,7 @@ export function applyGameplayAction(character, action = {}) {
     );
     const changed = next !== combat.currentHp;
     combat.currentHp = next;
+    reconcileStability(combat,{currentHp:next,clearDeathSaves:true});
 
     return {
       changed,
@@ -425,6 +429,7 @@ export function applyGameplayAction(character, action = {}) {
     const changed = next !== combat.currentHp;
     const damage = Math.max(0, combat.currentHp - next);
     enqueueConditionDamageEvent(combat,damage);
+    reconcileStability(combat,{damage,currentHp:next,clearDeathSaves:true});
     combat.currentHp = next;
     if (next === 0 && combat.concentration) { combat.concentration = null; clearConcentrationChecks(combat); }
     else if (damage > 0 && combat.concentration) enqueueConcentrationCheck(combat, { dc: Math.max(10, Math.floor(damage / 2)), damage, createdAtMillis: Date.now() });
@@ -468,6 +473,7 @@ export function applyGameplayAction(character, action = {}) {
   }
 
   if (action.type === "adjust-death-save") {
+    if(combat.stable===true)return {changed:false,message:"The creature is stable. Death saves resume after damage."};
     const field =
       action.kind === "failure"
         ? "failures"
@@ -483,6 +489,7 @@ export function applyGameplayAction(character, action = {}) {
     const changed =
       next !== combat.deathSaves[field];
     combat.deathSaves[field] = next;
+    if(field==='successes'&&next===3&&combat.currentHp===0&&combat.deathSaves.failures<3)stabilizeCreatureState(combat);
 
     return {
       changed,
