@@ -44,7 +44,7 @@ The result, dice and ending effects commit together with a DM-only-write room re
 
 ## Current coverage
 
-The generated [spell preset catalog](SPELL_PRESET_CATALOG.md) is the current inventory: 65 spells have supported result recipes, including the saved Shield and Counterspell reaction workflows. See [expansion work](SPELL_EXPANSION_WORK.md) for the shared area, buff, summon, transformation and healing rules and their limits.
+The generated [spell preset catalog](SPELL_PRESET_CATALOG.md) is the current inventory: 67 spells have supported result recipes, including the saved Shield and Counterspell reaction workflows. See [expansion work](SPELL_EXPANSION_WORK.md) for the shared area, buff, summon, transformation and healing rules and their limits.
 
 Persistent hazards support sphere, cylinder and cube geometry. Appearance damage retains a single cast roll and a captured target list, grouped into one result with separate creature saves. First entry and start/end-turn triggers use saved receipts. Movable areas spend the action or bonus action from the same combat-turn ledger used by ordinary actions; Flaming Sphere can move and ram with one bonus action.
 
