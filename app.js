@@ -6417,7 +6417,7 @@ function formatCastResolution(resolution, { preview = false } = {}) {
 
   if (resolution.healing?.length) {
     parts.push(
-      `Healing: ${resolution.healing.join(" + ")}`
+      resolution.healingPool?`Healing pool: ${resolution.healing.join(" + ")} total; distribute in Spell results`:`Healing: ${resolution.healing.join(" + ")}`
     );
   }
 
