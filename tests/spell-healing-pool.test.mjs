@@ -35,9 +35,9 @@ test('restoration eligibility follows actual missing HP and fresh character HP t
 
 test('ordinary healing rejects known death across canonical states and unknown zero-HP creatures need DM facts',async()=>{
  const {isKnownDeadCreature:dead,getHealingEligibility:eligible}=await import('../spells/spellHealingEligibility.js'),{applyGameplayAction}=await import('../characterSheet/gameplayState.js');
- for(const actor of [{dead:true},{combat:{dead:true}},{spellcasting:{dead:true},combat:{}},{combat:{deathSaves:{failures:3}}},{conditions:['Dead']},{combat:{conditions:['dead']}}]){assert.equal(dead(actor),true);assert.equal(eligible(actor,{currentHp:0},{targetLiving:'living'}).eligible,false);}
+ for(const actor of [{dead:true},{combat:{dead:true}},{spellcasting:{dead:true},combat:{}},{combat:{deathSaves:{failures:3}}},{conditions:['Dead']},{combat:{conditions:['dead']}},{combat:{conditions:['  Dead  ']}}]){assert.equal(dead(actor),true);assert.equal(eligible(actor,{currentHp:0},{targetLiving:'living'}).eligible,false);}
  assert.equal(eligible({spellcasting:{}},{linkedMonsterId:'m',currentHp:0}).needsLivingReview,true);assert.equal(eligible({spellcasting:{}},{linkedMonsterId:'m',currentHp:0},{targetLiving:'dead'}).eligible,false);assert.equal(eligible({spellcasting:{}},{linkedMonsterId:'m',currentHp:0},{targetLiving:'living'}).eligible,true);
- assert.equal(eligible({type:'undead'},{linkedMonsterId:'m',currentHp:0},{},{healingExcludedCreatureTypes:['undead']}).needsReview,false);
+ assert.equal(eligible({type:'undead'},{linkedMonsterId:'m',currentHp:0},{},{healingExcludedCreatureTypes:['undead']}).needsReview,false);assert.equal(eligible({type:' undead '},{linkedMonsterId:'m',currentHp:10},{},{healingExcludedCreatureTypes:['undead']}).eligible,false);
  const character={combat:{currentHp:0,maxHp:40,deathSaves:{successes:0,failures:3}}},result=applyGameplayAction(character,{type:'heal',amount:10});assert.equal(result.changed,false);assert.match(result.message,/dead creature/);assert.equal(character.combat.currentHp,0);assert.equal(character.combat.deathSaves.failures,3);
 });
 
@@ -52,4 +52,8 @@ test('older whole-number HP strings remain usable but explicit unknown HP never 
  for(const actor of [{combat:{currentHp:null,maxHp:40}},{combat:{currentHp:10,maxHp:null}},{combat:{currentHp:'unknown',maxHp:40}}]){const before=structuredClone(actor);assert.equal(getHealingEligibility(actor).needsReview,true);const result=applyGameplayAction(actor,{type:'heal',amount:10});assert.equal(result.changed,false);assert.deepEqual(actor,before);}
  assert.equal(healingPoolTargetRecovery({}, {linkedMonsterId:'m',currentHp:null,maxHp:40,hp:{current:10,maximum:40}},10).needsReview,true);
  const actor={combat:{currentHp:'10',maxHp:'40'}};assert.equal(applyGameplayAction(actor,{type:'heal',amount:5}).changed,true);assert.equal(actor.combat.currentHp,15);
+});
+
+test('malformed saved healing restrictions require review instead of breaking result rendering',async()=>{
+ const {getHealingEligibility}=await import('../spells/spellHealingEligibility.js'),{validSpellTargetRules}=await import('../spells/spellConditionRules.js');for(const value of ['undead',{},false]){assert.equal(validSpellTargetRules({healingExcludedCreatureTypes:value}),false);assert.equal(getHealingEligibility({creatureType:'humanoid'},{},{},{healingExcludedCreatureTypes:value}).needsReview,true);}assert.equal(validSpellTargetRules({healingExcludedCreatureTypes:['undead','construct']}),true);
 });

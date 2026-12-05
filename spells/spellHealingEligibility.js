@@ -1,4 +1,5 @@
-const deadCondition=values=>Array.isArray(values)&&values.some(value=>String(typeof value==='string'?value:value?.definitionId||value?.id||'').toLowerCase()==='dead');
+import {validSpellTargetRules} from './spellConditionRules.js';
+const deadCondition=values=>Array.isArray(values)&&values.some(value=>String(typeof value==='string'?value:value?.definitionId||value?.id||'').trim().toLowerCase()==='dead');
 const hpNumber=value=>typeof value==='number'&&Number.isSafeInteger(value)?value:typeof value==='string'&&/^\d+$/.test(value.trim())&&Number.isSafeInteger(Number(value.trim()))?Number(value.trim()):null;
 export function getHealingTargetHp(actor={},token={}){
  const character=!token.spellForm&&(Boolean(token.linkedCharacterId)||!token.linkedMonsterId&&!token.linkedMonster?.id&&Boolean(actor.combat)),state=character?actor.combat||{}:token;
@@ -12,7 +13,8 @@ export function isKnownDeadCreature(actor={},token={}){
 
 export function getHealingEligibility(actor={},token={},decision={},rules={}){
  if(isKnownDeadCreature(actor,token))return {eligible:false,needsReview:false,reason:'Ordinary healing cannot restore a dead creature.'};
- const creatureType=String(actor.creatureType||actor.type?.type||(typeof actor.type==='string'?actor.type:'')||actor.species?.creatureType||token.creatureType||'').toLowerCase();
+ if(!validSpellTargetRules(rules))return {eligible:false,needsReview:true,reason:'Review the saved healing creature restrictions before applying this spell.'};
+ const creatureType=String(actor.creatureType||actor.type?.type||(typeof actor.type==='string'?actor.type:'')||actor.species?.creatureType||token.creatureType||'').trim().toLowerCase();
  if(rules.healingExcludedCreatureTypes?.includes(creatureType))return {eligible:false,needsReview:false,reason:'This healing spell has no effect on '+creatureType+' creatures.'};
  const hp=getHealingTargetHp(actor,token);
  if(hp.hasCurrent&&(hp.currentHp===null||hp.currentHp<0)||hp.hasMaximum&&(hp.maxHp===null||hp.maxHp<1)||hp.hasCurrent&&hp.hasMaximum&&hp.currentHp>hp.maxHp)return {eligible:false,needsReview:true,reason:'Set known current and maximum HP before ordinary healing.'};
