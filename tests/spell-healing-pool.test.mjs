@@ -30,7 +30,7 @@ test('restoration eligibility follows actual missing HP and fresh character HP t
  assert.equal(healingPoolTargetRecovery({combat:{currentHp:0,maxHp:40}},{linkedCharacterId:'hero'},0).recovered,0);
  assert.equal(healingPoolTargetRecovery({combat:{currentHp:0,maxHp:40}},{linkedCharacterId:'hero'},1).recovered,1);
  assert.equal(healingPoolTargetRecovery({combat:{currentHp:30,maxHp:40}},{linkedCharacterId:'hero',spellForm:{id:'form'},currentHp:5,maxHp:11},10).recovered,6);
- for(const state of [{},{currentHp:null,maxHp:40},{currentHp:41,maxHp:40},{currentHp:'10',maxHp:40}])assert.equal(healingPoolTargetRecovery({combat:state},{linkedCharacterId:'hero'},10).needsReview,true);
+ for(const state of [{},{currentHp:null,maxHp:40},{currentHp:41,maxHp:40},{currentHp:'10 HP',maxHp:40}])assert.equal(healingPoolTargetRecovery({combat:state},{linkedCharacterId:'hero'},10).needsReview,true);
 });
 
 test('ordinary healing rejects known death across canonical states and unknown zero-HP creatures need DM facts',async()=>{
@@ -45,4 +45,11 @@ test('pool validation also checks complete signed dice and avoids prototype-shap
  const r=request({targets:[{tokenId:'__proto__'},{tokenId:'constructor'}]}),decisions=JSON.parse('{"__proto__":{"healingAllocation":100},"constructor":{"healingAllocation":200}}'),allocation=getHealingPoolAllocation(r,decisions);assert.equal(allocation.allocations.__proto__,100);assert.equal(allocation.allocations.constructor,200);assert.equal(allocation.remaining,400);
  for(const healing of [[{formula:'1d4 + 4',total:7,rolls:[4]}],[{formula:'100000 + 1',total:100001,rolls:[]}],[{formula:'1d4',total:3,rolls:[3,1]}]])assert.equal(validHealingPoolCapture(request({healing})),false);
  assert.equal(validHealingPoolCapture(request({healing:[{formula:'2d4 - 9',total:0,rolls:[1,4]}]})),true);
+});
+
+test('older whole-number HP strings remain usable but explicit unknown HP never borrows a stale mirror',async()=>{
+ const {getHealingEligibility}=await import('../spells/spellHealingEligibility.js'),{applyGameplayAction}=await import('../characterSheet/gameplayState.js');assert.equal(healingPoolTargetRecovery({combat:{currentHp:'10',maxHp:'40'}},{linkedCharacterId:'hero',currentHp:1,maxHp:2},25).recovered,25);
+ for(const actor of [{combat:{currentHp:null,maxHp:40}},{combat:{currentHp:10,maxHp:null}},{combat:{currentHp:'unknown',maxHp:40}}]){const before=structuredClone(actor);assert.equal(getHealingEligibility(actor).needsReview,true);const result=applyGameplayAction(actor,{type:'heal',amount:10});assert.equal(result.changed,false);assert.deepEqual(actor,before);}
+ assert.equal(healingPoolTargetRecovery({}, {linkedMonsterId:'m',currentHp:null,maxHp:40,hp:{current:10,maximum:40}},10).needsReview,true);
+ const actor={combat:{currentHp:'10',maxHp:'40'}};assert.equal(applyGameplayAction(actor,{type:'heal',amount:5}).changed,true);assert.equal(actor.combat.currentHp,15);
 });

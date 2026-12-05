@@ -31,7 +31,7 @@ function ensureStyles(document) {
   const link = document.createElement("link");
   link.id = "spellCreatorStyles";
   link.rel = "stylesheet";
-  link.href = new URL("./spellCreator.css?v=spell-presets-20261127", import.meta.url).href;
+  link.href = new URL("./spellCreator.css?v=healing-pool-allocation-20261205", import.meta.url).href;
   document.head.append(link);
 }
 

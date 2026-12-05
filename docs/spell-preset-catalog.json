@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 69,
-  "manual": 299,
+  "supportedResults": 70,
+  "manual": 298,
   "groups": [
     {
       "id": "direct-damage",
@@ -32,7 +32,7 @@
       "id": "healing-restoration",
       "label": "Healing and restoration",
       "total": 14,
-      "supported": 8
+      "supported": 9
     },
     {
       "id": "temporary-hp",
@@ -10754,10 +10754,11 @@
       "familyLabel": "Healing and restoration",
       "shape": "creature",
       "triggers": [
-        "cast / ongoing effect"
+        "automatic"
       ],
       "outcomes": [
-        "healing"
+        "healing",
+        "restoration"
       ],
       "duration": "Instantaneous",
       "concentration": false,
@@ -10768,10 +10769,11 @@
         "cleric"
       ],
       "presets": [
-        "manual"
+        "healing-pool",
+        "restoration"
       ],
-      "coverage": "manual",
-      "remaining": "Healing is a distributed pool, not the full amount for every selected target.",
+      "coverage": "supported-results",
+      "remaining": "Distributes one saved 700-point pool across up to 24 selected targets. The whole allocation is checked before any HP changes; excess or blocked healing is never silently reassigned. Tracked blindness and deafness end only for creatures that regain HP. Diseases, untracked causes and larger groups require DM resolution.",
       "warnings": []
     },
     {

@@ -1,4 +1,5 @@
 import {validSavedSpellDiceRoll,spellDiceRange} from './spellDice.js';
+import {getHealingTargetHp} from './spellHealingEligibility.js';
 const plain=value=>value&&typeof value==='object'&&!Array.isArray(value);
 const amount=value=>Number.isSafeInteger(value)&&value>=0&&value<=100000;
 
@@ -57,8 +58,7 @@ export function getHealingPoolTargetAmount(request,targetId,decisions={}){
 
 export function healingPoolTargetRecovery(actor={},token={},allocated){
  if(!amount(allocated))throw Error('Choose bounded whole-number healing.');
- const character=!token.spellForm&&(Boolean(token.linkedCharacterId)||!token.linkedMonsterId&&!token.linkedMonster?.id&&Boolean(actor.combat)),state=character?actor.combat:token;
- const current=state?.currentHp??(!character?state?.hp?.current:undefined),maximum=state?.maxHp??(!character?state?.hp?.maximum:undefined);
+ const hp=getHealingTargetHp(actor,token),current=hp.currentHp,maximum=hp.maxHp;
  if(!Number.isSafeInteger(current)||current<0||!Number.isSafeInteger(maximum)||maximum<1||current>maximum)return {needsReview:true,reason:'Set the target’s current and maximum HP before resolving its healing allocation.'};
  return {needsReview:false,recovered:Math.min(allocated,maximum-current),missing:maximum-current};
 }

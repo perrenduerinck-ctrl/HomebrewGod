@@ -1,5 +1,5 @@
 import {getHealingEligibility} from './spellHealingEligibility.js';
-import {validHealingPoolCapture,getHealingPoolTargetAmount,healingPoolTargetRecovery} from './spellHealingPool.js';
+import {validHealingPoolCapture,getHealingPoolAllocation,getHealingPoolTargetAmount,healingPoolTargetRecovery} from './spellHealingPool.js';
 import {assertTemporaryHpRoomTime,validTemporaryHpCapture} from './spellTemporaryHp.js';
 import {getStabilizationState,validStabilizationCapture} from './spellStabilization.js';
 import {conditionalDamageFormulas,conditionalDamageSpell,getConditionalDamageState,validConditionalDamageCapture} from './spellConditionalDamage.js';
@@ -80,6 +80,7 @@ export function getSpellTargetAmounts(request, targetId, decisions={}, actor={},
  const hasType=(values,type)=>values.includes(type)||values.includes('all');
  const validComponent=c=>Number.isSafeInteger(c.total)&&c.total>=0&&c.total<=100000&&Number.isSafeInteger(c.criticalBonus??0)&&(c.criticalBonus??0)>=0&&(c.criticalBonus??0)<=100000;
  if(!validHealingPoolCapture(request)||!validTemporaryHpCapture(request)||!validStabilizationCapture(request)||!validConditionalDamageCapture(request)||!Array.isArray(request.damage)||!Array.isArray(request.healing)||!Array.isArray(request.units)||!request.damage.every(validComponent)||!request.healing.every(validComponent)||!request.units.every(u=>Array.isArray(u.damage)&&u.damage.every(validComponent)))throw new Error('Invalid stored spell amounts.');
+ if(request.healingPool)getHealingPoolAllocation(request,decisions);
  if(request.damagePool&&(!validComponent(request.damagePool)||!request.damagePool.choices.includes(decisions.$spell?.damageType)))throw new Error('Choose the damage type for the extra slot damage.');
  const units=request.units.length?request.units.filter(u=>u.targetId===targetId):[{id:targetId,damage:request.damage}];
  const eligibility=getSpellTargetEligibility({rules:request.rules||{},actor,token,choice:decisions[targetId]?.targetCreatureType||'',abilityScoreChoice:decisions[targetId]?.targetAbilityScore??null});
