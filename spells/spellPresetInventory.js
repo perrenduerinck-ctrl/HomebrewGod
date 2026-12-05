@@ -24,6 +24,8 @@ const remaining={
  special:'Needs an explicit sequence of special rules and choices.'
 };
 const notes={
+ 'arms-of-hadar':'Strength-save damage scales by slot, halves on a successful save, and blocks reactions only after a failed save until the target next turn. The caster is excluded from its sphere.',
+ 'toll-the-dead':'Cantrip scaling retains separate saved d8 and d12 rolls. Current and maximum target HP select the die at resolution; fresh linked-character HP takes precedence over token copies. Unknown HP requires review. Existing approved dice-choice formulas remain readable.',
  'hypnotic-pattern':'Charm, its dependent incapacity and speed 0 are supported. Charm immunity prevents the linked effects; damage or removing the charm ends its dependent incapacity. Another creature spending an action to wake the target remains DM adjudication. Older saved effect snapshots need review before using newly added restrictions.',
  'hideous-laughter':'Prone, incapacity, the standing restriction and manual repeat-save controls are supported. Crawling retains its normal speed and cost. Targets require Intelligence 5 or higher; unknown scores need a saved DM choice. Tracked linked-creature damage queues a saved Wisdom save with advantage and current modifiers after any required DM confirmation of player-entered damage. Unknown save bonuses require DM confirmation; untracked damage and older saved effect snapshots need review.',
  'hold-monster':'Known undead targets are excluded. Unknown creature types require a DM choice; fresh known types cannot be overridden by a stale choice. Paralysis and manual repeat-save controls are supported. Older saved casts lacking the exclusion need DM review.',

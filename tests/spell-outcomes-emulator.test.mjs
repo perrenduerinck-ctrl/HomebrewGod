@@ -311,3 +311,25 @@ test('a checked push and damage save together once under real permissions, inclu
 test('private map blockers stop a push without leaking their identity and a changed revision prevents partial HP writes',async()=>{
  const {db,decision}=await seedPush(),{normalizeMapObject}=await import('../battleMap/objectModel.js'),{proposeSpellForcedMovement}=await import('../spells/spellForcedMovement.js'),object=normalizeMapObject({id:'private-barrier',roomCode:ROOM,mapId:'push-map',type:'door',stateId:'closed',visibility:'dm',name:'Secret obstacle name',createdByUid:'outcome-dm',transform:{x:60,y:50,width:2,height:10,rotation:0}});await environment.withSecurityRulesDisabled(async c=>setDoc(doc(c.firestore(),'rooms',ROOM,'dmObjects',object.id),object));decision.forcedMoveSnapshot.objectRefs=[{id:object.id,collection:'dmObjects',revision:1}];const capture=(await read(['characters','source'])).combat.spellOutcomes[0].forcedMovement,proposal=proposeSpellForcedMovement({profile:capture.profile,origin:capture.origin,target:{...(await read(['tokens','target'])),x:50,y:50},scale:capture.scale,objects:[object],context:{mapId:'push-map'}});decision.forcedMoveSnapshot.to=proposal.to;await environment.withSecurityRulesDisabled(async c=>updateDoc(doc(c.firestore(),'rooms',ROOM,'dmObjects',object.id),{revision:2}));await assert.rejects(apply(db,{decisions:{target:decision}}),/route object changed/);assert.equal((await read(['tokens','target'])).x,50);assert.equal((await read(['characters','victim'])).combat.currentHp,40);decision.forcedMoveSnapshot.objectRefs[0].revision=2;await apply(db,{decisions:{target:decision}});assert(Math.abs((await read(['tokens','target'])).x-56.4999)<.001);const visible=await read(['characters','source'],client('outcome-player'));assert(!JSON.stringify(visible.combat.spellOutcomes[0].results).includes('Secret obstacle name'));assert(!JSON.stringify(visible.combat.spellOutcomes[0].results).includes('private-barrier'));await assertFails(getDoc(doc(client('outcome-player'),'rooms',ROOM,'dmObjects',object.id)));
 });
+
+
+test('conditional damage uses fresh character HP, applies once across two DMs and retains saved alternatives',async()=>{
+ const request=await seed('toll-the-dead',{characterLevel:5}),db=client();
+ await updateDoc(doc(db,'rooms',ROOM,'characters','victim'),{'combat.currentHp':39,revision:2});
+ const results=await Promise.allSettled([apply(client()),apply(client())]);assert.equal(results.filter(r=>r.status==='fulfilled'&&!r.value.alreadyApplied).length,1);
+ assert.equal((await read(['characters','victim'])).combat.currentHp,30);assert.equal((await read(['tokens','target'])).currentHp,30);
+ const saved=(await read(['characters','source'])).combat.spellOutcomes[0];assert.deepEqual(saved.conditionalDamage,request.conditionalDamage);assert.match(JSON.stringify(saved),/missing HP/);
+ await apply();assert.equal((await read(['characters','victim'])).combat.currentHp,30);
+});
+
+test('conditional damage rejects unknown authoritative HP without partial changes but a successful save needs no HP choice',async()=>{
+ await seed('toll-the-dead');const db=client();await updateDoc(doc(db,'rooms',ROOM,'characters','victim'),{'combat.maxHp':null,revision:2});
+ const before=await read(['characters','victim']);await assert.rejects(apply(),/current and maximum target HP/);assert.deepEqual(await read(['characters','victim']),before);assert.equal((await read(['characters','source'])).combat.spellOutcomes[0].status,'pending');
+ await apply(db,{decisions:{target:{outcome:'saved'}}});assert.equal((await read(['characters','victim'])).combat.currentHp,40);assert.equal((await read(['characters','source'])).combat.spellOutcomes[0].status,'applied');
+});
+
+test('failed Arms of Hadar saves persist a reaction restriction despite damage immunity, while successful saves only halve damage',async()=>{
+ await seed('arms-of-hadar',{slot:{level:3,spellSaveDc:15}});const db=client();await updateDoc(doc(db,'rooms',ROOM,'characters','victim'),{damageImmunities:['necrotic'],revision:2});
+ await apply();const victim=await read(['characters','victim']),ids=Object.keys(victim.combat.effectConditions);assert.equal(ids.length,1);assert.equal(victim.combat.currentHp,40);const effect=await read(['effects',ids[0]]);assert.equal(effect.modifiers[0].kind,'reaction-restriction');assert.equal(effect.timing.spell.id,'arms-of-hadar');
+ await environment.clearFirestore();await seed('arms-of-hadar',{slot:{level:3,spellSaveDc:15}});await apply(client(),{decisions:{target:{outcome:'saved'}}});assert.equal((await read(['characters','victim'])).combat.currentHp,37);assert.deepEqual((await read(['characters','victim'])).combat.effectConditions||{},{});
+});

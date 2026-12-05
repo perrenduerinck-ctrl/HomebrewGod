@@ -1,12 +1,20 @@
 # Spell preset expansion
 
-The five requested follow-up areas now have shared implementations and representative catalog recipes. Coverage is 65 supported result recipes out of 368 categorized spells; 303 spell rule sets remain explicitly manual. Supported results do not imply every special rule of a spell is automatic.
+The five requested follow-up areas now have shared implementations and representative catalog recipes. Coverage is 67 supported result recipes out of 368 categorized spells; 301 spell rule sets remain explicitly manual. Supported results do not imply every special rule of a spell is automatic.
 
 ## Catalog and immediate outcomes
 
 Catalog repairs preserve original SRD provenance; the browser self-tests check the reviewed save/damage totals. Reviewed repairs fix targeting shapes, Primal Savagery's target, Disintegrate's slot damage, and separate Meteor Swarm damage types. Flame Strike now separates fire and radiant damage and saves one extra upcast roll; the DM chooses its damage type before saves and defenses are applied.
 
 Additional direct-damage recipes include Primal Savagery, Sword Burst, Thunderclap, Word of Radiance, Hellish Rebuke, Circle of Death, and Sapping Sting. Shared creature selection supports Mass Healing Word, Prayer of Healing and upcast Longstrider. Prayer of Healing creates its outcome only after casting completes, atomically with its single slot expenditure.
+
+## Damage and healing batch order
+
+The current priority is damage and healing through shared mechanics, followed by buffs/debuffs/conditions, summons/forms, movement and then narrative magic. This batch adds two complete result recipes; it does not complete either the damage or healing catalog.
+
+Toll the Dead uses a validated conditional-damage profile. Both scaled damage rolls are saved at casting; fresh current/maximum target HP chooses the d8 or d12 roll at resolution. Temporary HP does not count as missing HP. A linked character uses canonical combat HP; an active transformation or linked monster uses its token HP. Unknown or invalid HP blocks damaging resolution for review, while a successful no-damage save can complete. Renamed templates and existing approved dice-choice scaling retain the same behavior. Unapproved or mismatched dice choices cannot enable automatic results.
+
+Arms of Hadar reuses save damage and a timed failed-save reaction restriction. Slot scaling, half damage on successful saves, caster exclusion and the start-of-target-turn duration use shared mechanics. A failed save still blocks reactions when necrotic damage is immune. Reload and duplicate confirmation preserve the recorded result and effect.
 
 ## Timed secondary effects
 

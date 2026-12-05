@@ -24,6 +24,12 @@ Repeat-save effects expose a save-result control; the DM supplies the actual
 saving throw total. Spell timing metadata is stored in the existing `timing` map,
 so no production permission-rule change is needed.
 
+## Conditional damage and failed-save riders
+
+Conditional damage is a validated recipe field, not a spell-name branch. Toll the Dead records both scaled rolls and selects the die from authoritative target HP in the applying transaction. The result panel previews that same choice and updates when target HP changes. Unknown HP requires review; temporary HP never selects the alternate roll. Successful saves that deal no damage do not require an HP-based die choice. Copies keep the recipe and reject incompatible dice-choice expressions.
+
+Arms of Hadar uses the existing save-damage and failed-save rider contracts. Failed saves prevent reactions until the target's next turn even if damage is immune; successful saves halve damage without that restriction. The caster is excluded from the sphere.
+
 ## Damage recorded outside spell results
 
 Linked character damage (including hits entirely absorbed by temporary HP), lower Set Current values and linked monster damage retain saved condition-damage events. A connected DM resolves damage-ending effects against their original actor and captured effect IDs. Player-entered character damage requires the DM to confirm the current recorded facts; a changed record requires review again. DM-owned character and room-monster damage records can be processed automatically. Pending cleanup survives disconnects; newer casts are preserved, and DM-written room receipts repair aliases that load later. Player-editable actor history cannot authorize that cleanup or replay a confirmed event. The result panel identifies damage awaiting the DM. These changes do not resolve damage-triggered repeat saving throws.

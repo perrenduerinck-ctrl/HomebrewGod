@@ -13,7 +13,7 @@ const cast=(s,extra={})=>createSpellOutcomeRequest({id:'test-cast',spell:s,slot:
 
 test('every catalog spell belongs to exactly one of 20 primary families; manual is distinct from supported results',()=>{
  const ids=Object.values(SPELL_BEHAVIOR_FAMILIES).flatMap(f=>f.spells.split(/\s+/));assert.equal(ids.length,new Set(ids).size);assert.equal(ids.length,368);assert.deepEqual([...ids].sort(),DEFAULT_SPELLS.map(s=>s.id).sort());
- const inventory=buildSpellPresetInventory(DEFAULT_SPELLS);assert.equal(inventory.groups.length,20);assert.equal(inventory.total,368);assert.equal(inventory.supportedResults,65);assert.equal(inventory.manual,303);assert.equal(inventory.groups.reduce((n,g)=>n+g.total,0),368);
+ const inventory=buildSpellPresetInventory(DEFAULT_SPELLS);assert.equal(inventory.groups.length,20);assert.equal(inventory.total,368);assert.equal(inventory.supportedResults,67);assert.equal(inventory.manual,301);assert.equal(inventory.groups.reduce((n,g)=>n+g.total,0),368);
  assert.equal(SPELL_FAMILY_BY_ID['armor-of-agathys'],'temporary-hp');assert.equal(SPELL_FAMILY_BY_ID['acid-arrow'],'recurring-action');assert.equal(SPELL_FAMILY_BY_ID['summon-elemental'],'summon');assert.equal(inventory.spells.find(s=>s.id==='mass-heal').coverage,'manual');assert.match(inventory.spells.find(s=>s.id==='spirit-guardians').remaining,/Follows the caster/);
 });
 
@@ -123,4 +123,25 @@ test('renamed condition presets retain exclusions, dependencies and movement rul
 
 test('damage-triggered save profiles survive independently renamed library and character spell copies',()=>{
  const copy=createIndependentSpellCopy(spell('hideous-laughter'));copy.name='Independent Laughter';const library=normalizeHomebrewSpell({...copy,id:'independent-laughter'}),character=homebrewSpellToCharacterCopy(library);for(const value of [copy,library,character])assert.deepEqual(getSpellBehavior(value).conditions.find(condition=>condition.id==='incapacitated').damageSave,{ability:'wis',rollMode:'advantage'});
+});
+
+
+test('conditional damage is a portable validated preset, while unapproved dice choices stay manual',()=>{
+ const original=spell('toll-the-dead'),copy=createIndependentSpellCopy(original);copy.id='grave-chime';copy.name='Grave Chime';
+ const normalized=normalizeHomebrewSpell(copy);assert.deepEqual(validateHomebrewSpell(normalized),[]);assert(getSpellBehavior(normalized).supported);
+ const request=cast(normalized);assert.equal(request.conditionalDamage.alternateDie,12);assert.equal(request.damage[0].formula,'1d8');assert.equal(request.conditionalDamage.damage[0].formula,'1d12');assert.match(original.damage[0].atCharacterLevel[1],/or/);
+ for(const profile of [null,{when:'unknown',alternateDie:12},{when:'target-missing-hp',alternateDie:1},{when:'target-missing-hp',alternateDie:101},{when:'target-missing-hp',alternateDie:12,extra:true}]){
+  const bad=structuredClone(normalized);bad.behavior.params.conditionalDamage=profile;assert(validateSpellBehavior(bad).length);assert.equal(getSpellBehavior(bad).supported,false);
+ }
+ const unmatched=structuredClone(normalized);unmatched.damage[0].dice='1d8 or 1d10';assert(validateSpellBehavior(unmatched).length);
+ const unapproved=structuredClone(normalized);delete unapproved.behavior.params.conditionalDamage;assert(validateSpellBehavior(unapproved).length);
+ const combined=structuredClone(normalized);combined.damage.push({...combined.damage[0]});assert(validateSpellBehavior(combined).length);
+ const arms=createIndependentSpellCopy(spell('arms-of-hadar'));arms.id='shadow-arms';arms.name='Shadow Arms';assert.equal(cast(arms).riders[0].duration,'until-start-target-turn');
+});
+
+test('conditional saved damage rejects malformed alternative metadata without enabling arbitrary formulas',async()=>{
+ const {isSpellOutcomeRequest}=await import('../spells/spellOutcomes.js');const r=cast(spell('toll-the-dead'));assert(isSpellOutcomeRequest(JSON.parse(JSON.stringify(r))));
+ for(const mutate of [r=>r.conditionalDamage.damage[0].total=Infinity,r=>r.conditionalDamage.damage[0].formula='1d100',r=>r.conditionalDamage.damage[0].damageType='fire',r=>r.conditionalDamage.damage[0].rolls=[0],r=>r.conditionalDamage.extra=true,r=>r.conditionalDamage.damage.push({...r.conditionalDamage.damage[0]}),r=>r.units=[{id:'unit',targetId:'target',damage:r.damage}],r=>r.conditionalDamage.when='unknown']){
+  const bad=structuredClone(r);mutate(bad);assert.equal(isSpellOutcomeRequest(bad),false);assert.throws(()=>getSpellTargetAmounts(bad,'target',{target:{outcome:'failed-save'}},{combat:{currentHp:1,maxHp:2}}),/Invalid stored/);
+ }
 });

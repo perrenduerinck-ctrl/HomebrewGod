@@ -1,3 +1,4 @@
+import {conditionalDamageFormulas} from './spellConditionalDamage.js';
 import {normalizeSpellBehavior,validateSpellBehavior,getSpellBehaviorSpec} from './spellBehaviorPresets.js';
 import { normalizeSpellAnimations } from "../vfx/animationReferences.js";
 import {
@@ -283,7 +284,8 @@ export function validateHomebrewSpell(raw = {}) {
     addFormula(`Healing ${index + 1} slot scaling`, entry?.atSlotLevel, 9);
   });
   formulas.forEach(([label, formula]) => {
-    const value = clean(formula, 240);
+    const source = clean(formula, 240),profile=getSpellBehaviorSpec(normalized)?.params?.conditionalDamage;
+    const value = profile&&!label.startsWith('Healing')?(conditionalDamageFormulas(source,profile)?.base||source):source;
     if (value && !/^(?:\d+d\d+|\d+(?:\.\d+)?)(?:\s*[+-]\s*(?:\d+d\d+|\d+(?:\.\d+)?|MOD))*$/i.test(value)) {
       errors.push(`${label} must be a complete dice expression such as 2d6 + MOD or a numeric amount.`);
     }
