@@ -9216,6 +9216,7 @@ export function runCharacterCreatorSelfTests(context) {
       }
     );
 
+    const phase15TemporaryHpSpell=DEFAULT_SPELLS.find(spell=>spell.id==='false-life');
     const phase15HealingSpells =
       DEFAULT_SPELLS.filter(
         (spell) => {
@@ -9228,6 +9229,7 @@ export function runCharacterCreatorSelfTests(context) {
       {
         healingSpells:
           phase15HealingSpells.length,
+        temporaryHpSeparated:phase15TemporaryHpSpell.healing.length===0&&Object.keys(phase15TemporaryHpSpell.temporaryHpBySlotLevel).length===9&&phase15TemporaryHpSpell.temporaryHpBySlotLevel[1]==='1d4 + 4'&&phase15TemporaryHpSpell.temporaryHpBySlotLevel[9]==='1d4 + 44',
         scaled:
           phase15HealingSpells.every(
             (spell) => {
@@ -9239,7 +9241,8 @@ export function runCharacterCreatorSelfTests(context) {
           )
       },
       {
-        healingSpells: 11,
+        healingSpells: 10,
+        temporaryHpSeparated:true,
         scaled: true
       }
     );

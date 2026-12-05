@@ -1,3 +1,4 @@
+import {getTemporaryHpAmountFormula} from '../spells/spellTemporaryHp.js';
 import {getPresetSpellDuration,getPresetProjectileProfile,getPresetTargetCount,getSpellBehavior} from '../spells/spellBehaviorPresets.js';
 import {
   createSpellTemplateInstruction
@@ -129,6 +130,7 @@ export function createCastResolution({
   castingSourceName = "",
   concentrationReplaced = ""
 } = {}) {
+  const temporaryHpBehavior=getSpellBehavior(spell),timedTemporaryHp=temporaryHpBehavior.supported&&temporaryHpBehavior.temporaryHp;
   const save = spell.targeting?.save || spell.save || (
     cleanText(spell.saveAbility)
       ? {
@@ -169,7 +171,7 @@ export function createCastResolution({
         : "";
     })
     .filter(Boolean);
-  const healingEntries = Array.isArray(spell.healing)
+  const healingEntries = timedTemporaryHp ? [] : Array.isArray(spell.healing)
     ? spell.healing
     : spell.healing && typeof spell.healing === "object"
       ? [spell.healing]
@@ -209,7 +211,7 @@ export function createCastResolution({
     castingSourceName: cleanText(castingSourceName),
     ritual: cleanText(resourceKind) === "ritual",
     concentrationReplaced: cleanText(concentrationReplaced),
-    temporaryHp: tableValueAtLevel(spell.temporaryHpBySlotLevel, slotLevel),
+    temporaryHp: timedTemporaryHp?getTemporaryHpAmountFormula(spell,temporaryHpBehavior.temporaryHpProfile,slotLevel):tableValueAtLevel(spell.temporaryHpBySlotLevel, slotLevel),
     resolutionNotes: cleanText(spell.resolutionNotes),
     followupSave: spell.followupSaveAbility ? Object.freeze({ability: spell.followupSaveAbility, dc: normalizedSaveDc, timing: cleanText(spell.followupSaveTiming)}) : null,
     affectedTokens: Object.freeze(

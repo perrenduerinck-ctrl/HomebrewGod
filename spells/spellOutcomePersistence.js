@@ -1,3 +1,4 @@
+import {grantTemporaryHpPool,absorbTemporaryHp,assertTemporaryHpRoomTime,assertTemporaryHpPoolFacts,readTemporaryHpPool} from './spellTemporaryHp.js';
 import {stabilizeCreatureState,reconcileStability} from './spellStabilization.js';
 import {clearConcentrationForSpell} from '../combat/concentrationChecks.js';
 import {assertCastInterruptionReleased,castInterruptionRows,finishCastInterruption} from '../combat/castInterruptions.js';
@@ -116,20 +117,42 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
     if(effect.value.type==='buff'&&effect.value.spell?.id===request.spellId&&effect.value.sourceId===request.sourceTokenId&&amounts.modifiers?.length||amounts.removesConditions.includes(effect.value.definitionId)||amounts.damage>0&&effect.value.spell?.endsOnDamage){deletes.set(id,effect.ref);delete targetConditions[id];if(actorState){delete actorState.effectConditions[id];if(actorState.spellHealingBlocks)delete actorState.spellHealingBlocks[id];}}
    }
    if(amounts.removesConditions.length){const keep=v=>!amounts.removesConditions.includes(String(v).toLowerCase());if(Array.isArray(entry.token.conditions))entry.token.conditions=entry.token.conditions.filter(keep);if(Array.isArray(actorState?.conditions))actorState.conditions=actorState.conditions.filter(keep);}
+   if(request.temporaryHpPool&&amounts.results.some(result=>result.outcome!=='skip')){
+    if(!conditionActor||entry.token.spellForm)throw Error('Resolve temporary HP for this unlinked or transformed creature with the DM.');
+    const now=roomSnap.data().worldTime;assertTemporaryHpRoomTime(now,now);if(now<request.castingContext.worldTime)throw Error('Room time is before this cast. Review its timing with the DM.');
+    const expiresAtWorldTime=request.castingContext.worldTime+request.temporaryHpPool.durationSeconds,poolState=linked.kind==='characters'?actor.combat:entry.token;
+    if(now>=expiresAtWorldTime||request.temporaryHp===0){amounts.temporaryHp=0;amounts.notes=now>=expiresAtWorldTime?'This temporary-HP spell expired before its result was applied.':'This spell granted no temporary HP.';}
+    else{
+     if(poolState.temporaryHpGrant!=null)absorbTemporaryHp(poolState,0,{worldTime:now});
+     const choice=decisions[entry.id]?.temporaryHpChoice||'',current=readTemporaryHpPool(poolState);if(current.needsReview)throw Error(current.reason);if(current.remaining>0&&!['keep','replace'].includes(choice))throw Error('Choose whether to keep the current temporary HP or replace it with this spell.');assertTemporaryHpPoolFacts(poolState,decisions[entry.id]?.temporaryHpExpected,{worldTime:now});
+     const grant={version:1,effectId:request.temporaryHpPool.effectId,castId:request.id,maximum:request.temporaryHp,expiresAtWorldTime},applied=grantTemporaryHpPool(poolState,grant,{choice:decisions[entry.id]?.temporaryHpChoice||''});
+     amounts.temporaryHpDecision={choice:applied.applied?'replace':'keep',offered:request.temporaryHp,remaining:applied.remaining};
+     if(!applied.applied){amounts.temporaryHp=0;amounts.notes='Kept the existing temporary-HP pool.';}
+     else{
+      const prior=applied.previousGrant,previous=prior&&effects.get(prior.effectId)?.value;
+      if(previous?.spell?.temporaryHpPool===true&&!previous.spell.temporaryHpNeedsReview&&previous.spell.castId===prior.castId&&previous.spell.targetActorKey===conditionKey(entry.token)){deletes.set(prior.effectId,effects.get(prior.effectId).ref);delete targetConditions[prior.effectId];delete actorState.effectConditions[prior.effectId];}
+      const record=normalizeEffectInstance({id:grant.effectId,definitionId:'spell-temporary-hp',name:request.spellName,type:'buff',description:request.temporaryHp+' temporary HP; ends when this pool is exhausted, replaced, or its duration expires.',modifiers:[],roomCode,sourceId:request.sourceTokenId,targetTokenId:entry.id,targetCharacterId:entry.captured.characterId,createdByUid:userUid,createdAtMillis:request.createdAtMillis,duration:{mode:'world-time',value:request.temporaryHpPool.durationSeconds,unit:'seconds',expiresAtWorldTime},spell:{id:request.spellId,castId:request.id,sourceActorKey:sourceKind+':'+sourceActorId,targetActorKey:conditionKey(entry.token),temporaryHpPool:true}});
+      if(!record||record.spell.temporaryHpPool!==true)throw Error('Review the temporary-HP effect before applying it.');
+      targetConditions[record.id]='spell-temporary-hp';actorState.effectConditions[record.id]='spell-temporary-hp';writes.push({ref:doc(db,'rooms',roomCode,'effects',record.id),value:{...serializeEffectInstance(record),updatedAt:serverTimestamp()}});amounts.notes='Applied '+request.temporaryHp+' temporary HP from '+request.spellName+'.';
+     }
+     if(linked.kind==='characters'){entry.token.temporaryHp=actor.combat.temporaryHp;entry.token.temporaryHpGrant=structuredClone(actor.combat.temporaryHpGrant??null);}
+    }
+   }
    if(amounts.stabilization){if(!actorState||entry.token.spellForm)throw Error('Link the original living creature before recording stabilization.');stabilizeCreatureState(actorState);if(linked?.kind==='characters'){entry.token.currentHp=actor.combat.currentHp;entry.token.hp={...(entry.token.hp||{}),current:actor.combat.currentHp};}}
    let previousHp,nextHp;
-   if(amounts.damage||amounts.healing||amounts.temporaryHp){
+   if(amounts.damage||amounts.healing||amounts.temporaryHp&&!request.temporaryHpPool){
     if(linked?.kind==='characters'){
      previousHp=Number(actor.combat?.currentHp);if(!Number.isFinite(previousHp)||!(Number(actor.combat?.maxHp)>0))throw new Error('Set target HP before applying this spell.');
-     for(const hit of amounts.results)if(hit.damage)applyGameplayAction(actor,{type:'damage',amount:hit.damage});
+     for(const hit of amounts.results)if(hit.damage)applyGameplayAction(actor,{type:'damage',amount:hit.damage,context:{worldTime:roomSnap.data().worldTime}});
      if(amounts.healing)applyGameplayAction(actor,{type:'heal',amount:amounts.healing,context:{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative}});
      if(amounts.temporaryHp)applyGameplayAction(actor,{type:'set-temp-hp',amount:Math.max(Number(actor.combat.temporaryHp)||0,amounts.temporaryHp)});
-     nextHp=actor.combat.currentHp;actor.currentHp=nextHp;entry.token.currentHp=nextHp;entry.token.hp={...(entry.token.hp||{}),current:nextHp};
+     if(Object.hasOwn(actor.combat,'temporaryHpGrant'))entry.token.temporaryHpGrant=structuredClone(actor.combat.temporaryHpGrant);
+     entry.token.temporaryHp=actor.combat.temporaryHp;nextHp=actor.combat.currentHp;actor.currentHp=nextHp;entry.token.currentHp=nextHp;entry.token.hp={...(entry.token.hp||{}),current:nextHp};
     }else{
      previousHp=Number(entry.token.currentHp??entry.token.hp?.current);const maximum=Number(entry.token.maxHp??entry.token.hp?.maximum);
      if(!Number.isFinite(previousHp)||!Number.isFinite(maximum)||maximum<1)throw new Error('Set target HP before applying this spell.');
      nextHp=previousHp;let temporaryHp=Math.max(0,Number(entry.token.temporaryHp)||0);
-     for(const hit of amounts.results){if(!hit.damage)continue;const absorbed=Math.min(temporaryHp,hit.damage);temporaryHp-=absorbed;const overflow=Math.max(0,hit.damage-absorbed-nextHp);nextHp=Math.max(0,nextHp-hit.damage+absorbed);if(entry.token.spellForm)applySpellFormDamage(conditionActor,hit.damage,overflow);if(linked){const next=applyMonsterConcentrationEvent(actor,{type:'damage',amount:hit.damage,currentHp:nextHp});actor.spellcasting=next.spellcasting;}}
+     for(const hit of amounts.results){if(!hit.damage)continue;const owned=entry.token.temporaryHpGrant!=null?absorbTemporaryHp(entry.token,hit.damage,{worldTime:roomSnap.data().worldTime}):null,absorbed=owned?owned.absorbed:Math.min(temporaryHp,hit.damage);temporaryHp=owned?owned.remaining:temporaryHp-absorbed;const overflow=Math.max(0,hit.damage-absorbed-nextHp);nextHp=Math.max(0,nextHp-hit.damage+absorbed);if(entry.token.spellForm)applySpellFormDamage(conditionActor,hit.damage,overflow,{worldTime:roomSnap.data().worldTime});if(linked){const next=applyMonsterConcentrationEvent(actor,{type:'damage',amount:hit.damage,currentHp:nextHp});actor.spellcasting=next.spellcasting;}}
      nextHp=Math.min(maximum,nextHp+amounts.healing);if(linked)reconcileStability(actor.spellcasting,{currentHp:nextHp,clearDeathSaves:amounts.healing>0});temporaryHp=Math.max(temporaryHp,amounts.temporaryHp);
      entry.token.currentHp=nextHp;entry.token.hp={...(entry.token.hp||{}),current:nextHp};entry.token.temporaryHp=temporaryHp;
     }
@@ -177,7 +200,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   assertScope();
   const closedInterruption=finishCastInterruption(roomSnap.data(),sourceKind,sourceActorId,request);if(closedInterruption.receipt){request.interruption=closedInterruption.receipt;transaction.update(roomRef,{castInterruptions:closedInterruption.rows,updatedAt:serverTimestamp()});}
   if(reactionHistory.length)transaction.update(roomRef,{reactionWindows:reactionWindows(roomSnap.data()).map(w=>matchesReactionEvent(w,sourceKind,sourceActorId,request.id)?{...w,archived:true}:w),updatedAt:serverTimestamp()});
-  for(const entry of tokenEntries)transaction.update(entry.ref,{...(results.find(r=>r.tokenId===entry.id)?.forcedMovement?.status==='moved'?{x:entry.token.x,y:entry.token.y}:{}),...(entry.token.currentHp===undefined?{}:{currentHp:entry.token.currentHp}),...(entry.token.hp?{hp:entry.token.hp}:{}),...(entry.token.temporaryHp===undefined?{}:{temporaryHp:entry.token.temporaryHp}),...(entry.token.conditions?{conditions:entry.token.conditions}:{}),effectConditions:entry.token.effectConditions,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
+  for(const entry of tokenEntries)transaction.update(entry.ref,{...(results.find(r=>r.tokenId===entry.id)?.forcedMovement?.status==='moved'?{x:entry.token.x,y:entry.token.y}:{}),...(entry.token.currentHp===undefined?{}:{currentHp:entry.token.currentHp}),...(entry.token.hp?{hp:entry.token.hp}:{}),...(entry.token.temporaryHp===undefined?{}:{temporaryHp:entry.token.temporaryHp}),...(entry.token.temporaryHpGrant===undefined?{}:{temporaryHpGrant:entry.token.temporaryHpGrant}),...(entry.token.conditions?{conditions:entry.token.conditions}:{}),effectConditions:entry.token.effectConditions,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
   for(const entry of extraTokens)transaction.update(entry.ref,{effectConditions:entry.token.effectConditions,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
   for(const actor of actors.values())transaction.update(actor.ref,{[actor.kind==='characters'?'combat':'spellcasting']:actor.kind==='characters'?actor.value.combat:actor.value.spellcasting,...(actor.kind==='characters'&&actor.value.currentHp!==undefined?{currentHp:actor.value.currentHp}:{}),revision:actor.revision+1,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
   entities.write();

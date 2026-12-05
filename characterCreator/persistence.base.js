@@ -1,3 +1,4 @@
+import {verifyTemporaryHpRoomTime} from '../spells/spellTemporaryHp.js';
 import { synchronizeCanonicalSpellSources } from "./spellSources.js";
 import {
   assertCharacterImportSize,
@@ -1135,6 +1136,7 @@ export function createCharacterPersistence(context) {
           await deps.runTransaction(
             deps.db,
             async (transaction) => {
+              if(options.expectedTemporaryHpWorldTime!==undefined)await verifyTemporaryHpRoomTime(transaction,{db:deps.db,doc:deps.doc,roomCode,expectedWorldTime:options.expectedTemporaryHpWorldTime});
               const snapshot =
                 await transaction.get(
                   characterDocument

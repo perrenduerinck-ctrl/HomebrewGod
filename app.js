@@ -7525,7 +7525,7 @@ function ensureSpellOutcomePanel() {
     getContext:gameplayEffectContext,getTokens:()=>tokenSystem?.getRoomTokens?.()||[],onOpenConditionSaves:targetId=>{openNavigationTool("effects");gameplayEffectPanelSystem?.focusToken?.(targetId,{edit:false});},
     getAreaScope:()=>({mapId:currentMapId,sceneId:floorSystem?.getState?.().sceneId||'',floorId:floorSystem?.getState?.().floorId||''}),
     getMovementObjects:()=>mapObjectSystem?.getObjects?.()||[],onMovementPreview:previewSpellForcedMovement,
-    getEffects:getGameplayEffectsForToken,getAreaMovePoint:chooseSpellAreaMovePoint,onActorsChanged:()=>{void ensureStandingController().reconcile();reconcileGameplayEffects();movementSystem?.sync?.(currentRoomData||{});combatActionBarSystem?.refresh?.();},
+    getEffects:getGameplayEffectsForToken,getAllEffects:()=>gameplayEffectRuntime.getSnapshot(),getAreaMovePoint:chooseSpellAreaMovePoint,onActorsChanged:()=>{void ensureStandingController().reconcile();reconcileGameplayEffects();movementSystem?.sync?.(currentRoomData||{});combatActionBarSystem?.refresh?.();},
     onCommitted:async(result,roomCode)=>{
       if(currentRoomCode!==roomCode)return;
       const userUid=currentUser?.uid;

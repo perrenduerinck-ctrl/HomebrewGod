@@ -1,3 +1,4 @@
+import {absorbTemporaryHp} from './spellTemporaryHp.js';
 import {prepareSpellTurnTransition} from '../combat/spellTurnClock.js';
 import {normalizeBaseMovementSpeed} from '../combat/movementSystem.js';
 import {applyGameplayAction} from '../characterSheet/gameplayState.js';
@@ -25,9 +26,9 @@ export function entityTargetLevel(actor,kind){
  if(kind==='monsters')return creatureChallenge(actor.cr??actor.challengeRating);
  const entries=actor.classProgression?.classes;const sum=Array.isArray(entries)?entries.reduce((n,e)=>n+(Number(e.level)||0),0):0;return sum||Number(actor.level||actor.identity?.level)||null;
 }
-const originalKeys=['name','imageUrl','publicId','sizeCategory','creatureSize','size','armorClass','ac','dexterity','initiativeBonus','movementSpeed','walkingSpeed','baseSpeed','movementSpeeds','currentHp','maxHp','hp','hpAuthority','linkedCharacterId','linkedCharacter','linkedCharacterRevision','linkedMonsterId','linkedMonster','sheetId','sourceType','temporaryHp'];
+const originalKeys=['name','imageUrl','publicId','sizeCategory','creatureSize','size','armorClass','ac','dexterity','initiativeBonus','movementSpeed','walkingSpeed','baseSpeed','movementSpeeds','currentHp','maxHp','hp','hpAuthority','linkedCharacterId','linkedCharacter','linkedCharacterRevision','linkedMonsterId','linkedMonster','sheetId','sourceType','temporaryHp','temporaryHpGrant'];
 export function originalEntityTokenPatch(token){return Object.fromEntries(originalKeys.map(k=>[k,token[k]??null]));}
-export function formTokenPatch(monster,id){const s=entityFormStats(monster);return {name:s.name,imageUrl:monster.imageUrl||monster.image?.url||'',sizeCategory:s.size,creatureSize:s.size,armorClass:s.ac,ac:s.ac,dexterity:Number(monster.abilities?.dex)||10,movementSpeed:s.speed,walkingSpeed:s.speed,baseSpeed:s.speed,movementSpeeds:s.movementSpeeds,initiativeBonus:Math.floor(((Number(monster.abilities?.dex)||10)-10)/2),currentHp:s.hp,maxHp:s.hp,hp:{current:s.hp,maximum:s.hp},hpAuthority:'token',linkedCharacterId:null,linkedCharacter:null,linkedCharacterRevision:null,linkedMonsterId:id,linkedMonster:{id,hpAuthority:'token'},sheetId:id,sourceType:'monster',temporaryHp:0};}
+export function formTokenPatch(monster,id){const s=entityFormStats(monster);return {name:s.name,imageUrl:monster.imageUrl||monster.image?.url||'',sizeCategory:s.size,creatureSize:s.size,armorClass:s.ac,ac:s.ac,dexterity:Number(monster.abilities?.dex)||10,movementSpeed:s.speed,walkingSpeed:s.speed,baseSpeed:s.speed,movementSpeeds:s.movementSpeeds,initiativeBonus:Math.floor(((Number(monster.abilities?.dex)||10)-10)/2),currentHp:s.hp,maxHp:s.hp,hp:{current:s.hp,maximum:s.hp},hpAuthority:'token',linkedCharacterId:null,linkedCharacter:null,linkedCharacterRevision:null,linkedMonsterId:id,linkedMonster:{id,hpAuthority:'token'},sheetId:id,sourceType:'monster',temporaryHp:0,temporaryHpGrant:null};}
 
 export async function prepareSpellEntities(tx,{db,doc,roomCode,userUid,sourceKind,sourceActorId,sourceState,request,decisions,tokenEntries,actors,serverTimestamp,roomData={}}){
  if(!request.entity)return {write(){},records:[]};
@@ -57,9 +58,9 @@ export async function prepareSpellEntities(tx,{db,doc,roomCode,userUid,sourceKin
   const state=originalActor?(originalActor.kind==='characters'?(originalActor.value.combat||={}):(originalActor.value.spellcasting||={})):null;
   const monster={...structuredClone(template),id:monsterId,roomCode,ownerUid:userUid,revision:1,spellcasting:{enabled:false},spellEntity:{requestId:request.id,sourceKind,sourceActorId,mode,originalActorKind:originalActor?.kind||'',originalActorId:originalActor?.id||''}};
   const patch=formTokenPatch(monster,monsterId);
-  const record={id:monsterId,requestId:request.id,status:'active',mode,tokenId,monsterId,spellId:request.spellId,spellName:request.spellName,sourceTokenId:request.sourceTokenId,concentration:request.concentration,concentrationStartedAtMillis:request.concentrationStartedAtMillis||0,expiresAtWorldTime:request.castingContext.worldTime+request.entity.durationSeconds,originalActorKind:originalActor?.kind||'',originalActorId:originalActor?.id||'',original:original?{...originalEntityTokenPatch(original),...(originalActor.kind==='characters'?{currentHp:Number(originalActor.value.combat.currentHp),maxHp:Number(originalActor.value.combat.maxHp),hp:{current:Number(originalActor.value.combat.currentHp),maximum:Number(originalActor.value.combat.maxHp)},temporaryHp:Number(originalActor.value.combat.temporaryHp)||0}:{})}:null};
+  const record={id:monsterId,requestId:request.id,status:'active',mode,tokenId,monsterId,spellId:request.spellId,spellName:request.spellName,sourceTokenId:request.sourceTokenId,concentration:request.concentration,concentrationStartedAtMillis:request.concentrationStartedAtMillis||0,expiresAtWorldTime:request.castingContext.worldTime+request.entity.durationSeconds,originalActorKind:originalActor?.kind||'',originalActorId:originalActor?.id||'',original:original?{...originalEntityTokenPatch(original),...(originalActor.kind==='characters'?{currentHp:Number(originalActor.value.combat.currentHp),maxHp:Number(originalActor.value.combat.maxHp),hp:{current:Number(originalActor.value.combat.currentHp),maximum:Number(originalActor.value.combat.maxHp)},temporaryHp:Number(originalActor.value.combat.temporaryHp)||0,temporaryHpGrant:structuredClone(originalActor.value.combat.temporaryHpGrant??null)}:{})}:null};
   if(mode==='transform'){
-    const form={id:monsterId,sourceKind,sourceActorId,originalActorKind:originalActor.kind,originalActorId:originalActor.id};patch.spellForm=form;affected[0].token={...original,...patch};state.activeSpellForm={...form,bodyHp:Number(originalActor.kind==='characters'?originalActor.value.combat?.currentHp:original.currentHp),bodyMaxHp:Number(originalActor.kind==='characters'?originalActor.value.combat?.maxHp:original.maxHp)};
+    const form={id:monsterId,sourceKind,sourceActorId,originalActorKind:originalActor.kind,originalActorId:originalActor.id};patch.spellForm=form;affected[0].token={...original,...patch};state.activeSpellForm={...form,bodyHp:Number(originalActor.kind==='characters'?originalActor.value.combat?.currentHp:original.currentHp),bodyMaxHp:Number(originalActor.kind==='characters'?originalActor.value.combat?.maxHp:original.maxHp),...(originalActor.kind==='monsters'?{bodyTemporaryHp:Number(original.temporaryHp)||0,bodyTemporaryHpGrant:structuredClone(original.temporaryHpGrant??null)}:{})};
   }else{
     const point=request.entityPlacement;if(!point)throw new Error('Choose a point on the map for the summons.');const size={tiny:.5,small:1,medium:1,large:2,huge:3,gargantuan:4}[stats.size]||1,x=point.x+(i%4)*point.stepX*size,y=point.y+Math.floor(i/4)*point.stepY*size;if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||x>100||y>100)throw new Error('The summon group does not fit on the map. Choose a different point.');
     Object.assign(patch,{id:tokenId,ownerUid:userUid,visibility:'shared',type:'npc',mapMode:'single',x,y,sceneId:request.sceneId,floorId:request.floorId,automation:{kind:'summon',effectId:record.id,sourceTokenId:request.sourceTokenId},effectConditions:{}});
@@ -90,12 +91,14 @@ export async function endSpellEntity({db,doc,runTransaction,serverTimestamp,room
   entity.status='ended';entity.endedAtMillis=Date.now();
   if(entity.mode==='transform'){
    const restoreToken=token.exists()&&token.data().spellForm?.id===entity.id&&token.data().linkedMonsterId===entity.monsterId;
-   const base=originalSnap?.exists()?originalSnap.data():null;const bodyHp=entity.originalActorKind==='characters'?base?.combat?.currentHp:base?.spellcasting?.activeSpellForm?.bodyHp;const restored={...entity.original,...(Number.isFinite(bodyHp)?{currentHp:bodyHp,...(entity.originalActorKind==='characters'?{maxHp:base.combat.maxHp,temporaryHp:Number(base.combat.temporaryHp)||0}:{}),hp:{current:bodyHp,maximum:entity.originalActorKind==='characters'?base.combat.maxHp:entity.original.maxHp}}:{})};
+   const sameActor=entity.originalActorKind===sourceKind&&entity.originalActorId===sourceActorId,base=originalSnap?.exists()?(sameActor?actor:structuredClone(originalSnap.data())):null;
+   const key=entity.originalActorKind==='characters'?'combat':'spellcasting',play=base?.[key],form=play?.activeSpellForm,bodyHp=key==='combat'?play?.currentHp:form?.bodyHp;
+   const pool=key==='combat'?play:form&&Object.hasOwn(form,'bodyTemporaryHp')?{temporaryHp:form.bodyTemporaryHp,temporaryHpGrant:form.bodyTemporaryHpGrant??null}:{temporaryHp:entity.original.temporaryHp??0,temporaryHpGrant:entity.original.temporaryHpGrant??null};
+   if(pool?.temporaryHpGrant!=null)absorbTemporaryHp(pool,0,{worldTime:room.data().worldTime});
+   const restored={...entity.original,...(pool?{temporaryHp:pool.temporaryHp??0,temporaryHpGrant:structuredClone(pool.temporaryHpGrant??null)}:{}),...(Number.isFinite(bodyHp)?{currentHp:bodyHp,...(key==='combat'?{maxHp:play.maxHp}:{}),hp:{current:bodyHp,maximum:key==='combat'?play.maxHp:entity.original.maxHp}}:{})};
    if(restoreToken)tx.update(tokenRef,{...restored,spellForm:null,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
-   if(entity.originalActorKind===sourceKind&&entity.originalActorId===sourceActorId){if(state.activeSpellForm?.id===entity.id)state.activeSpellForm=null;}else if(originalSnap?.exists()){
-    const original=structuredClone(originalSnap.data()),key=entity.originalActorKind==='characters'?'combat':'spellcasting',play=original[key]||{};if(play.activeSpellForm?.id===entity.id)play.activeSpellForm=null;
-    tx.update(originalRef,{[key]:play,revision:(Number(originalSnap.data().revision)||0)+1,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
-   }
+   if(play?.activeSpellForm?.id===entity.id)play.activeSpellForm=null;
+   if(!sameActor&&base)tx.update(originalRef,{[key]:play||{},revision:(Number(originalSnap.data().revision)||0)+1,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
   }else if(entity.mode==='summon'&&token.exists()&&token.data().automation?.effectId===entity.id&&token.data().linkedMonsterId===entity.monsterId)tx.delete(tokenRef);
   if(monster.exists()&&monster.data().spellEntity?.requestId===entity.requestId)tx.delete(monsterRef);
   if(entity.mode==='summon'&&previousInitiative.initiativeOrder.some(e=>e.tokenId===entity.tokenId))tx.update(roomRef,{...toRoomInitiativeFields(nextInitiative),spellTurns:nextSpellTurns});
@@ -105,16 +108,17 @@ export async function endSpellEntity({db,doc,runTransaction,serverTimestamp,room
 
 // Concentration belongs to the original creature, even while a separate beast
 // record supplies the form statistics. One check uses the entire damage source.
-export function applySpellFormDamage(original,damage,overflow){
+export function applySpellFormDamage(original,damage,overflow,context={}){
  const actor=original.value;
  if(original.kind==='characters'){
   const checks=readConcentrationChecks(actor.combat);
-  if(overflow>0)applyGameplayAction(actor,{type:'damage',amount:overflow});
+  if(overflow>0)applyGameplayAction(actor,{type:'damage',amount:overflow,context});
   const state=actor.combat;
   if(state.concentration){state.pendingConcentrationChecks=checks;state.pendingConcentrationCheck=checks[0]||null;enqueueConcentrationCheck(state,{dc:Math.max(10,Math.floor(damage/2)),damage,createdAtMillis:Date.now()});}
   actor.currentHp=state.currentHp;
  }else{
   const state=actor.spellcasting,form=state.activeSpellForm;if(!form)throw new Error('The original creature no longer has this form.');
+  if(overflow>0&&Object.hasOwn(form,'bodyTemporaryHp')){const pool={temporaryHp:form.bodyTemporaryHp,temporaryHpGrant:form.bodyTemporaryHpGrant??null},absorbed=absorbTemporaryHp(pool,overflow,context);overflow=absorbed.damageToHp;form.bodyTemporaryHp=pool.temporaryHp;form.bodyTemporaryHpGrant=pool.temporaryHpGrant??null;}
   form.bodyHp=Math.max(0,form.bodyHp-overflow);actor.spellcasting=applyMonsterConcentrationEvent(actor,{type:'damage',amount:damage,currentHp:form.bodyHp}).spellcasting;
  }
 }

@@ -1,3 +1,4 @@
+import {releaseTemporaryHpPool} from '../spells/spellTemporaryHp.js';
 import {normalizeEffectInstance} from './effectModel.js';
 import {captureConditionBinding,conditionActorKey} from './conditionSourceRules.js';
 import {summarizeHealingBlock} from './healingRules.js';
@@ -11,6 +12,7 @@ export async function prepareConditionMutation(transaction, { db, doc, roomCode,
   const storedSnapshot=await transaction.get(doc(db,'rooms',roomCode,'effects',record.id));
   const stored=storedSnapshot.exists()?normalizeEffectInstance({...storedSnapshot.data(),id:record.id}):null;
   if(storedSnapshot.exists()&&!stored)throw Error('This saved condition needs DM review before changing its origin.');
+  if(!remove&&stored?.spell?.temporaryHpPool&&(record.sourceId!==stored.sourceId||record.targetTokenId!==stored.targetTokenId||record.spell?.castId!==stored.spell.castId||record.spell?.targetActorKey!==stored.spell.targetActorKey))throw Error('Create a new temporary-HP grant when changing its source or target.');
   if(remove&&stored)record=stored;
   else if(stored)record=normalizeEffectInstance({...record,createdAtMillis:stored.createdAtMillis,createdByUid:stored.createdByUid});
   if(!remove&&stored?.timing?.conditionBinding&&(record.sourceId!==stored.sourceId||record.targetTokenId!==stored.targetTokenId))throw Error('Create a new condition when changing its source or target; retain the existing condition history.');
@@ -20,6 +22,7 @@ export async function prepareConditionMutation(transaction, { db, doc, roomCode,
   if (!room.exists() || room.data().dmUid !== userUid) throw new Error("Only the current room DM can change conditions.");
   if (!tokenSnapshot.exists() && !remove) throw new Error("The effect target moved or no longer exists. Select it again.");
   const spell = record.spell || record.timing?.spell;
+  if(!remove&&spell?.temporaryHpNeedsReview===true)throw Error('Choose a known expiry for this temporary-HP effect before saving it.');
   const token = tokenSnapshot.exists() ? tokenSnapshot.data() : {};
   const effectConditions = { ...(token.effectConditions || {}) };
   if (remove) delete effectConditions[record.id];
@@ -63,6 +66,7 @@ export async function prepareConditionMutation(transaction, { db, doc, roomCode,
     }
     if(!record)throw Error('The condition origin needs a valid public source and target reference.');
   }
+  const temporaryHpTokenPatch={};
   let actor = null;
   if (actorSnapshot?.exists()) {
     const remote = actorSnapshot.data(); actor = structuredClone(remote);
@@ -76,6 +80,19 @@ export async function prepareConditionMutation(transaction, { db, doc, roomCode,
     }
     actor.revision = Math.max(0, Number(remote.revision) || 0) + 1;
   }
+  const bodyForm=kind==='monsters'&&actor?.spellcasting?.activeSpellForm;
+  const bodyPool=bodyForm&&Object.hasOwn(bodyForm,'bodyTemporaryHp')?{temporaryHp:bodyForm.bodyTemporaryHp,temporaryHpGrant:bodyForm.bodyTemporaryHpGrant??null}:null;
+  if(!remove&&spell?.temporaryHpPool===true){const play=kind==='characters'&&actor?actor.combat:bodyPool||(conditionActorKey(token)===key&&!token.spellForm?token:null);if(play?.temporaryHpGrant?.effectId===record.id&&play.temporaryHpGrant.castId===spell.castId){play.temporaryHpGrant={...play.temporaryHpGrant,expiresAtWorldTime:record.duration.expiresAtWorldTime};if(kind!=='characters'&&!bodyPool)Object.assign(temporaryHpTokenPatch,{temporaryHpGrant:play.temporaryHpGrant});else if(conditionActorKey(token)===key&&!token.spellForm)Object.assign(temporaryHpTokenPatch,{temporaryHpGrant:play.temporaryHpGrant});}}
+  if(remove&&(spell?.temporaryHpPool===true||spell?.temporaryHpNeedsReview===true)){
+    const expected={effectId:record.id,castId:spell.castId},sameTarget=conditionActorKey(token)===key;
+    const play=kind==='characters'&&actor?actor.combat:bodyPool;
+    if(spell.temporaryHpNeedsReview&&(play?.temporaryHpGrant?.effectId===record.id||token.temporaryHpGrant?.effectId===record.id))throw Error('Review the saved temporary-HP metadata before removing this effect.');
+    if(spell.temporaryHpPool===true&&spell.targetActorKey){
+      const targetState=play||(sameTarget&&!token.spellForm?token:null);
+      if(targetState){const released=releaseTemporaryHpPool(targetState,expected);if(released.needsReview)throw Error(released.reason);if(released.released&&sameTarget&&!token.spellForm)Object.assign(temporaryHpTokenPatch,{temporaryHp:0,temporaryHpGrant:null});}
+    }
+  }
+  if(bodyPool){bodyForm.bodyTemporaryHp=bodyPool.temporaryHp;bodyForm.bodyTemporaryHpGrant=bodyPool.temporaryHpGrant??null;}
   return {
     record,
     removedEffectIds: remove ? [record.id,...dependentEffects.map(value=>value.effect.id)] : [],
@@ -83,7 +100,7 @@ export async function prepareConditionMutation(transaction, { db, doc, roomCode,
     monster: kind === 'monsters' ? actor : null, monsterId: kind === 'monsters' ? id : '',
     write() {
       for(const dependent of dependentEffects)transaction.delete(dependent.ref);
-      if (tokenSnapshot.exists()) transaction.update(tokenRef, { effectConditions, updatedAtMillis: Date.now(), updatedAt: serverTimestamp() });
+      if (tokenSnapshot.exists()) transaction.update(tokenRef, { effectConditions, ...temporaryHpTokenPatch, updatedAtMillis: Date.now(), updatedAt: serverTimestamp() });
       if (actor) transaction.update(actorRef, { [kind === 'characters' ? 'combat' : 'spellcasting']: actor[kind === 'characters' ? 'combat' : 'spellcasting'], revision: actor.revision, updatedAtMillis: Date.now(), updatedAt: serverTimestamp() });
     }
   };

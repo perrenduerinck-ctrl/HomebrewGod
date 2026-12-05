@@ -13,7 +13,7 @@ const cast=(s,extra={})=>createSpellOutcomeRequest({id:'test-cast',spell:s,slot:
 
 test('every catalog spell belongs to exactly one of 20 primary families; manual is distinct from supported results',()=>{
  const ids=Object.values(SPELL_BEHAVIOR_FAMILIES).flatMap(f=>f.spells.split(/\s+/));assert.equal(ids.length,new Set(ids).size);assert.equal(ids.length,368);assert.deepEqual([...ids].sort(),DEFAULT_SPELLS.map(s=>s.id).sort());
- const inventory=buildSpellPresetInventory(DEFAULT_SPELLS);assert.equal(inventory.groups.length,20);assert.equal(inventory.total,368);assert.equal(inventory.supportedResults,68);assert.equal(inventory.manual,300);assert.equal(inventory.groups.reduce((n,g)=>n+g.total,0),368);
+ const inventory=buildSpellPresetInventory(DEFAULT_SPELLS);assert.equal(inventory.groups.length,20);assert.equal(inventory.total,368);assert.equal(inventory.supportedResults,69);assert.equal(inventory.manual,299);assert.equal(inventory.groups.reduce((n,g)=>n+g.total,0),368);
  assert.equal(SPELL_FAMILY_BY_ID['armor-of-agathys'],'temporary-hp');assert.equal(SPELL_FAMILY_BY_ID['acid-arrow'],'recurring-action');assert.equal(SPELL_FAMILY_BY_ID['summon-elemental'],'summon');assert.equal(inventory.spells.find(s=>s.id==='mass-heal').coverage,'manual');assert.match(inventory.spells.find(s=>s.id==='spirit-guardians').remaining,/Follows the caster/);
 });
 
@@ -152,4 +152,12 @@ test('stabilization copies retain strict target rules and reject combined or mal
  const {isSpellOutcomeRequest}=await import('../spells/spellOutcomes.js');assert(isSpellOutcomeRequest(r));
  for(const mutate of [r=>r.stabilization='true',r=>r.stabilization=false,r=>r.damage=[{formula:'1d8',total:5,damageType:'fire'}],r=>r.conditions=[{id:'unconscious',when:'always'}],r=>r.modifiers=[{kind:'speed',mode:'bonus',value:5}]]){const bad=structuredClone(r);mutate(bad);assert.equal(isSpellOutcomeRequest(bad),false);assert.throws(()=>getSpellTargetAmounts(bad,'target'),/Invalid stored/);}
  for(const mutate of [s=>s.behavior.presets.push('healing'),s=>s.behavior.params.excludedCreatureTypes=['undead'],s=>s.duration='1 hour',s=>s.concentration=true,s=>s.targeting.duration.concentration=true,s=>s.damageDice='1d8',s=>s.healingDice='1d8',s=>s.damage=[{dice:'1d8',damageType:'fire'}]]){const bad=structuredClone(copy);mutate(bad);assert(validateSpellBehavior(bad).length);assert.equal(getSpellBehavior(bad).supported,false);}
+});
+
+test('temporary HP recipes retain renamed library and character scaling and remain interruptible',async()=>{
+ const {isSpellOutcomeRequest}=await import('../spells/spellOutcomes.js'),{createCastInterruption,validCastInterruption}=await import('../combat/castInterruptions.js');
+ const original=spell('false-life');assert.deepEqual(original.healing,[]);assert.equal(original.temporaryHpBySlotLevel[9],'1d4 + 44');
+ const copy=createIndependentSpellCopy(original);copy.id='borrowed-vigor';copy.name='Borrowed Vigor';const character=homebrewSpellToCharacterCopy(normalizeHomebrewSpell(copy));assert.equal(getSpellBehavior(character).supported,true);assert.deepEqual(character.temporaryHpBySlotLevel,original.temporaryHpBySlotLevel);
+ for(const level of [1,2,9]){const request=cast(character,{slot:{level},castingContext:{worldTime:100}});assert.equal(request.schemaVersion,2);assert.equal(request.temporaryHp,7+5*(level-1));assert.deepEqual(request.healing,[]);assert.equal(isSpellOutcomeRequest(request),true);const interruption=createCastInterruption({id:'pool-interruption-'+level,sourceKind:'characters',sourceActorId:'hero',sourceToken:{id:'caster',linkedCharacterId:'hero'},request});assert.equal(validCastInterruption(interruption),true);}
+ const manual={...copy,behavior:{version:1,presets:['manual'],params:{manualRules:['Resolve with DM.']}}};assert.equal(getSpellBehavior(manual).supported,false);
 });

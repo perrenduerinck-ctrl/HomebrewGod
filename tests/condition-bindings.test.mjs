@@ -124,3 +124,9 @@ test('pending damage saves retain exact event identities and reject duplicate ev
 test('monster spellcasting normalization preserves saved condition-save history through later damage',()=>{
  const history=[{effectId:'effect',damageEventId:'hit',passed:false,roll:{mode:'advantage',dice:[2,3],total:3}}],monster={spellcasting:{conditionSavingThrowHistory:history}},next=applyMonsterConcentrationEvent(monster,{type:'damage',amount:1,currentHp:10});assert.deepEqual(next.spellcasting.conditionSavingThrowHistory,history);assert.notEqual(next.spellcasting.conditionSavingThrowHistory,history);
 });
+
+
+test('ordinary buffs, hit riders and temporary-HP pools do not create irrelevant condition-damage reviews',()=>{
+ const state={effectConditions:{buff:'spell-buff',rider:'spell-rider',pool:'spell-temporary-hp'}};assert.equal(enqueueConditionDamageEvent(state,5),null);assert.equal(state.conditionDamageEvents,undefined);
+ state.effectConditions.charm='charmed';state.effectConditions.future='future-condition';const event=enqueueConditionDamageEvent(state,5);assert.deepEqual(event.effectIds,['charm','future']);
+});

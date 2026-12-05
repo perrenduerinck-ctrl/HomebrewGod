@@ -1,3 +1,4 @@
+import {getTemporaryHpAmountTable} from './spellTemporaryHp.js';
 import {createSpellDurationEditor} from './spellDurationEditor.js';
 import {COUNTERSPELL_2014_PROFILE} from '../data/spellInterruptionProfiles.js';
 import {createSpellPresetBrowser} from './spellPresetBrowser.js';
@@ -166,6 +167,11 @@ export function mergeSpellCreatorDraft(base = {}, editable = {}, baseline = {}) 
     } else if (index >= 0) merged.effects.splice(index, 1);
   }
   for (const key of ["healingDice", "slotScaling", "targetType", "areaShape", "areaSize", "condition", "characterScaling", "healingScaling", "extraDamage", "extraHealing", "areawidth", "areaheight"]) delete merged[key];
+  if(merged.behavior?.presets?.includes('temporary-hp')){
+    merged.healing=[];delete merged.healingDice;delete merged.healingBySlotLevel;
+    if(merged.scaling){delete merged.scaling.healingAtSlotLevel;}
+    merged.effects=(merged.effects||[]).filter(effect=>!['healing','temporary-hp'].includes(effect.type));
+  }
   return merged;
 }
 
@@ -248,6 +254,7 @@ export function createSpellCreator({
           </section>
           <section class="spell-creator-panel">
             <h3>Resolution</h3>
+            <fieldset data-spell-temporary-hp-editor hidden><legend>Temporary hit points</legend><p>Enter the complete amount at each slot level. A blank higher level uses the last lower formula. Temporary HP never heals or stacks; the DM chooses keep or replace. Use a duration of up to one day.</p><div class="spell-creator-row">${Array.from({length:9},(_,i)=>`<label>Temporary HP slot level ${i+1}<input maxlength="240" data-spell-temporary-hp-scale="${i+1}" placeholder="${i===0?'1d4 + 4':'Use lower level'}"></label>`).join('')}</div></fieldset>
             <div class="spell-creator-row">
               <label>Damage Type<select data-spell-field="damageType">${optionMarkup(SPELL_DAMAGE_TYPES)}</select></label>
               <label>Damage Dice<input maxlength="120" data-spell-field="damageDice" placeholder="4d6"></label>
@@ -262,6 +269,7 @@ export function createSpellCreator({
             <p class="spell-creator-help">These fields describe mechanics; the DM resolves rolls and continuing effects. Unedited advanced data is preserved.</p>
 <label>Successful save<select data-spell-field="saveSuccess"><option value="none">No effect</option><option value="half">Half damage</option></select></label>
             <div class="spell-creator-row"><label>Buff statistic<select data-spell-field="buffKind"><option value="ac">Armor class</option><option value="speed">Speed</option><option value="attack-roll-die">Attack roll die (sides)</option><option value="saving-throw-die">Saving throw die (sides)</option></select></label><label>Buff rule<select data-spell-field="buffMode"><option value="bonus">Add bonus</option><option value="penalty">Subtract penalty</option><option value="minimum">Minimum value</option><option value="set">Set value</option></select></label><label>Buff amount<input data-spell-field="buffValue" type="number" min="0" max="100" value="2"></label></div>
+
             <label>Healing dice<input data-spell-field="healingDice" placeholder="1d8 + MOD"></label>
             <div class="spell-creator-row">
               <label>Material cost (gp)<input data-spell-field="materialCostGp" type="number" min="0" step="0.01"></label>
@@ -385,7 +393,7 @@ export function createSpellCreator({
       saveSuccess:field("saveSuccess").value,
       defenseAcBonus:Number(field("defenseAcBonus").value),defenseWard:field("defenseWard").checked,
       buffKind:field("buffKind").value,buffMode:field("buffMode").value,buffValue:Number(field("buffValue").value),
-      behavior:field("behaviorPreset").value==="keep"?getSpellBehaviorSpec(preservedSpellData):{version:1,presets:[field("behaviorPreset").value],params:field('behaviorPreset').value==='stabilization'?{maxTargets:1,excludedCreatureTypes:['undead','construct'],manualRules:['Stabilization leaves the creature unconscious at zero HP. The DM tracks ordinary death saves and natural recovery.']}:field('behaviorPreset').value==='spell-interruption'?{interruption:structuredClone(COUNTERSPELL_2014_PROFILE)}:field('behaviorPreset').value==='reaction-defense'?{reactionDefense:{version:1,trigger:'hit-or-ward',armorClassBonus:Number(field('defenseAcBonus').value),duration:'until-start-source-turn',...(field('defenseWard').checked?{wardTag:'force-darts'}:{})}}:['buff','debuff-on-save'].includes(field('behaviorPreset').value)?{modifiers:[{kind:field('buffKind').value,mode:field('buffMode').value,value:Number(field('buffValue').value)}]}:{}},
+      behavior:field("behaviorPreset").value==="keep"?getSpellBehaviorSpec(preservedSpellData):{version:1,presets:[field("behaviorPreset").value],params:field('behaviorPreset').value==='temporary-hp'?{maxTargets:1,temporaryHp:{version:1,amountSource:'temporary-hp-or-legacy-healing',expireWithEffect:true}}:field('behaviorPreset').value==='stabilization'?{maxTargets:1,excludedCreatureTypes:['undead','construct'],manualRules:['Stabilization leaves the creature unconscious at zero HP. The DM tracks ordinary death saves and natural recovery.']}:field('behaviorPreset').value==='spell-interruption'?{interruption:structuredClone(COUNTERSPELL_2014_PROFILE)}:field('behaviorPreset').value==='reaction-defense'?{reactionDefense:{version:1,trigger:'hit-or-ward',armorClassBonus:Number(field('defenseAcBonus').value),duration:'until-start-source-turn',...(field('defenseWard').checked?{wardTag:'force-darts'}:{})}}:['buff','debuff-on-save'].includes(field('behaviorPreset').value)?{modifiers:[{kind:field('buffKind').value,mode:field('buffMode').value,value:Number(field('buffValue').value)}]}:{}},
       description: field("description").value,
       higherLevel: field("higherLevel").value,
       healingDice: field("healingDice").value,
@@ -399,6 +407,7 @@ export function createSpellCreator({
       areaheight: field("areaheight").value,
       characterScaling: scalingDraft("data-spell-character-scale", preservedSpellData.damage?.[0]?.atCharacterLevel || preservedSpellData.scaling?.atCharacterLevel),
       healingScaling: scalingDraft("data-spell-healing-scale", preservedSpellData.healing?.[0]?.atSlotLevel || preservedSpellData.scaling?.healingAtSlotLevel),
+      temporaryHpBySlotLevel:scalingDraft("data-spell-temporary-hp-scale",preservedSpellData.temporaryHpBySlotLevel),
       extraDamage: damageComponents.read(),
       extraHealing: healingComponents.read(),
       slotScaling: Object.fromEntries([...screen.querySelectorAll("[data-spell-scale]")].filter((input) => input.value.trim()).map((input) => [input.dataset.spellScale, input.value.trim()])),
@@ -431,7 +440,12 @@ export function createSpellCreator({
       <p class="spell-card-tags">${spell.tags.map((tag) => `#${escapeHtml(tag)}`).join(" ")}</p>
     </article>`;
     const behavior=getSpellBehavior(spell);
-    screen.querySelector('[data-spell-behavior-help]').textContent=behavior.errors.length?behavior.errors.join(' '):behavior.stabilization?'Stabilizes one living creature at zero HP, excluding undead and constructs. Does not heal or remove unconsciousness; monsters require DM confirmation. The DM tracks ordinary death saves and natural recovery.':behavior.interruption?'Resolves through a saved spell casting window. Spell uses, reactions, Counterspell chains and ability checks are recorded; private and exploration casting still need DM resolution.':behavior.reactionDefense?'Resolves through the saved incoming-event reaction. The selected spell use and reaction are spent together after DM approval.':behavior.supported?'Uses '+behavior.presets.map(id=>SPELL_BEHAVIOR_PRESETS[id].label).join(' + ')+'. HP and listed conditions can use Spell results; other special rules remain manual.':'Manual rules: no automated HP or conditions will be applied.';
+    screen.querySelector('[data-spell-temporary-hp-editor]').hidden=!behavior.temporaryHp;
+    field('healingDice').closest('label').hidden=behavior.temporaryHp;
+    screen.querySelector('[data-spell-healing-scale]').closest('details').hidden=behavior.temporaryHp;
+    if(behavior.temporaryHp){const table=getTemporaryHpAmountTable(spell,behavior.temporaryHpProfile);if(table)previewRoot.querySelector('article').insertAdjacentHTML('beforeend','<p><strong>Temporary HP by slot:</strong> '+escapeHtml(Object.entries(table).map(([level,formula])=>level+': '+formula).join(' · '))+'</p>');}
+
+    screen.querySelector('[data-spell-behavior-help]').textContent=behavior.errors.length?behavior.errors.join(' '):behavior.temporaryHp?'Grants one saved temporary-HP pool. The DM keeps or replaces existing HP; expiry and exhaustion end only the pool owned by this cast. Private/unlinked targets and new grants to active forms require DM resolution.':behavior.stabilization?'Stabilizes one living creature at zero HP, excluding undead and constructs. Does not heal or remove unconsciousness; monsters require DM confirmation. The DM tracks ordinary death saves and natural recovery.':behavior.interruption?'Resolves through a saved spell casting window. Spell uses, reactions, Counterspell chains and ability checks are recorded; private and exploration casting still need DM resolution.':behavior.reactionDefense?'Resolves through the saved incoming-event reaction. The selected spell use and reaction are spent together after DM approval.':behavior.supported?'Uses '+behavior.presets.map(id=>SPELL_BEHAVIOR_PRESETS[id].label).join(' + ')+'. HP and listed conditions can use Spell results; other special rules remain manual.':'Manual rules: no automated HP or conditions will be applied.';
     animationSummaryRoot.textContent = spellAnimationSummary(spell.animations);
   }
 
@@ -459,6 +473,8 @@ export function createSpellCreator({
     const modifier=getSpellBehavior(spell).modifiers[0];field("buffKind").value=modifier?.kind||"ac";field("buffMode").value=modifier?.mode||"bonus";field("buffValue").value=String(modifier?.value??2);
     const defense=getSpellBehavior(spell).reactionDefense;field("defenseAcBonus").value=String(defense?.armorClassBonus??5);field("defenseWard").checked=defense?defense.wardTag==="force-darts":true;
     field("behaviorPreset").value = "keep";
+    const temporaryHpTable=getTemporaryHpAmountTable(spell,getSpellBehavior(spell).temporaryHpProfile)||spell.temporaryHpBySlotLevel||{};
+    for(const input of screen.querySelectorAll('[data-spell-temporary-hp-scale]'))input.value=temporaryHpTable[input.dataset.spellTemporaryHpScale]??'';
     field("saveSuccess").value = spell.saveSuccess || spell.targeting?.save?.success || "none";
     field("saveAbility").value = ["str", "dex", "con", "int", "wis", "cha"].includes(spell.saveAbility) ? spell.saveAbility : "";
     field("description").value = spell.description;
@@ -636,6 +652,11 @@ export function createSpellCreator({
       if(!field('damageDice').value)field('damageDice').value='2d6';if(!field('damageType').value)field('damageType').value='Force';
     }
     if(['buff','debuff-on-save'].includes(id)){field('attackType').value='';field('saveAbility').value=id==='debuff-on-save'?'cha':'';field('saveSuccess').value='none';if(field('duration').value==='Instantaneous')field('duration').value='1 minute';}
+    if(id==='temporary-hp'){
+      field('attackType').value='';field('saveAbility').value='';field('saveSuccess').value='none';field('duration').value='1 hour';field('range').value='Self';field('concentration').checked=false;field('targetType').value='self';field('areaShape').value='';
+      for(const key of ['damageDice','damageType','healingDice','condition'])field(key).value='';
+      const inputs=[...screen.querySelectorAll('[data-spell-temporary-hp-scale]')];if(!inputs.some(input=>input.value.trim()))inputs[Math.max(0,Number(field('level').value)-1)].value='1d4 + 4';
+    }
     if(id==='stabilization'){field('attackType').value='';field('saveAbility').value='';field('saveSuccess').value='none';field('duration').value='Instantaneous';field('range').value='Touch';field('concentration').checked=false;field('targetType').value='creature';field('areaShape').value='';for(const key of ['damageDice','damageType','healingDice','condition'])field(key).value='';}
     if(id==='healing'){field('attackType').value='';field('saveAbility').value='';field('duration').value='Instantaneous';if(!field('healingDice').value)field('healingDice').value='1d8 + MOD';}
     if(id.startsWith('condition-')){field('attackType').value='';field('saveAbility').value=id==='condition-on-save'?'wis':'';field('saveSuccess').value='none';if(field('duration').value==='Instantaneous')field('duration').value='1 minute';if(!field('condition').value)field('condition').value='poisoned';}

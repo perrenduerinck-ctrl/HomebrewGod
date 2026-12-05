@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 68,
-  "manual": 300,
+  "supportedResults": 69,
+  "manual": 299,
   "groups": [
     {
       "id": "direct-damage",
@@ -38,7 +38,7 @@
       "id": "temporary-hp",
       "label": "Temporary and maximum HP",
       "total": 5,
-      "supported": 0
+      "supported": 1
     },
     {
       "id": "resurrection",
@@ -2214,7 +2214,7 @@
       "familyLabel": "Temporary and maximum HP",
       "shape": "self",
       "triggers": [
-        "cast / ongoing effect"
+        "automatic"
       ],
       "outcomes": [
         "temporary / maximum HP"
@@ -2230,10 +2230,10 @@
         "artificer"
       ],
       "presets": [
-        "manual"
+        "temporary-hp"
       ],
-      "coverage": "manual",
-      "remaining": "Needs temporary/max HP duration, refresh/retaliation rules, and cleanup.",
+      "coverage": "supported-results",
+      "remaining": "Saved slot-scaled temporary HP never heals or stacks. The DM explicitly keeps or replaces an existing pool. Owned grants expire, disappear when exhausted, and cannot erase a newer or manually replaced pool. Character HP takes precedence over token copies. New grants to active forms, private and unlinked targets require DM resolution.",
       "warnings": []
     },
     {
