@@ -1764,6 +1764,7 @@ test(
         ".hg-sheet-hp-display strong"
       )
     ).toHaveText("48");
+    await expect(screenPanel.locator('strong[aria-label="Successes: 0"]')).toBeVisible();
 
     await screenPanel.locator(
       [
@@ -1774,7 +1775,7 @@ test(
     ).click();
     await expect(
       screenPanel.locator(
-        'strong[aria-label="Successes: 2"]'
+        'strong[aria-label="Successes: 1"]'
       )
     ).toBeVisible();
     await screenPanel.locator(

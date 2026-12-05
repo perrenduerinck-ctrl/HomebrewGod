@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 67,
-  "manual": 301,
+  "supportedResults": 68,
+  "manual": 300,
   "groups": [
     {
       "id": "direct-damage",
@@ -32,7 +32,7 @@
       "id": "healing-restoration",
       "label": "Healing and restoration",
       "total": 14,
-      "supported": 7
+      "supported": 8
     },
     {
       "id": "temporary-hp",
@@ -1261,10 +1261,11 @@
       "familyLabel": "Healing and restoration",
       "shape": "creature",
       "triggers": [
-        "cast / ongoing effect"
+        "automatic"
       ],
       "outcomes": [
-        "healing and restoration"
+        "stabilization at 0 HP",
+        "excludes: undead, construct"
       ],
       "duration": "Instantaneous",
       "concentration": false,
@@ -1276,10 +1277,10 @@
         "artificer"
       ],
       "presets": [
-        "manual"
+        "stabilization"
       ],
-      "coverage": "manual",
-      "remaining": "Needs healing/restoration choices, pools, consumption, or special recovery rules.",
+      "coverage": "supported-results",
+      "remaining": "Stabilizes a linked living creature at zero HP, resets death-save counters, preserves unconsciousness and prevents ordinary death-save adjustments while stable. Fresh known death and undead/construct exclusions cannot be overridden. Monsters require a recorded living-creature confirmation. Ordinary death saves, natural recovery, private/unlinked targets and active forms remain DM work.",
       "warnings": []
     },
     {

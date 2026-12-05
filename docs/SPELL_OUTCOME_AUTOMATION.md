@@ -30,6 +30,12 @@ Conditional damage is a validated recipe field, not a spell-name branch. Toll th
 
 Arms of Hadar uses the existing save-damage and failed-save rider contracts. Failed saves prevent reactions until the target's next turn even if damage is immune; successful saves halve damage without that restriction. The caster is excluded from the sphere.
 
+## Stabilization results
+
+The stabilization preset verifies a living linked creature at zero HP, excludes undead/constructs and refuses known death. Monsters require a recorded living-creature confirmation. Applying the result resets death-save counters and records stability without restoring HP or removing unconsciousness. The character sheet exposes the state and prevents ordinary death-save adjustments until damage ends stability. Tracked healing and HP edits also clear the marker before a later zero-HP episode.
+
+Ordinary death-save rolls, damage-related failures and natural recovery still require the DM. Private/unlinked targets and active forms need review. Existing saves without a stable marker retain their manual counters. This is independent of healing prevention: stabilizing a creature does not restore any hit points.
+
 ## Damage recorded outside spell results
 
 Linked character damage (including hits entirely absorbed by temporary HP), lower Set Current values and linked monster damage retain saved condition-damage events. A connected DM resolves damage-ending effects against their original actor and captured effect IDs. Player-entered character damage requires the DM to confirm the current recorded facts; a changed record requires review again. DM-owned character and room-monster damage records can be processed automatically. Pending cleanup survives disconnects; newer casts are preserved, and DM-written room receipts repair aliases that load later. Player-editable actor history cannot authorize that cleanup or replay a confirmed event. The result panel identifies damage awaiting the DM. These changes do not resolve damage-triggered repeat saving throws.
@@ -44,7 +50,7 @@ The result, dice and ending effects commit together with a DM-only-write room re
 
 ## Current coverage
 
-The generated [spell preset catalog](SPELL_PRESET_CATALOG.md) is the current inventory: 67 spells have supported result recipes, including the saved Shield and Counterspell reaction workflows. See [expansion work](SPELL_EXPANSION_WORK.md) for the shared area, buff, summon, transformation and healing rules and their limits.
+The generated [spell preset catalog](SPELL_PRESET_CATALOG.md) is the current inventory: 68 spells have supported result recipes, including the saved Shield and Counterspell reaction workflows. See [expansion work](SPELL_EXPANSION_WORK.md) for the shared area, buff, summon, transformation and healing rules and their limits.
 
 Persistent hazards support sphere, cylinder and cube geometry. Appearance damage retains a single cast roll and a captured target list, grouped into one result with separate creature saves. First entry and start/end-turn triggers use saved receipts. Movable areas spend the action or bonus action from the same combat-turn ledger used by ordinary actions; Flaming Sphere can move and ram with one bonus action.
 

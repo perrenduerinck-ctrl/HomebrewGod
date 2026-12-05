@@ -1,3 +1,4 @@
+import {reconcileStability} from '../spells/spellStabilization.js';
 import {enqueueConditionDamageEvent} from '../effects/conditionDamageEvents.js';
 import {getPresetSpellDuration} from '../spells/spellBehaviorPresets.js';
 import {assertGuidedSpellPayment} from "../spells/guidedSpellCasts.js";
@@ -135,6 +136,7 @@ export function applyMonsterConcentrationEvent(monster = {}, event = {}) {
   next.spellcasting = normalizeMonsterSpellcasting(next.spellcasting);
   const state = next.spellcasting;
   if(event.type==='damage')enqueueConditionDamageEvent(state,Number(event.amount));
+  reconcileStability(state,{damage:event.type==='damage'?event.amount:0,currentHp:event.currentHp,clearDeathSaves:event.type==='hp'});
   if (!state.concentration) return next;
   const endingConditions = ["incapacitated", "paralyzed", "petrified", "stunned", "unconscious", "dead"];
   if (event.type === "end" || event.currentHp === 0 ||

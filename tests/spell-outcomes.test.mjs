@@ -30,7 +30,7 @@ test('spell dice accept bounded formulas, preserve rolls, and reject unsupported
 });
 
 test('all supported built-in spells build valid persisted outcomes across slot levels and cantrip tiers',()=>{
- const supported=DEFAULT_SPELLS.filter(s=>getSpellOutcomeSupport(s).supported&&!getSpellOutcomeSupport(s).interruption&&!getSpellOutcomeSupport(s).reactionDefense&&!getSpellOutcomeSupport(s).area&&!getSpellOutcomeSupport(s).entity);assert.equal(supported.length,55);
+ const supported=DEFAULT_SPELLS.filter(s=>getSpellOutcomeSupport(s).supported&&!getSpellOutcomeSupport(s).interruption&&!getSpellOutcomeSupport(s).reactionDefense&&!getSpellOutcomeSupport(s).area&&!getSpellOutcomeSupport(s).entity);assert.equal(supported.length,56);
  for(const s of supported)for(const level of [Math.max(1,s.level),9])for(const characterLevel of [1,5,11,17]){
   const r=makeRequest(s.id,{slot:{level,spellcastingModifier:-1,spellSaveDc:12,spellAttackBonus:4},characterLevel});assert.ok(r,s.id);assert.doesNotThrow(()=>getSpellTargetAmounts(r,'target',{target:{outcome:r.attack?'hit':r.save?'failed-save':'automatic'},...(r.damagePool?{$spell:{damageType:r.damagePool.choices[0]}}:{})},{creatureType:'humanoid',abilities:{scores:{int:10}},combat:{currentHp:20,maxHp:20}}),s.id);
  }
@@ -683,4 +683,36 @@ test('Arms of Hadar blocks reactions only on failed saves, including damage immu
  assert.equal(getEffectExpirationReason(effect,{initiative,worldTime:100}),'');assert.equal(getEffectExpirationReason(effect,{initiative:{...initiative,turnCounter:5,currentCombatantId:'target'},worldTime:106}),'turn-duration-expired');
  await f.apply();assert.equal(f.effects().length,1);
  const outside=fixture(makeRequest('arms-of-hadar'));await outside.apply();assert.equal(getEffectExpirationReason(normalizeEffectInstance(outside.effects()[0]),{worldTime:106}),'world-time-expired');
+});
+
+
+test('stabilization uses fresh living zero-HP character state without healing or removing unconsciousness',async()=>{
+ const r=makeRequest('spare-the-dying');assert.equal(r.stabilization,true);const f=fixture(r,{retry:true});f.victim().combat={currentHp:0,maxHp:40,temporaryHp:5,conditions:['unconscious'],deathSaves:{successes:1,failures:2}};
+ await f.apply({decisions:{target:{outcome:'automatic'}}});assert.equal(f.victim().combat.currentHp,0);assert.equal(f.victim().combat.temporaryHp,5);assert.equal(f.victim().combat.stable,true);assert.deepEqual(f.victim().combat.deathSaves,{successes:0,failures:0});assert.deepEqual(f.victim().combat.conditions,['unconscious']);assert.match(JSON.stringify(f.caster().combat.spellOutcomes[0].results),/stable at 0 HP/);
+ await f.apply();assert.equal(f.victim().combat.stable,true);
+ const {applyGameplayAction}=await import('../characterSheet/gameplayState.js');assert.equal(applyGameplayAction(f.victim(),{type:'adjust-death-save',kind:'failure',delta:1}).changed,false);
+ applyGameplayAction(f.victim(),{type:'damage',amount:1});assert.equal(f.victim().combat.stable,false);assert.equal(f.victim().combat.currentHp,0);assert.equal(f.victim().combat.temporaryHp,4);
+});
+
+test('stabilization preserves dead, healed, immune and skipped targets and never accepts missing HP',async()=>{
+ for(const overrides of [{creatureType:'undead'},{creatureType:'construct'},{dead:true},{combat:{currentHp:0,maxHp:40,deathSaves:{failures:3}}},{combat:{currentHp:0,maxHp:40,conditions:['dead']}},{combat:{currentHp:2,maxHp:40}}]){
+  const f=fixture(makeRequest('spare-the-dying'),{victimOverrides:overrides});await f.apply({decisions:{target:{outcome:'automatic'}}});assert.notEqual(f.victim().combat.stable,true);assert.match(JSON.stringify(f.caster().combat.spellOutcomes[0].results),/no effect|dead/);
+ }
+ const unknown=fixture(makeRequest('spare-the-dying'));delete unknown.victim().combat.currentHp;const before=clone([...unknown.store]);await assert.rejects(unknown.apply(),/current and maximum target HP/);assert.deepEqual([...unknown.store],before);
+ const skipped=fixture(makeRequest('spare-the-dying'));await skipped.apply({decisions:{target:{outcome:'skip'}}});assert.notEqual(skipped.victim().combat.stable,true);
+});
+
+test('stability clears after healing and later damage cannot restore an old stable episode',async()=>{
+ const {applyGameplayAction,ensureGameplayState}=await import('../characterSheet/gameplayState.js');const actor={combat:{currentHp:0,maxHp:40,stable:true,deathSaves:{successes:0,failures:0}}};
+ applyGameplayAction(actor,{type:'heal',amount:1});assert.equal(actor.combat.stable,false);assert.equal(actor.combat.currentHp,1);applyGameplayAction(actor,{type:'damage',amount:1});assert.equal(actor.combat.stable,false);
+ actor.combat.stable=true;applyGameplayAction(actor,{type:'set-current-hp',amount:1});assert.equal(actor.combat.stable,false);
+ actor.combat.currentHp=0;actor.combat.deathSaves={successes:2,failures:1};applyGameplayAction(actor,{type:'adjust-death-save',kind:'success',delta:1});assert.equal(actor.combat.stable,true);assert.deepEqual(actor.combat.deathSaves,{successes:0,failures:0});
+ const legacy={combat:{currentHp:5,maxHp:40,deathSaves:{successes:1,failures:2}}};ensureGameplayState(legacy);assert.deepEqual(legacy.combat.deathSaves,{successes:1,failures:2},'normalizing old data does not erase manual counters');assert.equal(Object.hasOwn(legacy.combat,'stable'),false);
+});
+
+test('monster stabilization requires recorded living adjudication and fresh known death overrides it',async()=>{
+ const {getStabilizationState,stabilizeCreatureState}=await import('../spells/spellStabilization.js');const actor={spellcasting:{}},token={linkedMonsterId:'monster',currentHp:0,maxHp:20};
+ assert.equal(getStabilizationState(actor,token).needsLivingReview,true);assert.equal(getStabilizationState(actor,token,{targetLiving:'living'}).eligible,true);assert.equal(getStabilizationState(actor,token,{targetLiving:'dead'}).eligible,false);assert.equal(getStabilizationState({...actor,dead:true},token,{targetLiving:'living'}).eligible,false);
+ stabilizeCreatureState(actor.spellcasting);const damaged=applyMonsterConcentrationEvent(actor,{type:'damage',amount:1,currentHp:0});assert.equal(damaged.spellcasting.stable,false);const healed=applyMonsterConcentrationEvent(actor,{type:'hp',currentHp:1});assert.equal(healed.spellcasting.stable,false);assert.equal(actor.spellcasting.stable,true,'source remains unchanged');
+ assert.equal(getStabilizationState(actor,{...token,spellForm:{id:'form'}},{targetLiving:'living'}).needsReview,true);
 });

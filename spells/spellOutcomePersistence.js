@@ -1,3 +1,4 @@
+import {stabilizeCreatureState,reconcileStability} from './spellStabilization.js';
 import {clearConcentrationForSpell} from '../combat/concentrationChecks.js';
 import {assertCastInterruptionReleased,castInterruptionRows,finishCastInterruption} from '../combat/castInterruptions.js';
 import {prepareSpellForcedMovement} from './spellForcedMovementPersistence.js';
@@ -115,6 +116,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
     if(effect.value.type==='buff'&&effect.value.spell?.id===request.spellId&&effect.value.sourceId===request.sourceTokenId&&amounts.modifiers?.length||amounts.removesConditions.includes(effect.value.definitionId)||amounts.damage>0&&effect.value.spell?.endsOnDamage){deletes.set(id,effect.ref);delete targetConditions[id];if(actorState){delete actorState.effectConditions[id];if(actorState.spellHealingBlocks)delete actorState.spellHealingBlocks[id];}}
    }
    if(amounts.removesConditions.length){const keep=v=>!amounts.removesConditions.includes(String(v).toLowerCase());if(Array.isArray(entry.token.conditions))entry.token.conditions=entry.token.conditions.filter(keep);if(Array.isArray(actorState?.conditions))actorState.conditions=actorState.conditions.filter(keep);}
+   if(amounts.stabilization){if(!actorState||entry.token.spellForm)throw Error('Link the original living creature before recording stabilization.');stabilizeCreatureState(actorState);if(linked?.kind==='characters'){entry.token.currentHp=actor.combat.currentHp;entry.token.hp={...(entry.token.hp||{}),current:actor.combat.currentHp};}}
    let previousHp,nextHp;
    if(amounts.damage||amounts.healing||amounts.temporaryHp){
     if(linked?.kind==='characters'){
@@ -128,7 +130,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
      if(!Number.isFinite(previousHp)||!Number.isFinite(maximum)||maximum<1)throw new Error('Set target HP before applying this spell.');
      nextHp=previousHp;let temporaryHp=Math.max(0,Number(entry.token.temporaryHp)||0);
      for(const hit of amounts.results){if(!hit.damage)continue;const absorbed=Math.min(temporaryHp,hit.damage);temporaryHp-=absorbed;const overflow=Math.max(0,hit.damage-absorbed-nextHp);nextHp=Math.max(0,nextHp-hit.damage+absorbed);if(entry.token.spellForm)applySpellFormDamage(conditionActor,hit.damage,overflow);if(linked){const next=applyMonsterConcentrationEvent(actor,{type:'damage',amount:hit.damage,currentHp:nextHp});actor.spellcasting=next.spellcasting;}}
-     nextHp=Math.min(maximum,nextHp+amounts.healing);temporaryHp=Math.max(temporaryHp,amounts.temporaryHp);
+     nextHp=Math.min(maximum,nextHp+amounts.healing);if(linked)reconcileStability(actor.spellcasting,{currentHp:nextHp,clearDeathSaves:amounts.healing>0});temporaryHp=Math.max(temporaryHp,amounts.temporaryHp);
      entry.token.currentHp=nextHp;entry.token.hp={...(entry.token.hp||{}),current:nextHp};entry.token.temporaryHp=temporaryHp;
     }
    }

@@ -24,6 +24,7 @@ export const SPELL_BEHAVIOR_PRESETS=Object.freeze({
  'reaction-defense':{label:'Defensive reaction to a saved hit or projectile',reactionDefense:true,gate:'reaction'},
  buff: {label:'Timed bonuses and defenses',buff:true,gate:'automatic'},
  'debuff-on-save': {label:'Timed penalties after a failed save',buff:true,gate:'save'},
+ stabilization: {label:'Stabilize a living creature at zero HP',stabilization:true,gate:'automatic'},
  healing: {label:'Immediate healing',healing:true,gate:'automatic'},
  restoration: {label:'Remove conditions',restoration:true,gate:'automatic'},
  'condition-on-hit': {label:'Condition after a hit',condition:'hit',gate:'attack'},
@@ -32,7 +33,7 @@ export const SPELL_BEHAVIOR_PRESETS=Object.freeze({
  'recurring-area': {label:'Persistent area with turn triggers',area:true,gate:'area'},
  manual: {label:'Manual or special rules',gate:'manual'}
 });
-export const CREATOR_BEHAVIOR_PRESETS=Object.freeze(['attack-damage','save-damage','automatic-damage','healing','buff','debuff-on-save','condition-on-save','condition-always','reaction-defense','spell-interruption','manual']);
+export const CREATOR_BEHAVIOR_PRESETS=Object.freeze(['attack-damage','save-damage','automatic-damage','healing','stabilization','buff','debuff-on-save','condition-on-save','condition-always','reaction-defense','spell-interruption','manual']);
 const clone=v=>structuredClone(v);
 const abilities=new Set(['str','dex','con','int','wis','cha']);
 const conditions=new Set('blinded charmed deafened frightened grappled incapacitated invisible paralyzed petrified poisoned prone restrained stunned unconscious'.split(' '));
@@ -92,6 +93,7 @@ export function validateSpellBehavior(spell={}) {
  if(params.reactionDefense&&!presets.some(p=>p.reactionDefense))errors.push('A defensive reaction profile requires its matching preset.');
  if(presets.some(p=>p.interruption)&&(!validInterruptionSpellDefinition(spell,params.interruption)||spec.presets.length!==1||Object.keys(params).some(key=>!['interruption','manualRules'].includes(key))))errors.push('Spell interruptions require a legacy 2014 level 3 or higher spell, one reaction, 60 feet, a creature target, Instantaneous duration and only its interruption settings.');
  if(Object.hasOwn(params,'interruption')&&!presets.some(p=>p.interruption))errors.push('An interruption profile requires its matching preset.');
+ if(presets.some(p=>p.stabilization)&&(spec.presets.length!==1||hasAttack(spell)||hasSave(spell)||spell.damage?.length||spell.healing?.length||spell.damageDice||spell.healingDice||spell.effects?.length||spell.targeting?.duration?.concentration||!/^instantaneous$/i.test(String(spell.duration||''))||spell.concentration||Object.keys(params).some(key=>!['excludedCreatureTypes','maxTargets','manualRules'].includes(key))||!['undead','construct'].every(type=>params.excludedCreatureTypes?.includes(type))))errors.push('Stabilization requires one instantaneous, non-damaging preset, undead/construct exclusions and no combined effects.');
  const creatureTypes=new Set('aberration beast celestial construct dragon elemental fey fiend giant humanoid monstrosity ooze plant undead'.split(' '));
  for(const key of ['healingExcludedCreatureTypes','allowedCreatureTypes','excludedCreatureTypes'])if(params[key]!=null&&(!Array.isArray(params[key])||params[key].some(v=>!creatureTypes.has(v))))errors.push('Use known creature types in '+key+'.');
  if(presets.some(p=>p.buff)&&(!params.modifiers?.length||!validSpellBuffModifiers(params.modifiers)))errors.push('Buff presets require supported modifiers.');
@@ -133,11 +135,11 @@ export function validateSpellBehavior(spell={}) {
 export function getSpellBehavior(spell={}) {
  const spec=getSpellBehaviorSpec(spell),errors=validateSpellBehavior(spell),ids=Array.isArray(spec?.presets)?spec.presets:['manual'];
  const presets=ids.map(id=>SPELL_BEHAVIOR_PRESETS[id]).filter(Boolean),params=plain(spec?.params)?spec.params:{};
- const family=(Object.hasOwn(SPELL_BEHAVIOR_FAMILIES,spec?.family)?spec.family:null)|| (presets.some(p=>p.area)?'recurring-area':presets.some(p=>p.healing||p.restoration)?'healing-restoration':presets.some(p=>p.condition)?'condition-control':presets.some(p=>p.damage)?'direct-damage':presets.some(p=>p.reactionDefense)?'buff-defense':'special');
+ const family=(Object.hasOwn(SPELL_BEHAVIOR_FAMILIES,spec?.family)?spec.family:null)|| (presets.some(p=>p.area)?'recurring-area':presets.some(p=>p.healing||p.restoration||p.stabilization)?'healing-restoration':presets.some(p=>p.condition)?'condition-control':presets.some(p=>p.damage)?'direct-damage':presets.some(p=>p.reactionDefense)?'buff-defense':'special');
  return {version:1,family,familyLabel:SPELL_BEHAVIOR_FAMILIES[family].label,presets:ids,spec,errors,
   interruption:clone(params.interruption||null),forcedMovement:clone(params.forcedMovement||null),supported:errors.length===0&&!ids.includes('manual'),reactionDefense:clone(params.reactionDefense||null),damage:presets.some(p=>p.damage),healing:presets.some(p=>p.healing),temporaryHp:false,entity:clone(params.entity||null),manualRules:clone(params.manualRules||[]),riders:clone(params.riders||[]),modifiers:clone(params.modifiers||[]),
   conditions:compiledConditions(spell,spec).filter(plain),removesConditions:clone(params.removesConditions||[]),chooseRemoval:params.chooseRemoval===true,maxTargets:params.maxTargets||24,
-  conditionalDamage:clone(params.conditionalDamage||null),targets:clone(params.targets||null),damagePool:clone(params.damagePool||null),area:clone(params.area||null),projectiles:clone(params.projectiles||null),rules:{...(params.abilityScoreLimit?{abilityScoreLimit:clone(params.abilityScoreLimit)}:{}),...(params.excludedCreatureTypes?{excludedCreatureTypes:clone(params.excludedCreatureTypes)}:{}),...(params.wardTag?{wardTag:params.wardTag}:{}),...(ids.includes('debuff-on-save')?{modifierWhen:'failed-save'}:{}),healingExcludedCreatureTypes:clone(params.healingExcludedCreatureTypes||[]),allowedCreatureTypes:clone(params.allowedCreatureTypes||[])}};
+  stabilization:presets.some(p=>p.stabilization),conditionalDamage:clone(params.conditionalDamage||null),targets:clone(params.targets||null),damagePool:clone(params.damagePool||null),area:clone(params.area||null),projectiles:clone(params.projectiles||null),rules:{...(params.abilityScoreLimit?{abilityScoreLimit:clone(params.abilityScoreLimit)}:{}),...(params.excludedCreatureTypes?{excludedCreatureTypes:clone(params.excludedCreatureTypes)}:{}),...(params.wardTag?{wardTag:params.wardTag}:{}),...(ids.includes('debuff-on-save')?{modifierWhen:'failed-save'}:{}),healingExcludedCreatureTypes:clone(params.healingExcludedCreatureTypes||[]),allowedCreatureTypes:clone(params.allowedCreatureTypes||[])}};
 }
 
 export function getPresetProjectileProfile(spell,slotLevel,characterLevel){
