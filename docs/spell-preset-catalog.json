@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 65,
-  "manual": 303,
+  "supportedResults": 67,
+  "manual": 301,
   "groups": [
     {
       "id": "direct-damage",
       "label": "Immediate damage",
       "total": 49,
-      "supported": 31
+      "supported": 33
     },
     {
       "id": "weapon-rider",
@@ -1382,7 +1382,7 @@
       "familyLabel": "Immediate damage",
       "shape": "creature",
       "triggers": [
-        "saving throw"
+        "save"
       ],
       "outcomes": [
         "damage"
@@ -1398,10 +1398,10 @@
         "wizard"
       ],
       "presets": [
-        "manual"
+        "save-damage"
       ],
-      "coverage": "manual",
-      "remaining": "Damage recipe needs a review of special targets, mixed damage, and secondary effects.",
+      "coverage": "supported-results",
+      "remaining": "Cantrip scaling retains separate saved d8 and d12 rolls. Current and maximum target HP select the die at resolution; fresh linked-character HP takes precedence over token copies. Unknown HP requires review. Existing approved dice-choice formulas remain readable.",
       "warnings": []
     },
     {
@@ -1588,10 +1588,11 @@
       "familyLabel": "Immediate damage",
       "shape": "sphere",
       "triggers": [
-        "saving throw"
+        "save"
       ],
       "outcomes": [
-        "damage"
+        "damage",
+        "timed secondary effects"
       ],
       "duration": "Instantaneous",
       "concentration": false,
@@ -1602,10 +1603,10 @@
         "warlock"
       ],
       "presets": [
-        "manual"
+        "save-damage"
       ],
-      "coverage": "manual",
-      "remaining": "Damage recipe needs a review of special targets, mixed damage, and secondary effects.",
+      "coverage": "supported-results",
+      "remaining": "Strength-save damage scales by slot, halves on a successful save, and blocks reactions only after a failed save until the target next turn. The caster is excluded from its sphere.",
       "warnings": []
     },
     {

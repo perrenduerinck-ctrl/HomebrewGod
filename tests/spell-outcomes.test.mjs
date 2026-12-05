@@ -30,9 +30,9 @@ test('spell dice accept bounded formulas, preserve rolls, and reject unsupported
 });
 
 test('all supported built-in spells build valid persisted outcomes across slot levels and cantrip tiers',()=>{
- const supported=DEFAULT_SPELLS.filter(s=>getSpellOutcomeSupport(s).supported&&!getSpellOutcomeSupport(s).interruption&&!getSpellOutcomeSupport(s).reactionDefense&&!getSpellOutcomeSupport(s).area&&!getSpellOutcomeSupport(s).entity);assert.equal(supported.length,53);
+ const supported=DEFAULT_SPELLS.filter(s=>getSpellOutcomeSupport(s).supported&&!getSpellOutcomeSupport(s).interruption&&!getSpellOutcomeSupport(s).reactionDefense&&!getSpellOutcomeSupport(s).area&&!getSpellOutcomeSupport(s).entity);assert.equal(supported.length,55);
  for(const s of supported)for(const level of [Math.max(1,s.level),9])for(const characterLevel of [1,5,11,17]){
-  const r=makeRequest(s.id,{slot:{level,spellcastingModifier:-1,spellSaveDc:12,spellAttackBonus:4},characterLevel});assert.ok(r,s.id);assert.doesNotThrow(()=>getSpellTargetAmounts(r,'target',{target:{outcome:r.attack?'hit':r.save?'failed-save':'automatic'},...(r.damagePool?{$spell:{damageType:r.damagePool.choices[0]}}:{})},{creatureType:'humanoid',abilities:{scores:{int:10}}}),s.id);
+  const r=makeRequest(s.id,{slot:{level,spellcastingModifier:-1,spellSaveDc:12,spellAttackBonus:4},characterLevel});assert.ok(r,s.id);assert.doesNotThrow(()=>getSpellTargetAmounts(r,'target',{target:{outcome:r.attack?'hit':r.save?'failed-save':'automatic'},...(r.damagePool?{$spell:{damageType:r.damagePool.choices[0]}}:{})},{creatureType:'humanoid',abilities:{scores:{int:10}},combat:{currentHp:20,maxHp:20}}),s.id);
  }
  assert.equal(Boolean(getSpellOutcomeSupport(spell('hunger-of-hadar')).area),true);assert.equal(getSpellOutcomeSupport(spell('mass-heal')).supported,false);
 });
@@ -634,4 +634,53 @@ test('unsafe ability-score limits cannot enter templates or saved requests',asyn
 
 test('unsafe damage-triggered save profiles cannot enter templates or saved requests',async()=>{
  const {isSpellOutcomeRequest}=await import('../spells/spellOutcomes.js'),{getSpellBehaviorSpec,validateSpellBehavior}=await import('../spells/spellBehaviorPresets.js');for(const value of [null,{},[],{ability:'wis'},{ability:'speed',rollMode:'advantage'},{ability:'wis',rollMode:'roll-twice'},{ability:'wis',rollMode:'advantage',extra:true}]){const request=makeRequest('hideous-laughter');request.conditions.find(value=>value.id==='incapacitated').damageSave=value;assert.equal(isSpellOutcomeRequest(request),false);const custom={...spell('hideous-laughter'),id:'invalid-damage-save',behavior:getSpellBehaviorSpec(spell('hideous-laughter'))};custom.behavior.params.conditions.find(value=>value.id==='incapacitated').damageSave=value;assert(validateSpellBehavior(custom).some(message=>message.includes('Damage-triggered saves')));}
+});
+
+
+test('conditional damage saves both cantrip dice across every tier and chooses from fresh HP',()=>{
+ for(const [level,count] of [[1,1],[5,2],[11,3],[17,4]]){
+  const r=makeRequest('toll-the-dead',{characterLevel:level});
+  assert.equal(r.damage[0].formula,count+'d8');assert.equal(r.conditionalDamage.damage[0].formula,count+'d12');
+  const full={combat:{currentHp:40,maxHp:40,temporaryHp:12}},hurt={combat:{currentHp:39,maxHp:40,temporaryHp:12}},choose=(actor,token={})=>getSpellTargetAmounts(r,'target',{target:{outcome:'failed-save'}},actor,token);
+  assert.equal(choose(full).damage,count*5);assert.equal(choose(hurt).damage,count*7);
+  assert.equal(choose(full,{linkedCharacterId:'victim',currentHp:1,maxHp:40}).damage,count*5,'canonical character beats stale token');
+  assert.equal(choose(hurt,{linkedCharacterId:'victim',currentHp:40,maxHp:40}).damage,count*7);
+  assert.equal(choose(full,{linkedCharacterId:'victim',spellForm:{id:'beast'},currentHp:3,maxHp:12}).damage,count*7,'active form uses form HP');
+  assert.equal(choose({combat:{currentHp:1,maxHp:1}},{linkedMonsterId:'monster',currentHp:40,maxHp:40}).damage,count*5);
+  assert.equal(getSpellTargetAmounts(r,'target',{target:{outcome:'saved'}}).damage,0,'successful no-damage saves need no HP fact');
+  assert.equal(getSpellTargetAmounts(r,'target',{target:{outcome:'skip'}}).damage,0);
+  assert.equal(choose({...hurt,damageImmunities:['necrotic']}).damage,0);
+  assert.equal(choose({...hurt,damageResistances:['necrotic']}).damage,Math.floor(count*7/2));
+ }
+});
+
+test('conditional damage refuses unknown, impossible or explicitly empty authoritative HP',()=>{
+ const r=makeRequest('toll-the-dead'),choice={target:{outcome:'failed-save'}};
+ for(const combat of [{},{currentHp:null,maxHp:40},{currentHp:40,maxHp:null},{currentHp:-1,maxHp:40},{currentHp:41,maxHp:40},{currentHp:0,maxHp:0},{currentHp:'',maxHp:40},{currentHp:1.5,maxHp:40},{currentHp:40,maxHp:Infinity}])assert.throws(()=>getSpellTargetAmounts(r,'target',choice,{combat},{linkedCharacterId:'victim',currentHp:40,maxHp:40}),/current and maximum target HP/);
+ assert.throws(()=>getSpellTargetAmounts(r,'target',choice,{}, {linkedMonsterId:'m',currentHp:null,maxHp:40,hp:{current:10,maximum:40}}),/current and maximum target HP/);
+ assert.equal(getSpellTargetAmounts(r,'target',choice,{combat:{currentHp:'39',maxHp:'40'}}).damage,14);
+ assert.equal(getSpellTargetAmounts(r,'target',choice,{combat:{currentHp:0,maxHp:40}}).damage,14);
+});
+
+test('conditional damage applies once after HP changes and records the selected roll through retries',async()=>{
+ const r=makeRequest('toll-the-dead'),f=fixture(r,{retry:true});
+ f.victim().combat.currentHp=39;f.token().currentHp=40;
+ await f.apply();assert.equal(f.victim().combat.currentHp,30);assert.equal(f.victim().combat.temporaryHp,0);assert.equal(f.token().currentHp,30);
+ const saved=f.caster().combat.spellOutcomes[0];assert.deepEqual(saved.conditionalDamage,r.conditionalDamage);assert.match(JSON.stringify(saved),/missing HP/);
+ f.victim().combat.currentHp=40;await f.apply();assert.equal(f.victim().combat.currentHp,40,'replaying the applied cast cannot damage again');
+ const full=fixture(makeRequest('toll-the-dead'));await full.apply();assert.equal(full.victim().combat.currentHp,35,'temporary HP does not make full HP count as injured');
+ const unknown=fixture(makeRequest('toll-the-dead'));delete unknown.victim().combat.maxHp;const before=clone([...unknown.store]);await assert.rejects(unknown.apply(),/current and maximum target HP/);assert.deepEqual([...unknown.store],before);
+});
+
+test('Arms of Hadar blocks reactions only on failed saves, including damage immunity, until the target turn',async()=>{
+ const {calculateEffectModifiers}=await import('../effects/effectModifiers.js');
+ const initiative={combatActive:true,turnCounter:4,currentCombatantId:'caster',initiativeOrder:[{tokenId:'caster'},{tokenId:'target'}]};
+ const r=makeRequest('arms-of-hadar',{slot:{level:3,spellSaveDc:15},castingContext:{initiative,worldTime:100}});
+ assert.equal(r.damage[0].formula,'4d6');assert.equal(r.save.ability,'str');assert.equal(spell('arms-of-hadar').excludeCaster,true);
+ const saved=getSpellTargetAmounts(r,'target',{target:{outcome:'saved'}});assert.equal(saved.damage,8);assert.deepEqual(saved.riders,[]);
+ const f=fixture(r,{retry:true,victimOverrides:{damageImmunities:['necrotic']}});f.store.get('rooms/OUTCOME').initiativeState=initiative;await f.apply();assert.equal(f.victim().combat.currentHp,40);assert.equal(f.effects().length,1);
+ const effect=normalizeEffectInstance(JSON.parse(JSON.stringify(f.effects()[0])));assert.equal(calculateEffectModifiers({base:{},effects:[effect]}).reactionRestricted,true);assert.equal(effect.duration.expiresAtTurnCounter,5);
+ assert.equal(getEffectExpirationReason(effect,{initiative,worldTime:100}),'');assert.equal(getEffectExpirationReason(effect,{initiative:{...initiative,turnCounter:5,currentCombatantId:'target'},worldTime:106}),'turn-duration-expired');
+ await f.apply();assert.equal(f.effects().length,1);
+ const outside=fixture(makeRequest('arms-of-hadar'));await outside.apply();assert.equal(getEffectExpirationReason(normalizeEffectInstance(outside.effects()[0]),{worldTime:106}),'world-time-expired');
 });

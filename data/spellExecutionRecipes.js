@@ -12,7 +12,9 @@ recipes['chill-touch'].params={riders:[{id:'no-healing',when:'hit',duration:'unt
 recipes['guiding-bolt'].params={riders:[{id:'next-attack',when:'hit',duration:'until-end-source-turn',nextTurn:true,consumeOn:'attack-against-target',modifiers:[{kind:'incoming-attack-roll',mode:'advantage'}]}]};
 for(const id of ['chill-touch','guiding-bolt'])recipes[id].params={...recipes[id].params,initialDamage:true};
 recipes['chill-touch'].params.riders.push({id:'undead-attacks',when:'hit',duration:'until-end-source-turn',nextTurn:true,creatureTypes:['undead'],modifiers:[{kind:'attack-roll',mode:'disadvantage',against:'source'}]});
-assign('acid-splash frostbite poison-spray sacred-flame vicious-mockery burning-hands dissonant-whispers thunderwave shatter fireball lightning-bolt cone-of-cold finger-of-death',['save-damage']);
+assign('arms-of-hadar toll-the-dead acid-splash frostbite poison-spray sacred-flame vicious-mockery burning-hands dissonant-whispers thunderwave shatter fireball lightning-bolt cone-of-cold finger-of-death',['save-damage']);
+recipes['arms-of-hadar'].params={riders:[{id:'reaction-lock',when:'failed-save',duration:'until-start-target-turn',modifiers:[{kind:'reaction-restriction',mode:'restricted'}]}]};
+recipes['toll-the-dead'].params={conditionalDamage:{when:'target-missing-hp',alternateDie:12},maxTargets:1};
 recipes.frostbite.params={riders:[{id:'next-weapon-attack',when:'failed-save',duration:'until-end-target-turn',nextTurn:true,consumeOn:'attack-made',modifiers:[{kind:'attack-roll',mode:'disadvantage',attackCategory:'weapon'}]}]};
 recipes['vicious-mockery'].params={riders:[{id:'next-attack',when:'failed-save',duration:'until-end-target-turn',nextTurn:true,consumeOn:'attack-made',modifiers:[{kind:'attack-roll',mode:'disadvantage'}]}]};
 assign('cure-wounds healing-word mass-cure-wounds mass-healing-word heal',['healing'],{healingExcludedCreatureTypes:['undead','construct']});

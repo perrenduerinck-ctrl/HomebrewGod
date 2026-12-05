@@ -4,7 +4,7 @@ This checklist tracks the user's sixteen requirements. A checked item requires v
 
 | # | Requirement | Status | Acceptance / remaining work |
 | --- | --- | --- | --- |
-| 1 | Secondary effects | In progress | Timed speed/reaction riders shipped in PR 72. Healing prevention and next-attack recipes now have implementation and regression coverage. Thunderwave now has a checked push and atomic position/damage implementation. Finish other forced-movement recipes, conditional damage and the remaining per-spell secondary rules. |
+| 1 | Secondary effects | In progress | Timed speed/reaction riders shipped in PR 72. Healing prevention and next-attack recipes now have implementation and regression coverage. Thunderwave now has a checked push and atomic position/damage implementation. Toll the Dead now has shared HP-based conditional damage; Arms of Hadar uses a failed-save reaction restriction. Finish other damage/healing recipes, forced movement and remaining per-spell secondary rules. |
 | 2 | Conditions throughout combat | In progress | Actions/reactions, saved attacks and condition-aware saving throws have implementations. Prone crawling/standing now have implementation and regression coverage. Source-bound charm restrictions and frightened voluntary movement now have implementation and local browser/permission coverage. Finish ambiguous harmful actions, social checks, visibility/senses, exploration/private paths and other remaining defenses across all entry points. |
 | 3 | Reactions and interruptions | In progress | Saved public attack/projectile pauses, owner requests, DM approval and Shield have implementation and regression coverage. Saved public Counterspell chains, owner requests and class-aware checks now have implementations. Finish spells without saved result recipes, private events, non-initiative triggers and other reaction types. |
 | 4 | Targeting and environment | Partial | Existing shapes/range/elevation remain. Complete cover, walls, sight, willingness, size/type/senses with explicit DM choices for unknown facts. |
@@ -24,6 +24,10 @@ This checklist tracks the user's sixteen requirements. A checked item requires v
 Current user priority: finish damage and healing spells in shared-mechanic batches; then buffs, debuffs and conditions; summons and transformations; teleportation and movement; complex narrative magic last. Complete the necessary targeting, resources, components, recovery, history and verification requirements alongside those batches. Finish already checked condition releases without abandoning their safeguards. Open-ended magic needs guided DM workflows with recorded outcomes and duration/cleanup, rather than fabricated automatic story decisions.
 
 Constraints: preserve saved characters, monsters and custom spells; keep plain JavaScript/Firebase/GitHub Pages. No production Firestore-rule or production-data changes without explicit approval. No new system dependencies without approval.
+
+## Damage/healing expansion — local verification
+
+The first damage batch adds Arms of Hadar and Toll the Dead using shared timed-rider and conditional-damage contracts. Local coverage: 129 outcome/preset models, 49 actual Firestore permission/concurrency cases, full project checks, and two real casting journeys including reload, current-HP preview updates, caster exclusion and turn cleanup. Release checks and live verification remain required before calling this batch published. The generated inventory is 67 supported result recipes / 301 manual; all sixteen roadmap requirements remain open.
 
 ## Spell-specific condition rules — PR 85 published and verified
 
