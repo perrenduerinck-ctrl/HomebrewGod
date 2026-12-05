@@ -88,10 +88,14 @@ test("player and DM confirm real spells, synchronize resources and concentration
     await dm.getByRole("menuitem", { name: "Resolve Concentration Save", exact: true }).click();
     await expect.poll(() => record(player, [...room, "monsters", "mage"])).toMatchObject({ spellcasting: { concentration: null, pendingConcentrationCheck: null } });
     await dm.evaluate(async ({ base, room, concentration }) => {
-      const { getFirestore, doc, getDoc, updateDoc, serverTimestamp } = await import(base + "firebase-firestore.js");
-      const ref = doc(getFirestore(), ...room, "monsters", "mage");
-      const current = (await getDoc(ref)).data();
-      await updateDoc(ref, { revision: current.revision + 1, "spellcasting.concentration": concentration, updatedAt: serverTimestamp(), updatedAtMillis: Date.now() });
+      const { getFirestore, doc, runTransaction, serverTimestamp } = await import(base + "firebase-firestore.js");
+      const { getAuth } = await import(base + "firebase-auth.js");
+      const { runActorTransaction } = await import(new URL('./combat/actorTransaction.js', location.href).href);
+      const db = getFirestore(), ref = doc(db, ...room, "monsters", "mage");
+      await runActorTransaction({db,doc,runTransaction,roomCode:room[1],userUid:getAuth().currentUser.uid,sourceKind:'monsters',sourceActorId:'mage'},async(transaction,capture)=>{
+        const snapshot=await transaction.get(ref);capture(snapshot);const current=snapshot.data();
+        transaction.update(ref,{revision:current.revision+1,"spellcasting.concentration":concentration,updatedAt:serverTimestamp(),updatedAtMillis:Date.now()});
+      });
     }, { base: firebase, room, concentration: originalConcentration });
     await editMage(0, true);
     await expect.poll(() => record(player, [...room, "monsters", "mage"])).toMatchObject({ spellcasting: { concentration: null, pendingConcentrationCheck: null, pendingConcentrationChecks: [] } });
