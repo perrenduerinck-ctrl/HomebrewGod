@@ -402,6 +402,7 @@ export function createSpellCreator({
       description: field("description").value,
       higherLevel: field("higherLevel").value,
       healingDice: field("healingDice").value,
+      healingTiming:field("behaviorPreset").value==='healing-pool'?'':preservedSpellData.healingTiming,
       materialCostGp: Number(field("materialCostGp").value),
       materialConsumed: field("materialConsumed").checked,
       targetType: field("targetType").value,

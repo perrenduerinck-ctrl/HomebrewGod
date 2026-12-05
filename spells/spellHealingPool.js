@@ -8,6 +8,7 @@ export function validHealingPoolProfile(value){
 }
 
 export function validHealingPoolDefinition(spell,profile){
+ if(spell.healingTiming!==undefined&&spell.healingTiming!=='')return false;
  if(!validHealingPoolProfile(profile)||!Array.isArray(spell.healing)||!spell.healing.length||spell.healing.length>4)return false;
  const ranges=[];
  for(const entry of spell.healing){
