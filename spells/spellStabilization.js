@@ -1,5 +1,5 @@
+import {isKnownDeadCreature} from './spellHealingEligibility.js';
 const hpNumber=value=>typeof value==='number'&&Number.isSafeInteger(value)?value:typeof value==='string'&&/^\d+$/.test(value.trim())?Number(value.trim()):null;
-const isDead=values=>Array.isArray(values)&&values.some(value=>String(typeof value==='string'?value:value?.definitionId||value?.id||'').toLowerCase()==='dead');
 
 export function validStabilizationCapture(request={}){
  if(request.stabilization===undefined)return true;
@@ -12,7 +12,7 @@ export function getStabilizationState(actor={},token={},decision={}){
  const current=hpNumber(Object.hasOwn(hp,'currentHp')?hp.currentHp:!character?hp.hp?.current:undefined),maximum=hpNumber(Object.hasOwn(hp,'maxHp')?hp.maxHp:!character?hp.hp?.maximum:undefined);
  if(current===null||maximum===null||current<0||maximum<1||maximum>1000000||current>maximum)return {eligible:false,needsReview:true,reason:'Set current and maximum target HP before resolving stabilization.'};
  if(current!==0)return {eligible:false,needsReview:false,reason:'Stabilization has no effect: the target is above 0 HP.'};
- if(actor.dead===true||state.dead===true||Number(state.deathSaves?.failures)>=3||isDead(state.conditions)||isDead(actor.conditions)||isDead(token.conditions))return {eligible:false,needsReview:false,reason:'Stabilization cannot restore a dead creature.'};
+ if(isKnownDeadCreature(actor,token))return {eligible:false,needsReview:false,reason:'Stabilization cannot restore a dead creature.'};
  if(!character&&!monster)return {eligible:false,needsReview:true,reason:'Link the target to a character or monster before recording stabilization.'};
  if(monster&&!['living','dead'].includes(decision.targetLiving))return {eligible:false,needsReview:true,needsLivingReview:true,reason:'Confirm that this monster is still living at 0 HP before stabilizing it.'};
  if(monster&&decision.targetLiving==='dead')return {eligible:false,needsReview:false,reason:'DM confirmed that this creature is dead; stabilization has no effect.'};

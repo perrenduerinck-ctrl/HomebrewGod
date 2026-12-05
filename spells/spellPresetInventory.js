@@ -51,7 +51,7 @@ const notes={
  'spirit-guardians':'Follows the caster, remembers exclusions, chooses radiant/necrotic damage, halves affected speed, and resolves start/entry triggers. Choose the type allowed by alignment.',
  'flaming-sphere':'Move and optionally ram using one bonus action; end-turn damage checks creatures within 5 feet of the sphere. Barriers, pits, ignition and lighting remain DM adjudication.',
  'hypnotic-pattern':'Cube targeting and conditions are supported; damage ends both conditions. Wake-up actions and unlisted ending rules need DM adjudication.',
- 'mass-heal':'Healing is a distributed pool, not the full amount for every selected target.',
+ 'mass-heal':'Distributes one saved 700-point pool across up to 24 selected targets. The whole allocation is checked before any HP changes; excess or blocked healing is never silently reassigned. Tracked blindness and deafness end only for creatures that regain HP. Diseases, untracked causes and larger groups require DM resolution.',
  'armor-of-agathys':'Temporary HP, duration, and retaliation are linked; direct cold damage on cast is incorrect.',
  'aura-of-vitality':'Healing uses later bonus actions, not an immediate cast-wide heal.'
 };
