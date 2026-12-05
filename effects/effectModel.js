@@ -1,3 +1,4 @@
+import {normalizeConditionDamageSaveMetadata} from './conditionDamageEvents.js';
 import {normalizeConditionBinding} from './conditionSourceRules.js';
 export const EFFECT_TYPES = Object.freeze(["condition", "buff", "debuff", "other"]);
 export const EFFECT_DURATION_MODES = Object.freeze([
@@ -160,6 +161,7 @@ export function normalizeEffectInstance(value = {}) {
       concentrationStartedAtMillis: Math.max(0,number(spell.concentrationStartedAtMillis)),
       repeatSave: text(spell.repeatSave,10),escapeCheck:text(spell.escapeCheck,10),repeatWhen:text(spell.repeatWhen,60),saveDc: spell.saveDc == null ? null : number(spell.saveDc),
       endsOnDamage: spell.endsOnDamage === true,
+      ...normalizeConditionDamageSaveMetadata(spell),
       ...(spell.dependsOnCondition?{dependsOnCondition:text(spell.dependsOnCondition,40)}:{}),
       ...(spell.sourceActorKey?{sourceActorKey:text(spell.sourceActorKey,240)}:{}),
       ...(spell.turnExpiry&&['starts','ends'].includes(spell.turnExpiry.phase)&&Number.isSafeInteger(spell.turnExpiry.threshold)&&spell.turnExpiry.threshold>0?{turnExpiry:{key:text(spell.turnExpiry.key,240),tokenId:text(spell.turnExpiry.tokenId,180),phase:spell.turnExpiry.phase,threshold:spell.turnExpiry.threshold,combatSerial:Math.max(0,number(spell.turnExpiry.combatSerial)),revision:Math.max(0,number(spell.turnExpiry.revision))}}:{}),

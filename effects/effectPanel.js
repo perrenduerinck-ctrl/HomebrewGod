@@ -35,7 +35,8 @@ export function createEffectPanel({
   getAnimationOptions = () => [],
   onApply = null,
   onRemove = null,
-  onResolveSave = null
+  onResolveSave = null,
+  onResolveDamageSave = null
 } = {}) {
   if (!root || !registry?.list || !runtime?.getSnapshot) {
     throw new Error("Effects panel requires a root, registry, and runtime.");
@@ -228,6 +229,12 @@ export function createEffectPanel({
         save.disabled=getIsDm()!==true;
         save.addEventListener("click",async()=>{try{const passed=await onResolveSave(record);if(passed===null)return;setStatus(passed?record.name+" ended after its save.":record.name+" remains active.");renderActive();}catch(error){setStatus(error.message);}});
         item.append(save);
+      }
+      if(record.spell?.damageSaveNeedsReview){const note=document.createElement('p');note.textContent='This saved damage-save rule needs DM review.';item.append(note);}
+      const damageEvent=record.spell?.pendingDamageSaves?.[0];
+      if(damageEvent&&onResolveDamageSave){
+        const save=document.createElement('button');save.type='button';save.dataset.conditionDamageSave=record.id;save.textContent='Damage: roll '+record.spell.damageSave.ability.toUpperCase()+' save ('+record.spell.damageSave.rollMode+')'+(record.spell.pendingDamageSaves.length>1?' · '+record.spell.pendingDamageSaves.length+' pending':'');save.disabled=getIsDm()!==true||record.spell.saveDc==null;save.title=record.spell.saveDc==null?'Review the missing saved spell DC before rolling.':'Includes current conditions and saving throw effects.';
+        save.addEventListener('click',async()=>{const room=getRoomCode(),user=getUserId(),current=()=>room===getRoomCode()&&user===getUserId();save.disabled=true;try{const result=await onResolveDamageSave(record,damageEvent);if(result===null||!current())return;setStatus(record.name+': '+(result.roll.total==null?'automatic failure':'total '+result.roll.total+' · '+result.roll.mode+' · d20 '+result.roll.dice.join(', '))+'; '+(result.passed?'condition ended.':'condition remains active.'));renderActive();}catch(error){if(current())setStatus(error.message);}finally{save.disabled=getIsDm()!==true||record.spell.saveDc==null;}});item.append(save);
       }
       item.append(remove);
       return item;

@@ -2554,7 +2554,7 @@
         "condition-on-save"
       ],
       "coverage": "supported-results",
-      "remaining": "Prone, incapacity, the standing restriction and manual repeat-save controls are supported. Crawling retains its normal speed and cost. Targets require Intelligence 5 or higher; unknown scores need a saved DM choice. Damage-triggered saves with advantage remain DM adjudication; older saved effect snapshots need review.",
+      "remaining": "Prone, incapacity, the standing restriction and manual repeat-save controls are supported. Crawling retains its normal speed and cost. Targets require Intelligence 5 or higher; unknown scores need a saved DM choice. Tracked linked-creature damage queues a saved Wisdom save with advantage and current modifiers after any required DM confirmation of player-entered damage. Unknown save bonuses require DM confirmation; untracked damage and older saved effect snapshots need review.",
       "warnings": []
     },
     {

@@ -1,5 +1,5 @@
 import {runActorTransaction} from '../combat/actorTransaction.js';
-import {normalizeEffectInstance} from './effectModel.js';
+import {normalizeEffectInstance,serializeEffectInstance} from './effectModel.js';
 import {pendingConditionDamageEvents,compactConditionDamageHistory,validConditionDamageEvent} from './conditionDamageEvents.js';
 
 const actorKey=token=>token.spellForm?token.spellForm.originalActorKind+':'+token.spellForm.originalActorId:token.linkedCharacterId?'characters:'+token.linkedCharacterId:(token.linkedMonsterId||token.linkedMonster?.id)?'monsters:'+(token.linkedMonsterId||token.linkedMonster.id):'';
@@ -34,14 +34,19 @@ export async function resolveConditionDamageEvent(deps){
   if(dismiss){
    const receipt={id:event.id,sourceActorKey:key,damage:event.damage,createdAtMillis:event.createdAtMillis,resolvedAtMillis:Date.now(),resolvedByUid:userUid,resolution:'dismissed',endedEffectIds:[]};state.conditionDamageEvents=events.filter(value=>value.id!==event.id);state.conditionDamageHistory=compactConditionDamageHistory([...(Array.isArray(state.conditionDamageHistory)?state.conditionDamageHistory:[]),receipt]);scope();tx.update(actorRef,{[stateKey]:state,revision:(Number(snapshot.data().revision)||0)+1,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});tx.update(roomRef,{conditionDamageReceipts:compactConditionDamageHistory([...roomReceipts,receipt]),updatedAt:serverTimestamp()});return {alreadyResolved:false,dismissed:true,remaining:state.conditionDamageEvents.length,endedEffectIds:[],receipt};
   }
-  const effects=[],tokens=new Map();
+  const effects=[],saveUpdates=[],tokens=new Map();
   for(const id of event.effectIds){
    const ref=doc(db,'rooms',roomCode,'effects',id),saved=await tx.get(ref),record=saved.exists()?normalizeEffectInstance({...saved.data(),id}):null;
    // Cast effect IDs are immutable. Client wall clocks can disagree, so order
    // by the captured IDs rather than comparing timestamps from different users.
-   if(!record?.spell?.endsOnDamage)continue;
+   if(!record?.spell)continue;
    const bound=record.spell.targetActorKey||record.timing?.conditionBinding?.targetActorKey||(record.targetCharacterId?'characters:'+record.targetCharacterId:'');
    if(bound!==key)continue;
+   if(record.spell.damageSaveNeedsReview)throw Error('This condition has a saved damage-save rule that needs DM review.');
+   if(!record.spell.endsOnDamage){
+    if(record.spell.damageSave){const pending=record.spell.pendingDamageSaves||[];if(pending.length>=128&&!pending.some(value=>value.id===event.id))throw Error('Resolve pending damage-triggered saves before processing more damage.');const next=normalizeEffectInstance({...record,spell:{...record.spell,pendingDamageSaves:pending.some(value=>value.id===event.id)?pending:[...pending,{id:event.id,createdAtMillis:event.createdAtMillis,damage:event.damage}]}});if(!next||next.spell.damageSaveNeedsReview)throw Error('This condition needs a valid damage-triggered save rule.');saveUpdates.push({ref,record:next});}
+    continue;
+   }
    if(!tokens.has(record.targetTokenId)){
     const ref=doc(db,'rooms',roomCode,'tokens',record.targetTokenId),snapshot=await tx.get(ref);tokens.set(record.targetTokenId,{ref,snapshot});
    }
@@ -52,13 +57,14 @@ export async function resolveConditionDamageEvent(deps){
   state.effectConditions={...(state.effectConditions||{})};
   for(const {record} of effects){delete state.effectConditions[record.id];if(state.spellHealingBlocks)delete state.spellHealingBlocks[record.id];}
   state.conditionDamageEvents=events.filter(value=>value.id!==event.id);
-  const receipt={id:event.id,sourceActorKey:key,damage:event.damage,createdAtMillis:event.createdAtMillis,resolvedAtMillis:Date.now(),resolvedByUid:userUid,resolution:'confirmed',...(needsReview?{confirmedRecordedDamageByUid:userUid}:{}),endedEffectIds:effects.map(value=>value.record.id)};
+  const receipt={id:event.id,sourceActorKey:key,damage:event.damage,createdAtMillis:event.createdAtMillis,resolvedAtMillis:Date.now(),resolvedByUid:userUid,resolution:'confirmed',...(needsReview?{confirmedRecordedDamageByUid:userUid}:{}),endedEffectIds:effects.map(value=>value.record.id),...(saveUpdates.length?{queuedSaveEffectIds:saveUpdates.map(value=>value.record.id)}:{})};
   state.conditionDamageHistory=compactConditionDamageHistory([...(Array.isArray(state.conditionDamageHistory)?state.conditionDamageHistory:[]),receipt]);
   scope();
   tx.update(actorRef,{[stateKey]:state,revision:(Number(snapshot.data().revision)||0)+1,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
   tx.update(roomRef,{conditionDamageReceipts:compactConditionDamageHistory([...roomReceipts,receipt]),updatedAt:serverTimestamp()});
   for(const {ref,record} of effects)tx.delete(ref);
+  for(const {ref,record} of saveUpdates)tx.set(ref,{...serializeEffectInstance(record),updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
   for(const {ref,snapshot} of tokens.values())if(snapshot.exists()&&actorKey(snapshot.data())===key&&snapshot.data().visibility!=='dm'){const conditions={...(snapshot.data().effectConditions||{})};for(const {record} of effects)delete conditions[record.id];tx.update(ref,{effectConditions:conditions,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});}
-  return {alreadyResolved:false,remaining:state.conditionDamageEvents.length,endedEffectIds:receipt.endedEffectIds,receipt};
+  return {alreadyResolved:false,remaining:state.conditionDamageEvents.length,endedEffectIds:receipt.endedEffectIds,queuedSaveEffectIds:receipt.queuedSaveEffectIds||[],receipt};
  });
 }

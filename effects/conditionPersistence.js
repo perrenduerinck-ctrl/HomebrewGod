@@ -78,6 +78,7 @@ export async function prepareConditionMutation(transaction, { db, doc, roomCode,
   }
   return {
     record,
+    removedEffectIds: remove ? [record.id,...dependentEffects.map(value=>value.effect.id)] : [],
     character: kind === 'characters' ? actor : null, characterId: kind === 'characters' ? id : '',
     monster: kind === 'monsters' ? actor : null, monsterId: kind === 'monsters' ? id : '',
     write() {
