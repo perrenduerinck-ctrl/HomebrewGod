@@ -20,7 +20,7 @@ export function pendingConditionDamageEvents(state={}){
 // never be ended by replaying damage from before that cast or from another actor.
 export function enqueueConditionDamageEvent(state,damage,{id=globalThis.crypto.randomUUID(),createdAtMillis=Date.now()}={}){
  if(!(Number.isFinite(damage)&&damage>0))return null;
- const effectIds=Object.keys(state.effectConditions||{});if(!effectIds.length)return null;
+ const effectIds=Object.entries(state.effectConditions||{}).filter(([,kind])=>!['spell-buff','spell-rider','spell-temporary-hp'].includes(kind)).map(([id])=>id);if(!effectIds.length)return null;
  const events=pendingConditionDamageEvents(state),event={id,createdAtMillis,damage,effectIds};
  if(events.some(value=>value.id===id))return events.find(value=>value.id===id);
  if(!validConditionDamageEvent(event))throw Error('The damaged creature has invalid condition references. Ask the DM to review them.');

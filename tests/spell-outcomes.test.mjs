@@ -1,3 +1,4 @@
+import {temporaryHpPoolFacts} from '../spells/spellTemporaryHp.js';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {DEFAULT_SPELLS,getDefaultSpellById as spell} from '../data/defaultSpells.js';
 import {rollSpellDice,createSpellOutcomeRequest,getSpellOutcomeSupport,getSpellTargetAmounts,queueSpellOutcome} from '../spells/spellOutcomes.js';
@@ -30,7 +31,7 @@ test('spell dice accept bounded formulas, preserve rolls, and reject unsupported
 });
 
 test('all supported built-in spells build valid persisted outcomes across slot levels and cantrip tiers',()=>{
- const supported=DEFAULT_SPELLS.filter(s=>getSpellOutcomeSupport(s).supported&&!getSpellOutcomeSupport(s).interruption&&!getSpellOutcomeSupport(s).reactionDefense&&!getSpellOutcomeSupport(s).area&&!getSpellOutcomeSupport(s).entity);assert.equal(supported.length,56);
+ const supported=DEFAULT_SPELLS.filter(s=>getSpellOutcomeSupport(s).supported&&!getSpellOutcomeSupport(s).interruption&&!getSpellOutcomeSupport(s).reactionDefense&&!getSpellOutcomeSupport(s).area&&!getSpellOutcomeSupport(s).entity);assert.equal(supported.length,57);
  for(const s of supported)for(const level of [Math.max(1,s.level),9])for(const characterLevel of [1,5,11,17]){
   const r=makeRequest(s.id,{slot:{level,spellcastingModifier:-1,spellSaveDc:12,spellAttackBonus:4},characterLevel});assert.ok(r,s.id);assert.doesNotThrow(()=>getSpellTargetAmounts(r,'target',{target:{outcome:r.attack?'hit':r.save?'failed-save':'automatic'},...(r.damagePool?{$spell:{damageType:r.damagePool.choices[0]}}:{})},{creatureType:'humanoid',abilities:{scores:{int:10}},combat:{currentHp:20,maxHp:20}}),s.id);
  }
@@ -715,4 +716,79 @@ test('monster stabilization requires recorded living adjudication and fresh know
  assert.equal(getStabilizationState(actor,token).needsLivingReview,true);assert.equal(getStabilizationState(actor,token,{targetLiving:'living'}).eligible,true);assert.equal(getStabilizationState(actor,token,{targetLiving:'dead'}).eligible,false);assert.equal(getStabilizationState({...actor,dead:true},token,{targetLiving:'living'}).eligible,false);
  stabilizeCreatureState(actor.spellcasting);const damaged=applyMonsterConcentrationEvent(actor,{type:'damage',amount:1,currentHp:0});assert.equal(damaged.spellcasting.stable,false);const healed=applyMonsterConcentrationEvent(actor,{type:'hp',currentHp:1});assert.equal(healed.spellcasting.stable,false);assert.equal(actor.spellcasting.stable,true,'source remains unchanged');
  assert.equal(getStabilizationState(actor,{...token,spellForm:{id:'form'}},{targetLiving:'living'}).needsReview,true);
+});
+
+
+test('temporary-HP effect cleanup clears its exact canonical pool and cannot erase a replacement or relinked creature',async()=>{
+ const {prepareConditionMutation}=await import('../effects/conditionPersistence.js'),{serializeEffectInstance}=await import('../effects/effectModel.js');
+ for(const mode of ['owned','replacement','manual','relinked','corrupt']){
+  const f=fixture(),grant={version:1,effectId:'owned-pool',castId:'pool-cast',maximum:9,expiresAtWorldTime:3700},record=normalizeEffectInstance({id:'owned-pool',definitionId:'spell-temporary-hp',name:'Borrowed Vigor',type:'buff',roomCode:'OUTCOME',sourceId:'caster',targetTokenId:'target',targetCharacterId:'victim',createdByUid:'dm',duration:{mode:'world-time',expiresAtWorldTime:3700},spell:{id:'borrowed-vigor',castId:'pool-cast',targetActorKey:'characters:victim',temporaryHpPool:true}});
+  f.store.set('rooms/OUTCOME/effects/owned-pool',serializeEffectInstance(record));f.victim().combat.temporaryHp=7;f.victim().combat.temporaryHpGrant=structuredClone(grant);f.victim().combat.effectConditions={'owned-pool':'spell-temporary-hp'};Object.assign(f.token(),{temporaryHp:7,temporaryHpGrant:structuredClone(grant),effectConditions:{'owned-pool':'spell-temporary-hp'}});
+  if(mode==='replacement')f.victim().combat.temporaryHpGrant={...grant,effectId:'new-pool',castId:'new-cast'};
+  if(mode==='manual')f.victim().combat.temporaryHpGrant=null;
+  if(mode==='relinked')Object.assign(f.token(),{linkedCharacterId:'other',temporaryHp:19});
+  if(mode==='corrupt')f.victim().combat.temporaryHpGrant.version=2;
+  const remove=()=>f.deps.runTransaction(f.deps.db,async transaction=>{const prepared=await prepareConditionMutation(transaction,{...f.deps,record,remove:true});transaction.delete('rooms/OUTCOME/effects/owned-pool');prepared.write();});
+  if(mode==='corrupt'){await assert.rejects(remove(),/Review/);assert.equal(f.victim().combat.temporaryHp,7);assert.equal(f.effects().length,1);continue;}
+  await remove();assert.equal(f.effects().length,0);assert.equal(f.victim().combat.temporaryHp,['owned','relinked'].includes(mode)?0:7);assert.equal(f.token().temporaryHp,mode==='owned'?0:mode==='relinked'?19:7);
+ }
+});
+
+test('automatic temporary-HP cleanup rereads trusted records, preserves active pools and recovers after expiry',async()=>{
+ const {endTemporaryHpEffect}=await import('../spells/spellTemporaryHpPersistence.js'),{serializeEffectInstance}=await import('../effects/effectModel.js'),f=fixture();f.store.get('rooms/OUTCOME').worldTime=100;
+ const grant={version:1,effectId:'owned-pool',castId:'pool-cast',maximum:9,expiresAtWorldTime:3700},record=normalizeEffectInstance({id:'owned-pool',definitionId:'spell-temporary-hp',name:'Borrowed Vigor',type:'buff',roomCode:'OUTCOME',sourceId:'caster',targetTokenId:'target',targetCharacterId:'victim',createdByUid:'dm',duration:{mode:'world-time',expiresAtWorldTime:3700},spell:{id:'borrowed-vigor',castId:'pool-cast',targetActorKey:'characters:victim',temporaryHpPool:true}});f.store.set('rooms/OUTCOME/effects/owned-pool',serializeEffectInstance(record));Object.assign(f.victim().combat,{temporaryHp:7,temporaryHpGrant:grant,effectConditions:{'owned-pool':'spell-temporary-hp'}});Object.assign(f.token(),{temporaryHp:7,temporaryHpGrant:structuredClone(grant),effectConditions:{'owned-pool':'spell-temporary-hp'}});
+ const end=extra=>endTemporaryHpEffect({...f.deps,effectId:'owned-pool',...extra});assert.equal((await end()).ended,false);assert.equal(f.effects().length,1);await assert.rejects(end({userUid:'player'}),/Only the current room DM/);assert.equal(f.victim().combat.temporaryHp,7);
+ f.store.get('rooms/OUTCOME').worldTime=3700;assert.equal((await end()).ended,true);assert.equal(f.victim().combat.temporaryHp,0);assert.equal(f.victim().combat.temporaryHpGrant,null);assert.equal(f.effects().length,0);assert.equal((await end()).alreadyEnded,true);
+});
+
+
+const makeTemporaryHpRequest=(extra={})=>makeRequest('false-life',{spell:{...clone(spell('false-life')),id:'borrowed-vigor',name:'Borrowed Vigor',behavior:{version:1,presets:['temporary-hp'],params:{maxTargets:1,temporaryHp:{version:1,amountSource:'temporary-hp-or-legacy-healing',expireWithEffect:true}}}},...extra});
+
+const applyTemporaryHp=(f,choice,extra={})=>f.apply({decisions:{target:{outcome:'automatic',temporaryHpChoice:choice,temporaryHpExpected:temporaryHpPoolFacts(f.token().linkedCharacterId?f.victim().combat:f.token(),{worldTime:f.store.get('rooms/OUTCOME').worldTime}).facts}},...extra});
+
+test('temporary HP results require a replacement decision, record one owned grant and never heal',async()=>{
+ const request=makeTemporaryHpRequest(),f=fixture(request,{retry:true});f.store.get('rooms/OUTCOME').worldTime=100;const before=clone([...f.store]);await assert.rejects(f.apply(),/keep.*replace/);assert.deepEqual([...f.store],before);
+ await applyTemporaryHp(f,'replace');assert.equal(f.victim().combat.currentHp,40);assert.equal(f.victim().combat.temporaryHp,7);assert.equal(f.token().temporaryHp,7);assert.equal(f.victim().combat.temporaryHpGrant.effectId,request.temporaryHpPool.effectId);assert.equal(f.effects().length,1);const record=normalizeEffectInstance(f.effects()[0]);assert.equal(record.spell.temporaryHpPool,true);assert.equal(record.duration.expiresAtWorldTime,3700);assert.deepEqual(f.caster().combat.spellOutcomes[0].temporaryHpRoll,request.temporaryHpRoll);await f.apply();assert.equal(f.victim().combat.temporaryHp,7);assert.equal(f.effects().length,1);
+ const keep=fixture(makeTemporaryHpRequest());keep.store.get('rooms/OUTCOME').worldTime=100;await applyTemporaryHp(keep,'keep');assert.equal(keep.victim().combat.temporaryHp,5);assert.equal(keep.effects().length,0);assert.equal(keep.caster().combat.spellOutcomes[0].results[0].temporaryHp,0);
+});
+
+test('replacing a pool removes only its old backing effect; old completion cannot end the new grant',async()=>{
+ const first=makeTemporaryHpRequest(),f=fixture(first);f.store.get('rooms/OUTCOME').worldTime=100;await applyTemporaryHp(f,'replace');
+ const next=makeTemporaryHpRequest({id:'second-pool',slot:{level:2}});queueSpellOutcome(f.caster(),next);await applyTemporaryHp(f,'replace',{requestId:next.id});assert.equal(f.victim().combat.temporaryHp,12);assert.equal(f.effects().length,1);assert.equal(f.effects()[0].id,next.temporaryHpPool.effectId);assert.equal(f.victim().combat.temporaryHpGrant.castId,next.id);assert.equal(Object.hasOwn(f.victim().combat.effectConditions,first.temporaryHpPool.effectId),false);
+ const {endTemporaryHpEffect}=await import('../spells/spellTemporaryHpPersistence.js');assert.equal((await endTemporaryHpEffect({...f.deps,effectId:first.temporaryHpPool.effectId})).alreadyEnded,true);assert.equal(f.victim().combat.temporaryHp,12);
+});
+
+test('temporary HP expiry and unknown or rewound clocks do not overwrite an existing pool',async()=>{
+ for(const time of [undefined,99]){const f=fixture(makeTemporaryHpRequest());if(time!==undefined)f.store.get('rooms/OUTCOME').worldTime=time;const before=clone([...f.store]);await assert.rejects(applyTemporaryHp(f,'replace'),/room time changed|Room time is before/);assert.deepEqual([...f.store],before);}
+ const expired=fixture(makeTemporaryHpRequest());expired.store.get('rooms/OUTCOME').worldTime=3700;await applyTemporaryHp(expired,'replace');assert.equal(expired.victim().combat.temporaryHp,5);assert.equal(expired.effects().length,0);assert.match(expired.caster().combat.spellOutcomes[0].results[0].notes,/expired/);
+});
+
+test('room-monster temporary HP is token-owned and expires without inventing actor HP',async()=>{
+ const request=makeTemporaryHpRequest({tokens:[{id:'target',linkedMonsterId:'victim'}]}),f=fixture(request);f.store.get('rooms/OUTCOME').worldTime=100;delete f.token().linkedCharacterId;f.token().linkedMonsterId='victim';f.store.set('rooms/OUTCOME/monsters/victim',{name:'Monster victim',roomCode:'OUTCOME',ownerUid:'dm',revision:1,spellcasting:{}});await f.apply();assert.equal(f.token().temporaryHp,7);assert.equal(f.token().currentHp,40);assert.equal(f.token().temporaryHpGrant.effectId,request.temporaryHpPool.effectId);assert.equal(f.store.get('rooms/OUTCOME/monsters/victim').spellcasting.temporaryHpGrant,undefined);
+ const {endTemporaryHpEffect}=await import('../spells/spellTemporaryHpPersistence.js');f.store.get('rooms/OUTCOME').worldTime=3700;assert.equal((await endTemporaryHpEffect({...f.deps,effectId:request.temporaryHpPool.effectId})).ended,true);assert.equal(f.token().temporaryHp,0);assert.equal(f.token().temporaryHpGrant,null);assert.equal(f.token().currentHp,40);
+});
+
+
+test('temporary-HP duration edits update owned expiry atomically and reject moving the grant',async()=>{
+ const {prepareConditionMutation}=await import('../effects/conditionPersistence.js'),f=fixture(makeTemporaryHpRequest());f.store.get('rooms/OUTCOME').worldTime=100;await applyTemporaryHp(f,'replace');const old=normalizeEffectInstance(f.effects()[0]),edit=normalizeEffectInstance({...old,duration:{...old.duration,expiresAtWorldTime:7300}});
+ await f.deps.runTransaction(f.deps.db,async transaction=>{const prepared=await prepareConditionMutation(transaction,{...f.deps,record:edit});prepared.write();});assert.equal(f.victim().combat.temporaryHpGrant.expiresAtWorldTime,7300);assert.equal(f.token().temporaryHpGrant.expiresAtWorldTime,7300);assert.equal(f.victim().combat.temporaryHp,7);
+ await assert.rejects(f.deps.runTransaction(f.deps.db,async transaction=>{const prepared=await prepareConditionMutation(transaction,{...f.deps,record:normalizeEffectInstance({...old,sourceId:'different-caster'})});prepared.write();}),/new temporary-HP grant/);
+ const malformed=normalizeEffectInstance({...old,duration:{mode:'world-time',expiresAtWorldTime:Infinity}});assert.equal(malformed.spell.temporaryHpNeedsReview,true);assert.equal(malformed.spell.temporaryHpPool,undefined);await assert.rejects(f.deps.runTransaction(f.deps.db,async transaction=>{const prepared=await prepareConditionMutation(transaction,{...f.deps,record:malformed});prepared.write();}),/new temporary-HP grant|known expiry/);assert.equal(f.victim().combat.temporaryHp,7);
+});
+
+
+test('a stale replacement choice cannot erase a newer pool, even at the same HP amount',async()=>{
+ const f=fixture(makeTemporaryHpRequest());f.store.get('rooms/OUTCOME').worldTime=100;const expected=temporaryHpPoolFacts(f.victim().combat,{worldTime:100}).facts;f.victim().combat.temporaryHpGrant={version:1,effectId:'newer-pool',castId:'newer-cast',maximum:5,expiresAtWorldTime:4000};const before=clone([...f.store]);await assert.rejects(f.apply({decisions:{target:{outcome:'automatic',temporaryHpChoice:'replace',temporaryHpExpected:expected}}}),/pool changed/);assert.deepEqual([...f.store],before);await applyTemporaryHp(f,'replace');assert.equal(f.victim().combat.temporaryHp,7);
+});
+
+test('temporary HP cleanup follows a transformed monster original pool and manual removal prevents restoration',async()=>{
+ const {endTemporaryHpEffect}=await import('../spells/spellTemporaryHpPersistence.js'),{serializeEffectInstance}=await import('../effects/effectModel.js'),{prepareConditionMutation}=await import('../effects/conditionPersistence.js');
+ for(const mode of ['active','exhausted','remove']){
+  const f=fixture(),grant={version:1,effectId:'body-pool',castId:'body-cast',maximum:9,expiresAtWorldTime:3700};f.store.get('rooms/OUTCOME').worldTime=100;
+  const form={id:'wolf',originalActorKind:'monsters',originalActorId:'victim'};Object.assign(f.token(),{linkedCharacterId:null,linkedMonsterId:'wolf',spellForm:form,temporaryHp:0});f.store.set('rooms/OUTCOME/monsters/victim',{roomCode:'OUTCOME',ownerUid:'dm',revision:1,spellcasting:{effectConditions:{'body-pool':'spell-temporary-hp'},activeSpellForm:{...form,bodyHp:40,bodyTemporaryHp:mode==='exhausted'?0:9,bodyTemporaryHpGrant:mode==='exhausted'?null:grant}}});
+  const record=normalizeEffectInstance({id:'body-pool',definitionId:'spell-temporary-hp',name:'Body vigor',type:'buff',roomCode:'OUTCOME',sourceId:'caster',targetTokenId:'target',createdByUid:'dm',duration:{mode:'world-time',expiresAtWorldTime:3700},spell:{id:'body-vigor',castId:'body-cast',targetActorKey:'monsters:victim',temporaryHpPool:true}});f.store.set('rooms/OUTCOME/effects/body-pool',serializeEffectInstance(record));
+  if(mode==='remove')await f.deps.runTransaction(f.deps.db,async tx=>{const prepared=await prepareConditionMutation(tx,{...f.deps,record,remove:true});prepared.write();tx.delete('rooms/OUTCOME/effects/body-pool');});
+  else assert.equal((await endTemporaryHpEffect({...f.deps,effectId:'body-pool'})).ended,mode==='exhausted');
+  const body=f.store.get('rooms/OUTCOME/monsters/victim').spellcasting.activeSpellForm;assert.equal(body.bodyHp,40);assert.equal(body.bodyTemporaryHp,mode==='active'?9:0);assert.equal(body.bodyTemporaryHpGrant?.castId,mode==='active'?'body-cast':undefined);assert.equal(f.effects().length,mode==='active'?1:0);assert.equal(f.token().temporaryHp,0);
+ }
 });

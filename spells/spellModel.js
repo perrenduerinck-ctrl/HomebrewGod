@@ -279,6 +279,7 @@ export function validateHomebrewSpell(raw = {}) {
   addFormula("Character scaling", raw.scaling?.atCharacterLevel, 20);
   addFormula("Slot scaling", raw.scaling?.atSlotLevel, 9);
   addFormula("Healing scaling", raw.scaling?.healingAtSlotLevel, 9);
+  addFormula("Temporary HP scaling", raw.temporaryHpBySlotLevel, 9);
   cloneRecordArray(raw.healing).forEach((entry, index) => {
     addFormula(`Healing ${index + 1}`, entry?.dice || entry?.amount, 9);
     addFormula(`Healing ${index + 1} slot scaling`, entry?.atSlotLevel, 9);

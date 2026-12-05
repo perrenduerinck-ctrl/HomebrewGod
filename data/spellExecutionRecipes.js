@@ -17,6 +17,7 @@ recipes['arms-of-hadar'].params={riders:[{id:'reaction-lock',when:'failed-save',
 recipes['toll-the-dead'].params={conditionalDamage:{when:'target-missing-hp',alternateDie:12},maxTargets:1};
 recipes.frostbite.params={riders:[{id:'next-weapon-attack',when:'failed-save',duration:'until-end-target-turn',nextTurn:true,consumeOn:'attack-made',modifiers:[{kind:'attack-roll',mode:'disadvantage',attackCategory:'weapon'}]}]};
 recipes['vicious-mockery'].params={riders:[{id:'next-attack',when:'failed-save',duration:'until-end-target-turn',nextTurn:true,consumeOn:'attack-made',modifiers:[{kind:'attack-roll',mode:'disadvantage'}]}]};
+assign('false-life',['temporary-hp'],{maxTargets:1,temporaryHp:{version:1,amountSource:'temporary-hp-or-legacy-healing',expireWithEffect:true},manualRules:['Temporary HP does not stack. The DM confirms keep or replace. New grants to active forms, private and unlinked targets require manual resolution.']});
 assign('spare-the-dying',['stabilization'],{maxTargets:1,excludedCreatureTypes:['undead','construct'],manualRules:['Stabilization does not restore HP or remove unconsciousness. The DM tracks ordinary death saves and the 1d4-hour natural recovery rule. Private/unlinked targets and active forms require DM review.']});
 assign('cure-wounds healing-word mass-cure-wounds mass-healing-word heal',['healing'],{healingExcludedCreatureTypes:['undead','construct']});
 for(const id of ['mass-cure-wounds','mass-healing-word'])recipes[id].params={...recipes[id].params,maxTargets:6};

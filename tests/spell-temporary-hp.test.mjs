@@ -1,3 +1,4 @@
+import {validTemporaryHpProfile,getTemporaryHpAmountTable,getTemporaryHpAmountFormula,getTemporaryHpSpellDuration} from '../spells/spellTemporaryHp.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {assertTemporaryHpRoomTime,validTemporaryHpGrant,readTemporaryHpPool,grantTemporaryHpPool,setManualTemporaryHp,releaseTemporaryHpPool,absorbTemporaryHp,temporaryHpEffectEnding} from '../spells/spellTemporaryHp.js';
@@ -68,4 +69,49 @@ test('a saturated condition-damage queue rejects before consuming the owned pool
 
 test('ended ownership remains cleared when saved data preserves unrelated unknown fields',async()=>{
  const {mergeCharacterRecordPreservingUnknownFields:merge}=await import('../characterSheet/persistence.js');const original={combat:{currentHp:20,maxHp:20,temporaryHp:9,temporaryHpGrant:grant(),futureField:'preserve'}},next=structuredClone(original);absorbTemporaryHp(next.combat,5,{worldTime:3700});const saved=merge(original,next);assert.equal(saved.combat.temporaryHpGrant,null);assert.equal(saved.combat.temporaryHp,0);assert.equal(saved.combat.futureField,'preserve');assert.equal(readTemporaryHpPool(saved.combat).needsReview,false);assert.equal(readTemporaryHpPool(saved.combat).grant,null);
+});
+
+
+const temporaryProfile={version:1,amountSource:'temporary-hp-or-legacy-healing',expireWithEffect:true};
+test('temporary HP amount profiles preserve older copied scaling and prefer explicit current tables',()=>{
+ const legacy={id:'old-false-life',name:'Old False Life',level:1,duration:'1 hour',temporaryHpBySlotLevel:{},healing:[{atSlotLevel:{1:'1d4 + 4',2:'1d4 + 9',9:'1d4 + 44'}}]};assert.equal(getTemporaryHpAmountFormula(legacy,temporaryProfile,2),'1d4 + 9');assert.equal(getTemporaryHpAmountFormula(legacy,temporaryProfile,8),'1d4 + 9');assert.equal(getTemporaryHpSpellDuration(legacy,temporaryProfile),3600);
+ const copy={...structuredClone(legacy),id:'borrowed-vigor',name:'Borrowed Vigor',temporaryHpBySlotLevel:{1:'2d4 + 5',3:'2d4 + 15'}};assert.equal(getTemporaryHpAmountFormula(copy,temporaryProfile,3),'2d4 + 15');assert.deepEqual(legacy.temporaryHpBySlotLevel,{});assert.equal(getTemporaryHpAmountTable(legacy),null,'legacy healing is not interpreted without an explicit profile');
+});
+
+test('temporary HP presets reject malformed formulas, unsupported settings and unbounded duration',()=>{
+ for(const profile of [null,{...temporaryProfile,version:2},{...temporaryProfile,expireWithEffect:false},{...temporaryProfile,amountSource:'healing'},{...temporaryProfile,extra:true}])assert.equal(validTemporaryHpProfile(profile),false);
+ for(const table of [null,[],{'0':'1d4'},{'10':'1d4'},{'01':'1d4'},{1:'1d4 or 1d12'},{1:'1d4 + MOD'},{1:'101d4'},{1:Infinity},{1:true}])assert.equal(getTemporaryHpAmountTable({temporaryHpBySlotLevel:table},temporaryProfile),null);
+ assert.equal(getTemporaryHpAmountTable({healing:[{dice:'1d4'},{dice:'1d6'}]},temporaryProfile),null);
+ for(const duration of ['Instantaneous','Until dispelled','2 days'])assert.equal(getTemporaryHpSpellDuration({duration},temporaryProfile),null);
+ assert.throws(()=>getTemporaryHpAmountFormula({temporaryHpBySlotLevel:{2:'9'}},temporaryProfile,1),/Review/);assert.throws(()=>getTemporaryHpAmountFormula({},temporaryProfile,Infinity),/valid slot/);
+});
+
+
+test('temporary HP casts save scaled dice once with a distinct protocol and no healing outcome',async()=>{
+ const {createSpellOutcomeRequest:request,isSpellOutcomeRequest:valid}=await import('../spells/spellOutcomes.js'),{createCastResolution:preview}=await import('../battleMap/castingSession.js'),{normalizeHomebrewSpell:normalize,validateHomebrewSpell:validate}=await import('../spells/spellModel.js');
+ const source={id:'borrowed-vigor',name:'Borrowed Vigor',level:1,range:'Self',duration:'1 hour',castingTime:'1 action',healing:[{atSlotLevel:{1:'1d4 + 4',2:'1d4 + 9',9:'1d4 + 44'}}],behavior:{version:1,presets:['temporary-hp'],params:{maxTargets:1,temporaryHp:temporaryProfile}}};
+ assert.deepEqual(validate(normalize(source)),[]);
+ for(const [level,formula,total] of [[1,'1d4 + 4',7],[2,'1d4 + 9',12],[9,'1d4 + 44',47]]){
+  let rolls=0;const args={id:'pool-cast',spell:source,slot:{level},target:{affectedTokens:[{id:'target'}]},tokens:[{id:'target',linkedCharacterId:'hero'}],casterToken:{id:'caster'},castingContext:{worldTime:100},random:()=>{rolls++;return .5;}},r=request(args),shown=preview({spell:source,slotLevel:level});
+  assert.equal(r.schemaVersion,2,'older result resolvers must reject this new pool protocol');assert.equal(r.temporaryHp,total);assert.equal(r.temporaryHpRoll.formula,formula);assert.equal(r.temporaryHpPool.durationSeconds,3600);assert.deepEqual(r.healing,[]);assert.deepEqual(shown.healing,[]);assert.equal(shown.temporaryHp,formula);assert.equal(rolls,1);assert(valid(JSON.parse(JSON.stringify(r))));
+  const downgraded={...r,schemaVersion:1};assert.equal(valid(downgraded),false);const corrupt=structuredClone(r);corrupt.temporaryHpRoll.total++;assert.equal(valid(corrupt),false);
+  const noClock={...args,castingContext:{}};assert.throws(()=>request(noClock),/room time changed/);
+ }
+});
+
+test('temporary HP formulas and saved dice cannot overflow or forge their bounded amount',async()=>{
+ const {validTemporaryHpFormula,validTemporaryHpCapture}=await import('../spells/spellTemporaryHp.js'),{createSpellOutcomeRequest}=await import('../spells/spellOutcomes.js'),{getDefaultSpellById}=await import('../data/defaultSpells.js');
+ for(const value of ['100000 + 1','100d1000 + 1','-100000 - 1','1d4 + MOD'])assert.equal(validTemporaryHpFormula(value),false,value);
+ assert.equal(validTemporaryHpFormula('100d1000'),true);assert.equal(validTemporaryHpFormula('1d4 - 9'),true);
+ const request=createSpellOutcomeRequest({id:'bounded-pool',spell:getDefaultSpellById('false-life'),slot:{level:1},casterToken:{id:'caster'},tokens:[{id:'caster',linkedCharacterId:'hero'}],target:{affectedTokens:[{id:'caster'}]},castingContext:{worldTime:100},random:()=>.5});assert.equal(validTemporaryHpCapture(request),true);
+ for(const mutate of [r=>r.temporaryHpRoll.rolls[0]=5,r=>r.temporaryHpRoll.rolls.push(1),r=>{r.temporaryHp=8;r.temporaryHpRoll.total=8;}]){const bad=structuredClone(request);mutate(bad);assert.equal(validTemporaryHpCapture(bad),false);}
+});
+
+test('form HP is separate from original-body pool ownership and overflow checks its expiry',async()=>{
+ const {applySpellFormDamage,formTokenPatch}=await import('../spells/spellEntities.js');assert.equal(formTokenPatch({name:'Wolf',type:'beast',cr:.25,hp:11,ac:13},'wolf').temporaryHpGrant,null);
+ for(const kind of ['characters','monsters'])for(const worldTime of [200,3700]){
+  const original={kind,value:kind==='characters'?{combat:{currentHp:20,maxHp:20,temporaryHp:9,temporaryHpGrant:grant()}}:{spellcasting:{activeSpellForm:{bodyHp:20,bodyTemporaryHp:9,bodyTemporaryHpGrant:grant()}}}};
+  applySpellFormDamage(original,15,4,{worldTime});const state=kind==='characters'?original.value.combat:original.value.spellcasting.activeSpellForm;
+  assert.equal(kind==='characters'?state.currentHp:state.bodyHp,worldTime===200?20:16);assert.equal(kind==='characters'?state.temporaryHp:state.bodyTemporaryHp,worldTime===200?5:0);assert.equal((kind==='characters'?state.temporaryHpGrant:state.bodyTemporaryHpGrant)?.effectId,worldTime===200?'effect-one':undefined);
+ }
 });

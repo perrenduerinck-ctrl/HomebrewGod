@@ -628,7 +628,7 @@ test('unknown imported spell statistics remain unknown through slot normalizatio
 test('older casting-session imports resolve to the same current module as new imports',async()=>{
  const {readFile}=await import('node:fs/promises'),html=await readFile(new URL('../index.html',import.meta.url),'utf8'),imports=JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
  assert.equal(imports['./battleMap/castingSession.js?v=map-single-target-20260829'],imports['./battleMap/castingSession.js']);
- assert.match(imports['./battleMap/castingSession.js'],/spell-duration-20261203/);
+ assert.match(imports['./battleMap/castingSession.js'],/temporary-hp-pools-20261205/);
 });
 
 

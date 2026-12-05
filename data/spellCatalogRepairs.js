@@ -3,6 +3,7 @@ export function repairSpellCatalogData(source){
  const id=source.id;const fixes={
   // SRD 5.1 / Basic Rules (2014): the old text incorrectly used Dominate Monster's threshold.
   'dominate-beast':{higherLevel:'Slot level 5: up to 10 minutes; level 6: up to 1 hour; level 7 or higher: up to 8 hours. Concentration is required.'},
+  'false-life':{healingBySlotLevel:null,temporaryHpBySlotLevel:Object.fromEntries(Array.from({length:9},(_,i)=>[i+1,'1d4 + '+(4+5*i)]))},
   thunderwave:{excludeCaster:true},
   'conjure-animals':{targetType:'point',placementOnly:true},
   'hypnotic-pattern':{areaOfEffect:{type:'cube',size:30},targetType:'point'},
