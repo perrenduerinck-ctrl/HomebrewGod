@@ -1,3 +1,4 @@
+import {readTemporaryHpPool,absorbTemporaryHp} from '../spells/spellTemporaryHp.js';
 import {reconcileStability,stabilizeCreatureState} from '../spells/spellStabilization.js';
 import {enqueueConditionDamageEvent} from '../effects/conditionDamageEvents.js';
 import {getHealingBlockReason} from '../effects/healingRules.js';
@@ -311,6 +312,7 @@ function toggleEquipmentState(character, action) {
 }
 
 export function applyGameplayAction(character, action = {}) {
+  if(action.type==='damage'&&character?.combat?.temporaryHpGrant!=null){const pool=readTemporaryHpPool(character.combat);if(pool.needsReview)throw Error(pool.reason);}
   const combat = ensureGameplayState(character);
 
   if (!combat) {
@@ -330,14 +332,15 @@ export function applyGameplayAction(character, action = {}) {
       };
     }
 
+    const poolState=combat.temporaryHpGrant!=null?{temporaryHp:combat.temporaryHp,temporaryHpGrant:structuredClone(combat.temporaryHpGrant)}:null,pool=poolState?absorbTemporaryHp(poolState,amount,{worldTime:action.context?.worldTime}):null;
     enqueueConditionDamageEvent(combat,amount);
     reconcileStability(combat,{damage:amount});
-    const absorbed = Math.min(
+    const absorbed = pool?.absorbed ?? Math.min(
       combat.temporaryHp,
       amount
     );
     const remaining = amount - absorbed;
-    combat.temporaryHp -= absorbed;
+    if(poolState){combat.temporaryHp=poolState.temporaryHp;if(poolState.temporaryHpGrant)combat.temporaryHpGrant=poolState.temporaryHpGrant;else combat.temporaryHpGrant=null;}else combat.temporaryHp -= absorbed;
     combat.currentHp = Math.max(
       0,
       combat.currentHp - remaining
@@ -357,6 +360,7 @@ export function applyGameplayAction(character, action = {}) {
 
     return {
       changed: true,
+      ...(pool?{temporaryHpExpired:pool.expired}:{}),
       concentrationCheck: concentrationDc === null
         ? null
         : { dc: concentrationDc, damage: amount },
@@ -449,8 +453,9 @@ export function applyGameplayAction(character, action = {}) {
       0
     );
     const changed =
-      next !== combat.temporaryHp;
+      next !== combat.temporaryHp || combat.temporaryHpGrant!=null;
     combat.temporaryHp = next;
+    if(Object.hasOwn(combat,'temporaryHpGrant'))combat.temporaryHpGrant=null;
 
     return {
       changed,

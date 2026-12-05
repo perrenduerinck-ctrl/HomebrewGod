@@ -37857,7 +37857,8 @@ export function createCharacterCreator(options = {}) {
 
   async function persistSection17SheetMutation(
     mutation,
-    successMessage
+    successMessage,
+    gameplayGuard = {}
   ) {
     if (
       !creatorState
@@ -37931,7 +37932,8 @@ export function createCharacterCreator(options = {}) {
       await saveSection18Character({
         asNew: false,
         copyName: false,
-        preserveFinalization: true
+        preserveFinalization: true,
+        ...(gameplayGuard.expectedTemporaryHpWorldTime!==undefined?{expectedTemporaryHpWorldTime:gameplayGuard.expectedTemporaryHpWorldTime}:{})
       });
 
     if (!saved) {
@@ -38037,14 +38039,16 @@ export function createCharacterCreator(options = {}) {
   function handleSection17SheetGameplayAction(
     action
   ) {
+    const roomContext=deps.getCurrentRoomData?.()||{},ownedDamage=action.type==='damage'&&creatorState.draft.combat?.temporaryHpGrant!=null,worldTime=roomContext.worldTime;
     return persistSection17SheetMutation(
       () => {
         return applyGameplayAction(
           creatorState.draft,
-          {...action,context:{worldTime:deps.getCurrentRoomData?.()?.worldTime||0,initiative:deps.getCurrentRoomData?.()?.initiativeState||{},spellTurns:deps.getCurrentRoomData?.()?.spellTurns}}
+          {...action,context:{worldTime:ownedDamage?worldTime:worldTime||0,initiative:roomContext.initiativeState||{},spellTurns:roomContext.spellTurns}}
         );
       },
-      "Gameplay saved."
+      "Gameplay saved.",
+      ownedDamage?{expectedTemporaryHpWorldTime:worldTime}:{}
     );
   }
 

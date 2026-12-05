@@ -1,3 +1,4 @@
+import {verifyTemporaryHpRoomTime} from '../spells/spellTemporaryHp.js';
 import test,{before,after,beforeEach} from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
 import {initializeTestEnvironment,assertFails} from '@firebase/rules-unit-testing';
 import {doc,getDoc,setDoc,deleteDoc,updateDoc,runTransaction,serverTimestamp} from 'firebase/firestore';
@@ -350,4 +351,11 @@ test('real monster stabilization requires living adjudication and does not bypas
 test('stabilization cannot revive known dead characters or alter an unknown HP target',async()=>{
  await seed('spare-the-dying');const db=client();await updateDoc(doc(db,'rooms',ROOM,'characters','victim'),{'combat.currentHp':0,'combat.deathSaves':{successes:0,failures:3},revision:2});await apply();assert.notEqual((await read(['characters','victim'])).combat.stable,true);assert.match(JSON.stringify((await read(['characters','source'])).combat.spellOutcomes[0].results),/cannot restore a dead/);
  await environment.clearFirestore();await seed('spare-the-dying');await updateDoc(doc(db,'rooms',ROOM,'characters','victim'),{'combat.currentHp':null,revision:2});const before=await read(['characters','victim']);await assert.rejects(apply(),/current and maximum target HP/);assert.deepEqual(await read(['characters','victim']),before);assert.equal((await read(['characters','source'])).combat.spellOutcomes[0].status,'pending');
+});
+
+
+test('a fresh room-clock proof rejects stale player damage before a character write and permits an unchanged clock',async()=>{
+ await seed();await updateDoc(doc(client(),'rooms',ROOM),{worldTime:100.5});const db=client('outcome-player'),ref=doc(db,'rooms',ROOM,'characters','source');
+ await assert.rejects(runTransaction(db,async transaction=>{await verifyTemporaryHpRoomTime(transaction,{db,doc,roomCode:ROOM,expectedWorldTime:100});transaction.update(ref,{'combat.currentHp':35,revision:2});}),/room time changed/);assert.equal((await read(['characters','source'])).combat.currentHp,40);
+ await runTransaction(db,async transaction=>{await verifyTemporaryHpRoomTime(transaction,{db,doc,roomCode:ROOM,expectedWorldTime:100.5});transaction.update(ref,{'combat.currentHp':35,revision:2});});assert.equal((await read(['characters','source'])).combat.currentHp,35);
 });
