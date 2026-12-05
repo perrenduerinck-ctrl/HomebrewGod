@@ -10,7 +10,7 @@ import {
   buildCharacterSheetPresentation
 } from "../characterCreator/sheetPresentation.js";
 import {
-  STANDARD_CONDITIONS
+  STANDARD_CONDITIONS, getCharacterConditionEntries
 } from "./gameplayState.js";
 import {
   getDefaultSpellById
@@ -4475,9 +4475,7 @@ function renderHitPointControls(character, canTrack, printMode = false) {
 }
 
 function renderConditions(character, canTrack) {
-  const active = asArray(
-    character?.combat?.conditions
-  ).map((condition) => cleanText(condition)).filter(Boolean);
+  const active = getCharacterConditionEntries(character);
 
   return `
     <article
@@ -4490,15 +4488,9 @@ function renderConditions(character, canTrack) {
       </div>
       <div class="hg-sheet-chip-list">
         ${active.length
-          ? active.map((condition) => `
-              <button
-                type="button"
-                class="hg-sheet-condition-chip"
-                data-character-sheet-action="toggle-condition"
-                data-condition="${escapeHtml(condition)}"
-                ${canTrack ? "" : "disabled"}
-              >${escapeHtml(condition)} <span aria-hidden="true">&times;</span></button>
-            `).join("")
+          ? active.map((condition) => condition.managed
+            ? `<span class="hg-sheet-condition-chip" data-sheet-managed-condition="${escapeHtml(condition.id)}" title="Managed by a spell, effect or imported condition. The DM resolves its ending rules.">${escapeHtml(condition.label)} · effect</span>${condition.manual?`<button type="button" data-character-sheet-action="toggle-condition" data-condition="${escapeHtml(condition.manualLabel)}" ${canTrack?'':'disabled'}>Remove manual ${escapeHtml(condition.label)}</button>`:''}`
+            : `<button type="button" class="hg-sheet-condition-chip" data-character-sheet-action="toggle-condition" data-condition="${escapeHtml(condition.manualLabel)}" ${canTrack ? "" : "disabled"}>${escapeHtml(condition.label)} <span aria-hidden="true">&times;</span></button>`).join("")
           : `<span class="hg-sheet-muted">No active conditions.</span>`}
       </div>
       <div class="hg-sheet-condition-controls hg-sheet-no-print">

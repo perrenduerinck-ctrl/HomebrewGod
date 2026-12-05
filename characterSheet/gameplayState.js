@@ -27,6 +27,17 @@ export const STANDARD_CONDITIONS = Object.freeze([
   "Unconscious"
 ]);
 
+// Display spell-backed and legacy conditions without making them personal
+// toggles. Removing a manual copy must not end an independently managed effect.
+export function getCharacterConditionEntries(character={}){
+ character||={};const entries=new Map(),standard=new Map(STANDARD_CONDITIONS.map(label=>[label.toLowerCase(),label]));
+ const add=(value,source)=>{const text=typeof value==='string'?value.trim():String(value?.definitionId||value?.id||value?.name||'').trim(),id=text.toLowerCase();if(!id||source==='effect'&&!standard.has(id))return;const entry=entries.get(id)||{id,label:standard.get(id)||text,manual:false,managed:false};if(source==='manual'){entry.manual=true;entry.manualLabel=text;}else entry.managed=true;entries.set(id,entry);};
+ for(const value of Array.isArray(character.combat?.conditions)?character.combat.conditions:[])add(value,'manual');
+ for(const values of [character.conditions,character.spellcasting?.conditions])for(const value of Array.isArray(values)?values:[])add(value,'legacy');
+ for(const values of [character.effectConditions,character.combat?.effectConditions,character.spellcasting?.effectConditions])if(values&&typeof values==='object'&&!Array.isArray(values))for(const value of Object.values(values))add(value,'effect');
+ return [...entries.values()];
+}
+
 function isRecord(value) {
   return Boolean(
     value &&
