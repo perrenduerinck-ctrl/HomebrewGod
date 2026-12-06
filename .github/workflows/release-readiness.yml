@@ -247,7 +247,7 @@ jobs:
         with:
           artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
           # Preserve queued, already-tested releases beyond the default ten minutes.
-          timeout: 1800000
+          timeout: 600000
       - name: Install Chromium for deployed checks
         run: pnpm exec playwright install --with-deps chromium
       - name: Verify the deployed site

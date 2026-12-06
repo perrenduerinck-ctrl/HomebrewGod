@@ -6,6 +6,7 @@ import {getDefaultSpellById as spell} from '../data/defaultSpells.js';
 import {createSpellOutcomeRequest} from '../spells/spellOutcomes.js';import {applySpellOutcome} from '../spells/spellOutcomePersistence.js';
 import {applyConfirmedSpellCast} from '../combat/characterCombatCommands.js';import {prepareConditionMutation} from '../effects/conditionPersistence.js';
 import {getSpellcasterBlockReason} from '../spells/spellCastingRules.js';
+import {recordSavingThrow} from '../combat/savingThrowPersistence.js';
 let environment;const ROOM='SPELL-OUTCOMES';
 before(async()=>{assert(process.env.FIRESTORE_EMULATOR_HOST);environment=await initializeTestEnvironment({projectId:'demo-homebrew-god',firestore:{rules:await readFile(new URL('../firestore.rules',import.meta.url),'utf8')}});});
 after(async()=>{await environment?.cleanup();});beforeEach(async()=>{await environment.clearFirestore();});
@@ -436,4 +437,20 @@ test('damage choices: player resource payment retains schema capabilities and la
 
 test('damage choices: a persisted caster declaration supplies the DM default without changing recorded rolls',async()=>{
  const request=await seed('destructive-wave',{target:{affectedTokens:[{id:'target'}],declaredDamageChoices:{1:'necrotic'}}});const db=client();await updateDoc(doc(db,'rooms',ROOM,'characters','victim'),{damageImmunities:['necrotic'],'combat.currentHp':100,'combat.maxHp':100,'combat.temporaryHp':0,revision:2});await apply(db,{decisions:{target:{outcome:'failed-save'}}});const completed=(await read(['characters','source'])).combat.spellOutcomes[0];assert.equal((await read(['characters','victim'])).combat.currentHp,80);assert.deepEqual(completed.damage,request.damage);assert.deepEqual(completed.declaredDamageChoices,{1:'necrotic'});assert.deepEqual(completed.damageChoiceSelections,{1:'necrotic'});
+});
+
+test('creature-type damage: persisted disadvantage, competing DMs, maximum damage and replay use one receipt',async()=>{
+ const custom={...spell('blight'),behavior:{version:1,presets:['save-damage'],params:{targetTypeEffects:{version:1,rules:[{creatureTypes:['plant'],saveMode:'disadvantage',maximizeDamage:true}]},excludedCreatureTypes:['undead','construct'],maxTargets:1}}};
+ await seed('blight',{spell:custom});const db=client();await updateDoc(doc(db,'rooms',ROOM,'characters','victim'),{creatureType:'plant','combat.currentHp':200,'combat.maxHp':200,'combat.temporaryHp':0,revision:2});
+ const args={db,doc,runTransaction,serverTimestamp,roomCode:ROOM,userUid:'outcome-dm',sourceKind:'characters',sourceActorId:'source',requestId:'outcome-test',targetId:'target',options:{bonus:0}};let n=0;const result=await recordSavingThrow({...args,random:()=>[.9,.05][n++%2]});assert.equal(result.roll.mode,'disadvantage');assert.equal(result.roll.natural,2);assert.equal(result.roll.targetCreatureType,'plant');assert.equal(result.roll.outcome,'failed-save');
+ const again=await recordSavingThrow({...args,random:()=>.99});assert.equal(again.alreadyRolled,true);assert.deepEqual(again.roll,result.roll);
+ const results=await Promise.allSettled([apply(db,{decisions:{}}),apply(client(),{decisions:{}})]);assert(results.some(row=>row.status==='fulfilled'));assert.equal((await read(['characters','victim'])).combat.currentHp,136);const request=(await read(['characters','source'])).combat.spellOutcomes[0];assert.equal(request.results[0].results[0].targetTypeEffect.maximizeDamage,true);assert.equal(request.damage[0].total,40);await apply(db,{decisions:{}});assert.equal((await read(['characters','victim'])).combat.currentHp,136);
+});
+
+test('creature-type damage: fresh type review and external-save confirmation protect every target atomically',async()=>{
+ const custom={...spell('blight'),behavior:{version:1,presets:['save-damage'],params:{targetTypeEffects:{version:1,rules:[{creatureTypes:['plant'],saveMode:'disadvantage',maximizeDamage:true}]},excludedCreatureTypes:['undead','construct'],maxTargets:1}}};
+ await seed('blight',{spell:custom});const db=client();await assert.rejects(apply(db),/external saving throw/);assert.equal((await read(['characters','victim'])).combat.currentHp,40);
+ await updateDoc(doc(db,'rooms',ROOM,'characters','victim'),{creatureType:'',revision:2});const args={db,doc,runTransaction,serverTimestamp,roomCode:ROOM,userUid:'outcome-dm',sourceKind:'characters',sourceActorId:'source',requestId:'outcome-test',targetId:'target',options:{bonus:0}};await assert.rejects(recordSavingThrow(args),/Confirm the target creature type/);
+ await recordSavingThrow({...args,options:{bonus:0,targetCreatureType:'plant'},random:()=>.1});await updateDoc(doc(db,'rooms',ROOM,'characters','victim'),{creatureType:'beast',revision:3});await assert.rejects(apply(db,{decisions:{}}),/changed since its recorded save/);assert.equal((await read(['characters','victim'])).combat.currentHp,40);assert.equal((await read(['characters','source'])).combat.spellOutcomes[0].status,'pending');
+ await apply(db,{decisions:{target:{outcome:'saved',acknowledgeTargetTypeSave:true}}});assert.equal((await read(['characters','victim'])).combat.currentHp,25);
 });
