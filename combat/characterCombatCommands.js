@@ -331,7 +331,7 @@ export function applyConfirmedSpellCast(character = {}, spell = {}, selection = 
   }
   if(selection.outcomeRequest?.kind==='guided'){
     const option=getCharacterSpellSlotOptions(next,spell).find(row=>row.kind===selection.kind&&row.level===selection.level&&text(row.sourceId)===text(selection.sourceId)&&text(row.castingSourceId)===castingSourceId);
-    assertGuidedSpellPayment(selection.outcomeRequest,spell,option,{sourceKind:'characters',sourceActorId:text(next.id),ability:option?.spellcastingAbility,modifier:option?.spellcastingModifier,saveDc:option?.spellSaveDc,attackBonus:option?.spellAttackBonus});
+    assertGuidedSpellPayment(selection.outcomeRequest,spell,option,{sourceKind:'characters',sourceActorId:text(next.id),sourceVisibility:next.visibility,ability:option?.spellcastingAbility,modifier:option?.spellcastingModifier,saveDc:option?.spellSaveDc,attackBonus:option?.spellAttackBonus});
   }
   if (next.combat?.classFeatureStates?.rageActive === true) {
     throw new Error("Spellcasting is blocked while Rage is active.");

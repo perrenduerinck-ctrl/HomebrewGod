@@ -1,7 +1,7 @@
 import {previewConditionMovement,prepareConditionMovementGuard} from './combat/conditionMovementGuard.js';
 import {prepareConditionActionGuard} from './combat/conditionActionGuard.js';
 import {conditionActorKey} from './effects/conditionSourceRules.js';
-import {openGuidedSpellDeclaration} from './spells/guidedSpellDeclaration.js';
+import {openSpellGuidedAlternativeChoice,openGuidedSpellDeclaration} from './spells/guidedSpellDeclaration.js';
 import {getPresetSpellDuration} from './spells/spellBehaviorPresets.js';
 import {isPublicGuidedSpellContext,canDeclareGuidedSpell,createGuidedSpellCast} from './spells/guidedSpellCasts.js';
 import {recoverRoomPresence} from './shared/roomPresenceRecovery.js';
@@ -8309,7 +8309,7 @@ async function beginCharacterSpellTargeting({
   }
   battleMapTemplates?.refresh();
 
-  const tokenElement =
+  let tokenElement =
     (
       (casterTokenId || linkedToken?.id)
         ? Array.from(
@@ -8339,6 +8339,19 @@ async function beginCharacterSpellTargeting({
     );
   }
 
+  let guidedAlternativeId='';
+  const alternativeBehavior=getSpellOutcomeSupport(spell);
+  if(allowWithoutRoom!==true&&alternativeBehavior.supported&&alternativeBehavior.guidedAlternatives&&isPublicGuidedSpellContext({source:character,sourceToken:linkedToken})){
+    const casterIdentity=token=>JSON.stringify([token?.id,token?.linkedCharacterId,token?.linkedMonsterId||token?.linkedMonster?.id,token?.sceneId,token?.floorId,token?.visibility,token?.x,token?.y,token?.elevation]),originalCaster=casterIdentity(linkedToken);
+    const choiceScope=JSON.stringify([currentRoomCode,currentUser?.uid,currentMapId,floorSystem?.getState?.().sceneId,floorSystem?.getState?.().floorId]),choiceDialog=openSpellGuidedAlternativeChoice({spell});activeGuidedSpellDeclaration=choiceDialog;
+    const choice=await choiceDialog.result;if(activeGuidedSpellDeclaration===choiceDialog)activeGuidedSpellDeclaration=null;
+    if(!choice){activeSpellInteractionRelease?.();activeSpellInteractionRelease=null;return {state:'cancelled',message:'Spell selection cancelled; no resource was spent.'};}
+    const currentCaster=(tokenSystem?.getRoomTokens?.()||[]).find(row=>row.id===linkedToken?.id),currentElement=Array.from(E.tokenLayer?.querySelectorAll('.hg-token[data-token-id]')||[]).find(row=>row.dataset.tokenId===linkedToken?.id);
+    if(choiceScope!==JSON.stringify([currentRoomCode,currentUser?.uid,currentMapId,floorSystem?.getState?.().sceneId,floorSystem?.getState?.().floorId])||!currentCaster||originalCaster!==casterIdentity(currentCaster)||!currentElement){activeSpellInteractionRelease?.();activeSpellInteractionRelease=null;throw Error('The caster, account, map or location changed. Choose this spell again.');}
+    linkedToken=currentCaster;tokenElement=currentElement;
+    guidedAlternativeId=choice.alternativeId;
+  }
+
   activeSpellActionLifecycle = {
     actionKey,
     actionAttemptId,
@@ -8352,17 +8365,17 @@ async function beginCharacterSpellTargeting({
     `${spell?.name || "Spell"} targeting started.`
   );
 
-  if(!instruction.supported&&canDeclareGuidedSpell(spell)){
+  if(guidedAlternativeId||!instruction.supported&&canDeclareGuidedSpell(spell)){
     const capturedRoom=currentRoomCode,capturedUser=currentUser?.uid,capturedMap=currentMapId,capturedToken=linkedToken;
     const source=capturedToken?.linkedCharacterId?{kind:'characters',id:capturedToken.linkedCharacterId}:{kind:'monsters',id:capturedToken?.linkedMonsterId||capturedToken?.linkedMonster?.id};
     const lifecycle=activeSpellActionLifecycle,declarationId=globalThis.crypto.randomUUID(),sharedDeclaration=isPublicGuidedSpellContext({source:character,sourceToken:capturedToken});
-    const declarationDialog=openGuidedSpellDeclaration({spell,shared:sharedDeclaration,slotOptions:availableSlotOptions,tokens:tokenSystem?.getRoomTokens?.()||[],onConfirm:async({slot,declaration,tokens})=>{
+    const declarationDialog=openGuidedSpellDeclaration({spell,alternativeId:guidedAlternativeId,shared:sharedDeclaration,slotOptions:availableSlotOptions,tokens:tokenSystem?.getRoomTokens?.()||[],onConfirm:async({slot,declaration,tokens})=>{
       if(currentRoomCode!==capturedRoom||currentUser?.uid!==capturedUser||currentMapId!==capturedMap)throw Error('The room, account or map changed. Close this declaration and select the spell again.');
       const actualCaster=(tokenSystem?.getRoomTokens?.()||[]).find(row=>row.id===capturedToken?.id),actorKey=actualCaster?.linkedCharacterId?'characters:'+actualCaster.linkedCharacterId:actualCaster?.linkedMonsterId||actualCaster?.linkedMonster?.id?'monsters:'+(actualCaster.linkedMonsterId||actualCaster.linkedMonster.id):'';
       if(actorKey!==source.kind+':'+source.id||isPublicGuidedSpellContext({source:character,sourceToken:actualCaster})!==sharedDeclaration||String(actualCaster.sceneId||'')!==String(capturedToken.sceneId||'')||String(actualCaster.floorId||'')!==String(capturedToken.floorId||''))throw Error('The casting creature or its location changed. Select the spell again.');
       const actualTargets=tokens.map(token=>{const current=(tokenSystem?.getRoomTokens?.()||[]).find(row=>row.id===token.id);if(!current||current.visibility==='dm')throw Error('A declared public target changed. Review the declaration.');return current;});
       if(!sharedDeclaration){if(currentRoomData?.dmUid!==currentUser?.uid)throw Error('Only the DM can confirm a private spell.');return onConfirmCast({...slot},{casterToken:actualCaster});}
-      const outcomeRequest=createGuidedSpellCast({id:declarationId,spell,source,sourceToken:{...actualCaster,...(source.kind==='monsters'?{linkedMonsterId:source.id}:{})},targets:actualTargets,resourceSelection:slot,requesterUid:capturedUser,castingStats:{ability:slot.spellcastingAbility||(source.kind==='monsters'?String(character?.spellcasting?.ability||'int').toLowerCase():''),modifier:slot.spellcastingModifier??null,saveDc:slot.spellSaveDc??null,attackBonus:slot.spellAttackBonus??null},declaration,context:{roomCode:capturedRoom,mapId:capturedMap,sceneId:actualCaster.sceneId||'',floorId:actualCaster.floorId||''},castingContext:gameplayEffectContext()});
+      const outcomeRequest=createGuidedSpellCast({id:declarationId,spell,alternativeId:guidedAlternativeId,source,sourceToken:{...actualCaster,...(source.kind==='monsters'?{linkedMonsterId:source.id}:{})},targets:actualTargets,resourceSelection:slot,requesterUid:capturedUser,castingStats:{ability:slot.spellcastingAbility||(source.kind==='monsters'?String(character?.spellcasting?.ability||'int').toLowerCase():''),modifier:slot.spellcastingModifier??null,saveDc:slot.spellSaveDc??null,attackBonus:slot.spellAttackBonus??null},declaration,context:{roomCode:capturedRoom,mapId:capturedMap,sceneId:actualCaster.sceneId||'',floorId:actualCaster.floorId||''},castingContext:gameplayEffectContext()});
       return onConfirmCast({...slot,outcomeRequest},{casterToken:actualCaster});
     }});
     activeGuidedSpellDeclaration=declarationDialog;

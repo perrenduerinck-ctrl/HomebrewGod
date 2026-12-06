@@ -84,3 +84,21 @@ test('a transformed target still represents the original charmer when harm is co
 });
 
 
+
+async function alternativeAction(f,targets=[{...target}]){
+ const {getDefaultSpellById}=await import('../data/defaultSpells.js'),{createGuidedSpellCast}=await import('../spells/guidedSpellCasts.js'),kind=f.sourceToken.linkedMonsterId?'monsters':'characters',spell={...getDefaultSpellById('blight'),behavior:{version:1,presets:['save-damage'],params:{guidedAlternatives:{version:1,alternatives:[{id:'plant-object',label:'Plant object',targetKind:'object',instructions:'DM reviews the listed plant rules.',prompts:['Which plant is targeted?']}]}}}};
+ return createGuidedSpellCast({id:'new-alternative',spell,alternativeId:'plant-object',source:{kind,id:'source'},sourceToken:f.sourceToken,requesterUid:'player',resourceSelection:{kind:'normal',level:4},declaration:{intent:'Use the listed plant rules.',targets:'The declared public target.'},targets,context:{roomCode:'ROOM'},castingContext:{worldTime:100}});
+}
+
+test('declared harmful alternatives cannot bypass a known charmer or a linked alias before payment',async()=>{
+ for(const kind of ['characters','monsters'])for(const alias of [false,true]){const f=fixture({kind});if(alias)f.store.set('rooms/ROOM/tokens/alias',{id:'alias',linkedCharacterId:'charmer'});const event=await alternativeAction(f,[alias?{id:'alias',linkedCharacterId:'charmer'}:target]),before=copy([...f.store]);await assert.rejects(f.cast({[kind==='monsters'?'monsterMutator':'characterMutator']:remote=>{const next=copy(remote);next[f.stateKey].spellOutcomes=[event];next[f.stateKey].slotsRemaining--;return next;}}),/cannot attack/);assert.deepEqual([...f.store],before);assert.equal(f.counts().writes,0);}
+});
+
+test('harmful alternatives with no mapped targets require review while charmed instead of silently spending',async()=>{
+ const f=fixture(),event=await alternativeAction(f,[]),before=copy([...f.store]);await assert.rejects(f.cast({characterMutator:remote=>{const next=copy(remote);next.combat.spellOutcomes=[event];next.combat.slotsRemaining--;return next;}}),/needs mapped public targets/);assert.deepEqual([...f.store],before);
+});
+
+test('an expired charm permits a declared harmful alternative and source scene/floor checks remain authoritative',async()=>{
+ const f=fixture({expired:true}),event=await alternativeAction(f);await f.cast({characterMutator:remote=>{const next=copy(remote);next.combat.spellOutcomes=[event];next.combat.slotsRemaining--;return next;}});assert.equal(f.store.get('rooms/ROOM/characters/source').combat.slotsRemaining,1);
+ const g=fixture(),other={id:'other',sceneId:'scene',floorId:'ground'};g.store.set('rooms/ROOM/tokens/other',other);const changed=await alternativeAction(g,[other]);g.store.get('rooms/ROOM/tokens/other').floorId='upper';await assert.rejects(g.cast({characterMutator:remote=>{const next=copy(remote);next.combat.spellOutcomes=[changed];return next;}}),/moved or relinked/);assert.equal(g.counts().writes,0);
+});
