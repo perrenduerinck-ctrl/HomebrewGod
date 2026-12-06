@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 73,
-  "manual": 295,
+  "supportedResults": 74,
+  "manual": 294,
   "groups": [
     {
       "id": "direct-damage",
       "label": "Immediate damage",
       "total": 49,
-      "supported": 36
+      "supported": 37
     },
     {
       "id": "weapon-rider",
@@ -684,9 +684,11 @@
       "familyLabel": "Immediate damage",
       "shape": "creature",
       "triggers": [
-        "saving throw"
+        "save"
       ],
       "outcomes": [
+        "move before damage; ending distance limit 5 feet",
+        "forced movement",
         "damage"
       ],
       "duration": "Instantaneous",
@@ -701,10 +703,10 @@
         "artificer"
       ],
       "presets": [
-        "manual"
+        "save-damage"
       ],
-      "coverage": "manual",
-      "remaining": "Damage recipe needs a review of special targets, mixed damage, and secondary effects.",
+      "coverage": "supported-results",
+      "remaining": "One creature within 15 feet makes a Strength save. On failure choose a checked spatial pull up to 10 feet; damage uses the actual ending distance within 5 feet, after movement. Shorter pulls, mapped elevation, barriers, changed caster/target positions and replay are checked. The DM confirms sight, occupants, support, falling and unmodeled terrain; private targets require DM resolution.",
       "warnings": []
     },
     {
