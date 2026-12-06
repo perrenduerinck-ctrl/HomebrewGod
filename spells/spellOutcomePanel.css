@@ -41,3 +41,8 @@
 #spellOutcomesPanel [data-guided-cast] input[type=checkbox] { margin:0 6px; }
 #spellOutcomesPanel .hg-guided-text { white-space:pre-wrap; }
 #spellOutcomesPanel .hg-guided-decisions { padding-left:20px; }
+
+#spellOutcomesPanel [data-spell-follow-up] label { display:block; margin:8px 0; }
+#spellOutcomesPanel [data-spell-follow-up] textarea { display:block; width:100%; max-width:100%; min-height:70px; box-sizing:border-box; background:#1c2338; color:#edf0ff; border:1px solid #58617e; border-radius:7px; padding:8px; }
+#spellOutcomesPanel [data-spell-follow-up] input[type=checkbox] { width:auto; margin:0 6px 0 0; }
+#spellOutcomesPanel [data-spell-follow-up] button { min-height:36px; margin:4px 4px 4px 0; }

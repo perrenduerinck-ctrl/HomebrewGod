@@ -67,7 +67,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   if(request.healingPool)request.healingPoolAllocation=getHealingPoolAllocation(request,decisions);
   if(request.concentration&&(sourceState.concentration?.spellId!==request.spellId||sourceState.concentration?.startedAtMillis!==request.concentrationStartedAtMillis))throw new Error('Concentration has ended or changed. Dismiss this pending spell.');
   if(request.mapId && String(roomSnap.data().currentMap?.id||roomSnap.data().currentMapId||'')!==request.mapId)throw new Error('The current map changed. Dismiss this result and resolve it with the DM.');
-  if(!Array.isArray(request.targets)||request.targets.length<1||request.targets.length>24)throw new Error('This cast has invalid targets.');
+  if(!Array.isArray(request.targets)||request.targets.length<1&&!request.followUps||request.targets.length>24)throw new Error('This cast has invalid targets.');
   const sourceTokenRef=doc(db,'rooms',roomCode,request.sourceCollection,request.sourceTokenId);
   const targetRefs=request.targets.map(t=>{if(t.collection!=='tokens')throw new Error('Private targets require their existing DM controls.');return doc(db,'rooms',roomCode,t.collection,t.tokenId);});
   if(!['tokens','dmTokens'].includes(request.sourceCollection))throw new Error('Invalid caster token collection.');

@@ -7,6 +7,8 @@ import {createSpellOutcomeRequest} from '../spells/spellOutcomes.js';import {app
 import {applyConfirmedSpellCast} from '../combat/characterCombatCommands.js';import {prepareConditionMutation} from '../effects/conditionPersistence.js';
 import {getSpellcasterBlockReason} from '../spells/spellCastingRules.js';
 import {recordSavingThrow} from '../combat/savingThrowPersistence.js';
+import {recordSpellFollowUp} from '../spells/spellFollowUpPersistence.js';
+import {hasUnresolvedSpellFollowUps} from '../spells/spellFollowUps.js';
 let environment;const ROOM='SPELL-OUTCOMES';
 before(async()=>{assert(process.env.FIRESTORE_EMULATOR_HOST);environment=await initializeTestEnvironment({projectId:'demo-homebrew-god',firestore:{rules:await readFile(new URL('../firestore.rules',import.meta.url),'utf8')}});});
 after(async()=>{await environment?.cleanup();});beforeEach(async()=>{await environment.clearFirestore();});
@@ -462,4 +464,24 @@ test('condition timing: explicit duration, repeat saves and fresh results persis
 
 test('condition timing: corrupt saved endings cannot change HP or effects and remain dismissible for DM resolution',async()=>{
  const request=await seed('blindness-deafness');request.conditions[0].duration='tomorrow';const db=client();await updateDoc(doc(db,'rooms',ROOM,'characters','source'),{'combat.spellOutcomes':[request],revision:2});await assert.rejects(apply(db),/manual resolution/);assert.equal((await read(['characters','victim'])).combat.currentHp,40);assert.equal((await read(['tokens','target'])).effectConditions,undefined);await apply(db,{dismiss:true});assert.equal((await read(['characters','source'])).combat.spellOutcomes[0].status,'dismissed');
+});
+
+
+async function seedSecondary(){
+ const request=await seed('sunburst',{target:{affectedTokens:[{id:'target'}],geometry:{shape:'sphere',anchor:{x:400,y:300},sizePixels:300}},areaMetrics:{width:1000,height:800,tokenPixels:50}});
+ await environment.withSecurityRulesDisabled(async context=>{const db=context.firestore();await updateDoc(doc(db,'rooms',ROOM,'characters','source'),{magic:{slots:{8:2},slotUsage:{normal:{8:1}}}});});
+ return request;
+}
+const secondary=(request,db=client(),extra={})=>recordSpellFollowUp({db,doc,runTransaction,serverTimestamp,roomCode:ROOM,userUid:'outcome-dm',sourceKind:'characters',sourceActorId:'source',requestId:'outcome-test',taskId:'spell-darkness',commandId:'secondary-command',outcome:'resolved',summary:'The spell-created darkness in the saved area was dispelled using the DM controls.',reviewedRules:true,expectedFollowUps:request.followUps,...extra});
+
+test('two real DMs record one retained secondary outcome after damage without spending or applying damage twice',async()=>{
+ const request=await seedSecondary();await apply(client(),{decisions:{target:{outcome:'failed-save',acknowledgeTargetTypeSave:true}}});
+ const before=await read(['tokens','target']),results=await Promise.all([secondary(request,client()),secondary(request,client())]);assert.equal(results.filter(row=>row.changed).length,1);assert.equal((await read([])).spellFollowUpRevision,1);assert.deepEqual(await read(['tokens','target']),before);const caster=await read(['characters','source']);assert.equal(caster.magic.slotUsage.normal[8],1);assert.equal(hasUnresolvedSpellFollowUps(caster.combat.spellOutcomes[0]),false);assert.equal((await secondary(request)).changed,false);await assert.rejects(secondary(request,client(),{summary:'A changed ruling.'}),/already has/);
+});
+test('a real character owner cannot impersonate the DM for a secondary decision even on their writable actor',async()=>{
+ const request=await seedSecondary();await apply(client(),{decisions:{target:{outcome:'saved',acknowledgeTargetTypeSave:true}}});const before=await read(['characters','source']);await assertFails(secondary(request,client('outcome-player')));assert.deepEqual(await read(['characters','source']),before);assert.equal((await read([])).spellFollowUpRevision,undefined);await assert.rejects(secondary(request,client('outcome-player'),{userUid:'outcome-player'}),/Only the current room DM/);
+});
+test('secondary decisions reject pending, dismissed, unreviewed and stale task definitions without altering resources',async()=>{
+ const request=await seedSecondary();await assert.rejects(secondary(request),/original spell/);await apply(client(),{decisions:{target:{outcome:'failed-save',acknowledgeTargetTypeSave:true}}});const before=await read(['characters','source']);await assert.rejects(secondary(request,client(),{reviewedRules:false}),/Review every/);const changed=structuredClone(request.followUps);changed.tasks[0].instructions='Changed rules';await assert.rejects(secondary(request,client(),{expectedFollowUps:changed}),/rules changed/);assert.deepEqual(await read(['characters','source']),before);
+ await seedSecondary();await apply(client(),{dismiss:true});await assert.rejects(secondary(request),/original spell/);assert.equal((await read(['characters','source'])).magic.slotUsage.normal[8],1);
 });

@@ -1,6 +1,7 @@
+import {assertSpellFollowUpPayment} from '../spells/spellFollowUps.js';
 import {reconcileStability} from '../spells/spellStabilization.js';
 import {enqueueConditionDamageEvent} from '../effects/conditionDamageEvents.js';
-import {getPresetSpellDuration} from '../spells/spellBehaviorPresets.js';
+import {getPresetSpellDuration,getSpellBehaviorSpec} from '../spells/spellBehaviorPresets.js';
 import {assertGuidedSpellPayment} from "../spells/guidedSpellCasts.js";
 import {queueSpellOutcome} from "../spells/spellOutcomes.js";
 import { getSpellcasterBlockReason } from "../spells/spellCastingRules.js";
@@ -85,6 +86,7 @@ export function applyConfirmedMonsterSpellCast(monster = {}, reference = {}, spe
   if (spell.usage === "slot" && availability.level < Number(spellDefinition.level || 0)) throw new Error("That monster slot is too low for the saved spell definition.");
   if (!availability.available) throw new Error(availability.reason);
 
+  assertSpellFollowUpPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.followUps,next.visibility);
   if(selection.outcomeRequest?.kind==='guided'){
     const stats=resolveMonsterSpellcastingStats(next),option={kind:spell.usage==='slot'?'slot':'special',level:spell.usage==='slot'?availability.level:Number(spellDefinition.level)||0,sourceId:spell.id,castingSourceId:''};
     assertGuidedSpellPayment(selection.outcomeRequest,spellDefinition,option,{sourceKind:'monsters',sourceActorId:text(next.id),sourceVisibility:next.visibility,ability:String(next.spellcasting?.ability||'int').toLowerCase(),modifier:stats.spellcastingModifier,saveDc:stats.spellSaveDc,attackBonus:stats.spellAttackBonus});

@@ -1,4 +1,5 @@
-import {getPresetSpellDuration} from '../spells/spellBehaviorPresets.js';
+import {assertSpellFollowUpPayment} from '../spells/spellFollowUps.js';
+import {getPresetSpellDuration,getSpellBehaviorSpec} from '../spells/spellBehaviorPresets.js';
 import {assertGuidedSpellPayment} from "../spells/guidedSpellCasts.js";
 import {queueSpellOutcome} from "../spells/spellOutcomes.js";
 import { clearConcentrationChecks, interruptElapsedCasting } from "./concentrationChecks.js";
@@ -329,6 +330,7 @@ export function applyConfirmedSpellCast(character = {}, spell = {}, selection = 
   if (castingSources.length > 1 && !castingSourceId) {
     throw new Error("Choose which spellcasting source is casting this spell.");
   }
+  assertSpellFollowUpPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.followUps,next.visibility);
   if(selection.outcomeRequest?.kind==='guided'){
     const option=getCharacterSpellSlotOptions(next,spell).find(row=>row.kind===selection.kind&&row.level===selection.level&&text(row.sourceId)===text(selection.sourceId)&&text(row.castingSourceId)===castingSourceId);
     assertGuidedSpellPayment(selection.outcomeRequest,spell,option,{sourceKind:'characters',sourceActorId:text(next.id),sourceVisibility:next.visibility,ability:option?.spellcastingAbility,modifier:option?.spellcastingModifier,saveDc:option?.spellSaveDc,attackBonus:option?.spellAttackBonus});
