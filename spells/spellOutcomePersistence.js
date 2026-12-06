@@ -1,3 +1,4 @@
+import {resolveSpellConditionDuration} from './spellConditionDuration.js';
 import {getSpellDamageChoiceSelections} from './spellDamageChoices.js';
 import {getHealingPoolAllocation} from './spellHealingPool.js';
 import {grantTemporaryHpPool,absorbTemporaryHp,assertTemporaryHpRoomTime,assertTemporaryHpPoolFacts,readTemporaryHpPool} from './spellTemporaryHp.js';
@@ -35,7 +36,7 @@ function spellDuration(request,condition){
 }
 
 function prepareSpellDuration(request,rule,target){
- const value=spellDuration(request,rule);
+ const value=resolveSpellConditionDuration(request,rule);
  // Actor-anchored turns also work when a different token for the same actor
  // occupies initiative. Legacy requests retain their original counter fallback.
  if(prepareSpellTurnExpiry(request,rule,target))return {...value,expiresAtTurnCounter:null};

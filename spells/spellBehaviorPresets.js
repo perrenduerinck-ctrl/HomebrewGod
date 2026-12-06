@@ -1,3 +1,4 @@
+import {validSpellConditionDuration} from './spellConditionDuration.js';
 import {validSpellTargetTypeEffects} from './spellTargetTypeEffects.js';
 import {validSpellDamageChoiceDefinition} from './spellDamageChoices.js';
 import {validHealingPoolProfile,validHealingPoolDefinition} from './spellHealingPool.js';
@@ -123,7 +124,7 @@ export function validateSpellBehavior(spell={}) {
  if(entries.some(condition=>!validSpellConditionModifiers(condition?.modifiers)))errors.push('Use supported additional condition rules.');
  if(presets.some(p=>p.condition)&&!entries.length)errors.push('This preset requires a condition.');
  if(entries.length>8||entries.some(c=>!plain(c)||!conditions.has(c.id)||!presets.some(p=>p.condition===c.when)||c.choice&&(!Array.isArray(c.choice)||!c.choice.length||c.choice.some(id=>!conditions.has(id)))||c.repeatSave&&!abilities.has(c.repeatSave)||c.escapeCheck&&!abilities.has(c.escapeCheck)||c.repeatWhen&&!['end-turn-out-of-sight'].includes(c.repeatWhen)))errors.push('Use supported conditions and the trigger required by the preset.');
- if(entries.length&&/^instantaneous$/i.test(spell.duration||'')&&entries.some(c=>!c?.duration))errors.push('An instantaneous spell must specify when its condition ends.');
+ if(entries.some(c=>!validSpellConditionDuration(c,spell)))errors.push('Choose a supported explicit condition duration or a timed spell duration; instantaneous spells must specify when their conditions end.');
  if(presets.some(p=>p.restoration)&&(!Array.isArray(params.removesConditions)||!params.removesConditions.length||params.removesConditions.some(id=>!conditions.has(id))))errors.push('Restoration requires a list of conditions it can remove.');
  if(presets.some(p=>p.projectiles)){
   const p=params.projectiles,tables=p?[p.countBySlotLevel,p.countByCharacterLevel].filter(Boolean):[];
