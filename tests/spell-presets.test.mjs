@@ -171,3 +171,15 @@ test('shared healing pools retain their budget and restoration rule through inde
 test('instant healing pools reject hidden repeat timing without altering existing custom spell data',()=>{
  const original=spell('mass-heal');for(const healingTiming of ['At the start of each turn',null,{},true]){const copy={...createIndependentSpellCopy(original),healingTiming},before=structuredClone(copy);assert.equal(getSpellBehavior(copy).supported,false);assert(validateSpellBehavior(copy).length);assert.equal(cast(copy),null);assert.deepEqual(copy,before);}assert.equal(getSpellBehavior({...original,healingTiming:''}).supported,true);
 });
+
+test('Ice Storm separates cold from slot-scaled bludgeoning in copied preset damage and defenses',()=>{
+ const original=spell('ice-storm');assert.deepEqual(original.damage.map(row=>row.damageType),['bludgeoning','cold']);
+ assert.equal(getSpellBehavior(original).supported,false,'The catalog spell still needs its timed difficult-terrain automation.');
+ const copy=createIndependentSpellCopy(original);copy.id='independent-hail';copy.behavior={version:1,presets:['save-damage'],params:{manualRules:['The DM handles the remaining difficult terrain.']}};
+ const character=homebrewSpellToCharacterCopy(normalizeHomebrewSpell(copy));
+ for(let level=4;level<=9;level++){
+  const request=cast(character,{slot:{level,spellSaveDc:16}}),bludgeoning=(level-2)*5;assert.deepEqual(request.damage.map(row=>[row.formula,row.damageType]),[[(level-2)+'d8','bludgeoning'],['4d6','cold']]);
+  const decide=actor=>getSpellTargetAmounts(request,'target',{target:{outcome:'failed-save'}},actor).damage;assert.equal(decide({}),bludgeoning+16);assert.equal(decide({damageImmunities:['cold']}),bludgeoning);assert.equal(decide({damageResistances:['cold']}),bludgeoning+8);assert.equal(getSpellTargetAmounts(request,'target',{target:{outcome:'saved'}}).damage,Math.floor(bludgeoning/2)+8);
+ }
+ assert.deepEqual(original.damage.map(row=>row.damageType),['bludgeoning','cold']);
+});

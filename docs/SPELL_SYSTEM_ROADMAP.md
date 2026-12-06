@@ -25,6 +25,10 @@ Current user priority: finish damage and healing spells in shared-mechanic batch
 
 Constraints: preserve saved characters, monsters and custom spells; keep plain JavaScript/Firebase/GitHub Pages. No production Firestore-rule or production-data changes without explicit approval. No new system dependencies without approval.
 
+## Next damage batch — catalog correction in progress
+
+Ice Storm's canonical damage is now split into slot-scaled bludgeoning and a fixed cold component. Previously both dice expressions were mislabeled bludgeoning. The existing mixed-damage engine already resolves each component against its own defenses; independent custom copies preserve both records and their slot tables. A regression fails on the old catalog and passes after correction across all six legal slot levels, cold immunity/resistance, saved half damage, character copies, and creator save/reopen. Local checks pass 180 focused models and the dedicated editor journey. Ice Storm remains manual in the inventory until its difficult terrain is implemented; this repair does not increase supported coverage. Existing saved custom spells are not silently rewritten. This batch is not yet published.
+
 ## Healing target types — local verification; release pending
 
 Ordinary public healing now requires a DM creature-type choice whenever the saved recipe excludes types and the current target type is unknown. The choice can block healing without discarding the rest of a mixed outcome, and it is recorded with the result. Fresh known types defeat stale choices; excluded creatures retain HP and conditions. Mass Heal and custom recipes without type exclusions do not inherit an invented exclusion. Zero-HP creature-status review remains a separate requirement. Record roles such as character/player/enemy no longer hide a recorded species type, and an explicitly unknown canonical type cannot borrow a stale token mirror.
