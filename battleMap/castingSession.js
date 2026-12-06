@@ -446,7 +446,7 @@ export function createSpellCastingSession({
 
   function setCreatureTargets(ids=[]){if(['confirming','confirmed','cancelled','idle'].includes(phase))return getState();creatureTargetIds=[...new Set(ids.map(id=>cleanText(id)))];confirmationError='';return getState();}
   function resolvedTarget(slot) {
-    const count=getPresetTargetCount(spell,slot.level);if(count){const ids=creatureTargetIds??target?.affectedTokens?.map(t=>t.id)??[];const available=target?.availableTokens||[];return {...target,projectiles:[],targetSelection:{max:count,ids,valid:ids.length>0&&ids.length<=count&&ids.every(id=>available.some(t=>t.id===id))},affectedTokens:available.filter(t=>ids.includes(t.id))};}
+    const count=getPresetTargetCount(spell,slot.level);if(count){const initial=getSpellBehavior(spell).targets?.initialSelection==='empty'?[]:target?.affectedTokens?.map(t=>t.id);const ids=creatureTargetIds??initial??[];const available=target?.availableTokens||[];return {...target,projectiles:[],targetSelection:{max:count,ids,valid:ids.length>0&&ids.length<=count&&ids.every(id=>available.some(t=>t.id===id))},affectedTokens:available.filter(t=>ids.includes(t.id))};}
     const profile = getSpellProjectileProfile(spell, slot.level, characterLevel);
     if (!profile) return {...target, projectiles: []};
     const available = target?.availableTokens || [];
