@@ -1,3 +1,4 @@
+import {readSavingThrowActor} from '../combat/savingThrowActors.js';
 import {prepareSavingThrowConsumption} from '../combat/savingThrowConsumption.js';
 import {runActorTransaction} from '../combat/actorTransaction.js';
 import {createRollDiceRecorder} from '../combat/rollDiceModifiers.js';
@@ -28,9 +29,9 @@ export async function resolveConditionDamageSave(deps){
   const tokenId=targetTokenId||record.targetTokenId,tokenSnap=await tx.get(doc(db,'rooms',roomCode,'tokens',tokenId));if(!tokenSnap.exists()||tokenSnap.data().visibility==='dm'||link(tokenSnap.data())!==targetActorKey)throw Error('Choose a public token still linked to the affected creature.');
   const token={...tokenSnap.data(),id:tokenId},context={worldTime:Number(room.data().worldTime)||0,initiative:room.data().initiativeState||{},spellTurns:room.data().spellTurns},effects=await readCombatEffects(tx,{db,doc,roomCode,token,context});
   if(!effects.some(effect=>effect.id===effectId))throw Error('The condition expired or its concentration ended before this save.');
-  const profile=record.spell.damageSave,derived=getActorSavingThrowBonus(actor,kind,profile.ability),known=Number.isInteger(derived)&&Math.abs(derived)<=100?derived:null;
+  const profile=record.spell.damageSave,savingActor=await readSavingThrowActor(tx,{db,doc,roomCode,actor,kind,actorKey:targetActorKey,token}),derived=getActorSavingThrowBonus(savingActor.actor,savingActor.kind,profile.ability),known=Number.isInteger(derived)&&Math.abs(derived)<=100?derived:null;
   if(known!==null&&bonus!==null&&bonus!==known)throw Error('The creature now has a known saving throw bonus. Review its current statistics before rolling.');
-  const extra=profile.rollMode==='normal'?[]:[{id:'damage-save-rule',type:'buff',modifiers:[{kind:'saving-throw',mode:profile.rollMode,ability:profile.ability}]}],savingContext=getSavingThrowContext({ability:profile.ability,actor,token,effects:[...effects,...extra],bonus:known??bonus});
+  const extra=profile.rollMode==='normal'?[]:[{id:'damage-save-rule',type:'buff',modifiers:[{kind:'saving-throw',mode:profile.rollMode,ability:profile.ability}]}],savingContext=getSavingThrowContext({ability:profile.ability,actor:savingActor.actor,token,effects:[...effects,...extra],bonus:known??bonus});
   if(!savingContext.automaticFailure&&known===null&&bonus===null)throw Object.assign(Error('Confirm the target '+profile.ability.toUpperCase()+' saving throw bonus.'),{code:'condition-save-bonus-required'});
   // Retain the same d20 and extra-die results through transaction conflicts.
   if(!dice&&!savingContext.automaticFailure)dice=[1+Math.floor(random()*20),1+Math.floor(random()*20)];
