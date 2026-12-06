@@ -14,7 +14,7 @@ export function validSpellAbilityScoreLimit(value){
  return keys.length>0&&keys.every(key=>Number.isInteger(value[key])&&value[key]>=0&&value[key]<=100)&&!(keys.length===2&&value.minimum>value.maximum);
 }
 export function validSpellTargetRules(rules={}){
- return validSpellCreatureTypeRules(rules)&&validSpellAbilityScoreLimit(rules.abilityScoreLimit);
+ return validSpellCreatureTypeRules(rules)&&validSpellAbilityScoreLimit(rules.abilityScoreLimit)&&(rules.healingExcludedCreatureTypes===undefined||Array.isArray(rules.healingExcludedCreatureTypes)&&rules.healingExcludedCreatureTypes.length<=14&&rules.healingExcludedCreatureTypes.every(type=>SPELL_CREATURE_TYPES.includes(type)));
 }
 function scoreValue(value){
  const number=typeof value==='number'?value:typeof value==='string'&&/^\d+$/.test(value.trim())?Number(value.trim()):null;

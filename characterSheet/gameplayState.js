@@ -1,3 +1,4 @@
+import {getHealingEligibility} from '../spells/spellHealingEligibility.js';
 import {readTemporaryHpPool,absorbTemporaryHp} from '../spells/spellTemporaryHp.js';
 import {reconcileStability,stabilizeCreatureState} from '../spells/spellStabilization.js';
 import {enqueueConditionDamageEvent} from '../effects/conditionDamageEvents.js';
@@ -312,6 +313,7 @@ function toggleEquipmentState(character, action) {
 }
 
 export function applyGameplayAction(character, action = {}) {
+  if(action.type==='heal'&&character&&typeof character==='object'){const life=getHealingEligibility(character);if(!life.eligible||life.needsReview)return {changed:false,message:life.reason};}
   if(action.type==='damage'&&character?.combat?.temporaryHpGrant!=null){const pool=readTemporaryHpPool(character.combat);if(pool.needsReview)throw Error(pool.reason);}
   const combat = ensureGameplayState(character);
 

@@ -234,6 +234,7 @@ export function createCastResolution({
         })
       : null,
     damage: Object.freeze(damage),
+    healingPool:Boolean(temporaryHpBehavior.supported&&temporaryHpBehavior.healingPool),
     healing: Object.freeze(healing),
     concentration
   });

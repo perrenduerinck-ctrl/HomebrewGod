@@ -31,11 +31,11 @@ test('spell dice accept bounded formulas, preserve rolls, and reject unsupported
 });
 
 test('all supported built-in spells build valid persisted outcomes across slot levels and cantrip tiers',()=>{
- const supported=DEFAULT_SPELLS.filter(s=>getSpellOutcomeSupport(s).supported&&!getSpellOutcomeSupport(s).interruption&&!getSpellOutcomeSupport(s).reactionDefense&&!getSpellOutcomeSupport(s).area&&!getSpellOutcomeSupport(s).entity);assert.equal(supported.length,57);
+ const supported=DEFAULT_SPELLS.filter(s=>getSpellOutcomeSupport(s).supported&&!getSpellOutcomeSupport(s).interruption&&!getSpellOutcomeSupport(s).reactionDefense&&!getSpellOutcomeSupport(s).area&&!getSpellOutcomeSupport(s).entity);assert.equal(supported.length,58);
  for(const s of supported)for(const level of [Math.max(1,s.level),9])for(const characterLevel of [1,5,11,17]){
-  const r=makeRequest(s.id,{slot:{level,spellcastingModifier:-1,spellSaveDc:12,spellAttackBonus:4},characterLevel});assert.ok(r,s.id);assert.doesNotThrow(()=>getSpellTargetAmounts(r,'target',{target:{outcome:r.attack?'hit':r.save?'failed-save':'automatic'},...(r.damagePool?{$spell:{damageType:r.damagePool.choices[0]}}:{})},{creatureType:'humanoid',abilities:{scores:{int:10}},combat:{currentHp:20,maxHp:20}}),s.id);
+  const r=makeRequest(s.id,{slot:{level,spellcastingModifier:-1,spellSaveDc:12,spellAttackBonus:4},characterLevel});assert.ok(r,s.id);assert.doesNotThrow(()=>getSpellTargetAmounts(r,'target',{target:{outcome:r.attack?'hit':r.save?'failed-save':'automatic',...(r.healingPool?{healingAllocation:10}:{})},...(r.damagePool?{$spell:{damageType:r.damagePool.choices[0]}}:{})},{creatureType:'humanoid',abilities:{scores:{int:10}},combat:{currentHp:20,maxHp:20}}),s.id);
  }
- assert.equal(Boolean(getSpellOutcomeSupport(spell('hunger-of-hadar')).area),true);assert.equal(getSpellOutcomeSupport(spell('mass-heal')).supported,false);
+ assert.equal(Boolean(getSpellOutcomeSupport(spell('hunger-of-hadar')).area),true);assert.equal(getSpellOutcomeSupport(spell('mass-heal')).supported,true);
 });
 
 test('saved casts include their result request and duplicate queueing spends nothing twice',()=>{
@@ -791,4 +791,38 @@ test('temporary HP cleanup follows a transformed monster original pool and manua
   else assert.equal((await endTemporaryHpEffect({...f.deps,effectId:'body-pool'})).ended,mode==='exhausted');
   const body=f.store.get('rooms/OUTCOME/monsters/victim').spellcasting.activeSpellForm;assert.equal(body.bodyHp,40);assert.equal(body.bodyTemporaryHp,mode==='active'?9:0);assert.equal(body.bodyTemporaryHpGrant?.castId,mode==='active'?'body-cast':undefined);assert.equal(f.effects().length,mode==='active'?1:0);assert.equal(f.token().temporaryHp,0);
  }
+});
+
+const healingPoolSpell=()=>({...clone(spell('mass-heal')),id:'shared-recovery',name:'Shared Recovery',behavior:{version:1,presets:['healing-pool','restoration'],params:{maxTargets:24,healingPool:{version:1,allocation:'per-target',restoration:'healed-targets'},removesConditions:['blinded','deafened']}}});
+const makeHealingPoolRequest=(extra={})=>makeRequest('mass-heal',{spell:healingPoolSpell(),...extra});
+
+test('a healing pool applies a single recorded budget across fresh targets and never spends it twice',async()=>{
+ const request=makeHealingPoolRequest({tokens:[{id:'target',linkedCharacterId:'victim'},{id:'other',linkedCharacterId:'other'}],target:{affectedTokens:[{id:'target'},{id:'other'}]}}),f=fixture(request,{retry:true});assert.equal(request.schemaVersion,3);Object.assign(f.victim().combat,{currentHp:10,maxHp:1000,conditions:['blinded','poisoned']});
+ f.store.set('rooms/OUTCOME/characters/other',{roomCode:'OUTCOME',ownerUid:'player',revision:1,combat:{currentHp:100,maxHp:1000,conditions:['deafened','poisoned']}});f.store.set('rooms/OUTCOME/tokens/other',{linkedCharacterId:'other',currentHp:1,maxHp:2});
+ const decisions={target:{healingAllocation:200},other:{healingAllocation:500}},result=await f.apply({decisions});assert.equal(f.victim().combat.currentHp,210);assert.equal(f.store.get('rooms/OUTCOME/characters/other').combat.currentHp,600);assert.deepEqual(f.victim().combat.conditions,['poisoned']);assert.deepEqual(f.store.get('rooms/OUTCOME/characters/other').combat.conditions,['poisoned']);assert.equal(result.results.reduce((sum,row)=>sum+row.healing,0),700);assert.equal(f.caster().combat.spellOutcomes[0].healingPoolAllocation.remaining,0);
+ await f.apply({decisions});assert.equal(f.victim().combat.currentHp,210);assert.equal(f.store.get('rooms/OUTCOME/characters/other').combat.currentHp,600);
+});
+
+test('missing or oversized healing allocations reject the entire result without partial HP or condition edits',async()=>{
+ for(const healingAllocation of [undefined,-1,1.5,701,'10']){const f=fixture(makeHealingPoolRequest());Object.assign(f.victim().combat,{currentHp:1,conditions:['blinded']});const before=clone([...f.store]);await assert.rejects(f.apply({decisions:{target:{healingAllocation}}}),/whole-number|exceeds/);assert.deepEqual([...f.store],before);}
+ const f=fixture(makeHealingPoolRequest());await f.apply({dismiss:true});assert.equal(f.caster().combat.spellOutcomes[0].status,'dismissed');assert.equal(f.victim().combat.currentHp,40);
+});
+
+test('pool restoration requires actual recovery and blocked or unused allocation is not silently reassigned',async()=>{
+ for(const mode of ['full','blocked','zero','healed']){const f=fixture(makeHealingPoolRequest());Object.assign(f.victim().combat,{currentHp:mode==='full'?40:10,conditions:['blinded','deafened']});if(mode==='blocked')f.victim().combat.spellHealingBlocks={block:{name:'Healing prevention',duration:{mode:'until-removed'},modifiers:[{kind:'healing-restriction',mode:'restricted'}]}};
+  const result=await f.apply({decisions:{target:{healingAllocation:mode==='zero'?0:700}}}),row=result.results[0];assert.equal(row.healing,mode==='healed'?30:0);assert.equal(f.victim().combat.currentHp,mode==='full'||mode==='healed'?40:10);assert.deepEqual(f.victim().combat.conditions,mode==='healed'?[]:['blinded','deafened']);assert.equal(row.healingPoolRecovery.allocated,mode==='zero'?0:700);assert.equal(f.caster().combat.spellOutcomes[0].healingPoolAllocation.remaining,mode==='zero'?700:0);
+ }
+});
+
+test('pool requests reject downgraded protocols, forged saved dice and combined automation',async()=>{
+ const {isSpellOutcomeRequest}=await import('../spells/spellOutcomes.js'),{getSpellBehavior}=await import('../spells/spellBehaviorPresets.js'),request=makeHealingPoolRequest();assert.equal(isSpellOutcomeRequest(request),true);
+ for(const mutate of [r=>r.schemaVersion=1,r=>r.schemaVersion=2,r=>delete r.healingPool,r=>r.healing[0].total=701,r=>r.healing[0].rolls=[1],r=>r.healingPool.extra=true,r=>r.healingPool.restoration='all-targets',r=>r.conditions=[{id:'blinded',when:'always'}]]){const bad=clone(request);mutate(bad);assert.equal(isSpellOutcomeRequest(bad),false);assert.throws(()=>getSpellTargetAmounts(bad,'target',{target:{healingAllocation:10}},{combat:{currentHp:10,maxHp:40}},{linkedCharacterId:'victim'}),/Invalid stored|saved healing-pool/);}
+ for(const mutate of [s=>s.behavior.presets.push('healing'),s=>s.behavior.params.healingPool.version=2,s=>s.healing[0].atSlotLevel={9:'100000 + 1'},s=>{s.healing=[{dice:'60000'},{dice:'60000'}];s.scaling.healingAtSlotLevel={};},s=>s.duration='1 hour',s=>s.concentration=true]){const bad=healingPoolSpell();mutate(bad);assert.equal(getSpellBehavior(bad).supported,false);}
+});
+
+test('all ordinary healing outcomes protect known death and zero-HP monster decisions are recorded',async()=>{
+ for(const id of ['cure-wounds','heal','mass-heal']){
+  const r=makeRequest(id),f=fixture(r);Object.assign(f.victim().combat,{currentHp:0,deathSaves:{successes:0,failures:3},conditions:['unconscious','blinded']});await f.apply({decisions:{target:{outcome:'automatic',healingAllocation:700,targetLiving:'living'}}});assert.equal(f.victim().combat.currentHp,0);assert.equal(f.victim().combat.deathSaves.failures,3);assert.deepEqual(f.victim().combat.conditions,['unconscious','blinded']);assert.match(f.caster().combat.spellOutcomes[0].results[0].notes,/dead creature/);
+ }
+ const r=makeRequest('cure-wounds',{tokens:[{id:'target',linkedMonsterId:'victim'}]}),f=fixture(r);delete f.token().linkedCharacterId;Object.assign(f.token(),{linkedMonsterId:'victim',currentHp:0,maxHp:40});f.store.set('rooms/OUTCOME/monsters/victim',{roomCode:'OUTCOME',ownerUid:'dm',revision:1,spellcasting:{}});const before=clone([...f.store]);await assert.rejects(f.apply(),/before ordinary healing/);assert.deepEqual([...f.store],before);await f.apply({decisions:{target:{outcome:'automatic',targetLiving:'living'}}});assert.equal(f.token().currentHp,r.healing.reduce((sum,row)=>sum+row.total,0));assert.match(f.caster().combat.spellOutcomes[0].results[0].notes,/DM confirmed.*0 HP/);
 });

@@ -1,3 +1,4 @@
+import {getHealingPoolAllocation} from './spellHealingPool.js';
 import {grantTemporaryHpPool,absorbTemporaryHp,assertTemporaryHpRoomTime,assertTemporaryHpPoolFacts,readTemporaryHpPool} from './spellTemporaryHp.js';
 import {stabilizeCreatureState,reconcileStability} from './spellStabilization.js';
 import {clearConcentrationForSpell} from '../combat/concentrationChecks.js';
@@ -61,6 +62,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   assertCastInterruptionReleased(castInterruptionRows(roomSnap.data()),sourceKind,sourceActorId,request);
   assertReactionWindowsResolved(roomSnap.data(),sourceKind,sourceActorId,request,decisions);
   if(!isSpellOutcomeRequest(request))throw new Error('This saved spell result needs manual resolution. Dismiss it after resolving with the DM.');
+  if(request.healingPool)request.healingPoolAllocation=getHealingPoolAllocation(request,decisions);
   if(request.concentration&&(sourceState.concentration?.spellId!==request.spellId||sourceState.concentration?.startedAtMillis!==request.concentrationStartedAtMillis))throw new Error('Concentration has ended or changed. Dismiss this pending spell.');
   if(request.mapId && String(roomSnap.data().currentMap?.id||roomSnap.data().currentMapId||'')!==request.mapId)throw new Error('The current map changed. Dismiss this result and resolve it with the DM.');
   if(!Array.isArray(request.targets)||request.targets.length<1||request.targets.length>24)throw new Error('This cast has invalid targets.');
