@@ -122,6 +122,7 @@ export function createCastResolution({
   characterLevel = 1,
   affectedTokens = [],
   projectiles = [],
+  declaredDamageChoices = {},
   spellSaveDc = null,
   spellAttackBonus = null,
   spellcastingModifier = null,
@@ -161,8 +162,9 @@ export function createCastResolution({
   const damage = damageEntries
     .map((entry, index) => {
       const expression = resolveCastingModifier(getDamageExpression(entry, slotLevel, characterLevel, index === 0 ? spell.scaling : {}), spellcastingModifier);
+      const choice=temporaryHpBehavior.supported&&Array.isArray(temporaryHpBehavior.damageChoices?.components)?temporaryHpBehavior.damageChoices.components.find(row=>row?.index===index):null,declared=declaredDamageChoices[index];
       const damageType = cleanText(
-        entry?.damageType,
+        choice?.types.includes(declared)?declared:entry?.damageType,
         entry?.type
       );
 
@@ -219,6 +221,8 @@ export function createCastResolution({
     ),
     projectiles: Object.freeze(projectiles.map((entry) => Object.freeze({...entry}))),
     projectileProfile,
+    damageTypeChoices:temporaryHpBehavior.supported?temporaryHpBehavior.damageChoices:null,
+    declaredDamageChoices:Object.freeze({...declaredDamageChoices}),
     extraDamageChoice:(()=>{const p=getSpellBehavior(spell).damagePool;if(!p||slotLevel<=p.baseLevel)return null;return {formula:((slotLevel-p.baseLevel)*p.dicePerSlot)+'d'+p.die,choices:[...p.choices]};})(),
     save: save
       ? Object.freeze({
@@ -261,6 +265,18 @@ export function createSpellCastingSession({
   let characterLevel = 1;
   let projectileTargetIds = [];
   let creatureTargetIds = null;
+  let declaredDamageChoices = {};
+  function damageChoicesReady(){
+    if(!spell)return true;const profile=getSpellBehavior(spell).damageChoices;if(!profile)return true;
+    return Array.isArray(profile.components)&&profile.components.every(row=>Array.isArray(row?.types)&&row.types.includes(declaredDamageChoices[row.index]));
+  }
+  function setDamageChoice(index,type){
+    if(['idle','confirming','confirmed','cancelled'].includes(phase))return getState();
+    const profile=getSpellBehavior(spell).damageChoices,row=Array.isArray(profile?.components)?profile.components.find(row=>row?.index===index):null;
+    if(!row||!Array.isArray(row.types)||type!==''&&!row.types.includes(type))throw Error('Choose a supported spell damage type.');
+    if(type==='')delete declaredDamageChoices[index];else declaredDamageChoices[index]=type;
+    if(target)target=Object.freeze({...target,declaredDamageChoices:Object.freeze({...declaredDamageChoices})});confirmationError='';return getState();
+  }
 
   function getState() {
     return Object.freeze({
@@ -275,8 +291,10 @@ export function createSpellCastingSession({
       target,
       resolution,
       confirmationError,
+      declaredDamageChoices:Object.freeze({...declaredDamageChoices}),
       canConfirm:
         phase === "target-selected" &&
+        damageChoicesReady() &&
         target?.validRange !== false &&
         (
           finiteInteger(spell?.level, 0, 0) === 0 ||
@@ -324,6 +342,7 @@ export function createSpellCastingSession({
     target = null;
     projectileTargetIds = [];
     creatureTargetIds = null;
+    declaredDamageChoices = {};
     resolution = null;
     confirmationError = "";
     phase = "previewing";
@@ -382,7 +401,8 @@ export function createSpellCastingSession({
         Number.isFinite(Number(selectedPoint?.y))
         ? Object.freeze({ x: Number(selectedPoint.x), y: Number(selectedPoint.y) })
         : null,
-      geometry
+      geometry,
+      ...(getSpellBehavior(spell).damageChoices?{declaredDamageChoices:Object.freeze({...declaredDamageChoices})}:{})
     });
     phase = locked === true && validRange !== false && validTarget !== false
       ? "target-selected"
@@ -444,6 +464,7 @@ export function createSpellCastingSession({
     if (!slot) return null;
     return {...createCastResolution({
       spell,
+      declaredDamageChoices,
       slotLevel: slot.level,
       characterLevel,
       affectedTokens: resolvedTarget(slot).affectedTokens || [],
@@ -478,6 +499,7 @@ export function createSpellCastingSession({
       });
     }
 
+    if(!damageChoicesReady()){confirmationError='Choose the spell’s damage type before casting.';return Object.freeze({ok:false,error:confirmationError,state:getState()});}
     const castTarget = resolvedTarget(slot);
     if(castTarget.targetSelection&&!castTarget.targetSelection.valid){confirmationError='Choose one to '+castTarget.targetSelection.max+' available creatures in range.';return Object.freeze({ok:false,error:confirmationError,state:getState()});}
     if (castTarget.projectiles.some((entry) => !entry.valid)) {
@@ -509,6 +531,7 @@ export function createSpellCastingSession({
 
       resolution = createCastResolution({
         spell,
+        declaredDamageChoices,
         slotLevel: slot.level,
         characterLevel,
         affectedTokens: castTarget.affectedTokens,
@@ -589,6 +612,7 @@ export function createSpellCastingSession({
     spellcastingModifier = null;
     characterLevel = 1;
     projectileTargetIds = [];
+    declaredDamageChoices = {};
     return getState();
   }
 
@@ -601,6 +625,7 @@ export function createSpellCastingSession({
     reset,
     setProjectileTargets,
     setCreatureTargets,
+    setDamageChoice,
     updateTarget
   });
 }

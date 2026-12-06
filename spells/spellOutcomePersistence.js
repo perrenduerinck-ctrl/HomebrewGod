@@ -1,3 +1,4 @@
+import {getSpellDamageChoiceSelections} from './spellDamageChoices.js';
 import {getHealingPoolAllocation} from './spellHealingPool.js';
 import {grantTemporaryHpPool,absorbTemporaryHp,assertTemporaryHpRoomTime,assertTemporaryHpPoolFacts,readTemporaryHpPool} from './spellTemporaryHp.js';
 import {stabilizeCreatureState,reconcileStability} from './spellStabilization.js';
@@ -193,6 +194,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   // HP, every condition, and the completion marker commit together; retries never roll again.
   const completedRequest=stateFor(actors.get(sourceKind+':'+sourceActorId).value,sourceKind).spellOutcomes.find(r=>r.id===requestId);
   const reactionHistory=reactionWindows(roomSnap.data()).filter(w=>matchesReactionEvent(w,sourceKind,sourceActorId,request.id));if(reactionHistory.length)completedRequest.reactions=structuredClone(reactionHistory);
+  if(request.damageChoices){const selected=getSpellDamageChoiceSelections(request,decisions,{allowMissing:true});if(Object.keys(selected).length===request.damageChoices.components.length)completedRequest.damageChoiceSelections=selected;}
   completedRequest.status='applied';completedRequest.resolvedAtMillis=Date.now();completedRequest.results=results;
   if(request.areaPlacement&&request.areaInitialDamage){
    const sourceActor=actors.get(sourceKind+':'+sourceActorId).value,zone=stateFor(sourceActor,sourceKind).spellAreas.find(z=>z.id===request.id),seen=new Set(),captured=[];

@@ -146,7 +146,8 @@ test("game-feel modules are integrated without new Firestore collections or rule
   assert.doesNotMatch(app, /setBattleGameFeelTestContext:[\s\S]{0,450}currentRoomCode\s*=/);
   assert.match(app, /setBattleGameFeelTestContext:[\s\S]{0,450}await ensureCombatActionBar\(\)/);
   assert.match(html, /combatFeedback\.css/);
-  assert.match(html, /app\.js\?v=healing-pool-allocation-20261205/);
+  const startupImports=JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
+  assert.equal(html.match(/src="(\.\/app\.js\?v=[^"]+)"/)[1],startupImports['./app.js']);
   assert.doesNotMatch(rules, /combatFeedback|combatLog|actionHistory/);
 });
 

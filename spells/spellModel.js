@@ -1,3 +1,4 @@
+import {validSpellDamageChoiceDefinition,spellWithDamageChoiceDefaults} from './spellDamageChoices.js';
 import {conditionalDamageFormulas} from './spellConditionalDamage.js';
 import {normalizeSpellBehavior,validateSpellBehavior,getSpellBehaviorSpec} from './spellBehaviorPresets.js';
 import { normalizeSpellAnimations } from "../vfx/animationReferences.js";
@@ -238,13 +239,14 @@ export function validateHomebrewSpell(raw = {}) {
   errors.push(...targetingValidation.errors);
 
   const validDamageTypes = new Set(SPELL_DAMAGE_TYPES.filter(Boolean).map((entry) => entry.toLowerCase()));
-  const damageRecords = Array.isArray(raw.damage)
-    ? raw.damage
-    : raw.damage && typeof raw.damage === "object"
-      ? [raw.damage]
+  const choiceProfile=getSpellBehaviorSpec(raw).params?.damageChoices,damageTypeSource=validSpellDamageChoiceDefinition(raw,choiceProfile)?spellWithDamageChoiceDefaults(raw,choiceProfile):raw;
+  const damageRecords = Array.isArray(damageTypeSource.damage)
+    ? damageTypeSource.damage
+    : damageTypeSource.damage && typeof damageTypeSource.damage === "object"
+      ? [damageTypeSource.damage]
       : [];
   const requestedDamageTypes = [
-    raw.damageType,
+    damageTypeSource.damageType,
     ...damageRecords.map((entry) => entry?.damageType || entry?.type || entry?.damage_type?.index || entry?.damage_type?.name)
   ].map((entry) => clean(entry, 40).toLowerCase()).filter(Boolean);
   requestedDamageTypes.forEach((damageType) => {

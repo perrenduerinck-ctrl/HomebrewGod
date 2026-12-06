@@ -146,3 +146,7 @@ test("touch and self spells cast without an area and straight walls retain expli
   assert.equal(wallOfFire.supported, true);
   assert.match(wallOfFire.manualResolution, /Straight wall only/);
 });
+
+test('self-centered sphere selection uses its radius without treating unknown ranges as zero',async()=>{
+ const {getCreatureSelectionRangeFeet:range}=await import('../battleMap/spellTemplates.js');const instruction=createSpellTemplateInstruction(getDefaultSpellById('destructive-wave'));assert.equal(instruction.rangeType,'self');assert.equal(range(instruction),30);assert.equal(range({rangeType:'distance',rangeFeet:60}),60);assert.equal(range({rangeFeet:null}),null);assert.equal(range({rangeType:'self',templateShape:'cube',sizeFeet:15,rangeFeet:null}),null);
+});

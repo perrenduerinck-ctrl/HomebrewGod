@@ -251,3 +251,8 @@ export function prepareSpellTemplateGeometry(geometry, instruction) {
   const base = Number(geometry.elevationFeet) || 0;
   return { ...geometry, verticalBounds: { minFeet: base, maxFeet: base + instruction.heightFeet, heightFeet: instruction.heightFeet } };
 }
+
+export function getCreatureSelectionRangeFeet(instruction={}){
+ const value=instruction.rangeType==='self'&&instruction.templateShape==='sphere'?instruction.sizeFeet:instruction.rangeFeet;
+ return typeof value==='number'&&Number.isFinite(value)&&value>=0?value:null;
+}

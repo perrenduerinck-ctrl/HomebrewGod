@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 70,
-  "manual": 298,
+  "supportedResults": 71,
+  "manual": 297,
   "groups": [
     {
       "id": "direct-damage",
       "label": "Immediate damage",
       "total": 49,
-      "supported": 33
+      "supported": 34
     },
     {
       "id": "weapon-rider",
@@ -7871,10 +7871,12 @@
       "familyLabel": "Immediate damage",
       "shape": "sphere",
       "triggers": [
-        "saving throw"
+        "save",
+        "failed-save"
       ],
       "outcomes": [
-        "damage"
+        "damage",
+        "conditions: prone"
       ],
       "duration": "Instantaneous",
       "concentration": false,
@@ -7885,10 +7887,11 @@
         "paladin"
       ],
       "presets": [
-        "manual"
+        "save-damage",
+        "condition-on-save"
       ],
-      "coverage": "manual",
-      "remaining": "Damage recipe needs a review of special targets, mixed damage, and secondary effects.",
+      "coverage": "supported-results",
+      "remaining": "Choose creatures within 30 feet and choose radiant or necrotic secondary damage. Separate component defenses and save halves apply; failed saves also apply prone until it ends normally. Larger groups still need grouped DM resolution.",
       "warnings": []
     },
     {

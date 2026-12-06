@@ -94,7 +94,8 @@ import {
 import {
   createSpellTemplateInstruction,
   prepareSpellTemplateGeometry,
-  formatSpellTemplateInstruction
+  formatSpellTemplateInstruction,
+  getCreatureSelectionRangeFeet
 } from "./battleMap/spellTemplates.js?v=status-sprites-20260831";
 import {
   createSpellCastingSession
@@ -6409,6 +6410,7 @@ function formatCastResolution(resolution, { preview = false } = {}) {
     );
   }
 
+  if(resolution.damageTypeChoices)for(const row of resolution.damageTypeChoices.components)parts.push(row.label+': '+(resolution.declaredDamageChoices?.[row.index]||'choose '+row.types.join(' or ')+' before casting'));
   if(resolution.extraDamageChoice)parts.push("Extra slot damage: "+resolution.extraDamageChoice.formula+"; choose "+resolution.extraDamageChoice.choices.join(" or ")+" in Spell results");
   if (resolution.projectileProfile) {
     parts.push(resolution.projectiles.map((entry) => `${entry.label} ${entry.index + 1} → ${entry.targetName}: ${entry.damage}`).join("; ") || `${resolution.projectileProfile.count} projectiles, ${resolution.projectileProfile.damage} each`);
@@ -6447,26 +6449,31 @@ function formatCastResolution(resolution, { preview = false } = {}) {
 function collectSpellProjectileCandidates(sessionState) {
   const caster = E.tokenLayer?.querySelector(`.hg-token[data-token-id="${CSS.escape(String(sessionState.casterToken?.id || ""))}"]`);
   const origin = getCastingCasterPoint(caster);
-  if (!origin) return [];
+  const selectionRange=getCreatureSelectionRangeFeet(sessionState.instruction);
+  if (!origin||selectionRange===null) return [];
   return collectBattleMapTokenFootprints().filter(({element, footprint}) => {
     const style = getComputedStyle(element);
     if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0 || !element.getClientRects().length || footprint.width <= 0 || footprint.height <= 0) return false;
     const horizontal = Math.hypot(footprint.left + footprint.width / 2 - origin.x, footprint.top + footprint.height / 2 - origin.y) / getBattleMapGridPixelSize() * getRulerFeetPerSquare();
-    return Math.hypot(horizontal, footprint.elevation - normalizeElevation(caster.dataset.tokenElevation)) <= sessionState.instruction.rangeFeet + 0.001;
+    return Math.hypot(horizontal, footprint.elevation - normalizeElevation(caster.dataset.tokenElevation)) <= selectionRange + 0.001;
   }).map(({footprint}) => ({...footprint, center: {x: footprint.left + footprint.width / 2, y: footprint.top + footprint.height / 2}}));
 }
 
 function renderSpellProjectileTargets(sessionState, preview) {
   const container = document.getElementById("spellProjectileTargets");
   if (!container) return;
-  container.classList.toggle("hidden", !(preview?.projectileProfile||preview?.targetSelection));
-  if (!preview?.projectileProfile&&!preview?.targetSelection) { container.replaceChildren(); delete container.dataset.signature; return; }
+  container.classList.toggle("hidden", !(preview?.projectileProfile||preview?.targetSelection||preview?.damageTypeChoices));
+  if (!preview?.projectileProfile&&!preview?.targetSelection&&!preview?.damageTypeChoices) { container.replaceChildren(); delete container.dataset.signature; return; }
   const candidates = sessionState.target?.availableTokens || [];
-  const signature = JSON.stringify([preview.projectiles,preview.targetSelection,candidates, sessionState.phase]);
+  const signature = JSON.stringify([preview.projectiles,preview.targetSelection,preview.damageTypeChoices,preview.declaredDamageChoices,candidates, sessionState.phase]);
   if (container.dataset.signature === signature) return;
   container.dataset.signature = signature;
   container.replaceChildren();
+  for(const row of preview.damageTypeChoices?.components||[]){
+    const label=document.createElement('label'),select=document.createElement('select');label.append(document.createTextNode(row.label+' '));select.dataset.spellDamageChoice=String(row.index);select.add(new Option('Choose damage type',''));for(const type of row.types)select.add(new Option(type,type));select.value=preview.declaredDamageChoices?.[row.index]||'';select.disabled=['confirming','confirmed'].includes(sessionState.phase);select.addEventListener('change',()=>{activeSpellCastingSession?.setDamageChoice(row.index,select.value);renderSpellCastingPanel();});label.append(select);container.append(label);
+  }
   if(preview.targetSelection){const note=document.createElement('p');note.textContent='Choose up to '+preview.targetSelection.max+' creatures in range ('+preview.targetSelection.ids.length+' selected).';container.append(note);for(const token of candidates){const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.dataset.spellCreatureTarget=token.id;input.checked=preview.targetSelection.ids.includes(token.id);input.disabled=['confirming','confirmed'].includes(sessionState.phase);input.addEventListener('change',()=>{activeSpellCastingSession?.setCreatureTargets([...container.querySelectorAll('input:checked')].map(e=>e.dataset.spellCreatureTarget));battleMapTemplates?.refresh();renderSpellCastingPanel();});label.append(input,document.createTextNode(' '+token.name));container.append(label);}return;}
+  if(!preview.projectileProfile)return;
   const note = document.createElement("p");
   note.textContent = `Assign ${preview.projectileProfile.count} ${preview.projectileProfile.label.toLowerCase()}${preview.projectileProfile.count === 1 ? "" : "s"}. Multiple projectiles may hit the same creature.`;
   container.append(note);
