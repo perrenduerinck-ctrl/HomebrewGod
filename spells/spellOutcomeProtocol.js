@@ -1,7 +1,7 @@
 // New result semantics declare capabilities. Older resolvers reject schema 4;
 // schema-4 resolvers also reject capabilities they do not understand.
 export function validSpellOutcomeProtocol(request={}){
- const required=[...(request.damageChoices!==undefined?['damage-type-choice-v1']:[]),...(request.targetTypeEffects!==undefined?['target-type-effects-v1']:[])];
+ const required=[...(request.damageChoices!==undefined?['damage-type-choice-v1']:[]),...(request.targetTypeEffects!==undefined?['target-type-effects-v1']:[]),...(request.conditions?.some(row=>row?.duration&&typeof row.duration==='object')?['condition-timing-v1']:[])];
  if([1,2,3].includes(request.schemaVersion))return required.length===0&&request.capabilities===undefined;
  const values=request.capabilities;
  return request.schemaVersion===4&&Array.isArray(values)&&values.length>0&&values.length<=8&&new Set(values).size===values.length&&values.length===required.length&&values.every(value=>required.includes(value));

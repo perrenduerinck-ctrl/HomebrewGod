@@ -16,6 +16,7 @@ import {getSpellRequestWardTag} from './spellBehaviorPresets.js';
 import {offerAvailableDefenseWindows} from '../combat/reactionOpportunities.js';
 import {createReactionPanel} from '../combat/reactionPanel.js';
 import {openAttackReactionWindow} from '../combat/reactionWindowPersistence.js';
+import {describeSpellConditionTiming} from './spellConditionDuration.js';
 import {spellTargetTypeRules,getSpellTargetTypeState} from './spellTargetTypeEffects.js';
 import {recordSavingThrow} from '../combat/savingThrowPersistence.js';
 import {getSavingThrowContext} from '../combat/savingThrows.js';
@@ -152,7 +153,7 @@ export function createSpellOutcomePanel({root,db,collection,doc,onSnapshot,runTr
    ${getIsDm()&&getSpellRequestWardTag(r)?r.targets.map(t=>'<button type="button" data-open-reaction-window="'+escape(t.tokenId)+'">Offer projectile defense · '+escape(t.name)+'</button>').join(''):''}
    ${r.riders?.length?`<p>On a successful result: ${escape(r.riders.map(describeSpellRider).join(' '))}</p>`:''}
    ${r.modifiers?.length?`<p>Modifiers: ${escape(r.modifiers.map(m=>m.kind+' '+m.mode+' '+m.value).join(', '))}.</p>`:''}
-   ${r.conditions.length?`<p>Conditions: ${escape(r.conditions.map(c=>title(c.id)).join(', '))}. Immunities and duration are checked when applied.</p>`:''}
+   ${r.conditions.length?`<p>Conditions: ${escape(r.conditions.map(c=>title(c.id)+' ('+describeSpellConditionTiming(c,r)+')').join('; '))}. Immunities and duration are checked when applied.</p>`:''}
    ${r.removesConditions.length&&!r.chooseRemoval?`<p>Ends: ${escape(r.removesConditions.map(title).join(', '))}.</p>`:''}
    <details><summary>Other spell rules</summary><p>These controls apply HP and listed conditions. Resolve movement, targeting restrictions, and other special rules using the spell details.</p>${r.notes&&!r.healingPool?`<p>${escape(r.notes)}</p>`:''}</details><div class="hg-spell-outcome-actions">${getIsDm()?'<button type="button" data-spell-outcome-apply>Apply spell results</button><button type="button" data-spell-outcome-dismiss>Dismiss</button>':'Waiting for the DM to resolve this cast.'}</div></article>`;
   }).join('');
