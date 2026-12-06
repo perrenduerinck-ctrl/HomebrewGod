@@ -24,6 +24,14 @@ Repeat-save effects expose a save-result control; the DM supplies the actual
 saving throw total. Spell timing metadata is stored in the existing `timing` map,
 so no production permission-rule change is needed.
 
+## Saving-throw event foundation — development, not published
+
+Ordinary spell saves recorded by the DM now retain a matching DM-only room receipt bound to the immutable cast and target. A player-editable caster record cannot erase a recorded save to reroll it, alter its declaration after the roll, or restore a settled cast to apply the damage again while the receipt is retained. Older saves without receipts remain readable. Pending receipts are kept separately from the most recent 32 settled receipts; 256 pending events or 200 KB require resolving existing saves before another is recorded. This bounded history is not a full-session audit or correction system.
+
+The internal one-save effect contract consumes matching extra-die effects atomically with an ordinary recorded spell save, including overlapping copies and the original/current token aliases. Persistent Bless/Bane effects remain active. An automatic failure consumes an eligible one-save effect without rolling an unused die. Unknown consumption versions require DM review. Transaction retries retain their dice and verify relevant actor revisions before recovering a permission race. Existing permissions are used unchanged.
+
+Mind Sliver remains manual and the public preset editor does not enable one-save riders yet. External saves, damage-triggered saves, end-turn repeats, concentration, private events, and complete source-turn expiry still require the common consumption workflow before that spell can be called automated. Catalog counts are unchanged; all sixteen roadmap requirements remain open. Local checks pass: full project checks and Pages build; 170 focused models, including 12 new event/consumption cases; all 160 spell resource, outcome, interruption, guided and condition permission checks (83 plus 77 run without overlapping database resets); desktop and phone one-use/reload/settlement journeys; and a read-only 123-file/runtime probe. The browser regression also verifies that unfamiliar consumption versions remain reviewable and that correcting the effect refreshes the controls. Hosted source checks and publication remain pending. No production rules, data or dependencies changed.
+
 ## Conditional damage and failed-save riders
 
 Conditional damage is a validated recipe field, not a spell-name branch. Toll the Dead records both scaled rolls and selects the die from authoritative target HP in the applying transaction. The result panel previews that same choice and updates when target HP changes. Unknown HP requires review; temporary HP never selects the alternate roll. Successful saves that deal no damage do not require an HP-based die choice. Copies keep the recipe and reject incompatible dice-choice expressions.
