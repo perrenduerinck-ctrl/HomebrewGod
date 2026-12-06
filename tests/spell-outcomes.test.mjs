@@ -9,7 +9,7 @@ import {normalizeEffectInstance} from '../effects/effectModel.js';import {getEff
 import {createEffectRuntime} from '../effects/effectRuntime.js';import {defaultEffectRegistry} from '../effects/effectRegistry.js';
 import {getSpellcasterBlockReason} from '../spells/spellCastingRules.js';
 const clone=v=>structuredClone(v);
-const makeRequest=(id='fireball',extra={})=>createSpellOutcomeRequest({id:'cast-1',spell:spell(id),slot:{level:Math.max(1,spell(id).level),spellcastingModifier:4,spellSaveDc:15,spellAttackBonus:7},target:{affectedTokens:[{id:'target'}],geometry:{shape:'sphere',anchor:{x:500,y:500},sizePixels:600}},areaMetrics:{width:1000,height:1000,tokenPixels:50},casterToken:{id:'caster'},tokens:[{id:'target',name:'Target',linkedCharacterId:'victim'}],characterLevel:5,castingContext:{worldTime:100},random:()=>.5,...extra});
+const makeRequest=(id='fireball',extra={})=>createSpellOutcomeRequest({id:'cast-1',spell:spell(id),slot:{level:Math.max(1,spell(id).level),spellcastingModifier:4,spellSaveDc:15,spellAttackBonus:7},target:{affectedTokens:[{id:'target'}],geometry:{shape:'sphere',anchor:{x:500,y:500},sizePixels:600}},areaMetrics:{width:1000,height:1000,tokenPixels:50,pixelsPerSquare:50,feetPerSquare:5},casterToken:{id:'caster',x:40,y:50},tokens:[{id:'target',name:'Target',linkedCharacterId:'victim'}],characterLevel:5,castingContext:{worldTime:100},random:()=>.5,...extra});
 function fixture(request=makeRequest(),{retry=false,targetOverrides={},victimOverrides={}}={}){
  const caster={creatureType:'humanoid',roomCode:'OUTCOME',ownerUid:'player',revision:1,combat:{currentHp:40,maxHp:40,concentration:request.concentration?{spellId:request.spellId,startedAtMillis:1}:null,spellOutcomes:[{...request,concentrationStartedAtMillis:request.concentration?1:0}]}};
  const store=new Map(Object.entries({
@@ -31,7 +31,7 @@ test('spell dice accept bounded formulas, preserve rolls, and reject unsupported
 });
 
 test('all supported built-in spells build valid persisted outcomes across slot levels and cantrip tiers',()=>{
- const supported=DEFAULT_SPELLS.filter(s=>getSpellOutcomeSupport(s).supported&&!getSpellOutcomeSupport(s).interruption&&!getSpellOutcomeSupport(s).reactionDefense&&!getSpellOutcomeSupport(s).area&&!getSpellOutcomeSupport(s).entity);assert.equal(supported.length,61);
+ const supported=DEFAULT_SPELLS.filter(s=>getSpellOutcomeSupport(s).supported&&!getSpellOutcomeSupport(s).interruption&&!getSpellOutcomeSupport(s).reactionDefense&&!getSpellOutcomeSupport(s).area&&!getSpellOutcomeSupport(s).entity);assert.equal(supported.length,62);
  for(const s of supported)for(const level of [Math.max(1,s.level),9])for(const characterLevel of [1,5,11,17]){
   const r=makeRequest(s.id,{slot:{level,spellcastingModifier:-1,spellSaveDc:12,spellAttackBonus:4},characterLevel});assert.ok(r,s.id);assert.doesNotThrow(()=>getSpellTargetAmounts(r,'target',{target:{outcome:r.attack?'hit':r.save?'failed-save':'automatic',...(r.healingPool?{healingAllocation:10}:{}),...(r.targetTypeEffects?{acknowledgeTargetTypeSave:true}:{})},...(r.damagePool?{$spell:{damageType:r.damagePool.choices[0]}}:r.damageChoices?{$spell:Object.fromEntries(r.damageChoices.components.map(row=>['damageChoice'+row.index,row.types[0]]))}:{})},{creatureType:'humanoid',abilities:{scores:{int:10}},combat:{currentHp:20,maxHp:20}}),s.id);
  }

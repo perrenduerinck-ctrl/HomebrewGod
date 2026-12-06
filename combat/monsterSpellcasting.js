@@ -1,3 +1,4 @@
+import {assertMovementDamagePayment} from '../spells/spellMovementDamage.js';
 import {assertSpellFollowUpPayment} from '../spells/spellFollowUps.js';
 import {reconcileStability} from '../spells/spellStabilization.js';
 import {enqueueConditionDamageEvent} from '../effects/conditionDamageEvents.js';
@@ -86,6 +87,7 @@ export function applyConfirmedMonsterSpellCast(monster = {}, reference = {}, spe
   if (spell.usage === "slot" && availability.level < Number(spellDefinition.level || 0)) throw new Error("That monster slot is too low for the saved spell definition.");
   if (!availability.available) throw new Error(availability.reason);
 
+  assertMovementDamagePayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.movementDamage,getSpellBehaviorSpec(spellDefinition).params?.forcedMovement,{level:Number(selection.level??spellDefinition.level)||0,visibility:next.visibility});
   assertSpellFollowUpPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.followUps,next.visibility);
   if(selection.outcomeRequest?.kind==='guided'){
     const stats=resolveMonsterSpellcastingStats(next),option={kind:spell.usage==='slot'?'slot':'special',level:spell.usage==='slot'?availability.level:Number(spellDefinition.level)||0,sourceId:spell.id,castingSourceId:''};

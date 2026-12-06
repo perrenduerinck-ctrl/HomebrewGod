@@ -1,3 +1,4 @@
+import {assertMovementDamagePayment} from '../spells/spellMovementDamage.js';
 import {assertSpellFollowUpPayment} from '../spells/spellFollowUps.js';
 import {getPresetSpellDuration,getSpellBehaviorSpec} from '../spells/spellBehaviorPresets.js';
 import {assertGuidedSpellPayment} from "../spells/guidedSpellCasts.js";
@@ -330,6 +331,7 @@ export function applyConfirmedSpellCast(character = {}, spell = {}, selection = 
   if (castingSources.length > 1 && !castingSourceId) {
     throw new Error("Choose which spellcasting source is casting this spell.");
   }
+  assertMovementDamagePayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.movementDamage,getSpellBehaviorSpec(spell).params?.forcedMovement,{level:Number(selection.level??spell.level)||0,visibility:next.visibility});
   assertSpellFollowUpPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.followUps,next.visibility);
   if(selection.outcomeRequest?.kind==='guided'){
     const option=getCharacterSpellSlotOptions(next,spell).find(row=>row.kind===selection.kind&&row.level===selection.level&&text(row.sourceId)===text(selection.sourceId)&&text(row.castingSourceId)===castingSourceId);
