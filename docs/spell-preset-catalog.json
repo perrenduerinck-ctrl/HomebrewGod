@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 72,
-  "manual": 296,
+  "supportedResults": 73,
+  "manual": 295,
   "groups": [
     {
       "id": "direct-damage",
       "label": "Immediate damage",
       "total": 49,
-      "supported": 35
+      "supported": 36
     },
     {
       "id": "weapon-rider",
@@ -10610,10 +10610,14 @@
       "familyLabel": "Immediate damage",
       "shape": "sphere",
       "triggers": [
-        "saving throw"
+        "save",
+        "failed-save"
       ],
       "outcomes": [
-        "damage"
+        "saved-area secondary tasks: Dispel spell-created darkness",
+        "creature-type save and damage rules",
+        "damage",
+        "conditions: blinded"
       ],
       "duration": "Instantaneous",
       "concentration": false,
@@ -10626,10 +10630,11 @@
         "wizard"
       ],
       "presets": [
-        "manual"
+        "save-damage",
+        "condition-on-save"
       ],
-      "coverage": "manual",
-      "remaining": "Damage recipe needs a review of special targets, mixed damage, and secondary effects.",
+      "coverage": "supported-results",
+      "remaining": "Creature damage, initial undead/ooze save disadvantage, one-minute blindness and end-turn Constitution saves are supported. A saved-area secondary task records the DM darkness ruling without another payment. It does not automatically edit map lighting; private targets and groups over 24 still need DM resolution.",
       "warnings": []
     },
     {
