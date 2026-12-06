@@ -1,7 +1,7 @@
 import {verifyTemporaryHpRoomTime} from '../spells/spellTemporaryHp.js';
 import test,{before,after,beforeEach} from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
 import {initializeTestEnvironment,assertFails} from '@firebase/rules-unit-testing';
-import {doc,getDoc,setDoc,deleteDoc,updateDoc,runTransaction,serverTimestamp} from 'firebase/firestore';
+import {doc,getDoc,setDoc,deleteDoc,deleteField,updateDoc,runTransaction,serverTimestamp} from 'firebase/firestore';
 import {getDefaultSpellById as spell} from '../data/defaultSpells.js';
 import {createSpellOutcomeRequest} from '../spells/spellOutcomes.js';import {applySpellOutcome} from '../spells/spellOutcomePersistence.js';
 import {applyConfirmedSpellCast} from '../combat/characterCombatCommands.js';import {prepareConditionMutation} from '../effects/conditionPersistence.js';
@@ -407,5 +407,17 @@ test('healing pools: a real player pays one slot for the saved protocol and DM a
 });
 
 for(const id of ['cure-wounds','mass-heal'])test('ordinary healing: '+id+' records a living monster decision without overriding known death',async()=>{
- await seed(id,{tokens:[{id:'target',linkedMonsterId:'victim'}]});const db=client();await setDoc(doc(db,'rooms',ROOM,'monsters','victim'),{roomCode:ROOM,ownerUid:'outcome-dm',revision:1,spellcasting:{}});await updateDoc(doc(db,'rooms',ROOM,'tokens','target'),{linkedCharacterId:null,linkedMonsterId:'victim',currentHp:0,maxHp:40});const decision={healingAllocation:700};await assert.rejects(apply(db,{decisions:{target:decision}}),/before ordinary healing/);assert.equal((await read(['tokens','target'])).currentHp,0);await apply(db,{decisions:{target:{...decision,targetLiving:'living'}}});assert.equal((await read(['tokens','target'])).currentHp,id==='mass-heal'?40:9);assert.match((await read(['characters','source'])).combat.spellOutcomes[0].results[0].notes,/DM confirmed.*0 HP/);
+ await seed(id,{tokens:[{id:'target',linkedMonsterId:'victim'}]});const db=client();await setDoc(doc(db,'rooms',ROOM,'monsters','victim'),{creatureType:'humanoid',roomCode:ROOM,ownerUid:'outcome-dm',revision:1,spellcasting:{}});await updateDoc(doc(db,'rooms',ROOM,'tokens','target'),{linkedCharacterId:null,linkedMonsterId:'victim',currentHp:0,maxHp:40});const decision={healingAllocation:700};await assert.rejects(apply(db,{decisions:{target:decision}}),/before ordinary healing/);assert.equal((await read(['tokens','target'])).currentHp,0);await apply(db,{decisions:{target:{...decision,targetLiving:'living'}}});assert.equal((await read(['tokens','target'])).currentHp,id==='mass-heal'?40:9);assert.match((await read(['characters','source'])).combat.spellOutcomes[0].results[0].notes,/DM confirmed.*0 HP/);
+});
+
+test('healing types: unknown restrictions require DM review, fresh types defeat stale choices, and accepted review is recorded once',async()=>{
+ await seed('cure-wounds');const db=client(),ref=doc(db,'rooms',ROOM,'characters','victim');await updateDoc(ref,{creatureType:deleteField(),'combat.currentHp':10,revision:2});
+ await assert.rejects(apply(db,{decisions:{}}),/Confirm the target creature type/);assert.equal((await read(['characters','victim'])).combat.currentHp,10);assert.equal((await read(['characters','source'])).combat.spellOutcomes[0].status,'pending');
+ await assert.rejects(apply(client('outcome-player'),{userUid:'outcome-player',decisions:{target:{targetCreatureType:'humanoid'}}}),/Only the current room DM/);
+ await updateDoc(ref,{creatureType:'construct',revision:3});await assert.rejects(apply(db,{decisions:{target:{targetCreatureType:'humanoid'}}}),/type changed/);assert.equal((await read(['characters','victim'])).combat.currentHp,10);
+ await updateDoc(ref,{creatureType:deleteField(),revision:4});await Promise.allSettled([apply(db,{decisions:{target:{targetCreatureType:'humanoid'}}}),apply(client(),{decisions:{target:{targetCreatureType:'humanoid'}}})]);assert.equal((await read(['characters','victim'])).combat.currentHp,19);const result=(await read(['characters','source'])).combat.spellOutcomes[0];assert.equal(result.status,'applied');assert.match(result.results[0].notes,/DM confirmed target creature type: humanoid/);await apply(db,{decisions:{}});assert.equal((await read(['characters','victim'])).combat.currentHp,19);
+});
+
+test('healing types: an explicitly excluded unknown creature receives no healing or restoration',async()=>{
+ await seed('heal');const db=client();await updateDoc(doc(db,'rooms',ROOM,'characters','victim'),{creatureType:deleteField(),'combat.currentHp':10,'combat.conditions':['blinded'],revision:2});await apply(db,{decisions:{target:{targetCreatureType:'undead'}}});const actor=await read(['characters','victim']);assert.equal(actor.combat.currentHp,10);assert.deepEqual(actor.combat.conditions,['blinded']);assert.match((await read(['characters','source'])).combat.spellOutcomes[0].results[0].notes,/undead/);
 });

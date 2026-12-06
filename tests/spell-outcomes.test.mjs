@@ -11,7 +11,7 @@ import {getSpellcasterBlockReason} from '../spells/spellCastingRules.js';
 const clone=v=>structuredClone(v);
 const makeRequest=(id='fireball',extra={})=>createSpellOutcomeRequest({id:'cast-1',spell:spell(id),slot:{level:Math.max(1,spell(id).level),spellcastingModifier:4,spellSaveDc:15,spellAttackBonus:7},target:{affectedTokens:[{id:'target'}]},casterToken:{id:'caster'},tokens:[{id:'target',name:'Target',linkedCharacterId:'victim'}],characterLevel:5,castingContext:{worldTime:100},random:()=>.5,...extra});
 function fixture(request=makeRequest(),{retry=false,targetOverrides={},victimOverrides={}}={}){
- const caster={roomCode:'OUTCOME',ownerUid:'player',revision:1,combat:{currentHp:40,maxHp:40,concentration:request.concentration?{spellId:request.spellId,startedAtMillis:1}:null,spellOutcomes:[{...request,concentrationStartedAtMillis:request.concentration?1:0}]}};
+ const caster={creatureType:'humanoid',roomCode:'OUTCOME',ownerUid:'player',revision:1,combat:{currentHp:40,maxHp:40,concentration:request.concentration?{spellId:request.spellId,startedAtMillis:1}:null,spellOutcomes:[{...request,concentrationStartedAtMillis:request.concentration?1:0}]}};
  const store=new Map(Object.entries({
   'rooms/OUTCOME':{dmUid:'dm'},
   'rooms/OUTCOME/characters/source':caster,
@@ -197,7 +197,7 @@ test('Chill Touch prevents spell and sheet healing, keeps its source across relo
 });
 
 test('spell healing honors active unlinked-token healing restrictions and ignores expired ones',()=>{
- const r=makeRequest('cure-wounds'),effect={name:'Chill Touch',duration:{mode:'world-time',expiresAtWorldTime:106},modifiers:[{kind:'healing-restriction',mode:'restricted'}]};assert.equal(getSpellTargetAmounts(r,'target',{}, {},{}, {effects:[effect],context:{worldTime:100}}).healing,0);assert.equal(getSpellTargetAmounts(r,'target',{}, {},{}, {effects:[effect],context:{worldTime:106}}).healing,9);
+ const r=makeRequest('cure-wounds'),effect={name:'Chill Touch',duration:{mode:'world-time',expiresAtWorldTime:106},modifiers:[{kind:'healing-restriction',mode:'restricted'}]};assert.equal(getSpellTargetAmounts(r,'target',{}, {},{creatureType:'humanoid'}, {effects:[effect],context:{worldTime:100}}).healing,0);assert.equal(getSpellTargetAmounts(r,'target',{}, {},{creatureType:'humanoid'}, {effects:[effect],context:{worldTime:106}}).healing,9);
 });
 
 test('damage results honor condition-based and active-effect defenses including resistance to all damage',()=>{
@@ -824,5 +824,5 @@ test('all ordinary healing outcomes protect known death and zero-HP monster deci
  for(const id of ['cure-wounds','heal','mass-heal']){
   const r=makeRequest(id),f=fixture(r);Object.assign(f.victim().combat,{currentHp:0,deathSaves:{successes:0,failures:3},conditions:['unconscious','blinded']});await f.apply({decisions:{target:{outcome:'automatic',healingAllocation:700,targetLiving:'living'}}});assert.equal(f.victim().combat.currentHp,0);assert.equal(f.victim().combat.deathSaves.failures,3);assert.deepEqual(f.victim().combat.conditions,['unconscious','blinded']);assert.match(f.caster().combat.spellOutcomes[0].results[0].notes,/dead creature/);
  }
- const r=makeRequest('cure-wounds',{tokens:[{id:'target',linkedMonsterId:'victim'}]}),f=fixture(r);delete f.token().linkedCharacterId;Object.assign(f.token(),{linkedMonsterId:'victim',currentHp:0,maxHp:40});f.store.set('rooms/OUTCOME/monsters/victim',{roomCode:'OUTCOME',ownerUid:'dm',revision:1,spellcasting:{}});const before=clone([...f.store]);await assert.rejects(f.apply(),/before ordinary healing/);assert.deepEqual([...f.store],before);await f.apply({decisions:{target:{outcome:'automatic',targetLiving:'living'}}});assert.equal(f.token().currentHp,r.healing.reduce((sum,row)=>sum+row.total,0));assert.match(f.caster().combat.spellOutcomes[0].results[0].notes,/DM confirmed.*0 HP/);
+ const r=makeRequest('cure-wounds',{tokens:[{id:'target',linkedMonsterId:'victim'}]}),f=fixture(r);delete f.token().linkedCharacterId;Object.assign(f.token(),{linkedMonsterId:'victim',currentHp:0,maxHp:40});f.store.set('rooms/OUTCOME/monsters/victim',{creatureType:'humanoid',roomCode:'OUTCOME',ownerUid:'dm',revision:1,spellcasting:{}});const before=clone([...f.store]);await assert.rejects(f.apply(),/before ordinary healing/);assert.deepEqual([...f.store],before);await f.apply({decisions:{target:{outcome:'automatic',targetLiving:'living'}}});assert.equal(f.token().currentHp,r.healing.reduce((sum,row)=>sum+row.total,0));assert.match(f.caster().combat.spellOutcomes[0].results[0].notes,/DM confirmed.*0 HP/);
 });
