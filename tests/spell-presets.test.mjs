@@ -13,7 +13,7 @@ const cast=(s,extra={})=>createSpellOutcomeRequest({id:'test-cast',spell:s,slot:
 
 test('every catalog spell belongs to exactly one of 20 primary families; manual is distinct from supported results',()=>{
  const ids=Object.values(SPELL_BEHAVIOR_FAMILIES).flatMap(f=>f.spells.split(/\s+/));assert.equal(ids.length,new Set(ids).size);assert.equal(ids.length,368);assert.deepEqual([...ids].sort(),DEFAULT_SPELLS.map(s=>s.id).sort());
- const inventory=buildSpellPresetInventory(DEFAULT_SPELLS);assert.equal(inventory.groups.length,20);assert.equal(inventory.total,368);assert.equal(inventory.supportedResults,70);assert.equal(inventory.manual,298);assert.equal(inventory.groups.reduce((n,g)=>n+g.total,0),368);
+ const inventory=buildSpellPresetInventory(DEFAULT_SPELLS);assert.equal(inventory.groups.length,20);assert.equal(inventory.total,368);assert.equal(inventory.supportedResults,71);assert.equal(inventory.manual,297);assert.equal(inventory.groups.reduce((n,g)=>n+g.total,0),368);
  assert.equal(SPELL_FAMILY_BY_ID['armor-of-agathys'],'temporary-hp');assert.equal(SPELL_FAMILY_BY_ID['acid-arrow'],'recurring-action');assert.equal(SPELL_FAMILY_BY_ID['summon-elemental'],'summon');assert.equal(inventory.spells.find(s=>s.id==='mass-heal').coverage,'supported-results');assert.equal(inventory.spells.find(s=>s.id==='acid-arrow').coverage,'manual');assert.match(inventory.spells.find(s=>s.id==='spirit-guardians').remaining,/Follows the caster/);
 });
 
@@ -170,4 +170,16 @@ test('shared healing pools retain their budget and restoration rule through inde
 
 test('instant healing pools reject hidden repeat timing without altering existing custom spell data',()=>{
  const original=spell('mass-heal');for(const healingTiming of ['At the start of each turn',null,{},true]){const copy={...createIndependentSpellCopy(original),healingTiming},before=structuredClone(copy);assert.equal(getSpellBehavior(copy).supported,false);assert(validateSpellBehavior(copy).length);assert.equal(cast(copy),null);assert.deepEqual(copy,before);}assert.equal(getSpellBehavior({...original,healingTiming:''}).supported,true);
+});
+
+test('Ice Storm separates cold from slot-scaled bludgeoning in copied preset damage and defenses',()=>{
+ const original=spell('ice-storm');assert.deepEqual(original.damage.map(row=>row.damageType),['bludgeoning','cold']);
+ assert.equal(getSpellBehavior(original).supported,false,'The catalog spell still needs its timed difficult-terrain automation.');
+ const copy=createIndependentSpellCopy(original);copy.id='independent-hail';copy.behavior={version:1,presets:['save-damage'],params:{manualRules:['The DM handles the remaining difficult terrain.']}};
+ const character=homebrewSpellToCharacterCopy(normalizeHomebrewSpell(copy));
+ for(let level=4;level<=9;level++){
+  const request=cast(character,{slot:{level,spellSaveDc:16}}),bludgeoning=(level-2)*5;assert.deepEqual(request.damage.map(row=>[row.formula,row.damageType]),[[(level-2)+'d8','bludgeoning'],['4d6','cold']]);
+  const decide=actor=>getSpellTargetAmounts(request,'target',{target:{outcome:'failed-save'}},actor).damage;assert.equal(decide({}),bludgeoning+16);assert.equal(decide({damageImmunities:['cold']}),bludgeoning);assert.equal(decide({damageResistances:['cold']}),bludgeoning+8);assert.equal(getSpellTargetAmounts(request,'target',{target:{outcome:'saved'}}).damage,Math.floor(bludgeoning/2)+8);
+ }
+ assert.deepEqual(original.damage.map(row=>row.damageType),['bludgeoning','cold']);
 });

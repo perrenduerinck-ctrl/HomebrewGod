@@ -11,6 +11,7 @@ export function repairSpellCatalogData(source){
   'create-bonfire':{areaOfEffect:{type:'cube',size:5},targetType:'point'},
   'flaming-sphere':{placementOnly:true,areaOfEffect:{type:'sphere',size:2.5},targetType:'point',saveAbility:'dex',saveSuccess:'half'},
   'primal-savagery':{range:'Touch',targetType:'creature'},
+  'ice-storm':{damage:[{damageType:'bludgeoning',atSlotLevel:{4:'2d8',5:'3d8',6:'4d8',7:'5d8',8:'6d8',9:'7d8'}},{damageType:'cold',atSlotLevel:{4:'4d6'}}]},
   'flame-strike':{damage:[{damageType:'fire',atSlotLevel:{5:'4d6'}},{damageType:'radiant',atSlotLevel:{5:'4d6'}}]},
   disintegrate:{areaOfEffect:null,targetType:'creature',damage:[{damageType:'force',atSlotLevel:{6:'10d6 + 40',7:'13d6 + 40',8:'16d6 + 40',9:'19d6 + 40'}}]},
   'meteor-swarm':{damage:[{damageType:'fire',atSlotLevel:{9:'20d6'}},{damageType:'bludgeoning',atSlotLevel:{9:'20d6'}}]},
