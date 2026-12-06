@@ -4041,7 +4041,29 @@ test("Fireball screen blending survives clip transitions and depth-layer moves",
   await page.evaluate(() => window.__HOMEBREW_GOD_RELEASE_TEST__.openScreen("battle"));
   await useMapTool(page, "#battleVfxModeSelect", "selectOption", "full");
 
-  const played = await page.evaluate(() => window.__HOMEBREW_GOD_RELEASE_TEST__.playVfxTest({
+  // Start observing in the same browser task as playback. A second evaluate
+  // can arrive after the short charge clip has already ended on a busy runner.
+  const played = await page.evaluate(() => {
+    const state = window.__FIREBALL_BLEND_TRANSITIONS__ = { id: '', samples: [] };
+    let prior = '';
+    const sample = () => {
+      const effect = state.id && document.querySelector(`[data-effect-id="${CSS.escape(state.id)}"]`);
+      const sprite = effect?.querySelector('.hg-vfx-clip-sprite');
+      const clip = sprite?.dataset.vfxClip || '';
+      const layer = effect?.parentElement?.dataset.effectLayerContainer || '';
+      const key = clip + ':' + layer;
+      if (!clip || key === prior) return;
+      prior = key;
+      state.samples.push({ clip, layer,
+        outerBlend: getComputedStyle(effect).mixBlendMode,
+        outerInlineBlend: effect.style.mixBlendMode,
+        spriteBlend: getComputedStyle(sprite).mixBlendMode,
+        spriteInlineBlend: sprite.style.mixBlendMode,
+        source: getComputedStyle(sprite).backgroundImage });
+    };
+    const observer = new MutationObserver(sample);
+    observer.observe(document.querySelector('#battleMapScreen'), { attributes: true, childList: true, subtree: true });
+    const result = window.__HOMEBREW_GOD_RELEASE_TEST__.playVfxTest({
     type: "fireball-clip-sprite",
     clip: "charge",
     duration: 1100,
@@ -4055,43 +4077,21 @@ test("Fireball screen blending survives clip transitions and depth-layer moves",
       { id: "move-overhead", type: "layer", layer: "overhead", atMilliseconds: 640 },
       { id: "aftermath", type: "clip", clip: "aftermath", atMilliseconds: 760 }
     ]
-  }));
+    });
+    state.id = result.id;
+    sample();
+    state.stop = () => observer.disconnect();
+    return result;
+  });
   expect(played.ok).toBe(true);
-
-  await page.evaluate((id) => {
-    const state = window.__FIREBALL_BLEND_TRANSITIONS__ = { id, samples: [] };
-    let prior = "";
-    const sample = () => {
-      const effect = document.querySelector(`[data-effect-id="${CSS.escape(id)}"]`);
-      if (!effect) return;
-      const sprite = effect.querySelector(".hg-vfx-clip-sprite");
-      const clip = sprite?.dataset.vfxClip || "";
-      const layer = effect.parentElement?.dataset.effectLayerContainer || "";
-      const key = `${clip}:${layer}`;
-      if (clip && key !== prior) {
-        prior = key;
-        state.samples.push({
-          clip,
-          layer,
-          outerBlend: getComputedStyle(effect).mixBlendMode,
-          outerInlineBlend: effect.style.mixBlendMode,
-          spriteBlend: getComputedStyle(sprite).mixBlendMode,
-          spriteInlineBlend: sprite.style.mixBlendMode,
-          source: getComputedStyle(sprite).backgroundImage
-        });
-      }
-      requestAnimationFrame(sample);
-    };
-    requestAnimationFrame(sample);
-  }, played.id);
 
   await page.waitForFunction(() => {
     const samples = window.__FIREBALL_BLEND_TRANSITIONS__?.samples || [];
     return samples.some(({ clip, layer }) => clip === "aftermath" && layer === "overhead");
   });
-  const samples = await page.evaluate(() => window.__FIREBALL_BLEND_TRANSITIONS__.samples);
+  const samples = await page.evaluate(() => { window.__FIREBALL_BLEND_TRANSITIONS__.stop(); return window.__FIREBALL_BLEND_TRANSITIONS__.samples; });
   for (const expectedClip of ["charge", "release", "travel", "impact", "aftermath"]) {
-    expect(samples.some(({ clip }) => clip === expectedClip)).toBe(true);
+    expect(samples.map(({ clip }) => clip)).toContain(expectedClip);
   }
   expect(samples.some(({ clip, layer }) => clip === "travel" && layer === "ground"))
     .toBe(true);
