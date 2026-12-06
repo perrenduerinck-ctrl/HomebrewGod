@@ -1,3 +1,4 @@
+import {validSpellTargetTypeEffects} from './spellTargetTypeEffects.js';
 import {validSpellDamageChoices} from './spellDamageChoices.js';
 import {getTemporaryHpAmountTable} from './spellTemporaryHp.js';
 import {createSpellDurationEditor} from './spellDurationEditor.js';
@@ -181,6 +182,8 @@ export function mergeSpellCreatorDraft(base = {}, editable = {}, baseline = {}) 
     row.types=value.split(',').map(type=>type.trim().toLowerCase()).filter(Boolean);if(merged.damage?.[row.index])merged.damage[row.index].damageType=row.types.join(' or ');if(row.index===0)merged.damageType=row.types.join(' or ');
   }
   delete merged.damageChoiceTypes;
+  if(changed(editable,baseline,'targetTypeRules')||changed(editable,baseline,'behavior')&&merged.behavior?.presets?.includes('save-damage')){merged.behavior=getSpellBehaviorSpec(merged);merged.behavior.params??={};if(editable.targetTypeRules?.length)merged.behavior.params.targetTypeEffects={version:1,rules:cloneData(editable.targetTypeRules)};else delete merged.behavior.params.targetTypeEffects;}
+  delete merged.targetTypeRules;
   return merged;
 }
 
@@ -265,6 +268,7 @@ export function createSpellCreator({
             <h3>Resolution</h3>
             <label>Healing dice<input data-spell-field="healingDice" placeholder="1d8 + MOD"></label>
             <fieldset data-spell-healing-pool-editor hidden><legend>Shared healing pool</legend><p>One total is distributed across all recipients. Each filled slot formula overrides the base amount; a blank level uses the last lower formula or base. Enter complete amounts without a casting modifier.</p><label>Maximum recipients<input data-spell-field="healingPoolMaximum" type="number" min="1" max="24" step="1" value="6"></label><div class="spell-creator-row">${Array.from({length:9},(_,i)=>`<label>Healing pool slot level ${i+1}<input maxlength="240" data-spell-healing-pool-scale="${i+1}"></label>`).join('')}</div></fieldset>
+            <details data-spell-target-type-editor hidden><summary>Creature-type adjustments</summary><p>Optional rules for immediate save damage. Enter creature types separated by commas. Each type may appear in only one rule. Unknown target types require DM confirmation.</p>${Array.from({length:4},(_,i)=>`<div data-spell-target-type-row="${i}"><label>Rule ${i+1} creature types<input maxlength="240" data-target-type-types placeholder="plant, undead, ooze"></label><label>Saving throw mode<select data-target-type-mode><option value="">No change</option><option value="advantage">Advantage</option><option value="disadvantage">Disadvantage</option></select></label><label><input type="checkbox" data-target-type-maximum> Maximum damage before save and defenses</label></div>`).join('')}</details>
             <fieldset data-spell-damage-choice-editor hidden><legend>Damage type choices</legend><p>Enter comma-separated damage types for each choice. Choose one type when reviewing spell results.</p><div data-spell-damage-choice-fields></div></fieldset>
             <fieldset data-spell-temporary-hp-editor hidden><legend>Temporary hit points</legend><p>Enter the complete amount at each slot level. A blank higher level uses the last lower formula. Temporary HP never heals or stacks; the DM chooses keep or replace. Use a duration of up to one day.</p><div class="spell-creator-row">${Array.from({length:9},(_,i)=>`<label>Temporary HP slot level ${i+1}<input maxlength="240" data-spell-temporary-hp-scale="${i+1}" placeholder="${i===0?'1d4 + 4':'Use lower level'}"></label>`).join('')}</div></fieldset>
             <div class="spell-creator-row">
@@ -405,6 +409,7 @@ export function createSpellCreator({
       saveSuccess:field("saveSuccess").value,
       defenseAcBonus:Number(field("defenseAcBonus").value),defenseWard:field("defenseWard").checked,
       healingPoolMaximum:Number(field("healingPoolMaximum").value),
+      targetTypeRules:[...screen.querySelectorAll('[data-spell-target-type-row]')].map(row=>{const types=row.querySelector('[data-target-type-types]').value.trim(),mode=row.querySelector('[data-target-type-mode]').value,maximum=row.querySelector('[data-target-type-maximum]').checked;return {creatureTypes:types.split(',').map(type=>type.trim().toLowerCase()).filter(Boolean),...(mode?{saveMode:mode}:{}),...(maximum?{maximizeDamage:true}:{})};}).filter(row=>row.creatureTypes.length||row.saveMode||row.maximizeDamage),
       damageChoiceTypes:Object.fromEntries([...screen.querySelectorAll('[data-spell-damage-choice-index]')].map(input=>[input.dataset.spellDamageChoiceIndex,input.value])),
       buffKind:field("buffKind").value,buffMode:field("buffMode").value,buffValue:Number(field("buffValue").value),
       behavior:field("behaviorPreset").value==="keep"?getSpellBehaviorSpec(preservedSpellData):{version:1,presets:[field("behaviorPreset").value],params:field('behaviorPreset').value==='healing-pool'?{maxTargets:Number(field('healingPoolMaximum').value),targets:{baseCount:Number(field('healingPoolMaximum').value),baseLevel:Number(field('level').value),perSlot:0},healingPool:{version:1,allocation:'per-target',restoration:'healed-targets'}}:field('behaviorPreset').value==='temporary-hp'?{maxTargets:1,temporaryHp:{version:1,amountSource:'temporary-hp-or-legacy-healing',expireWithEffect:true}}:field('behaviorPreset').value==='stabilization'?{maxTargets:1,excludedCreatureTypes:['undead','construct'],manualRules:['Stabilization leaves the creature unconscious at zero HP. The DM tracks ordinary death saves and natural recovery.']}:field('behaviorPreset').value==='spell-interruption'?{interruption:structuredClone(COUNTERSPELL_2014_PROFILE)}:field('behaviorPreset').value==='reaction-defense'?{reactionDefense:{version:1,trigger:'hit-or-ward',armorClassBonus:Number(field('defenseAcBonus').value),duration:'until-start-source-turn',...(field('defenseWard').checked?{wardTag:'force-darts'}:{})}}:['buff','debuff-on-save'].includes(field('behaviorPreset').value)?{modifiers:[{kind:field('buffKind').value,mode:field('buffMode').value,value:Number(field('buffValue').value)}]}:{}},
@@ -458,6 +463,8 @@ export function createSpellCreator({
     const choiceIndices=new Set((Array.isArray(behavior.damageChoices?.components)?behavior.damageChoices.components:[]).map(row=>row?.index));
     field('damageType').closest('label').hidden=choiceIndices.has(0);
     for(const card of screen.querySelectorAll('[data-spell-component^="damage:"]'))card.querySelector('select').closest('label').hidden=choiceIndices.has(Number(card.dataset.spellComponent.split(':')[1])+1);
+    screen.querySelector('[data-spell-target-type-editor]').hidden=!behavior.presets.includes('save-damage');
+    if(validSpellTargetTypeEffects(behavior.targetTypeEffects))previewRoot.querySelector('article').insertAdjacentHTML('beforeend','<p><strong>Creature-type adjustments:</strong> '+escapeHtml(behavior.targetTypeEffects.rules.map(row=>row.creatureTypes.join(', ')+': '+[row.saveMode,row.maximizeDamage?'maximum damage before save and defenses':''].filter(Boolean).join('; ')).join(' · '))+'</p>');
     screen.querySelector('[data-spell-damage-choice-editor]').hidden=!Array.isArray(behavior.damageChoices?.components)||!behavior.damageChoices.components.length;
     screen.querySelector('[data-spell-healing-pool-editor]').hidden=!behavior.healingPool;
     screen.querySelector('[data-spell-temporary-hp-editor]').hidden=!behavior.temporaryHp;
@@ -500,6 +507,7 @@ export function createSpellCreator({
     field("behaviorPreset").value = "keep";
     field('healingPoolMaximum').value=String(getSpellBehavior(spell).maxTargets||6);
     renderDamageChoiceEditor(spell);
+    const typeRows=getSpellBehaviorSpec(spell).params?.targetTypeEffects?.rules;for(const row of screen.querySelectorAll('[data-spell-target-type-row]')){const value=Array.isArray(typeRows)?typeRows[Number(row.dataset.spellTargetTypeRow)]:null;row.querySelector('[data-target-type-types]').value=Array.isArray(value?.creatureTypes)?value.creatureTypes.join(', '):'';row.querySelector('[data-target-type-mode]').value=value?.saveMode||'';row.querySelector('[data-target-type-maximum]').checked=value?.maximizeDamage===true;}
     for(const input of screen.querySelectorAll('[data-spell-healing-pool-scale]'))input.value=(spell.healing?.[0]?.atSlotLevel||spell.scaling?.healingAtSlotLevel)?.[input.dataset.spellHealingPoolScale]??'';
     const temporaryHpTable=getTemporaryHpAmountTable(spell,getSpellBehavior(spell).temporaryHpProfile)||spell.temporaryHpBySlotLevel||{};
     for(const input of screen.querySelectorAll('[data-spell-temporary-hp-scale]'))input.value=temporaryHpTable[input.dataset.spellTemporaryHpScale]??'';

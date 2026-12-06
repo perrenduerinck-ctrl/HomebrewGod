@@ -1,3 +1,4 @@
+import {getSpellTargetTypeState} from '../spells/spellTargetTypeEffects.js';
 import {assertCastInterruptionReleased,castInterruptionRows} from './castInterruptions.js';
 import {runActorTransaction} from './actorTransaction.js';
 import {createRollDiceRecorder} from './rollDiceModifiers.js';
@@ -27,7 +28,10 @@ export async function recordSavingThrow({db,doc,runTransaction,serverTimestamp,r
   const key=link(to.data()),split=key.indexOf(':'),kind=key.slice(0,split),id=key.slice(split+1);let target=key===sourceKind+':'+sourceActorId?source:{};
   if(key&&key!==sourceKind+':'+sourceActorId){const snap=await tx.get(doc(db,'rooms',roomCode,kind,id));if(!snap.exists())throw new Error('The linked target no longer exists.');target=snap.data();}
   const context={worldTime:Number(room.data().worldTime)||0,initiative:room.data().initiativeState||{},spellTurns:room.data().spellTurns},effects=await readCombatEffects(tx,{db,doc,roomCode,token:{...to.data(),id:targetId},context}),derivedBonus=getActorSavingThrowBonus(target,kind,request.save.ability),bonus=options.bonus??derivedBonus;
-  const savingContext=getSavingThrowContext({ability:request.save.ability,actor:target,token:to.data(),effects,bonus});const roll=resolveSavingThrow({dice,dc:options.dc??request.save.dc,context:savingContext,extraDice:savingContext.automaticFailure?[]:recordDice(savingContext.bonusDice),rollMode:options.rollMode||'auto'});
+  const targetType=getSpellTargetTypeState(request,target,to.data(),options.targetCreatureType||'');if(targetType.needsReview||targetType.eligible===false)throw Error(targetType.reason);
+  const savingContext=getSavingThrowContext({ability:request.save.ability,actor:target,token:to.data(),effects:[...effects,...targetType.effects],bonus});savingContext.notes.push(...[targetType.reason,targetType.reviewNote].filter(Boolean));const roll=resolveSavingThrow({dice,dc:options.dc??request.save.dc,context:savingContext,extraDice:savingContext.automaticFailure?[]:recordDice(savingContext.bonusDice),rollMode:options.rollMode||'auto'});
+  if(request.targetTypeEffects)roll.targetCreatureType=targetType.creatureType;
+  if(options.rollMode&&options.rollMode!=='auto')roll.notes.push('DM selected '+options.rollMode+' saving throw mode.');
   if(options.bonus!=null)roll.notes.push('DM supplied the saving throw bonus'+(derivedBonus==null?'.':' (derived bonus '+derivedBonus+').'));
   if(options.dc!=null&&options.dc!==request.save.dc)roll.notes.push('DM supplied DC '+options.dc+' (cast DC '+(request.save.dc??'unknown')+').');
   roll.recordedAtMillis=Date.now();request.saveRolls={...(request.saveRolls||{}),[targetId]:roll};scope();tx.update(sourceRef,{[sourceKind==='characters'?'combat':'spellcasting']:state,revision:(Number(sourceSnap.data().revision)||0)+1,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});return {alreadyRolled:false,roll};
