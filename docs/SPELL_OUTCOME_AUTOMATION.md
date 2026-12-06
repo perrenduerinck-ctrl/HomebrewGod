@@ -24,6 +24,14 @@ Repeat-save effects expose a save-result control; the DM supplies the actual
 saving throw total. Spell timing metadata is stored in the existing `timing` map,
 so no production permission-rule change is needed.
 
+## Damage-triggered saving-throw consumption — development, not published
+
+Damage-triggered condition saves now use the same internal one-save effect contract as ordinary recorded spell saves. The penalty die, effect removal, affected condition result, actor and original/current token indexes, and trusted DM receipt commit together. Failed saves consume the one-use effect while retaining the condition and later damage-save opportunities; successful saves end only the affected condition/dependencies and retain unrelated Prone. Simultaneous DM clients retain one roll and result. Automatic failures consume without rolling an unused die. Unknown consumption versions and an effect combining incompatible damage-save/one-use rules stop before partial changes.
+
+The preparation layer shares mutable token indexes so ending a condition cannot restore a consumed effect. Revision recovery compares the original actor revision even when a condition result has already prepared its next revision. Existing persistent extra-die buffs remain active.
+
+Mind Sliver remains manual. External saves, end-turn repeats, concentration, private saves and source-turn expiry still need the shared workflow before public one-save presets are enabled. Catalog counts are unchanged and all sixteen roadmap requirements remain open. No production rules, data or dependencies changed. Local verification passes: full project checks and Pages build; 53 focused models; all 165 resource/outcome/interruption/guided/condition permission cases, including five new damage-save consumption cases; desktop and phone actual HP-damage/save/reload journeys; and a read-only 123-file/runtime probe that verifies shared mutation preparation. Hosted gates and publication remain pending.
+
 ## Saving-throw event foundation — development, not published
 
 Ordinary spell saves recorded by the DM now retain a matching DM-only room receipt bound to the immutable cast and target. A player-editable caster record cannot erase a recorded save to reroll it, alter its declaration after the roll, or restore a settled cast to apply the damage again while the receipt is retained. Older saves without receipts remain readable. Pending receipts are kept separately from the most recent 32 settled receipts; 256 pending events or 200 KB require resolving existing saves before another is recorded. This bounded history is not a full-session audit or correction system.

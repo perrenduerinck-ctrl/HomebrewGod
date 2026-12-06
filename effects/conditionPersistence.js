@@ -95,6 +95,7 @@ export async function prepareConditionMutation(transaction, { db, doc, roomCode,
   if(bodyPool){bodyForm.bodyTemporaryHp=bodyPool.temporaryHp;bodyForm.bodyTemporaryHpGrant=bodyPool.temporaryHpGrant??null;}
   return {
     record,
+    targetToken:tokenSnapshot.exists()?{ref:tokenRef,value:{...structuredClone(token),id:record.targetTokenId,effectConditions},touched:false}:null,
     removedEffectIds: remove ? [record.id,...dependentEffects.map(value=>value.effect.id)] : [],
     character: kind === 'characters' ? actor : null, characterId: kind === 'characters' ? id : '',
     monster: kind === 'monsters' ? actor : null, monsterId: kind === 'monsters' ? id : '',
