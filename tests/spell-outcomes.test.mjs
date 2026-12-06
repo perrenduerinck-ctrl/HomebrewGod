@@ -846,3 +846,14 @@ test('legacy valid timers stay readable but ambiguous and previously clipped con
  const {isSpellOutcomeRequest}=await import('../spells/spellOutcomes.js'),request=makeRequest('blindness-deafness');request.schemaVersion=1;delete request.capabilities;request.conditions=request.conditions.map(({duration,...row})=>row);assert.equal(isSpellOutcomeRequest(request),true);const f=fixture(request);await f.apply();assert.equal(f.effects()[0].duration.expiresAtWorldTime,160);
  for(const spellDuration of ['Instantaneous','Special','tomorrow','8 hours']){const bad={...request,spellDuration};assert.equal(isSpellOutcomeRequest(bad),false);const g=fixture(bad);await assert.rejects(g.apply(),/pending|Invalid|review|manual resolution/);assert.equal(g.victim().combat.currentHp,40);assert.equal(g.effects().length,0);}
 });
+
+test('condition timing does not inherit partial, fractional or contradictory duration text',async()=>{
+ const {validSpellConditionDuration:valid,captureSpellConditionDurations:capture}=await import('../spells/spellConditionDuration.js'),condition={id:'blinded',when:'failed-save'};
+ for(const duration of ['a trap in 1 minute','1.5 minutes','1 minute and 1 hour','1 minute later','0 minutes','Instantaneous']){assert.equal(valid(condition,{duration}),false,duration);assert.throws(()=>capture([condition],{duration}),/supported duration/);}
+ assert.equal(valid(condition,{duration:'Instantaneous',targeting:{duration:{type:'timed',amount:1,unit:'minute'}}}),false);assert.equal(valid(condition,{duration:'1 minute',targeting:{duration:{type:'timed',amount:2,unit:'minute'}}}),false);assert.equal(valid(condition,{duration:'1 minute',targeting:{duration:{type:'instantaneous'}}}),false);
+ for(const duration of ['1 minute','Up to 1 minute','Concentration, up to 1 minute','Concentration, 1 minute'])assert.deepEqual(capture([condition],{duration})[0].duration,{version:1,value:1,unit:'minutes'});
+});
+
+test('condition timing descriptions identify expiry and repeat-save restrictions without exposing configuration',async()=>{
+ const {describeSpellConditionTiming:describe}=await import('../spells/spellConditionDuration.js');assert.equal(describe({duration:{version:1,value:2,unit:'minutes'},repeatSave:'con'}),'2 minutes from casting; CON save at the end of each turn to end');assert.equal(describe({duration:'until-removed'}),'until removed');assert.equal(describe({duration:'until-end-source-turn',nextSourceTurn:true}),'until the caster’s next turn ends');assert.equal(describe({duration:'until-start-target-turn'},{castingContext:{initiative:{combatActive:false}}}),'6 seconds outside combat');assert.match(describe({repeatSave:'wis',repeatWhen:'end-turn-out-of-sight'},{spellDuration:'1 minute'}),/out of sight of the caster/);assert.match(describe({duration:'tomorrow'}),/needs DM review/);assert.match(describe(null),/needs DM review/);
+});

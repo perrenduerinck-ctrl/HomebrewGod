@@ -25,6 +25,14 @@ Current user priority: finish damage and healing spells in shared-mechanic batch
 
 Constraints: preserve saved characters, monsters and custom spells; keep plain JavaScript/Firebase/GitHub Pages. No production Firestore-rule or production-data changes without explicit approval. No new system dependencies without approval.
 
+## Explicit condition timing — locally verified; publication pending
+
+Timed spell conditions now capture their own versioned duration, independent of an instantaneous damage spell. Inherited durations are converted into exact seconds/minutes/hours/days; longer effects no longer pass through the 9999-second clamp. Every newly captured timed condition declares the condition-timing-v1 capability. Known turn endings and until-removed conditions retain their normal rules, including the six-second fallback outside combat. Initial creature-type save modes do not become penalties on later repeat saves.
+
+Preset validation rejects unknown endings, fractional or partial duration text and conflicting structured/text durations. Clearly timed legacy results remain readable. Ambiguous or previously truncated older condition snapshots require recorded DM resolution and dismissal rather than receiving a guessed one-minute timer; no saved spell is silently rewritten. Condition previews and result panels identify the duration and the actual repeat-save or escape-check restriction.
+
+Local verification: full project checks and Pages build, 202 focused outcome/preset/reaction checks, all 150 resource/outcome/interruption/guided/condition-permission cases, all 24 editor/phone browser cases, both copied damage and timed-condition casting/payment/save/reload/application journeys without retries, and a read-only 114-file runtime probe including the paused-cast integrity guard. Canonical Sunburst still needs its darkness-dispelling workflow; Blight still needs non-creature plants. Full condition behavior, the complete preset editor, remaining damage/healing batches and all sixteen roadmap requirements remain open.
+
 ## Creature-type damage and saves — locally verified; publication pending
 
 Immediate save-damage presets now accept a versioned, bounded target-type profile. A row identifies creature types and can change the initial save to advantage/disadvantage, maximize the captured damage formula, or both. The shared saving-throw engine combines this with existing effects; opposing modes cancel normally. Maximum damage is calculated from the selected slot formula before save reductions and each component’s defenses. It never replaces the stored dice or rolls again during application.
