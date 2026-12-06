@@ -635,5 +635,5 @@ test('older casting-session imports resolve to the same current module as new im
 test('the startup script and special-casting modules use the current import-map versions',async()=>{
  const {readFile}=await import('node:fs/promises'),html=await readFile(new URL('../index.html',import.meta.url),'utf8'),imports=JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
  assert.equal(html.match(/src="(\.\/app\.js\?v=[^"]+)"/)[1],imports['./app.js']);
- for(const path of ['combat/longCasting.js','spells/guidedSpellDeclaration.js','spells/guidedSpellCasts.js'])assert.equal(imports['./'+path],'./'+path+'?v=guided-special-20261203');
+ for(const [path,version]of Object.entries({'combat/longCasting.js':'guided-special-20261203','spells/guidedSpellDeclaration.js':'guided-alternatives-20261206','spells/guidedSpellCasts.js':'guided-alternatives-20261206','spells/spellGuidedAlternatives.js':'guided-alternatives-20261206'}))assert.equal(imports['./'+path],'./'+path+'?v='+version);
 });

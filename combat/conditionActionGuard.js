@@ -1,3 +1,4 @@
+import {isHarmfulGuidedAlternative} from '../spells/spellGuidedAlternatives.js';
 import {reviewCharmedHarm,assertCharmedHarmAllowed} from '../effects/conditionSourceRules.js';
 import {readCombatEffectContext} from '../effects/combatEffects.js';
 
@@ -8,7 +9,8 @@ const hasDamage=rows=>Array.isArray(rows)&&rows.length>0;
 // initial victims are affected by this casting action; future triggers are not
 // a new voluntary attack by the caster.
 export function harmfulOutcomeTargetIds(request){
- if(!request||request.kind==='guided')return [];
+ if(!request)return [];
+ if(request.kind==='guided')return isHarmfulGuidedAlternative(request)?[...new Set((request.targets||[]).map(target=>target.tokenId))]:[];
  const harmful=Boolean(request.attack||hasDamage(request.damage)||hasDamage(request.areaInitialDamage)||request.units?.some(unit=>hasDamage(unit.damage))||request.conditions?.some(row=>harmfulConditions.has(typeof row==='string'?row:row?.id||row?.definitionId))||request.rules?.modifierWhen==='failed-save'||request.forcedMovement);
  if(!harmful)return [];
  const ids=request.areaBehavior?request.areaCastTargetIds||[]:(request.targets||[]).map(target=>target.tokenId);
@@ -21,7 +23,7 @@ export function harmfulOutcomeTargetIds(request){
 export async function prepareConditionActionGuard(transaction,{db,doc,roomCode,token,before={},after={},actorKind='characters',context={}}){
  const state=value=>actorKind==='monsters'?value.spellcasting:value.combat;
  const oldIds=new Set((state(before)?.spellOutcomes||[]).map(row=>row.id));
- const requests=(state(after)?.spellOutcomes||[]).filter(row=>!oldIds.has(row.id)&&harmfulOutcomeTargetIds(row).length);
+ const requests=(state(after)?.spellOutcomes||[]).filter(row=>!oldIds.has(row.id)&&(harmfulOutcomeTargetIds(row).length||isHarmfulGuidedAlternative(row)));
  if(!requests.length)return;
  const own=await readCombatEffectContext(transaction,{db,doc,roomCode,token,context});
  if(!own.conditionSources.some(row=>row.definitionId==='charmed'))return;
@@ -39,6 +41,7 @@ export async function prepareConditionActionGuard(transaction,{db,doc,roomCode,t
   if(snap.exists()&&snap.data().visibility!=='dm')tokens.set(row.sourceId,{...snap.data(),id:row.sourceId});
  }
  for(const request of requests){
+  if(isHarmfulGuidedAlternative(request)&&!request.targets?.length)throw Error('This harmful declaration needs mapped public targets while the caster is charmed. Identify its actual targets with the DM before spending a resource.');
   if(request.sourceTokenId!==token.id||request.sourceCollection!=='tokens')throw Error('Choose the current public caster before confirming this harmful action.');
   for(const id of harmfulOutcomeTargetIds(request)){
    const captured=request.targets.find(row=>row.tokenId===id);

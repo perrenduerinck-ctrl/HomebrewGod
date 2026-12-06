@@ -1,16 +1,29 @@
+import {canDeclareGuidedSpell} from './guidedSpellCasts.js';
+import {getSpellGuidedAlternative} from './spellGuidedAlternatives.js';
 import {getPresetSpellDuration,getSpellBehavior} from './spellBehaviorPresets.js';
+
+export function openSpellGuidedAlternativeChoice({document=globalThis.document,spell}={}){
+ const behavior=getSpellBehavior(spell);if(!behavior.supported||!behavior.guidedAlternatives)throw Error('Choose a supported spell with listed alternative outcomes.');
+ const dialog=document.createElement('dialog');dialog.className='hg-confirm-dialog';dialog.setAttribute('data-guided-mode-choice','');
+ const header=document.createElement('header');header.className='hg-dialog-header';const heading=document.createElement('h2');heading.id='spell-mode-'+globalThis.crypto.randomUUID();heading.textContent=spell.name+' — choose the outcome';header.append(heading);dialog.setAttribute('aria-labelledby',heading.id);
+ const body=document.createElement('div');body.className='hg-dialog-body';const text=document.createElement('p');text.textContent='Choose the listed spell effect before selecting targets. No resource is spent here.';body.append(text);let settled=false,resolveResult;const result=new Promise(resolve=>{resolveResult=resolve;});
+ const finish=value=>{if(settled)return;settled=true;dialog.close();dialog.remove();resolveResult(value);};
+ for(const mode of [{id:'',label:spell.targeting?.target?.type==='creature'?'Creature — automatic results':'Standard targets — automatic results'},...behavior.guidedAlternatives.alternatives]){const button=document.createElement('button');button.type='button';button.dataset.guidedMode=mode.id;button.textContent=mode.label;button.addEventListener('click',()=>finish({alternativeId:mode.id}));body.append(button);}
+ const footer=document.createElement('footer');footer.className='hg-dialog-footer';const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';const close=()=>finish(null);cancel.addEventListener('click',close);footer.append(cancel);dialog.addEventListener('cancel',event=>{event.preventDefault();close();});dialog.append(header,body,footer);document.body.append(dialog);dialog.showModal();return {result,cancel:close};
+}
 
 // Target declarations for remote, weapon-triggered and other non-template magic.
 // Payment and durable recording remain in the caller's canonical transaction.
-export function openGuidedSpellDeclaration({document=globalThis.document,spell,slotOptions=[],tokens=[],shared=true,onConfirm}={}){
- const behavior=getSpellBehavior(spell);
- if(behavior.errors.length||behavior.supported||behavior.presets.length!==1||behavior.presets[0]!=='manual')throw Error('Choose a valid guided spell definition.');
+export function openGuidedSpellDeclaration({document=globalThis.document,spell,slotOptions=[],tokens=[],shared=true,alternativeId='',onConfirm}={}){
+ const behavior=getSpellBehavior(spell),alternative=alternativeId?getSpellGuidedAlternative(behavior.guidedAlternatives,alternativeId):null;
+ if(!canDeclareGuidedSpell(spell,alternativeId))throw Error('Choose a valid guided spell definition.');
  if(!document?.body||!slotOptions.length||typeof onConfirm!=='function')throw Error('Choose an available spell resource.');
  const dialog=document.createElement('dialog');dialog.className='hg-confirm-dialog hg-guided-declaration';dialog.setAttribute('data-guided-declaration','');
  dialog.innerHTML='<header class="hg-dialog-header"><h2></h2></header><div class="hg-dialog-body"><p>This declaration is shared with the room. Describe private messages or answers to the DM separately. This spell uses a declared target instead of a map template. The DM checks its range, prerequisites and special rules. No automatic damage or conditions are applied.</p><label>Cast using<select data-guided-resource></select></label><p data-guided-duration aria-live="polite"></p><label>Intended effect (shared)<textarea maxlength="3000" rows="3" data-guided-intent></textarea></label><label>Target or recipient (shared)<textarea maxlength="2000" rows="2" data-guided-targets placeholder="Describe the actual creature, recipient, object or location"></textarea></label><details><summary>Also identify creatures on this map (optional)</summary><div data-guided-token-choices></div></details><details><summary>Spell rules</summary><p class="hg-guided-text" data-guided-rules></p></details><p data-guided-error role="alert"></p></div><footer class="hg-dialog-footer"><button type="button" data-guided-cancel>Cancel</button><button type="button" data-guided-confirm>Confirm cast</button></footer>';
  if(!shared){dialog.querySelector('.hg-dialog-body > p').textContent='Private DM cast. Resolve its outcome manually. This declaration stays in the dialog; confirming spends the chosen resource without creating a shared result record.';for(const [selector,label] of [['[data-guided-intent]','Intended effect (private, not recorded)'],['[data-guided-targets]','Target or recipient (private, not recorded)']])dialog.querySelector(selector).parentElement.firstChild.textContent=label;}
+ if(alternative){dialog.querySelector('.hg-dialog-body > p').textContent=alternative.label+': '+alternative.instructions+' This public declaration is recorded for DM resolution; it does not apply automatic damage or conditions. If you are charmed, identify the actual mapped targets below.';dialog.querySelector('details > summary').textContent='Mapped targets (required while charmed)';}
  const query=selector=>dialog.querySelector(selector),heading=query('h2');heading.textContent=spell.name;heading.id='guided-declaration-'+globalThis.crypto.randomUUID();dialog.setAttribute('aria-labelledby',heading.id);
- query('[data-guided-intent]').value='Cast '+spell.name+' using its listed spell rules.';
+ query('[data-guided-intent]').value=alternative?'Use '+alternative.label+' for '+spell.name+'.':'Cast '+spell.name+' using its listed spell rules.';
  query('[data-guided-rules]').textContent=[spell.description||spell.summary,spell.higherLevelDescription||spell.higherLevel].filter(Boolean).join('\n\n');
  const slots=slotOptions.map(slot=>({...slot}));slots.forEach((slot,index)=>{const option=document.createElement('option');option.value=String(index);option.textContent=slot.label||('Level '+slot.level+' '+slot.kind);query('[data-guided-resource]').append(option);});
  const publicTokens=tokens.filter(token=>token?.id&&token.visibility!=='dm'&&token.collection!=='dmTokens').slice(0,24);

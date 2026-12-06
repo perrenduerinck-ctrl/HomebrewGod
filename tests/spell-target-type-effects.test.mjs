@@ -15,7 +15,7 @@ const decisions=(outcome='failed-save',extra={})=>({target:{outcome,acknowledgeT
 
 test('a copied immediate damage recipe preserves type rules and explicit capability without modifying the catalog',()=>{
  const spell=recipe();assert.deepEqual(validateSpellBehavior(spell),[]);const request=cast();assert.equal(isSpellOutcomeRequest(request),true);assert.equal(request.schemaVersion,4);assert.deepEqual(request.capabilities,['target-type-effects-v1']);assert.equal(request.damage[0].total,8);
- const copy=homebrewSpellToCharacterCopy(normalizeHomebrewSpell(spell));assert.deepEqual(copy.behavior.params.targetTypeEffects,profile());assert.equal(getSpellBehavior(copy).supported,true);assert.equal(getSpellBehavior(getDefaultSpellById('blight')).supported,false);
+ const copy=homebrewSpellToCharacterCopy(normalizeHomebrewSpell(spell));assert.deepEqual(copy.behavior.params.targetTypeEffects,profile());assert.equal(getSpellBehavior(copy).supported,true);assert.equal(getSpellBehavior(getDefaultSpellById('blight')).guidedAlternatives.alternatives[0].id,'plant-object');
 });
 
 test('maximum damage uses the captured slot formula before save halves and creature defenses',()=>{

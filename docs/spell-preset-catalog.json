@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 71,
-  "manual": 297,
+  "supportedResults": 72,
+  "manual": 296,
   "groups": [
     {
       "id": "direct-damage",
       "label": "Immediate damage",
       "total": 49,
-      "supported": 34
+      "supported": 35
     },
     {
       "id": "weapon-rider",
@@ -6457,10 +6457,13 @@
       "familyLabel": "Immediate damage",
       "shape": "creature",
       "triggers": [
-        "saving throw"
+        "save"
       ],
       "outcomes": [
-        "damage"
+        "declared alternatives: Plant object (DM)",
+        "creature-type save and damage rules",
+        "damage",
+        "excludes: undead, construct"
       ],
       "duration": "Instantaneous",
       "concentration": false,
@@ -6474,10 +6477,10 @@
         "wizard"
       ],
       "presets": [
-        "manual"
+        "save-damage"
       ],
-      "coverage": "manual",
-      "remaining": "Damage recipe needs a review of special targets, mixed damage, and secondary effects.",
+      "coverage": "supported-results",
+      "remaining": "Creature targets use Constitution-save damage, undead/construct exclusions and plant disadvantage/maximum damage. Select Plant object (DM) before payment for magical or nonmagical non-creature plants; the original resource, class statistics, declaration and DM outcome are retained. Guided alternatives apply no automatic object HP. Private casting, unmodeled range/sight and components still require DM resolution.",
       "warnings": []
     },
     {

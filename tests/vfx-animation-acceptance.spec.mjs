@@ -504,6 +504,7 @@ test("all per-spell overrides validate and change presentation without mutating 
   for(const [key,value] of [['scale','1.5'],['speed','1.25'],['opacity','0.5'],['rotation','30'],['offset-x','9'],['offset-y','11'],['projectile-speed','1.5'],['fade-in','0.2'],['fade-out','0.3']])await row.locator(`[data-slot-${key}]`).fill(value);
   await row.locator('[data-slot-placement]').selectOption('WORLD');await row.locator('[data-slot-direction]').selectOption('face-away');await row.locator('[data-slot-flip-x]').check();await row.locator('[data-slot-flip-y]').uncheck();
   await row.locator('[data-slot-tint]').fill('#ff5500');await panel.locator('[data-spell-save]').click();await expect(panel).not.toBeVisible();
+  await page.waitForFunction(()=>Boolean(window.overrideResult?.impact));
   const result=await page.evaluate(async()=>{
     const [{getAnimationSession},{createAnimationPlayer},{createBattleMapEffectEngine}]=await Promise.all([import('/vfx/animationWorkspace.js'),import('/vfx/animationPlayer.js'),import('/vfx/effectEngine.js')]);
     const library=getAnimationSession(document).library,surface=document.createElement('div');document.body.append(surface);const engine=createBattleMapEffectEngine({surface}),player=createAnimationPlayer({engine,library});
@@ -513,8 +514,8 @@ test("all per-spell overrides validate and change presentation without mutating 
   expect(result.unchanged).toBe(true);expect(result.definition).toMatchObject({scale:3,rotation:42,offsetX:9,offsetY:11,flipX:true,flipY:false,projectile:{speed:450},timing:{speed:1.25},appearance:{opacity:.4,tint:'#ff5500',fadeIn:.2,fadeOut:.3},placement:{mode:'WORLD'},direction:{mode:'face-away'}});
   await page.evaluate(async()=>{const {openSpellAnimationPanel}=await import('/vfx/spellAnimationPanel.js');void openSpellAnimationPanel({animations:window.overrideResult}).then(value=>{window.overrideCleared=value;});});
   await row.locator('summary').click();await row.locator('[data-slot-placement]').selectOption('');await row.locator('[data-slot-direction]').selectOption('');await row.locator('[data-slot-fade-in]').fill('');await row.locator('[data-slot-fade-out]').fill('');
-  await panel.locator('[data-spell-save]').click();await expect(panel).not.toBeVisible();const cleared=await page.evaluate(()=>window.overrideCleared.impact.overrides);
+  await panel.locator('[data-spell-save]').click();await expect(panel).not.toBeVisible();await page.waitForFunction(()=>Boolean(window.overrideCleared?.impact));const cleared=await page.evaluate(()=>window.overrideCleared.impact.overrides);
   expect(cleared.placement).toBeUndefined();expect(cleared.direction).toBeUndefined();expect(cleared.appearance).toBeUndefined();
   await page.evaluate(async()=>{const {openSpellAnimationPanel}=await import('/vfx/spellAnimationPanel.js');void openSpellAnimationPanel({animations:{impact:'override_base'}}).then(value=>{window.untouched=value;});});
-  await panel.locator('[data-spell-save]').click();await expect(panel).not.toBeVisible();expect(await page.evaluate(()=>window.untouched.impact.overrides)).toEqual({});
+  await panel.locator('[data-spell-save]').click();await expect(panel).not.toBeVisible();await page.waitForFunction(()=>Boolean(window.untouched?.impact));expect(await page.evaluate(()=>window.untouched.impact.overrides)).toEqual({});
 });
