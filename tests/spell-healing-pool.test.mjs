@@ -57,3 +57,22 @@ test('older whole-number HP strings remain usable but explicit unknown HP never 
 test('malformed saved healing restrictions require review instead of breaking result rendering',async()=>{
  const {getHealingEligibility}=await import('../spells/spellHealingEligibility.js'),{validSpellTargetRules}=await import('../spells/spellConditionRules.js');for(const value of ['undead',{},false]){assert.equal(validSpellTargetRules({healingExcludedCreatureTypes:value}),false);assert.equal(getHealingEligibility({creatureType:'humanoid'},{},{},{healingExcludedCreatureTypes:value}).needsReview,true);}assert.equal(validSpellTargetRules({healingExcludedCreatureTypes:['undead','construct']}),true);
 });
+
+test('healing exclusions require explicit unknown-type review and reject stale facts',async()=>{
+ const {getHealingEligibility:eligible}=await import('../spells/spellHealingEligibility.js'),rules={healingExcludedCreatureTypes:['undead','construct']},actor={combat:{currentHp:5,maxHp:20}};
+ assert.equal(eligible(actor,{linkedCharacterId:'hero'},{},rules).needsCreatureType,true);
+ assert.equal(eligible(actor,{linkedCharacterId:'hero'},{targetCreatureType:'humanoid'},rules).eligible,true);
+ assert.match(eligible(actor,{linkedCharacterId:'hero'},{targetCreatureType:'humanoid'},rules).reviewNote,/DM confirmed.*humanoid/);
+ assert.equal(eligible(actor,{linkedCharacterId:'hero'},{targetCreatureType:'undead'},rules).eligible,false);
+ assert.equal(eligible({...actor,creatureType:'construct'},{linkedCharacterId:'hero'},{targetCreatureType:'humanoid'},rules).needsCreatureType,true);
+ assert.equal(eligible({...actor,creatureType:'construct'},{linkedCharacterId:'hero'},{},rules).eligible,false);
+ assert.equal(eligible({...actor,species:{creatureType:' Fey '}},{linkedCharacterId:'hero'},{},rules).eligible,true);
+ assert.equal(eligible(actor,{linkedCharacterId:'hero'},{},{}).eligible,true);
+ assert.equal(eligible({...actor,type:'character',species:{creatureType:'construct'}},{linkedCharacterId:'hero'},{},rules).needsReview,false);
+ assert.equal(eligible({...actor,type:'character',species:{creatureType:'construct'}},{linkedCharacterId:'hero'},{},rules).eligible,false);
+ assert.equal(eligible({...actor,creatureType:null},{linkedCharacterId:'hero',creatureType:'humanoid'},{},rules).needsCreatureType,true);
+ const monster={spellcasting:{}},token={linkedMonsterId:'m',currentHp:0,maxHp:20};
+ assert.equal(eligible(monster,token,{targetCreatureType:'humanoid'},rules).needsLivingReview,true);
+ assert.equal(eligible(monster,token,{targetCreatureType:'humanoid',targetLiving:'living'},rules).eligible,true);
+ assert.match(eligible(monster,token,{targetCreatureType:'humanoid',targetLiving:'living'},rules).reviewNote,/humanoid.*0 HP/);
+});

@@ -169,7 +169,13 @@ export function createSpellOutcomePanel({root,db,collection,doc,onSnapshot,runTr
  }
  function targetEligibilityInfo(request,targetId,decisions){
   const token=getTokens().find(row=>row.id===targetId)||{},actor=getActorForToken(token)||{},decision=decisions[targetId]||{};
-  return {info:getSpellTargetEligibility({rules:request.rules||{},actor,token,choice:decision.targetCreatureType||'',abilityScoreChoice:decision.targetAbilityScore??null}),base:getSpellTargetEligibility({rules:request.rules||{},actor,token}),decision};
+  const info=getSpellTargetEligibility({rules:request.rules||{},actor,token,choice:decision.targetCreatureType||'',abilityScoreChoice:decision.targetAbilityScore??null}),base=getSpellTargetEligibility({rules:request.rules||{},actor,token});
+  if(request.healing?.length&&request.rules?.healingExcludedCreatureTypes?.length){
+   const healing=getHealingEligibility(actor,token,decision,request.rules),unreviewed=getHealingEligibility(actor,token,{},request.rules);
+   if(!info.needsReview&&info.eligible!==false&&healing.needsCreatureType)Object.assign(info,healing);
+   if(!base.needsReview&&base.eligible!==false&&unreviewed.needsCreatureType)Object.assign(base,unreviewed);
+  }
+  return {info,base,decision};
  }
  function targetEligibilityControls(request,unit,decisions){
   const {info,base,decision}=targetEligibilityInfo(request,unit.targetId,decisions),id=escape(unit.targetId),message=info.needsReview||info.eligible===false?info.reason:'',ability=info.requiredAbility||base.requiredAbility||'';

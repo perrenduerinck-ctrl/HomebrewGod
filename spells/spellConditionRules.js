@@ -37,7 +37,11 @@ export function validSpellConditionDependencies(entries){
 }
 export function getSpellTargetEligibility({rules={},actor={},token={},choice='',abilityScoreChoice=null}={}){
  if(!validSpellTargetRules(rules))throw Error('This saved spell has invalid target rules. Ask the DM to review it.');
- const raw=actor.creatureType||actor.type?.type||(typeof actor.type==='string'?actor.type:'')||actor.species?.creatureType||token.creatureType||'',type=String(raw).trim().toLowerCase(),known=SPELL_CREATURE_TYPES.includes(type)?type:'';
+ // Character/player/enemy describe record roles, not creature types. An
+ // explicitly unknown canonical type must not borrow a stale token mirror.
+ const category=typeof actor.type==='string'?actor.type.trim().toLowerCase():'';
+ const raw=Object.hasOwn(actor,'creatureType')?actor.creatureType:actor.type?.type??(SPELL_CREATURE_TYPES.includes(category)?category:actor.species?.creatureType??token.creatureType??'');
+ const type=String(raw??'').trim().toLowerCase(),known=SPELL_CREATURE_TYPES.includes(type)?type:'';
  if(choice&&!SPELL_CREATURE_TYPES.includes(choice))throw Error('Confirm a supported target creature type.');
  if(known&&choice&&choice!==known)return {eligible:null,needsReview:true,needsCreatureType:true,creatureType:known,reason:'The target creature type changed. Review its current type again.'};
  const restricted=Boolean(rules.allowedCreatureTypes?.length||rules.excludedCreatureTypes?.length),resolved=known||choice;

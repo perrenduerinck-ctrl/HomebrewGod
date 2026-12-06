@@ -1,4 +1,4 @@
-import {validSpellTargetRules} from './spellConditionRules.js';
+import {validSpellTargetRules,getSpellTargetEligibility} from './spellConditionRules.js';
 const deadCondition=values=>Array.isArray(values)&&values.some(value=>String(typeof value==='string'?value:value?.definitionId||value?.id||'').trim().toLowerCase()==='dead');
 const hpNumber=value=>typeof value==='number'&&Number.isSafeInteger(value)?value:typeof value==='string'&&/^\d+$/.test(value.trim())&&Number.isSafeInteger(Number(value.trim()))?Number(value.trim()):null;
 export function getHealingTargetHp(actor={},token={}){
@@ -14,14 +14,18 @@ export function isKnownDeadCreature(actor={},token={}){
 export function getHealingEligibility(actor={},token={},decision={},rules={}){
  if(isKnownDeadCreature(actor,token))return {eligible:false,needsReview:false,reason:'Ordinary healing cannot restore a dead creature.'};
  if(!validSpellTargetRules(rules))return {eligible:false,needsReview:true,reason:'Review the saved healing creature restrictions before applying this spell.'};
- const creatureType=String(actor.creatureType||actor.type?.type||(typeof actor.type==='string'?actor.type:'')||actor.species?.creatureType||token.creatureType||'').trim().toLowerCase();
- if(rules.healingExcludedCreatureTypes?.includes(creatureType))return {eligible:false,needsReview:false,reason:'This healing spell has no effect on '+creatureType+' creatures.'};
+ let reviewNote='';
+ if(rules.healingExcludedCreatureTypes?.length){
+  const type=getSpellTargetEligibility({rules:{excludedCreatureTypes:rules.healingExcludedCreatureTypes},actor,token,choice:decision.targetCreatureType||''});
+  if(type.needsReview||type.eligible===false)return {...type,eligible:false};
+  reviewNote=type.reviewNote||'';
+ }
  const hp=getHealingTargetHp(actor,token);
  if(hp.hasCurrent&&(hp.currentHp===null||hp.currentHp<0)||hp.hasMaximum&&(hp.maxHp===null||hp.maxHp<1)||hp.hasCurrent&&hp.hasMaximum&&hp.currentHp>hp.maxHp)return {eligible:false,needsReview:true,reason:'Set known current and maximum HP before ordinary healing.'};
  if(!hp.character&&hp.currentHp===0){
   if(!['living','dead'].includes(decision.targetLiving))return {eligible:false,needsReview:true,needsLivingReview:true,reason:'Confirm this creature is not dead or destroyed before ordinary healing at 0 HP.'};
   if(decision.targetLiving==='dead')return {eligible:false,needsReview:false,reason:'DM confirmed a dead creature; ordinary healing has no effect.'};
-  return {eligible:true,needsReview:false,reviewNote:'DM confirmed this creature is not dead or destroyed at 0 HP.'};
+  return {eligible:true,needsReview:false,reviewNote:[reviewNote,'DM confirmed this creature is not dead or destroyed at 0 HP.'].filter(Boolean).join(' ')};
  }
- return {eligible:true,needsReview:false};
+ return {eligible:true,needsReview:false,...(reviewNote?{reviewNote}:{})};
 }
