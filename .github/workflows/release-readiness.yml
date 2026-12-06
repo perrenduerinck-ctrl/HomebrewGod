@@ -188,7 +188,7 @@ jobs:
       - stage8-browser
       - spell-multiplayer
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     permissions:
       actions: read
       contents: read
@@ -246,6 +246,8 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
+          # Preserve queued, already-tested releases beyond the default ten minutes.
+          timeout: 1800000
       - name: Install Chromium for deployed checks
         run: pnpm exec playwright install --with-deps chromium
       - name: Verify the deployed site
