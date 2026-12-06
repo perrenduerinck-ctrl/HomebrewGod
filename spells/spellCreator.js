@@ -1,3 +1,4 @@
+import {validSpellFollowUps} from './spellFollowUps.js';
 import {describeSpellConditionTiming} from './spellConditionDuration.js';
 import {validSpellTargetTypeEffects} from './spellTargetTypeEffects.js';
 import {validSpellDamageChoices} from './spellDamageChoices.js';
@@ -462,6 +463,7 @@ export function createSpellCreator({
     </article>`;
     const behavior=getSpellBehavior(spell);
     if(behavior.conditions.length)previewRoot.querySelector('article').insertAdjacentHTML('beforeend','<p><strong>Condition timing:</strong> '+escapeHtml(behavior.conditions.filter(condition=>condition&&typeof condition==='object').map(condition=>condition.id+': '+describeSpellConditionTiming(condition,{spellDuration:spell.duration})).join(' · '))+'</p>');
+    if(validSpellFollowUps(behavior.followUps))previewRoot.querySelector('article').insertAdjacentHTML('beforeend','<p><strong>Secondary effects:</strong> '+escapeHtml(behavior.followUps.tasks.map(task=>task.label+': '+task.instructions).join(' · '))+'</p>');
     const choiceIndices=new Set((Array.isArray(behavior.damageChoices?.components)?behavior.damageChoices.components:[]).map(row=>row?.index));
     field('damageType').closest('label').hidden=choiceIndices.has(0);
     for(const card of screen.querySelectorAll('[data-spell-component^="damage:"]'))card.querySelector('select').closest('label').hidden=choiceIndices.has(Number(card.dataset.spellComponent.split(':')[1])+1);
