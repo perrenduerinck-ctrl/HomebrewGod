@@ -1,4 +1,4 @@
-import {getTerrainMovementRules,prepareSpellTerrainCastingGuard} from './spells/spellTerrain.js';
+import {getTerrainMovementRules,prepareSpellTerrainCastingGuard,readSpellTerrainContext} from './spells/spellTerrain.js';
 import {prepareLinkedTargetCastingGuard} from './spells/spellLinkedTargets.js';
 import {previewConditionMovement,prepareConditionMovementGuard} from './combat/conditionMovementGuard.js';
 import {prepareConditionActionGuard} from './combat/conditionActionGuard.js';
@@ -1215,7 +1215,7 @@ movementSystem = createMovementSystem({
   getTokens: function () {
     return tokenSystem?.getRoomTokens?.() || [];
   },
-  getMovementCost: function(token,mode,command){return getTerrainMovementRules({room:currentRoomData||{},token,command,mode,baseRules:getMovementCostRules({effects:getGameplayEffectsForToken(token?.id||token?.tokenId),mode})});},
+  getMovementCost: function(token,mode,command){return getTerrainMovementRules({room:{...(currentRoomData||{}),terrainConcentrationByActor:spellOutcomePanelSystem?.getTerrainConcentration?.()||{}},token,command,mode,baseRules:getMovementCostRules({effects:getGameplayEffectsForToken(token?.id||token?.tokenId),mode})});},
   validateMovement: (token,command) => previewConditionMovement({actor:spellOutcomePanelSystem?.getActorForToken(token)||{},token,effects:getGameplayEffectsForToken(token.id),tokens:tokenSystem?.getRoomTokens?.()||[],command}),
   getEffectiveBaseSpeed: function (token, baseSpeed) {
     return calculateEffectModifiers({
@@ -1760,7 +1760,8 @@ async function commitMovementCommand(command, context) {
     }
     if (['sceneId','floorId'].some(key=>Object.hasOwn(command,key)&&String(command[key])!==String(token[key]||''))) throw new Error('The token changed map or floor. Preview its movement again.');
     await prepareConditionMovementGuard(transaction,{db,doc,roomCode,token,command,context:{initiative,worldTime:latestRoom.worldTime||0,spellTurns:latestRoom.spellTurns},sourceTokenIds:(tokenSystem?.getRoomTokens?.()||[]).filter(t=>t.visibility!=='dm').map(t=>t.id)});
-    const costRules=getTerrainMovementRules({room:latestRoom,token,command,mode:movementMode,baseRules:getMovementCostRules({effects:activeEffects,mode:movementMode})});
+    const terrainRoom=await readSpellTerrainContext(transaction,{db,doc,roomCode,room:latestRoom});
+    const costRules=getTerrainMovementRules({room:terrainRoom,token,command,mode:movementMode,baseRules:getMovementCostRules({effects:activeEffects,mode:movementMode})});
     if(costRules.requiresFlightDecision)throw new Error('Prone flight needs the DM to resolve hovering, magical support or falling before this move.');
     if(Math.abs((Number(command.costMultiplier)||1)-costRules.costMultiplier)>.000001)throw new Error('Movement conditions changed. Preview this move again.');
     const verifiedDistanceFeet = deriveMovementDistance(command);

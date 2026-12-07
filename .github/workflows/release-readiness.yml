@@ -140,7 +140,8 @@ jobs:
   spell-multiplayer:
     name: Spell casting with real DM and player clients (shard ${{ matrix.index }} of 2)
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # Browser setup and every spell journey must fit without skipping checks.
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:

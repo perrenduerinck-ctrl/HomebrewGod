@@ -1,3 +1,4 @@
+import {captureSpellConditionDurations} from '../spells/spellConditionDuration.js';
 import {assertSpellTerrainPayment} from '../spells/spellTerrain.js';
 import {assertLinkedTargetPayment} from '../spells/spellLinkedTargets.js';
 import {getPresetTargetCount} from '../spells/spellBehaviorPresets.js';
@@ -6,7 +7,7 @@ import {assertMovementDamagePayment} from '../spells/spellMovementDamage.js';
 import {assertSpellFollowUpPayment} from '../spells/spellFollowUps.js';
 import {reconcileStability} from '../spells/spellStabilization.js';
 import {enqueueConditionDamageEvent} from '../effects/conditionDamageEvents.js';
-import {getPresetSpellDuration,getSpellBehaviorSpec} from '../spells/spellBehaviorPresets.js';
+import {getPresetSpellDuration,getSpellBehaviorSpec,getSpellBehavior} from '../spells/spellBehaviorPresets.js';
 import {assertGuidedSpellPayment} from "../spells/guidedSpellCasts.js";
 import {queueSpellOutcome} from "../spells/spellOutcomes.js";
 import { getSpellcasterBlockReason } from "../spells/spellCastingRules.js";
@@ -92,7 +93,8 @@ export function applyConfirmedMonsterSpellCast(monster = {}, reference = {}, spe
   if (!availability.available) throw new Error(availability.reason);
 
   assertMovementDamagePayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.movementDamage,getSpellBehaviorSpec(spellDefinition).params?.forcedMovement,{level:Number(selection.level??spellDefinition.level)||0,visibility:next.visibility});
-  assertSpellTerrainPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.terrain,{slotLevel:Number(selection.level??spellDefinition.level),visibility:next.visibility});
+  const terrainProfile=getSpellBehaviorSpec(spellDefinition).params?.terrain;
+  assertSpellTerrainPayment(selection.outcomeRequest,spellDefinition.id,terrainProfile,{slotLevel:Number(selection.level??spellDefinition.level),visibility:next.visibility,duration:terrainProfile?.version===2?getPresetSpellDuration(spellDefinition,Number(selection.level??spellDefinition.level)):null,conditions:terrainProfile?.version===2?captureSpellConditionDurations(getSpellBehavior(spellDefinition).conditions,spellDefinition):[]});
   assertLinkedTargetPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.linkedTargets,{maxTargets:getPresetTargetCount(spellDefinition,Number(selection.level??spellDefinition.level)),slotLevel:Number(selection.level??spellDefinition.level),visibility:next.visibility});
   assertSavingThrowRiderPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.riders,next.visibility);
   assertSpellFollowUpPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.followUps,next.visibility);

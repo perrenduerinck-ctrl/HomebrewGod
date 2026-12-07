@@ -1,4 +1,4 @@
-import {prepareSpellTerrain,activeSpellTerrains} from './spellTerrain.js';
+import {prepareSpellTerrain,activeSpellTerrains,readSpellTerrainContext} from './spellTerrain.js';
 import {assertLinkedTargetReview} from './spellLinkedTargets.js';
 import {runActorTransaction} from '../combat/actorTransaction.js';
 import {prepareManualSavingThrowEvents} from '../combat/manualSavingThrowEvents.js';
@@ -72,8 +72,10 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   assertReactionWindowsResolved(roomSnap.data(),sourceKind,sourceActorId,request,decisions);
   if(!isSpellOutcomeRequest(request))throw new Error('This saved spell result needs manual resolution. Dismiss it after resolving with the DM.');
   assertLinkedTargetReview(request,decisions.$spell);
-  const terrain=request.terrain?prepareSpellTerrain(request,decisions.$spell,roomSnap.data(),userUid):null;
-  const priorTerrains=request.terrain?activeSpellTerrains(roomSnap.data()):[];if(terrain&&priorTerrains.length>=64)throw Error('Resolve existing spell terrain before adding another area.');
+  const terrainRoom=request.terrain?await readSpellTerrainContext(transaction,{db,doc,roomCode,room:roomSnap.data()}):null;
+  if(terrainRoom&&request.terrain.version===2)terrainRoom.terrainConcentrationByActor[request.sourceActorKey]=sourceState.concentration||null;
+  const terrain=request.terrain?prepareSpellTerrain(request,decisions.$spell,terrainRoom,userUid):null;
+  const priorTerrains=request.terrain?activeSpellTerrains(terrainRoom):[];if(terrain&&priorTerrains.length>=64)throw Error('Resolve existing spell terrain before adding another area.');
   await assertRequestSavingThrowEvents(roomSnap.data(),sourceKind,sourceActorId,request);
   if(request.healingPool)request.healingPoolAllocation=getHealingPoolAllocation(request,decisions);
   if(request.concentration&&(sourceState.concentration?.spellId!==request.spellId||sourceState.concentration?.startedAtMillis!==request.concentrationStartedAtMillis))throw new Error('Concentration has ended or changed. Dismiss this pending spell.');

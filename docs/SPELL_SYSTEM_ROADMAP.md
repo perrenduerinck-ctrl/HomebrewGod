@@ -31,7 +31,25 @@ Every push, merge and published release must include a short progress report: an
 
 Report supported spell recipes separately, with both numerator and denominator. Recipe coverage does not mean complete end-to-end automation, and local development counts must not be presented as live coverage. Keep release evidence and unresolved work explicit.
 
-## Ground-terrain batch — development, not published
+## Persistent ground and concentration — development, not published
+
+Entangle now uses the shared version-2 ground profile alongside its initial Strength save and restrained condition. Its mapped ground lasts up to sixty campaign seconds, ending sooner when the exact paid cast loses concentration. Ending restraint does not end the ground. A new concentration spell, including another Entangle, does not keep an old area alive. The original spell duration, initial conditions, escape-check ability and selected slot are bound at payment for characters and public monsters. Schema-4 capability ground-terrain-v2 prevents old clients from discarding that terrain behavior; version-1 Ice Storm and independent older custom copies retain their declarations.
+
+Movement confirmation reads the public caster's current concentration inside its existing transaction before spending movement or writing position. The live area list and map observe only the public caster documents declared by saved ground areas; player clients do not subscribe to the complete monster collection. Observer state retains only spell ID and cast timestamp. Cached/unconfirmed snapshots, read errors and malformed identities cannot invent an ended spell. Room/account changes detach old listeners, late callbacks are ignored and failed checks have a retry control. Timed expiration and ended concentration stop terrain costs without a connected DM cleanup client.
+
+The DM's End spell and area control clears only the matching concentration, pending concentration checks and associated ground areas in one transaction, with revision checking and a recorded reason. A repeated command leaves a replacement concentration intact. Existing concentration-bound condition checks immediately disregard ended Entangle restraint; ordinary DM cleanup can remove its saved indexes afterward. Restoring a restrained creature's movement budget still follows the existing DM synchronization path.
+
+A real player reload also exposed result-panel visibility being cached with unrelated pending result cards. Active-area visibility now updates independently, so concentration changes do not require rebuilding cards or resetting input focus.
+
+Native testing exposed a ground-elevation form bug: number input changes could be stored as text, blocking an otherwise reviewed cast. Input and change events now preserve numeric elevations, the review checkbox captures the displayed default, and an intentionally cleared field remains invalid. Desktop and phone journeys cover leaving the default, clearing and re-entering it, initial failed/successful saves, reload, mapped movement, source concentration ending and atomic early ending.
+
+Scope remains explicit: the escape control records a DM-entered Strength ability check total; it does not roll a saving throw or automatically spend the action. Automatic action/check handling remains on the condition roadmap. Unusual surfaces, walls, non-center footprints and private targets still require DM adjudication. The full sixteen-area roadmap remains open. The catalog remains 76/368 supported result recipes (20.7%); 292 manual. Overall completion remains approximately 30%, a rough scope estimate, because this batch completes secondary ground behavior of an existing recipe.
+
+The multiplayer hosted-check limit increases from 25 to 35 minutes. PR 108 publication stopped at the old limit after unusually slow browser setup and 43 of 49 still-progressing journeys; the other six gates passed. No checks are skipped or weakened. The unfinished job has one retry in progress; its publication remains unconfirmed.
+
+Local proof: the full project checks and Pages build pass; all 27 browser journeys pass (the three new desktop/phone/player paths plus 24 existing journeys); all 207 permission/concurrency cases pass sequentially in one isolated emulator; 55 focused terrain/preset/concentration checks and 25 release/staging contracts pass. An independent read-only local probe verifies 133 unique release-file hashes and runtime behavior. The elevation and player-panel failures were reproduced before their repairs and the corrected paths pass without retries. Source CI and publication verification remain required. No production rules, production data or dependencies changed.
+
+## Ground-terrain batch — merged in PR 108, publication verification pending
 
 Ice Storm now has a shared ground-terrain implementation alongside its separately saved bludgeoning/cold damage and correct higher-slot bludgeoning scaling. The DM confirms the mapped ground surface and elevation before damage and terrain activate atomically. Empty creature areas can still create terrain; known objects receive no creature damage. The schema-4 capability ground-terrain-v1 rejects older resolvers that cannot preserve the secondary effect.
 

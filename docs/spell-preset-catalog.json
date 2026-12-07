@@ -2131,6 +2131,7 @@
         "failed-save"
       ],
       "outcomes": [
+        "ground difficult terrain; spell-duration and exact concentration expiration; checked movement cost",
         "conditions: restrained"
       ],
       "duration": "Up to 1 minute",
@@ -2145,7 +2146,7 @@
         "condition-on-save"
       ],
       "coverage": "supported-results",
-      "remaining": "Supported listed results. The persistent difficult terrain requires DM movement adjudication.",
+      "remaining": "Supported listed results. Initial Strength saves apply restrained on failure. Difficult ground lasts up to one minute and ends with this exact cast’s concentration. The DM confirms the mapped ground and elevation. Escaping restraint uses an action and a Strength ability check against the saved spell DC; the current escape control records a DM-supplied total, and the DM tracks the action. Escape does not remove the ground area. Center-path movement, overlapping terrain and crawling follow the shared terrain rules; unusual surfaces and private targets require DM resolution.",
       "warnings": []
     },
     {
