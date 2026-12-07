@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 75,
-  "manual": 293,
+  "supportedResults": 76,
+  "manual": 292,
   "groups": [
     {
       "id": "direct-damage",
       "label": "Immediate damage",
       "total": 49,
-      "supported": 38
+      "supported": 39
     },
     {
       "id": "weapon-rider",
@@ -7052,9 +7052,10 @@
       "familyLabel": "Immediate damage",
       "shape": "cylinder",
       "triggers": [
-        "saving throw"
+        "save"
       ],
       "outcomes": [
+        "ground difficult terrain; caster-turn expiration; checked movement cost",
         "damage"
       ],
       "duration": "Instantaneous",
@@ -7068,10 +7069,10 @@
         "wizard"
       ],
       "presets": [
-        "manual"
+        "save-damage"
       ],
-      "coverage": "manual",
-      "remaining": "Damage recipe needs a review of special targets, mixed damage, and secondary effects.",
+      "coverage": "supported-results",
+      "remaining": "Supported listed results. Creature saves and mixed bludgeoning/cold damage are supported, with additional bludgeoning dice at higher slots. The DM confirms the mapped ground surface and elevation before damage and difficult terrain resolve together. Ground movement uses center-path distances; overlapping difficult terrain does not stack and crawling adds its cost. Other surfaces, unusual footprints and private targets require DM review.",
       "warnings": []
     },
     {

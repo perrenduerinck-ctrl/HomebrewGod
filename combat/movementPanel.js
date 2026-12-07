@@ -135,7 +135,7 @@ export function createMovementPanel({
       );
     }
     preview?.classList.toggle("hidden", !pending);
-    setText(proposed, pending ? `Proposed: ${formatMapDistance(pending.distanceFeet)}${pending.costMultiplier>1?" · costs "+formatMapDistance(pending.costFeet)+" (crawling)":""}` : "");
+    setText(proposed, pending ? `Proposed: ${formatMapDistance(pending.distanceFeet)}${pending.costMultiplier>1?" · costs "+formatMapDistance(pending.costFeet)+" ("+(pending.costReason.includes("Difficult ground")?"difficult terrain"+(pending.costReason.includes("Crawling")?" + crawling":""):"crawling")+")":""}` : "");
     setText(after, pending ? `After: ${formatMapDistance(pending.afterMove)} remaining` : "");
     setText(
       overage,
