@@ -20,9 +20,22 @@ expiry, modifiers, and visuals. Linked actors retain condition-source maps so
 another token for the actor cannot bypass incapacitation. Concentration effects
 belong to a particular concentration instance, including same-spell recasts.
 Restoration removes the chosen condition without removing unrelated conditions.
-Repeat-save effects expose a save-result control; the DM supplies the actual
-saving throw total. Spell timing metadata is stored in the existing `timing` map,
+Recorded repeat saves use the shared saving-throw engine; legacy/untracked opportunities need explicit DM review. Spell timing metadata is stored in the existing `timing` map,
 so no production permission-rule change is needed.
+
+## Recorded concentration saves — development, not published
+
+Concentration checks now retain a stable identity for each damage source. The public shared flow rolls current CON statistics, current conditions, and eligible extra dice; a saved transformation supplies its current physical statistics. A passed save advances only the first pending check. Failure ends that concentration instance and clears its remaining checks. The roll, original-actor history, one-use effect consumption, alias cleanup, and DM-only room receipt commit together. Reloads and competing clients retain one result. Persistent Bless/Bane effects remain active. Voluntary concentration ending does not consume a next-save effect.
+
+Player sheets request a DM save instead of declaring success/failure. The DM resolves it in Spell results. Player-entered damage, legacy queues and missing concentration-instance timestamps need explicit DM review. Unknown CON bonuses require confirmation, while a known current bonus cannot silently be replaced. A DM can explicitly select a situational advantage/disadvantage mode and add a numeric bonus/penalty with a required reason; both choices are recorded without replacing the current base statistics. This is not automatic detection of every feat, aura or attacker-specific concentration rule. Public monster concentration controls open the same flow. Private concentration saves retain their existing DM-managed workflow; private equivalence remains open and no private facts are copied into shared receipts.
+
+Monster spell-state edits preserve repeat-save and concentration-save histories, queue identities and sequence. Older single-check fields remain readable. Malformed/duplicate queues, stale spells/checks, unknown next-save versions, incapacitation, and changed form links require review before rolling or consuming effects. Recent history is bounded; a durable full-session ledger and correction interface remain open. Canonical Mind Sliver is still manual pending source-turn expiry, private and older-client coverage. No new recipe is enabled: the catalog remains 74 supported result recipes out of 368 categorized spells. All sixteen roadmap requirements remain open. No production rules, data or dependencies changed.
+
+Local checks: full project checks and Pages build; 200 focused model checks including thirteen concentration cases; all 190 spell permission/concurrency cases including eleven new concentration cases; all seventeen combined spell UI journeys including the existing public monster flow, desktop/phone Bless-to-damage-to-save reload journeys and a separate player/DM request-and-confirm journey; a read-only 129-file/runtime probe. Final hosted checks, publication and independent runtime verification remain required.
+
+## Verified release baseline
+
+PR 99 is published at 61e67b7bf6e27846032768baf97dcb477e8fd467: 49 deployed checks and an independent 120-file/runtime probe passed. PR 103 is published at bc970baa4b9dcc6b74f098974b7913ea478d277a: all source gates, 49 deployed checks and an independent 126-file/runtime probe passed. It includes movement-gated Lightning Lure damage, trusted ordinary/damage/repeat saving throws, one-use consumption and form-aware condition saves. This release record supersedes the older development-stage labels below. PR 104 external-save outcomes passed both exact-head source runs and merged at 33b7756c93ec4d26775136fca8f78f0ff66d9005. Its main deployment and live verification remain pending.
 
 ## External saving-throw outcomes — development, not published
 

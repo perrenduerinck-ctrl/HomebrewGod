@@ -174,6 +174,7 @@ export function ensureGameplayState(character) {
     isRecord(combat.pendingConcentrationCheck) &&
     integer(combat.pendingConcentrationCheck.dc, 0, 0) > 0
       ? {
+          ...combat.pendingConcentrationCheck,
           dc: integer(combat.pendingConcentrationCheck.dc, 10, 1),
           damage: integer(combat.pendingConcentrationCheck.damage, 0, 0),
           createdAtMillis: integer(
@@ -374,6 +375,14 @@ export function applyGameplayAction(character, action = {}) {
           : ` Make a DC ${concentrationDc} Constitution save to maintain concentration.`
       }`
     };
+  }
+
+  if (action.type === "request-concentration-check") {
+    const pending = combat.pendingConcentrationCheck;
+    if (!pending || pending.id !== action.checkId) return { changed: false, message: "The pending concentration check changed. Refresh the sheet." };
+    if (combat.concentrationSaveRequest?.checkId === pending.id) return { changed: false, message: "The DM already has this concentration save request." };
+    combat.concentrationSaveRequest = { checkId: pending.id, requestedAtMillis: Date.now() };
+    return { changed: true, message: "Concentration save requested. The DM can roll it in Spell results." };
   }
 
   if (action.type === "resolve-concentration-check") {

@@ -1,6 +1,6 @@
 # Spell preset expansion
 
-The five requested follow-up areas now have shared implementations and representative catalog recipes. Coverage is 68 supported result recipes out of 368 categorized spells; 300 spell rule sets remain explicitly manual. Supported results do not imply every special rule of a spell is automatic.
+The five requested follow-up areas now have shared implementations and representative catalog recipes. Coverage is 74 supported result recipes out of 368 categorized spells; 294 spell rule sets remain explicitly manual. Supported results do not imply every special rule of a spell is automatic.
 
 ## Catalog and immediate outcomes
 
