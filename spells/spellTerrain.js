@@ -1,3 +1,4 @@
+import {validTerrainConcentration,terrainConcentrationStatus,readTerrainConcentrations} from './terrainConcentration.js';
 import {prepareSpellTurnExpiry,spellTurnExpiryReason,captureSpellTurnAnchor} from '../combat/spellTurnClock.js';
 import {deriveMovementDistance,normalizeMovementMeasurement} from '../combat/movementSystem.js';
 
@@ -10,10 +11,10 @@ const canonical=value=>JSON.stringify(value,(_key,row)=>plain(row)?Object.fromEn
 const equal=(a,b)=>canonical(a)===canonical(b);
 const copy=structuredClone;
 const rule={duration:'until-end-source-turn',nextTurn:true};
-const roomContext=room=>({initiative:room.initiativeState||{},spellTurns:room.spellTurns,worldTime:room.worldTime});
+const roomContext=room=>({initiative:room.initiativeState||{},spellTurns:room.spellTurns,worldTime:room.worldTime,terrainConcentrationByActor:room.terrainConcentrationByActor||{}});
 
 export function validSpellTerrainProfile(value){
- return only(value,['version','kind','duration','nextTurn'])&&value.version===1&&value.kind==='difficult-ground'&&value.duration===rule.duration&&value.nextTurn===true;
+ return value?.version===2?only(value,['version','kind','duration'])&&value.kind==='difficult-ground'&&value.duration==='spell-duration':only(value,['version','kind','duration','nextTurn'])&&value.version===1&&value.kind==='difficult-ground'&&value.duration===rule.duration&&value.nextTurn===true;
 }
 function validArea(area){
  return only(area,['shape','x','y','radiusX','radiusY','halfTokenX','halfTokenY','verticalBounds'])&&['ellipse','box'].includes(area.shape)&&['x','y','radiusX','radiusY','halfTokenX','halfTokenY'].every(key=>finite(area[key]))&&area.x>=-1000&&area.x<=1100&&area.y>=-1000&&area.y<=1100&&area.radiusX>0&&area.radiusX<=10000&&area.radiusY>0&&area.radiusY<=10000&&area.halfTokenX>=0&&area.halfTokenY>=0&&(!area.verticalBounds||only(area.verticalBounds,['minFeet','maxFeet','heightFeet'])&&finite(area.verticalBounds.minFeet)&&finite(area.verticalBounds.maxFeet)&&area.verticalBounds.minFeet<=area.verticalBounds.maxFeet&&(area.verticalBounds.heightFeet===undefined||finite(area.verticalBounds.heightFeet)&&Math.abs(area.verticalBounds.heightFeet-(area.verticalBounds.maxFeet-area.verticalBounds.minFeet))<.000001));
@@ -21,35 +22,43 @@ function validArea(area){
 function validExpiry(expiry){
  return expiry===null||only(expiry,['key','tokenId','phase','threshold','combatSerial','revision'])&&actorKey(expiry.key)&&identifier(expiry.tokenId)&&expiry.phase==='ends'&&['threshold','combatSerial','revision'].every(key=>Number.isSafeInteger(expiry[key])&&expiry[key]>=0)&&expiry.threshold>0;
 }
-export function captureSpellTerrain(request,profile,area){
+
+export function captureSpellTerrain(request,profile,area,{duration=null}={}){
  if(!identifier(request.id)||request.id.length>172||!validSpellTerrainProfile(profile)||!validArea(area)||!actorKey(request.sourceActorKey)||request.sourceCollection!=='tokens'||!finite(request.castingContext?.worldTime))throw Error('Difficult terrain needs a saved public caster, area and campaign time.');
- const turnExpiry=prepareSpellTurnExpiry(request,rule,{});
- if(request.castingContext.initiative?.combatActive&&!turnExpiry)throw Error('Difficult terrain needs a tracked caster turn. Ask the DM to repair initiative before casting.');
- return {version:1,profile:copy(profile),area:copy(area),sourceActorKey:request.sourceActorKey,turnExpiry:turnExpiry||null,expiresAtWorldTime:request.castingContext.worldTime+6};
+ if(profile.version===2){if(duration?.kind!=='timed'||!Number.isSafeInteger(duration.seconds)||duration.seconds<1||duration.seconds>86400||typeof duration.concentration!=='boolean'||request.concentration!==duration.concentration)throw Error('Persistent ground needs a supported timed spell duration and concentration rule.');return {version:2,profile:copy(profile),area:copy(area),sourceActorKey:request.sourceActorKey,turnExpiry:null,durationSeconds:duration.seconds,concentration:duration.concentration,conditions:copy(request.conditions),expiresAtWorldTime:request.castingContext.worldTime+duration.seconds};}
+ const turnExpiry=prepareSpellTurnExpiry(request,rule,{});if(request.castingContext.initiative?.combatActive&&!turnExpiry)throw Error('Difficult terrain needs a tracked caster turn. Ask the DM to repair initiative before casting.');return {version:1,profile:copy(profile),area:copy(area),sourceActorKey:request.sourceActorKey,turnExpiry:turnExpiry||null,expiresAtWorldTime:request.castingContext.worldTime+6};
 }
+
 export function validSpellTerrainCapture(request){
- const value=request.terrain;if(value===undefined)return true;
- if(request.temporaryHp!==0||['conditions','modifiers','riders','removesConditions'].some(key=>request[key]!==undefined&&(!Array.isArray(request[key])||request[key].length))||request.chooseRemoval===true||!only(request.rules,['healingExcludedCreatureTypes','allowedCreatureTypes'])||Object.values(request.rules).some(row=>!Array.isArray(row)||row.length)||['followUps','conditionalDamage','damageChoices','targetTypeEffects','stabilization','damagePool'].some(key=>request[key]!==undefined))return false;
- if(!identifier(request.id)||request.id.length>172||!only(value,['version','profile','area','sourceActorKey','turnExpiry','expiresAtWorldTime'])||value.version!==1||!validSpellTerrainProfile(value.profile)||!validArea(value.area)||!actorKey(value.sourceActorKey)||request.sourceActorKey!==value.sourceActorKey||request.sourceCollection!=='tokens'||!validExpiry(value.turnExpiry)||!finite(value.expiresAtWorldTime)||value.expiresAtWorldTime!==request.castingContext?.worldTime+6||!request.save||request.attack||request.concentration||request.units?.length||request.healing?.length||['areaPlacement','areaBehavior','entity','linkedTargets','forcedMovement','movementDamage','healingPool','temporaryHpPool'].some(key=>request[key]!==undefined))return false;
- const expected=prepareSpellTurnExpiry(request,rule,{});
- return (!request.castingContext?.initiative?.combatActive||Boolean(expected))&&equal(value.turnExpiry,expected||null);
+ const value=request.terrain;if(value===undefined)return true;const timed=value?.version===2;
+ if(request.temporaryHp!==0||['modifiers','riders','removesConditions'].some(key=>request[key]!==undefined&&(!Array.isArray(request[key])||request[key].length))||request.chooseRemoval===true||!only(request.rules,['healingExcludedCreatureTypes','allowedCreatureTypes'])||Object.values(request.rules).some(row=>!Array.isArray(row)||row.length)||['followUps','conditionalDamage','damageChoices','targetTypeEffects','stabilization','damagePool'].some(key=>request[key]!==undefined))return false;
+ if(!identifier(request.id)||request.id.length>172||!only(value,timed?['version','profile','area','sourceActorKey','turnExpiry','expiresAtWorldTime','durationSeconds','concentration','conditions']:['version','profile','area','sourceActorKey','turnExpiry','expiresAtWorldTime'])||value.version!==(timed?2:1)||!validSpellTerrainProfile(value.profile)||value.profile.version!==value.version||!validArea(value.area)||!actorKey(value.sourceActorKey)||request.sourceActorKey!==value.sourceActorKey||request.sourceCollection!=='tokens'||!validExpiry(value.turnExpiry)||!finite(value.expiresAtWorldTime)||!request.save||request.attack||request.units?.length||request.healing?.length||['areaPlacement','areaBehavior','entity','linkedTargets','forcedMovement','movementDamage','healingPool','temporaryHpPool'].some(key=>request[key]!==undefined))return false;
+ if(timed)return value.turnExpiry===null&&Number.isSafeInteger(value.durationSeconds)&&value.durationSeconds>=1&&value.durationSeconds<=86400&&typeof value.concentration==='boolean'&&request.concentration===value.concentration&&value.expiresAtWorldTime===request.castingContext?.worldTime+value.durationSeconds&&Array.isArray(value.conditions)&&value.conditions.length>0&&value.conditions.length<=8&&value.conditions.every(row=>plain(row)&&identifier(row.id)&&row.when==='failed-save')&&equal(value.conditions,request.conditions)&&Array.isArray(request.damage)&&request.damage.length===0;
+ if(request.concentration||request.conditions!==undefined&&(!Array.isArray(request.conditions)||request.conditions.length)||value.expiresAtWorldTime!==request.castingContext?.worldTime+6)return false;const expected=prepareSpellTurnExpiry(request,rule,{});return (!request.castingContext?.initiative?.combatActive||Boolean(expected))&&equal(value.turnExpiry,expected||null);
 }
-export function assertSpellTerrainPayment(request,spellId,profile,{slotLevel,visibility}={}){
- if(!request||request.kind==='guided')return;
- if(!profile&&request.terrain===undefined)return;
- if(visibility==='dm'||request.spellId!==spellId||request.slotLevel!==slotLevel||!validSpellTerrainProfile(profile)||!request.terrain||!equal(request.terrain.profile,profile)||!validSpellTerrainCapture(request)||request.schemaVersion!==4||!request.capabilities?.includes('ground-terrain-v1'))throw Error('The difficult-terrain rules or selected resource changed. Preview the spell again before spending.');
+
+export function assertSpellTerrainPayment(request,spellId,profile,{slotLevel,visibility,duration=null,conditions=[]}={}){
+ if(!request||request.kind==='guided')return;if(!profile&&request.terrain===undefined)return;const timed=profile?.version===2;
+ if(visibility==='dm'||request.spellId!==spellId||request.slotLevel!==slotLevel||!validSpellTerrainProfile(profile)||!request.terrain||!equal(request.terrain.profile,profile)||!validSpellTerrainCapture(request)||request.schemaVersion!==4||!request.capabilities?.includes(timed?'ground-terrain-v2':'ground-terrain-v1')||timed&&(duration?.kind!=='timed'||duration.seconds!==request.terrain.durationSeconds||duration.concentration!==request.terrain.concentration||!equal(conditions,request.terrain.conditions)))throw Error('The difficult-terrain rules or selected resource changed. Preview the spell again before spending.');
 }
+
 export function prepareSpellTerrainCastingGuard(before,after,{actorKind='characters',sourceActorId,token,room}){
  const field=actorKind==='characters'?'combat':'spellcasting',prior=new Set((before[field]?.spellOutcomes||[]).map(row=>row.id)),rows=after[field]?.spellOutcomes||[];
- for(let index=0;index<rows.length;index++){const request=rows[index];if(prior.has(request.id)||!request.terrain)continue;if(!finite(room.worldTime))throw Error('Confirm the campaign time before casting terrain.');const source=actorKind+':'+sourceActorId;if(!validSpellTerrainCapture(request)||request.sourceActorKey!==source||request.sourceTokenId!==token.id||request.sceneId!==String(token.sceneId||'')||request.floorId!==String(token.floorId||'')||request.mapId&&request.mapId!==String(room.currentMap?.id||room.currentMapId||''))throw Error('The terrain caster, map or floor changed. Preview the cast again before spending.');const anchored=captureSpellTurnAnchor(request,room,source);rows[index]={...anchored,terrain:captureSpellTerrain(anchored,request.terrain.profile,request.terrain.area)};}
+ for(let index=0;index<rows.length;index++){const request=rows[index];if(prior.has(request.id)||!request.terrain)continue;if(!finite(room.worldTime))throw Error('Confirm the campaign time before casting terrain.');const source=actorKind+':'+sourceActorId;if(!validSpellTerrainCapture(request)||request.sourceActorKey!==source||request.sourceTokenId!==token.id||request.sceneId!==String(token.sceneId||'')||request.floorId!==String(token.floorId||'')||request.mapId&&request.mapId!==String(room.currentMap?.id||room.currentMapId||''))throw Error('The terrain caster, map or floor changed. Preview the cast again before spending.');const captured=captureSpellTurnAnchor(request,room,source),anchored={...captured,castingContext:{...captured.castingContext,worldTime:room.worldTime}};rows[index]={...anchored,terrain:captureSpellTerrain(anchored,request.terrain.profile,request.terrain.area,{duration:request.terrain.version===2?{kind:'timed',seconds:request.terrain.durationSeconds,concentration:request.terrain.concentration}:null})};}
 }
 export function terrainExpirationReason(zone,context){
  if(zone.turnExpiry)return spellTurnExpiryReason(zone.turnExpiry,context,{expiresAtWorldTime:zone.expiresAtWorldTime});
- return Number(context.worldTime)>=zone.expiresAtWorldTime?'world-time-expired':'';
+ if(Number(context.worldTime)>=zone.expiresAtWorldTime)return 'world-time-expired';
+ if(zone.version===2&&zone.concentration){const status=terrainConcentrationStatus(zone.concentration,context.terrainConcentrationByActor||{});if(status==='unknown')throw Error('The terrain caster concentration is still being checked. Try again when it is confirmed.');if(status==='ended')return 'concentration-ended';}
+ return '';
 }
+
 export function validSpellTerrainZone(zone){
- return only(zone,['version','id','castId','spellId','spellName','status','sourceTokenId','sourceActorKey','mapId','sceneId','floorId','profile','area','groundElevation','turnExpiry','expiresAtWorldTime','createdByUid','createdAtMillis'])&&zone.version===1&&identifier(zone.id)&&identifier(zone.castId)&&identifier(zone.spellId)&&typeof zone.spellName==='string'&&zone.spellName.length<=300&&zone.status==='active'&&identifier(zone.sourceTokenId)&&actorKey(zone.sourceActorKey)&&['mapId','sceneId','floorId'].every(key=>typeof zone[key]==='string'&&zone[key].length<=180)&&validSpellTerrainProfile(zone.profile)&&validArea(zone.area)&&finite(zone.groundElevation)&&Math.abs(zone.groundElevation)<=10000&&validExpiry(zone.turnExpiry)&&finite(zone.expiresAtWorldTime)&&identifier(zone.createdByUid)&&finite(zone.createdAtMillis);
+ const timed=zone?.version===2,keys=['version','id','castId','spellId','spellName','status','sourceTokenId','sourceActorKey','mapId','sceneId','floorId','profile','area','groundElevation','turnExpiry','expiresAtWorldTime','createdByUid','createdAtMillis',...(timed?['durationSeconds','concentration']:[])];
+ if(!only(zone,keys)||zone.version!==(timed?2:1)||!identifier(zone.id)||!identifier(zone.castId)||!identifier(zone.spellId)||typeof zone.spellName!=='string'||zone.spellName.length>300||zone.status!=='active'||!identifier(zone.sourceTokenId)||!actorKey(zone.sourceActorKey)||!['mapId','sceneId','floorId'].every(key=>typeof zone[key]==='string'&&zone[key].length<=180)||!validSpellTerrainProfile(zone.profile)||zone.profile.version!==zone.version||!validArea(zone.area)||!finite(zone.groundElevation)||Math.abs(zone.groundElevation)>10000||!validExpiry(zone.turnExpiry)||!finite(zone.expiresAtWorldTime)||!identifier(zone.createdByUid)||!finite(zone.createdAtMillis))return false;
+ return !timed||zone.turnExpiry===null&&Number.isSafeInteger(zone.durationSeconds)&&zone.durationSeconds>=1&&zone.durationSeconds<=86400&&(zone.concentration===null||validTerrainConcentration(zone.concentration)&&zone.concentration.actorKey===zone.sourceActorKey&&zone.concentration.spellId===zone.spellId);
 }
+
 export function prepareSpellTerrain(request,decision,room,userUid){
  if(!request.terrain)return null;
  if(!validSpellTerrainCapture(request))throw Error('This saved difficult-terrain declaration needs DM review.');
@@ -57,7 +66,7 @@ export function prepareSpellTerrain(request,decision,room,userUid){
  if(decision?.terrainReviewed!==true)throw Error('Confirm the mapped ground area and elevation before applying damage and difficult terrain.');
  const elevation=decision.terrainElevation;
  if(!finite(elevation)||Math.abs(elevation)>10000)throw Error('Enter the confirmed ground elevation in feet.');
- const zone={version:1,id:'terrain-'+request.id,castId:request.id,spellId:request.spellId,spellName:request.spellName,status:'active',sourceTokenId:request.sourceTokenId,sourceActorKey:request.sourceActorKey,mapId:request.mapId||'',sceneId:request.sceneId||'',floorId:request.floorId||'',profile:copy(request.terrain.profile),area:copy(request.terrain.area),groundElevation:elevation,turnExpiry:copy(request.terrain.turnExpiry),expiresAtWorldTime:request.terrain.expiresAtWorldTime,createdByUid:userUid,createdAtMillis:Date.now()};
+ const zone={version:request.terrain.version,id:'terrain-'+request.id,castId:request.id,spellId:request.spellId,spellName:request.spellName,status:'active',sourceTokenId:request.sourceTokenId,sourceActorKey:request.sourceActorKey,mapId:request.mapId||'',sceneId:request.sceneId||'',floorId:request.floorId||'',profile:copy(request.terrain.profile),area:copy(request.terrain.area),groundElevation:elevation,turnExpiry:copy(request.terrain.turnExpiry),expiresAtWorldTime:request.terrain.expiresAtWorldTime,createdByUid:userUid,createdAtMillis:Date.now(),...(request.terrain.version===2?{durationSeconds:request.terrain.durationSeconds,concentration:request.terrain.concentration?{actorKey:request.sourceActorKey,spellId:request.spellId,startedAtMillis:request.concentrationStartedAtMillis}:null}:{})};
  if(!validSpellTerrainZone(zone))throw Error('The difficult-terrain area needs DM review.');
  return terrainExpirationReason(zone,roomContext(room))?null:zone;
 }
@@ -65,6 +74,11 @@ export function activeSpellTerrains(room={}){
  const zones=room.spellTerrains??[];if(!Array.isArray(zones)||zones.length>64)throw Error('The room has too many or invalid spell-terrain records. Ask the DM to review them.');
  if(zones.length&&!finite(room.worldTime))throw Error('The spell terrain needs a known campaign time. Ask the DM to review it.');
  return zones.filter(zone=>{if(!validSpellTerrainZone(zone))throw Error('A saved spell-terrain area needs DM review before movement.');return !terrainExpirationReason(zone,roomContext(room));});
+}
+
+export async function readSpellTerrainContext(transaction,{db,doc,roomCode,room}){
+ const zones=room.spellTerrains??[];if(!Array.isArray(zones)||zones.length>64||zones.some(zone=>!validSpellTerrainZone(zone)))throw Error('The saved spell terrain needs DM review.');
+ const current=zones.filter(zone=>Number(room.worldTime)<zone.expiresAtWorldTime);return {...room,terrainConcentrationByActor:await readTerrainConcentrations(transaction,{db,doc,roomCode,zones:current})};
 }
 
 // Analytic clipping preserves exact entry/exit points. Merge overlapping

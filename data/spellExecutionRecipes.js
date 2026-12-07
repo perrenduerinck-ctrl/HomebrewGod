@@ -44,7 +44,8 @@ recipes['hypnotic-pattern'].params.manualRules=['Another creature spending its a
 recipes['hideous-laughter'].params.abilityScoreLimit={ability:'int',minimum:5};
 recipes['hideous-laughter'].params.manualRules=['Ordinary end-of-turn Wisdom saves use the repeat-save control; untracked damage and older saved effect snapshots require DM review.'];
 recipes['charm-person'].params.manualRules=['Use advantage on the save if the caster or companions are fighting the target. Harm by the caster or companions ends this charm; relationship and notification details require DM adjudication.'];
-recipes.entangle.params.manualRules=['The persistent difficult terrain requires DM movement adjudication.'];
+recipes.entangle.params.terrain={version:2,kind:'difficult-ground',duration:'spell-duration'};
+recipes.entangle.params.manualRules=['Initial Strength saves apply restrained on failure. Difficult ground lasts up to one minute and ends with this exact cast’s concentration. The DM confirms the mapped ground and elevation.','Escaping restraint uses an action and a Strength ability check against the saved spell DC; the current escape control records a DM-supplied total, and the DM tracks the action. Escape does not remove the ground area. Center-path movement, overlapping terrain and crawling follow the shared terrain rules; unusual surfaces and private targets require DM resolution.'];
 recipes.grease.params.manualRules=['Persistent difficult terrain and later entry/end-turn Dexterity saves require DM adjudication.'];
 conditions('greater-invisibility',['condition-always'],[{id:'invisible',when:'always'}]);
 recipes['eldritch-blast']={version:1,presets:['projectile-attack'],params:{projectiles:{label:'Beam',damage:'1d10 force',countByCharacterLevel:{1:1,5:2,11:3,17:4},roll:'independent'}}};
