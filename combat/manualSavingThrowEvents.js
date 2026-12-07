@@ -1,0 +1,35 @@
+import {getSpellTargetAmounts} from '../spells/spellOutcomes.js';
+import {getSpellTargetTypeState} from '../spells/spellTargetTypeEffects.js';
+import {getSavingThrowContext,createExternalSavingThrow} from './savingThrows.js';
+import {readCombatEffects} from '../effects/combatEffects.js';
+import {prepareSavingThrowConsumption} from './savingThrowConsumption.js';
+import {captureSavingThrowEvent,savingThrowRequestFingerprint} from './savingThrowEvents.js';
+const linkedKey=token=>token.linkedCharacterId?'characters:'+token.linkedCharacterId:token.linkedMonsterId||token.linkedMonster?.id?'monsters:'+(token.linkedMonsterId||token.linkedMonster.id):'';
+// External outcomes and effect consumption join the caller's HP transaction.
+// This function performs reads and prepares changes; it does not write them.
+export async function prepareManualSavingThrowEvents(transaction,{db,doc,roomCode,userUid,room,request,decisions,sourceKind,sourceActorId,sourceToken,tokenEntries,actors,extraTokens,deletes,context}){
+ if(!request.save)return {room};
+ if(request.sourceCollection!=='tokens'||sourceToken.visibility==='dm'||actors.get(sourceKind+':'+sourceActorId)?.value.visibility==='dm')throw Error('Private saves require a private DM workflow.');
+ let savedRoom=room;const fingerprint=await savingThrowRequestFingerprint(request),tokens=new Map();
+ for(const entry of [...tokenEntries,...extraTokens])if(!tokens.has(entry.id))tokens.set(entry.id,{ref:entry.ref,value:entry.token,touched:false});
+ if(!tokens.has(request.sourceTokenId))tokens.set(request.sourceTokenId,{ref:doc(db,'rooms',roomCode,'tokens',request.sourceTokenId),value:{...structuredClone(sourceToken),id:request.sourceTokenId},touched:false});
+ for(const entry of tokenEntries){
+  const choice=decisions[entry.id]||{};if(choice.outcome==='skip')continue;
+  const actor=actors.get(linkedKey(entry.token))?.value||{};if(entry.token.visibility==='dm'||actor.visibility==='dm')throw Error('Private saves require a private DM workflow.');
+  const effects=(await readCombatEffects(transaction,{db,doc,roomCode,token:{...entry.token,id:entry.id},context})).filter(effect=>!deletes.has(effect.id)),existing=request.saveRolls?.[entry.id];
+  if(existing){
+   if(request.targetTypeEffects){const type=getSpellTargetTypeState(request,actor,entry.token,choice.targetCreatureType||'');if(!type.needsReview&&type.eligible!==false&&existing.targetCreatureType!==type.creatureType&&getSavingThrowContext({ability:request.save.ability,actor,token:entry.token,effects}).consumeEffectIds.length)throw Error('Review the changed creature type and its next-save effects with the DM. This older roll cannot resolve that change automatically.');}
+   if(!existing.savingThrowEventId){const info=getSavingThrowContext({ability:request.save.ability,actor,token:entry.token,effects});if(info.consumeEffectIds.length&&(!Number.isSafeInteger(existing.recordedAtMillis)||effects.some(effect=>info.consumeEffectIds.includes(effect.id)&&effect.createdAtMillis<=existing.recordedAtMillis)))throw Error('This older saving throw has no DM receipt for its next-save effects. Review the original roll and effects with the DM before applying it.');const adopted=captureSavingThrowEvent(savedRoom,{sourceKind,sourceActorId,requestId:request.id,targetId:entry.id},existing,{actorKey:linkedKey(entry.token),requestFingerprint:fingerprint,recordedByUid:userUid});savedRoom={...savedRoom,savingThrowEvents:adopted.rows};request.saveRolls={...request.saveRolls,[entry.id]:adopted.roll};}
+   continue;
+  }
+  const planned=getSpellTargetAmounts(request,entry.id,decisions,actor,entry.token,{effects,context});if(planned.results.every(row=>row.outcome==='skip'||row.targetEligibility))continue;
+  const type=getSpellTargetTypeState(request,actor,entry.token,choice.targetCreatureType||''),info=getSavingThrowContext({ability:request.save.ability,actor,token:entry.token,effects:[...effects,...type.effects]}),outcome=planned.results[0]?.outcome;
+  const roll=createExternalSavingThrow({ability:request.save.ability,dc:request.save.dc??null,outcome,context:info,acknowledgeModifiers:choice.acknowledgeSaveModifiers===true,overrideAutomaticFailure:choice.overrideAutomaticFailure===true,overrideReason:choice.overrideReason});
+  if(request.targetTypeEffects)roll.targetCreatureType=type.creatureType;roll.notes.push(...[type.reason,type.reviewNote].filter(Boolean));
+  const consumption=await prepareSavingThrowConsumption(transaction,{db,doc,roomCode,effects,ability:request.save.ability,actors,tokens});roll.consumedEffectIds=consumption.ids;roll.recordedAtMillis=Date.now();
+  const captured=captureSavingThrowEvent(savedRoom,{sourceKind,sourceActorId,requestId:request.id,targetId:entry.id},roll,{actorKey:linkedKey(entry.token),requestFingerprint:fingerprint,recordedByUid:userUid,atMillis:roll.recordedAtMillis});savedRoom={...savedRoom,savingThrowEvents:captured.rows};request.saveRolls={...(request.saveRolls||{}),[entry.id]:captured.roll};
+  for(const id of consumption.ids)deletes.set(id,doc(db,'rooms',roomCode,'effects',id));
+ }
+ for(const [id,entry] of tokens)if(entry.touched&&!tokenEntries.some(row=>row.id===id)&&!extraTokens.some(row=>row.id===id))extraTokens.push({ref:entry.ref,id,token:entry.value});
+ return {room:savedRoom};
+}

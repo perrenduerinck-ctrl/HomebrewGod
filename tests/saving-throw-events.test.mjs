@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {getDefaultSpellById} from '../data/defaultSpells.js';
-import {createSpellOutcomeRequest} from '../spells/spellOutcomes.js';
+import {createSpellOutcomeRequest,isSpellOutcomeRequest} from '../spells/spellOutcomes.js';
 import {recordSavingThrow} from '../combat/savingThrowPersistence.js';
 import {applySpellOutcome} from '../spells/spellOutcomePersistence.js';
 import {savingThrowRequestFingerprint,captureSavingThrowEvent,assertSavingThrowEvent,assertRequestSavingThrowEvents,settleSavingThrowEvents,savingThrowEventRows} from '../combat/savingThrowEvents.js';
 import {savingThrowConsumedEffectIds} from '../combat/savingThrowConsumption.js';
 import {normalizeEffectInstance,serializeEffectInstance} from '../effects/effectModel.js';
-import {getSavingThrowContext,resolveSavingThrow} from '../combat/savingThrows.js';
+import {getSavingThrowContext,resolveSavingThrow,createExternalSavingThrow,validSavedSavingThrows} from '../combat/savingThrows.js';
 import {runActorTransaction} from '../combat/actorTransaction.js';
 const clone=value=>structuredClone(value);
 const source={id:'caster',linkedCharacterId:'source'},target={id:'target',linkedCharacterId:'victim'};
@@ -67,4 +67,35 @@ test('multi-actor consumption retries a demonstrated target revision race but ne
  let targetRevision=1,operations=0,attempts=0;const snapshot=value=>({exists:()=>true,data:()=>value}),denied=()=>Object.assign(Error('denied'),{code:'permission-denied'}),deps={db:{},doc:(_db,...p)=>p.join('/'),roomCode:'TEST',userUid:'dm',sourceKind:'characters',sourceActorId:'source',runTransaction:async(_db,fn)=>{attempts++;return fn({get:async ref=>snapshot(ref==='rooms/TEST'?{dmUid:'dm'}:{revision:ref.endsWith('victim')?targetRevision:1}),update:()=>{if(attempts===1){targetRevision++;throw denied();}}});}},operation=async(tx,capture)=>{operations++;for(const id of ['source','victim'])capture(await tx.get('rooms/TEST/characters/'+id),{sourceKind:'characters',sourceActorId:id});tx.update('target',{});return 'saved';};
  assert.equal(await runActorTransaction(deps,operation),'saved');assert.equal(operations,2);assert.equal(attempts,3);
  operations=0;await assert.rejects(runActorTransaction({...deps,runTransaction:async(_db,fn)=>fn({get:async ref=>snapshot(ref==='rooms/TEST'?{dmUid:'dm'}:{revision:1}),update:()=>{throw denied();}})},operation),/denied/);assert.equal(operations,1);
+});
+test('external saves retain a DM outcome and unknown DC without inventing dice or a total',()=>{
+ const context=getSavingThrowContext({ability:'dex'}),roll=createExternalSavingThrow({ability:'dex',dc:null,outcome:'saved',context});assert.equal(validSavedSavingThrows({target:roll},['target']),true);assert.equal(roll.total,null);assert.equal(roll.bonus,null);assert.equal(roll.natural,null);assert.deepEqual(roll.dice,[]);const request=clone(cast());request.save.dc=null;request.saveRolls={target:roll};assert.equal(isSpellOutcomeRequest(request),true);
+ for(const change of [r=>r.externalVersion=2,r=>delete r.externalVersion,r=>r.dice=[20],r=>r.total=20,r=>r.bonus=0,r=>r.mode='normal',r=>r.extraDice=[{effectId:'fake',spellId:'x',name:'Fake die',kind:'saving-throw-die',sides:4,sign:-1,roll:1}]]){const bad=clone(roll);change(bad);assert.equal(validSavedSavingThrows({target:bad},['target']),false);}
+});
+test('an unacknowledged external save cannot consume a next-save penalty or change HP',async()=>{
+ const f=fixture(),before=clone([...f.store]);await assert.rejects(applySpellOutcome({...f.deps,decisions:{target:{outcome:'failed-save'}}}),/external saving throw/);assert.deepEqual([...f.store],before);
+});
+test('external save, one-use consumption, alias cleanup, HP and settled DM receipt commit together once',async()=>{
+ const f=fixture({retry:true}),args={...f.deps,decisions:{target:{outcome:'failed-save',acknowledgeSaveModifiers:true}}};await applySpellOutcome(args);const request=f.source().combat.spellOutcomes[0],roll=request.saveRolls.target;assert.equal(roll.external,true);assert.equal(roll.mode,'external');assert.equal(roll.total,null);assert.deepEqual(roll.dice,[]);assert.deepEqual(roll.consumedEffectIds,['sliver']);assert.equal(isSpellOutcomeRequest(request),true);assert.equal(f.victim().combat.currentHp,92);assert.equal(f.room().savingThrowEvents[0].status,'applied');assert.equal(f.store.has('rooms/TEST/effects/sliver'),false);assert.deepEqual(f.victim().combat.effectConditions,{});for(const id of ['target','original'])assert.deepEqual(f.store.get('rooms/TEST/tokens/'+id).effectConditions,{});assert.match(request.results[0].results[0].saveRuleNote,/supplied by the DM/);assert.equal((await applySpellOutcome(args)).alreadyApplied,true);assert.equal(f.victim().combat.currentHp,92);
+});
+test('a later HP validation failure rolls back the external receipt and consumed effects',async()=>{
+ const f=fixture();delete f.victim().combat.currentHp;delete f.store.get('rooms/TEST/tokens/target').currentHp;const before=clone([...f.store]);await assert.rejects(applySpellOutcome({...f.deps,decisions:{target:{outcome:'failed-save',acknowledgeSaveModifiers:true}}}),/HP|hit points/i);assert.deepEqual([...f.store],before);
+});
+test('an automatically failed external save consumes without an extra-die acknowledgment or invented roll',async()=>{
+ const f=fixture();f.victim().combat.conditions=['paralyzed'];await applySpellOutcome({...f.deps,decisions:{}});const roll=f.source().combat.spellOutcomes[0].saveRolls.target;assert.equal(roll.outcome,'failed-save');assert.equal(roll.total,null);assert.deepEqual(roll.dice,[]);assert.deepEqual(roll.consumedEffectIds,['sliver']);assert.match(roll.notes.join(' '),/automatically failed/);assert.equal(f.randomCalls(),0);
+});
+test('overriding automatic failure still requires the next-save effects to be acknowledged',async()=>{
+ const f=fixture();f.victim().combat.conditions=['paralyzed'];const choice={outcome:'saved',overrideAutomaticFailure:true,overrideReason:'Campaign exception'};await assert.rejects(applySpellOutcome({...f.deps,decisions:{target:choice}}),/external saving throw/);assert.equal(f.victim().combat.currentHp,100);await applySpellOutcome({...f.deps,decisions:{target:{...choice,acknowledgeSaveModifiers:true}}});assert.equal(f.victim().combat.currentHp,96);assert.match(f.source().combat.spellOutcomes[0].saveRolls.target.notes.join(' '),/Campaign exception/);
+});
+test('older recorded saves require review for preceding one-use effects and leave later effects active',async()=>{
+ const f=fixture(),roll={...ordinaryRoll(),recordedAtMillis:2};f.source().combat.spellOutcomes[0].saveRolls={target:roll};f.store.get('rooms/TEST/effects/sliver').createdAtMillis=1;await assert.rejects(applySpellOutcome({...f.deps,decisions:{}}),/older saving throw/);assert.equal(f.victim().combat.currentHp,100);f.store.get('rooms/TEST/effects/sliver').createdAtMillis=3;await applySpellOutcome({...f.deps,decisions:{}});assert.equal(f.victim().combat.currentHp,92);assert.equal(f.store.has('rooms/TEST/effects/sliver'),true);assert.equal(f.room().savingThrowEvents[0].status,'applied');assert.deepEqual(f.source().combat.spellOutcomes[0].saveRolls.target.dice,roll.dice);
+});
+test('skipping a target does not consume its one-use effect or create a save receipt',async()=>{
+ const f=fixture();await applySpellOutcome({...f.deps,decisions:{target:{outcome:'skip'}}});assert.equal(f.victim().combat.currentHp,100);assert.equal(f.store.has('rooms/TEST/effects/sliver'),true);assert.equal(f.room().savingThrowEvents,undefined);
+});
+test('private source or target facts cannot be copied into a shared external save receipt',async()=>{
+ for(const path of ['rooms/TEST/tokens/caster','rooms/TEST/tokens/target','rooms/TEST/characters/source','rooms/TEST/characters/victim']){const f=fixture();f.store.get(path).visibility='dm';const before=clone([...f.store]);await assert.rejects(applySpellOutcome({...f.deps,decisions:{target:{outcome:'failed-save',acknowledgeSaveModifiers:true}}}),/Private saves/);assert.deepEqual([...f.store],before);}
+});
+test('a changed creature type cannot silently reuse an older roll while a new one-save effect is active',async()=>{
+ const f=fixture({effects:[]});f.victim().creatureType='plant';f.source().combat.spellOutcomes=[createSpellOutcomeRequest({id:'cast',spell:getDefaultSpellById('blight'),slot:{level:4,spellSaveDc:15},casterToken:source,tokens:[target],target:{affectedTokens:[{id:'target'}]},castingContext:{worldTime:100},random:()=>0})];await recordSavingThrow(f.deps);f.victim().creatureType='humanoid';const late=effect('later-save');f.store.set('rooms/TEST/effects/later-save',late);f.victim().combat.effectConditions={'later-save':'spell-buff'};const before=clone([...f.store]);await assert.rejects(applySpellOutcome({...f.deps,decisions:{target:{outcome:'failed-save',acknowledgeTargetTypeSave:true,acknowledgeSaveModifiers:true}}}),/changed creature type/);assert.deepEqual([...f.store],before);assert.equal(f.victim().combat.currentHp,100);
 });

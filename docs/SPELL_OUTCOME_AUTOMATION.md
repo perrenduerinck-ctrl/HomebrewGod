@@ -24,6 +24,14 @@ Repeat-save effects expose a save-result control; the DM supplies the actual
 saving throw total. Spell timing metadata is stored in the existing `timing` map,
 so no production permission-rule change is needed.
 
+## External saving-throw outcomes — development, not published
+
+Applying a DM-supplied saving-throw outcome now prepares an explicitly external result and matching DM room receipt in the same transaction as damage and one-use effect cleanup. Extra-die/next-save effects require acknowledgment. Automatic failure consumes eligible one-use effects without rolling an unused die; a DM override still requires a reason and acknowledgment of those effects. No d20, total, bonus or unknown DC is invented. The saved result retains the supplied outcome and explanatory notes, and display labels identify it as DM-provided.
+
+Skipped or excluded targets do not consume effects. An HP or target validation failure rolls back the receipt and consumption together. Overlapping aliases lose the consumed index, and repeated or competing applications retain one result. Older recorded rolls can be attested when the DM applies them without changing their dice; ambiguous older rolls with preceding next-save effects require review. Effects added after an older roll remain active. Private source/target facts are rejected from this shared receipt path. This batch does not provide replacement rolls or a full correction interface. Changed creature types with an already-recorded save and an active next-save effect require DM review; an older roll is not silently treated as a new save. Local checks pass: full project checks and Pages build; 187 focused models including ten new external-save cases; all 179 permission/concurrency cases; all thirteen combined ordinary, repeat, damage-triggered, external and Lightning Lure UI journeys; and a read-only 127-file/runtime probe. Hosted checks and live verification remain required.
+
+Canonical Mind Sliver remains manual while concentration, source-turn expiry, private equivalence and older-client coverage remain unfinished. No new recipe is enabled by this batch; all sixteen roadmap requirements remain open. No production rules, data or dependencies changed.
+
 ## Recorded repeat saves — development, not published
 
 Repeat saving throws now roll current statistics, conditions and extra dice through the shared saving-throw engine. A versioned schedule is captured when the condition is applied. Public combat saves wait for an actual completed turn of the affected actor, including a different initiative token for that actor. A failed save advances one opportunity and consumes eligible one-use effects; success removes only the affected condition and dependencies. The DM room receipt, original-actor history, condition result and effect cleanup commit once across competing clients. Reloading retains the same roll. Recent history is bounded, not a full-session correction ledger.
