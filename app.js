@@ -1747,7 +1747,10 @@ async function commitMovementCommand(command, context) {
     }
     const positionChanged =
       Math.abs(Number(token.x) - Number(command.startPosition?.x)) > 0.001 ||
-      Math.abs(Number(token.y) - Number(command.startPosition?.y)) > 0.001;
+      Math.abs(Number(token.y) - Number(command.startPosition?.y)) > 0.001 ||
+      !Number.isFinite(Number(token.elevation ?? token.elevationFeet ?? 0)) ||
+      !Number.isFinite(Number(command.startPosition?.elevation ?? command.startPosition?.elevationFeet ?? 0)) ||
+      Math.abs(Number(token.elevation ?? token.elevationFeet ?? 0) - Number(command.startPosition?.elevation ?? command.startPosition?.elevationFeet ?? 0)) > 0.001;
     if (positionChanged) {
       throw new Error("The token moved on another client. Preview the move again.");
     }

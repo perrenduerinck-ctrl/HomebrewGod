@@ -74,3 +74,7 @@ test('movement confirmation rechecks token map and floor changes',async()=>{
 test('ordinary movements without fear retain their existing no-source behavior',()=>{
  assert.deepEqual(reviewConditionMovement({token:mover,conditions:[],command:{}}),{blocked:false,needsReview:false});
 });
+
+test('the actual movement command rejects a stale starting elevation outside spell terrain without spending movement',async()=>{
+ const f=fixture({expired:true,userUid:'player'});f.store.get('rooms/ROOM/tokens/affected').elevation=20;const before=copy([...f.store]);await assert.rejects(f.move(command(30)),/token moved on another client/i);assert.deepEqual([...f.store],before);assert.equal(f.writes(),0);const current=command(30);current.startPosition.elevation=20;current.endPosition.elevation=20;const result=await f.move(current);assert.equal(result.state.movementSpent,10);assert.equal(f.store.get('rooms/ROOM/tokens/affected').elevation,20);assert.equal(f.store.get('rooms/ROOM/tokens/affected').x,30);
+});
