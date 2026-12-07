@@ -10,6 +10,7 @@ export function repairSpellCatalogData(source){
   'major-image':{areaOfEffect:{type:'cube',size:20},targetType:'point'},
   'create-bonfire':{areaOfEffect:{type:'cube',size:5},targetType:'point'},
   'flaming-sphere':{placementOnly:true,areaOfEffect:{type:'sphere',size:2.5},targetType:'point',saveAbility:'dex',saveSuccess:'half'},
+  'lightning-lure':{range:'15 feet',targetType:'creature'},
   'primal-savagery':{range:'Touch',targetType:'creature'},
   'ice-storm':{damage:[{damageType:'bludgeoning',atSlotLevel:{4:'2d8',5:'3d8',6:'4d8',7:'5d8',8:'6d8',9:'7d8'}},{damageType:'cold',atSlotLevel:{4:'4d6'}}]},
   'flame-strike':{damage:[{damageType:'fire',atSlotLevel:{5:'4d6'}},{damageType:'radiant',atSlotLevel:{5:'4d6'}}]},

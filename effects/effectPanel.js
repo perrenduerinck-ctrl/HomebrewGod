@@ -1,3 +1,4 @@
+import {conditionRepeatOpportunity} from './conditionRepeatSaves.js';
 import {captureConditionBinding} from './conditionSourceRules.js';
 import {
   EFFECT_DURATION_MODES,
@@ -47,6 +48,7 @@ export function createEffectPanel({
   let focusedTokenId = "";
   let tokenOptionsSignature = null;
   let targetNeedsChoice = false;
+  let activeSignature = '';
   root.innerHTML = `
     <section class="hg-gameplay-effects">
       <div class="hg-effect-intro"><div><span>GAMEPLAY STATE</span><h3>Conditions, Buffs & Debuffs</h3><p>Rules remain authoritative. Visual effects are optional and cannot block changes.</p></div></div>
@@ -182,6 +184,9 @@ export function createEffectPanel({
     const records = runtime.getSnapshot().filter((record) => (
       !focusedTokenId || String(record.targetTokenId) === focusedTokenId
     ));
+    const tokenNames=new Map((getTokens()||[]).map(token=>[String(token.id||token.tokenId),token.name]));
+    const nextSignature=JSON.stringify([getRoomCode(),getUserId(),getIsDm(),focusedTokenId,records,records.map(record=>tokenNames.get(record.targetTokenId))]);
+    if(nextSignature===activeSignature){refreshRepeatSaves();return;}activeSignature=nextSignature;
     if (!records.length) {
       list.innerHTML = `<p class="small">${focusedTokenId ? "No active conditions or effects on this token." : "No active gameplay effects."}</p>`;
       return;
@@ -226,8 +231,9 @@ export function createEffectPanel({
       if((record.spell?.repeatSave||record.spell?.escapeCheck) && record.spell.saveDc != null && onResolveSave) {
         const save=document.createElement("button");save.type="button";
         save.textContent=record.spell.escapeCheck?"Use action: "+record.spell.escapeCheck.toUpperCase()+" check (DC "+record.spell.saveDc+")":(record.spell.repeatWhen==='end-turn-out-of-sight'?"End turn out of caster sight: ":"Resolve ")+record.spell.repeatSave.toUpperCase()+" save (DC "+record.spell.saveDc+")";
+        if(!record.spell.escapeCheck)save.dataset.conditionRepeatSave=record.id;
         save.disabled=getIsDm()!==true;
-        save.addEventListener("click",async()=>{try{const passed=await onResolveSave(record);if(passed===null)return;setStatus(passed?record.name+" ended after its save.":record.name+" remains active.");renderActive();}catch(error){setStatus(error.message);}});
+        save.addEventListener('click',async()=>{const room=getRoomCode(),user=getUserId();save.dataset.repeatBusy='true';save.disabled=true;try{const passed=await onResolveSave(record);if(passed===null||room!==getRoomCode()||user!==getUserId())return;setStatus(passed?record.name+' ended after its save.':record.name+' remains active.');renderActive();}catch(error){if(room===getRoomCode()&&user===getUserId())setStatus(error.message);}finally{delete save.dataset.repeatBusy;refreshRepeatSaves();if(record.spell.escapeCheck)save.disabled=getIsDm()!==true;}});
         item.append(save);
       }
       if(record.spell?.damageSaveNeedsReview){const note=document.createElement('p');note.textContent='This saved damage-save rule needs DM review.';item.append(note);}
@@ -239,6 +245,17 @@ export function createEffectPanel({
       item.append(remove);
       return item;
     }));
+    refreshRepeatSaves();
+  }
+
+  function refreshRepeatSaves(){
+    const records=new Map(runtime.getSnapshot().map(record=>[record.id,record]));
+    for(const button of root.querySelectorAll('[data-condition-repeat-save]')){
+      const record=records.get(button.dataset.conditionRepeatSave),item=button.closest('.hg-gameplay-effect-card');let review='';
+      try{const opportunity=record&&conditionRepeatOpportunity(record,getContext());if(!opportunity)review='Wait until the affected creature has ended its turn.';else button.title=opportunity.needsReview?'The DM must review this untracked or missed repeat save before the app rolls it.':'Includes current conditions and saving throw effects.';}catch(error){review=error.message;}
+      button.disabled=getIsDm()!==true||Boolean(review)||button.dataset.repeatBusy==='true';
+      let note=item.querySelector('[data-condition-repeat-review]');if(review){if(!note){note=document.createElement('p');note.dataset.conditionRepeatReview=record?.id||'';item.append(note);}note.textContent=review;}else note?.remove();
+    }
   }
 
   function refresh() {
@@ -321,6 +338,7 @@ export function createEffectPanel({
     refresh,
     refreshTargets() { refreshTokens(); renderActive(); },
     renderActive,
+    refreshRepeatSaves,
     setStatus,
     focusToken(tokenId, { edit = false } = {}) {
       focusedTokenId = String(tokenId || "").trim();

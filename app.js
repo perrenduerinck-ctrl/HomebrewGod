@@ -7681,13 +7681,15 @@ async function resolveSpellDamageSave(record,event){
 }
 
 async function resolveSpellConditionSave(record) {
-  if(currentIsDM!==true || record.roomCode!==currentRoomCode)throw new Error("Only the current room DM can resolve this save.");
-  const rule=record.spell.escapeCheck?"Spend an action. "+record.spell.escapeCheck.toUpperCase()+" ability check total":(record.spell.repeatWhen==='end-turn-out-of-sight'?"Only at the end of the target turn, out of the caster line of sight. ":"")+record.spell.repeatSave.toUpperCase()+" saving throw total";
-  const answer=globalThis.prompt(rule+" (DC "+record.spell.saveDc+")");
-  if(answer===null)return null;
-  if(String(answer).trim()===""||!Number.isFinite(Number(answer)))throw new Error("Enter the saving throw total.");
-  if(Number(answer)<record.spell.saveDc)return false;
-  await removeGameplayEffect(record);return true;
+ if(currentIsDM!==true||record.roomCode!==currentRoomCode)throw Error('Only the current room DM can resolve this save.');
+ if(record.spell.escapeCheck){const answer=globalThis.prompt('Spend an action. '+record.spell.escapeCheck.toUpperCase()+' ability check total (DC '+record.spell.saveDc+')');if(answer===null)return null;if(String(answer).trim()===''||!Number.isFinite(Number(answer)))throw Error('Enter the ability check total.');if(Number(answer)<record.spell.saveDc)return false;await removeGameplayEffect(record);return true;}
+ const roomCode=currentRoomCode,userUid=currentUser?.uid||'',[{conditionRepeatOpportunity},{resolveConditionRepeatSave}]=await Promise.all([import('./effects/conditionRepeatSaves.js'),import('./effects/conditionRepeatSavePersistence.js')]);if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw Error('The room or account changed.');
+ const opportunity=conditionRepeatOpportunity(record,gameplayEffectContext());if(!opportunity)throw Error('Wait until the affected creature has ended its turn.');
+ if(opportunity.needsReview&&!globalThis.confirm(opportunity.missed?'This turn save was missed. Resolve that opportunity using current statistics and effects?':'The original turn cannot be verified. Confirm that the DM is granting this repeat saving throw now.'))return null;
+ if(opportunity.outOfSightRequired&&!globalThis.confirm('Confirm that the target ended its turn out of the caster line of sight.'))return null;
+ const targetActorKey=record.spell.targetActorKey,token=(tokenSystem?.getRoomTokens()||[]).find(token=>token.visibility!=='dm'&&conditionActorKey(token)===targetActorKey),deps={db,doc,runTransaction,serverTimestamp,roomCode,userUid,effectId:record.id,targetActorKey,opportunityId:opportunity.id,targetTokenId:token?.id,reviewedOpportunity:opportunity.needsReview,outOfCasterSight:opportunity.outOfSightRequired,getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''})};
+ let result;try{result=await resolveConditionRepeatSave(deps);}catch(error){if(error.code!=='condition-save-bonus-required')throw error;const answer=globalThis.prompt(error.message+' Enter the saving throw bonus; the app will roll the save.');if(answer===null)return null;if(String(answer).trim()===''||!Number.isInteger(Number(answer))||Math.abs(Number(answer))>100)throw Error('Enter a whole-number saving throw bonus from -100 to 100.');result=await resolveConditionRepeatSave({...deps,bonus:Number(answer)});}
+ if(currentRoomCode===roomCode&&currentUser?.uid===userUid&&result.passed)gameplayEffectRuntime.removeEffect(record.id,'saving-throw');return result.passed;
 }
 
 async function removeGameplayEffect(record) {
@@ -7708,6 +7710,7 @@ function synchronizePersistedGameplayEffects(records = latestGameplayEffectRecor
 }
 
 function reconcileGameplayEffects() {
+  gameplayEffectPanelSystem?.refreshRepeatSaves?.();
   scheduleMovementEffectSync();
   spellOutcomePanelSystem?.reconcileAreas();
   void spellOutcomePanelSystem?.reconcileEntities();

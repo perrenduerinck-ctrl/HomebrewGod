@@ -1,3 +1,5 @@
+import {readSavingThrowActor} from '../combat/savingThrowActors.js';
+import {prepareSavingThrowConsumption} from '../combat/savingThrowConsumption.js';
 import {runActorTransaction} from '../combat/actorTransaction.js';
 import {createRollDiceRecorder} from '../combat/rollDiceModifiers.js';
 import {getActorSavingThrowBonus} from '../combat/savingThrowBonuses.js';
@@ -27,21 +29,29 @@ export async function resolveConditionDamageSave(deps){
   const tokenId=targetTokenId||record.targetTokenId,tokenSnap=await tx.get(doc(db,'rooms',roomCode,'tokens',tokenId));if(!tokenSnap.exists()||tokenSnap.data().visibility==='dm'||link(tokenSnap.data())!==targetActorKey)throw Error('Choose a public token still linked to the affected creature.');
   const token={...tokenSnap.data(),id:tokenId},context={worldTime:Number(room.data().worldTime)||0,initiative:room.data().initiativeState||{},spellTurns:room.data().spellTurns},effects=await readCombatEffects(tx,{db,doc,roomCode,token,context});
   if(!effects.some(effect=>effect.id===effectId))throw Error('The condition expired or its concentration ended before this save.');
-  const profile=record.spell.damageSave,derived=getActorSavingThrowBonus(actor,kind,profile.ability),known=Number.isInteger(derived)&&Math.abs(derived)<=100?derived:null;
+  const profile=record.spell.damageSave,savingActor=await readSavingThrowActor(tx,{db,doc,roomCode,actor,kind,actorKey:targetActorKey,token}),derived=getActorSavingThrowBonus(savingActor.actor,savingActor.kind,profile.ability),known=Number.isInteger(derived)&&Math.abs(derived)<=100?derived:null;
   if(known!==null&&bonus!==null&&bonus!==known)throw Error('The creature now has a known saving throw bonus. Review its current statistics before rolling.');
-  const extra=profile.rollMode==='normal'?[]:[{id:'damage-save-rule',type:'buff',modifiers:[{kind:'saving-throw',mode:profile.rollMode,ability:profile.ability}]}],savingContext=getSavingThrowContext({ability:profile.ability,actor,token,effects:[...effects,...extra],bonus:known??bonus});
+  const extra=profile.rollMode==='normal'?[]:[{id:'damage-save-rule',type:'buff',modifiers:[{kind:'saving-throw',mode:profile.rollMode,ability:profile.ability}]}],savingContext=getSavingThrowContext({ability:profile.ability,actor:savingActor.actor,token,effects:[...effects,...extra],bonus:known??bonus});
   if(!savingContext.automaticFailure&&known===null&&bonus===null)throw Object.assign(Error('Confirm the target '+profile.ability.toUpperCase()+' saving throw bonus.'),{code:'condition-save-bonus-required'});
   // Retain the same d20 and extra-die results through transaction conflicts.
   if(!dice&&!savingContext.automaticFailure)dice=[1+Math.floor(random()*20),1+Math.floor(random()*20)];
   const roll=resolveSavingThrow({dice:dice||[],dc:record.spell.saveDc,context:savingContext,extraDice:savingContext.automaticFailure?[]:recordDice(savingContext.bonusDice)});
   roll.notes.push('Saving throw triggered by '+event.damage+' damage; the spell grants '+profile.rollMode+'.');if(known===null&&bonus!==null)roll.notes.push('DM confirmed saving throw bonus '+bonus+'.');roll.recordedAtMillis=Date.now();
   const passed=roll.outcome==='saved',prepared=passed?await prepareConditionMutation(tx,{db,doc,roomCode,userUid,record,remove:true,serverTimestamp,captureActorRevision:capture}):null,nextActor=prepared?.character||prepared?.monster||actor,nextState=(nextActor[stateKey]||={}),receipt={targetActorKey,effectId,damageEventId,passed,roll,createdAtMillis:Date.now(),resolvedByUid:userUid};
+  const actors=new Map([[targetActorKey,{ref:actorRef,value:nextActor,kind,id,revision:Number(actorSnap.data().revision)||0,touched:false}]]),tokens=new Map([[tokenId,{ref:doc(db,'rooms',roomCode,'tokens',tokenId),value:structuredClone(token),touched:false}]]);
+  if(prepared?.targetToken)tokens.set(record.targetTokenId,prepared.targetToken);
+  const consumption=await prepareSavingThrowConsumption(tx,{db,doc,roomCode,effects,ability:profile.ability,actors,tokens,capture});
+  if(consumption.ids.includes(effectId))throw Error('This condition combines incompatible one-use and damage-save rules. Resolve it with the DM.');
+  roll.consumedEffectIds=consumption.ids;
   const oldHistory=Array.isArray(nextState.conditionSavingThrowHistory)?nextState.conditionSavingThrowHistory:[];
   nextState.conditionSavingThrowHistory=compactConditionDamageHistory([...oldHistory.filter(value=>value.effectId!==effectId||value.damageEventId!==damageEventId),receipt]);
   const ended=passed?(prepared.removedEffectIds||[effectId]):[],roomDamage=Array.isArray(room.data().conditionDamageReceipts)?structuredClone(room.data().conditionDamageReceipts):[],damage=roomDamage.find(value=>value.id===damageEventId&&value.sourceActorKey===targetActorKey)||{id:damageEventId,sourceActorKey:targetActorKey,createdAtMillis:event.createdAtMillis,damage:event.damage,endedEffectIds:[],resolution:'confirmed'};
   damage.endedEffectIds=[...new Set([...(damage.endedEffectIds||[]),...ended])];damage.queuedSaveEffectIds=(damage.queuedSaveEffectIds||[]).filter(id=>id!==effectId&&!ended.includes(id));damage.conditionSaveResolvedAtMillis=Date.now();damage.resolvedByUid=userUid;
   const nextDamageReceipts=compactConditionDamageHistory([...roomDamage.filter(value=>value.id!==damageEventId||value.sourceActorKey!==targetActorKey),damage]),history=Array.isArray(nextState.conditionDamageHistory)?nextState.conditionDamageHistory:[];nextState.conditionDamageHistory=compactConditionDamageHistory([...history.filter(value=>value.id!==damageEventId),damage]);
   scope();
+  consumption.write();
+  for(const [key,entry] of actors)if(key!==targetActorKey&&entry.touched)tx.update(entry.ref,{[entry.kind==='characters'?'combat':'spellcasting']:entry.value[entry.kind==='characters'?'combat':'spellcasting'],revision:entry.revision+1,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
+  for(const [tokenId,entry] of tokens)if(entry.touched&&(!passed||tokenId!==record.targetTokenId))tx.update(entry.ref,{effectConditions:entry.value.effectConditions||{},updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
   if(passed){tx.delete(effectRef);prepared.write();}
   else{const next=normalizeEffectInstance({...record,spell:{...record.spell,pendingDamageSaves:record.spell.pendingDamageSaves.filter(value=>value.id!==damageEventId)}});tx.set(effectRef,{...serializeEffectInstance(next),updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});tx.update(actorRef,{[stateKey]:nextState,revision:(Number(actorSnap.data().revision)||0)+1,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});}
   tx.update(roomRef,{conditionSavingThrowReceipts:compactConditionDamageHistory([...roomReceipts,receipt]),conditionDamageReceipts:nextDamageReceipts,updatedAt:serverTimestamp()});

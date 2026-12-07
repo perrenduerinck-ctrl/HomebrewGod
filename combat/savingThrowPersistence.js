@@ -1,3 +1,5 @@
+import {captureSavingThrowEvent,assertSavingThrowEvent,findSavingThrowEvent,savingThrowRequestFingerprint} from './savingThrowEvents.js';
+import {prepareSavingThrowConsumption} from './savingThrowConsumption.js';
 import {getSpellTargetTypeState} from '../spells/spellTargetTypeEffects.js';
 import {assertCastInterruptionReleased,castInterruptionRows} from './castInterruptions.js';
 import {runActorTransaction} from './actorTransaction.js';
@@ -20,13 +22,16 @@ export async function recordSavingThrow({db,doc,runTransaction,serverTimestamp,r
   if(!request||request.status!=='pending'||!isSpellOutcomeRequest(request)||!request.save)throw new Error('This spell is no longer awaiting a saving throw.');
   assertCastInterruptionReleased(castInterruptionRows(room.data()),sourceKind,sourceActorId,request);
   if(request.concentration&&(state.concentration?.spellId!==request.spellId||state.concentration?.startedAtMillis!==request.concentrationStartedAtMillis))throw new Error('The spell concentration has ended.');
-  if(request.saveRolls?.[targetId])return {alreadyRolled:true,roll:request.saveRolls[targetId]};
+  const eventIdentity={sourceKind,sourceActorId,requestId,targetId},requestFingerprint=await savingThrowRequestFingerprint(request);
+  if(request.saveRolls?.[targetId]){assertSavingThrowEvent(room.data(),eventIdentity,request.saveRolls[targetId],requestFingerprint);return {alreadyRolled:true,roll:request.saveRolls[targetId]};}
+  if(findSavingThrowEvent(room.data(),eventIdentity))throw Error('This saving throw was removed after the DM recorded it. Review the original event.');
   const captured=request.targets.find(t=>t.tokenId===targetId);if(!captured||captured.collection!=='tokens'||request.sourceCollection!=='tokens')throw new Error('Private saves require a private DM workflow.');
   const from=await tx.get(doc(db,'rooms',roomCode,'tokens',request.sourceTokenId)),to=await tx.get(doc(db,'rooms',roomCode,'tokens',targetId));if(!from.exists()||!to.exists()||link(from.data())!==sourceKind+':'+sourceActorId||link(to.data())!==(captured.characterId?'characters:'+captured.characterId:captured.monsterId?'monsters:'+captured.monsterId:''))throw new Error('A spell token was removed or relinked.');
   for(const [token,sceneId,floorId] of [[from.data(),request.sceneId,request.floorId],[to.data(),captured.sceneId,captured.floorId]])if(String(token.sceneId||'')!==sceneId||String(token.floorId||'')!==floorId)throw new Error('A spell token changed map or floor.');
   if(request.mapId&&String(room.data().currentMap?.id||room.data().currentMapId||'')!==request.mapId)throw new Error('The current map changed.');
+  const actors=new Map([[sourceKind+':'+sourceActorId,{ref:sourceRef,value:source,kind:sourceKind,id:sourceActorId,revision:Number(sourceSnap.data().revision)||0,touched:true}]]),tokens=new Map([[request.sourceTokenId,{ref:doc(db,'rooms',roomCode,'tokens',request.sourceTokenId),value:{...structuredClone(from.data()),id:request.sourceTokenId},touched:false}],[targetId,{ref:doc(db,'rooms',roomCode,'tokens',targetId),value:{...structuredClone(to.data()),id:targetId},touched:false}]]);
   const key=link(to.data()),split=key.indexOf(':'),kind=key.slice(0,split),id=key.slice(split+1);let target=key===sourceKind+':'+sourceActorId?source:{};
-  if(key&&key!==sourceKind+':'+sourceActorId){const snap=await tx.get(doc(db,'rooms',roomCode,kind,id));if(!snap.exists())throw new Error('The linked target no longer exists.');target=snap.data();}
+  if(key&&key!==sourceKind+':'+sourceActorId){const ref=doc(db,'rooms',roomCode,kind,id),snap=await tx.get(ref);if(!snap.exists())throw new Error('The linked target no longer exists.');target=structuredClone(snap.data());actors.set(key,{ref,value:target,kind,id,revision:Number(snap.data().revision)||0,touched:false});}
   const context={worldTime:Number(room.data().worldTime)||0,initiative:room.data().initiativeState||{},spellTurns:room.data().spellTurns},effects=await readCombatEffects(tx,{db,doc,roomCode,token:{...to.data(),id:targetId},context}),derivedBonus=getActorSavingThrowBonus(target,kind,request.save.ability),bonus=options.bonus??derivedBonus;
   const targetType=getSpellTargetTypeState(request,target,to.data(),options.targetCreatureType||'');if(targetType.needsReview||targetType.eligible===false)throw Error(targetType.reason);
   const savingContext=getSavingThrowContext({ability:request.save.ability,actor:target,token:to.data(),effects:[...effects,...targetType.effects],bonus});savingContext.notes.push(...[targetType.reason,targetType.reviewNote].filter(Boolean));const roll=resolveSavingThrow({dice,dc:options.dc??request.save.dc,context:savingContext,extraDice:savingContext.automaticFailure?[]:recordDice(savingContext.bonusDice),rollMode:options.rollMode||'auto'});
@@ -34,6 +39,10 @@ export async function recordSavingThrow({db,doc,runTransaction,serverTimestamp,r
   if(options.rollMode&&options.rollMode!=='auto')roll.notes.push('DM selected '+options.rollMode+' saving throw mode.');
   if(options.bonus!=null)roll.notes.push('DM supplied the saving throw bonus'+(derivedBonus==null?'.':' (derived bonus '+derivedBonus+').'));
   if(options.dc!=null&&options.dc!==request.save.dc)roll.notes.push('DM supplied DC '+options.dc+' (cast DC '+(request.save.dc??'unknown')+').');
-  roll.recordedAtMillis=Date.now();request.saveRolls={...(request.saveRolls||{}),[targetId]:roll};scope();tx.update(sourceRef,{[sourceKind==='characters'?'combat':'spellcasting']:state,revision:(Number(sourceSnap.data().revision)||0)+1,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});return {alreadyRolled:false,roll};
+  const consumption=await prepareSavingThrowConsumption(tx,{db,doc,roomCode,effects,ability:request.save.ability,actors,tokens,capture});
+  roll.consumedEffectIds=consumption.ids;roll.recordedAtMillis=Date.now();const event=captureSavingThrowEvent(room.data(),eventIdentity,roll,{actorKey:key,requestFingerprint,recordedByUid:userUid,atMillis:roll.recordedAtMillis});request.saveRolls={...(request.saveRolls||{}),[targetId]:event.roll};scope();
+  consumption.write();for(const token of tokens.values())if(token.touched)tx.update(token.ref,{effectConditions:token.value.effectConditions||{},updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
+  for(const actor of actors.values())if(actor.touched)tx.update(actor.ref,{[actor.kind==='characters'?'combat':'spellcasting']:stateFor(actor.value,actor.kind),revision:actor.revision+1,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
+  tx.update(doc(db,'rooms',roomCode),{savingThrowEvents:event.rows,updatedAt:serverTimestamp()});return {alreadyRolled:false,roll:event.roll};
  });
 }
