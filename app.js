@@ -11690,6 +11690,9 @@ async function executeTokenContextCommand(command, { token, context = {} } = {})
   }
   if (command === "monster-concentration-end" || command === "monster-concentration-save") {
     if (!currentIsDM) throw new Error("Only the DM can change monster concentration.");
+    if(command === "monster-concentration-save" && token.visibility !== 'dm'){
+      const key=conditionActorKey(token);if(!spellOutcomePanelSystem?.revealConcentration(key))throw Error('This creature has no pending concentration check.');return true;
+    }
     const answer = command === "monster-concentration-save" ? globalThis.prompt("Constitution saving throw total (roll with the DM)") : null;
     if (command === "monster-concentration-save" && answer === null) return false;
     if (answer !== null && (!answer.trim() || !Number.isFinite(Number(answer)))) throw new Error("Enter a valid save total.");

@@ -1,3 +1,4 @@
+import {readConcentrationChecks} from '../combat/concentrationChecks.js';
 import {getHealingBlockReason} from '../effects/healingRules.js';
 import { COMPACT_SHEET_STYLES } from "./compactStyles.js";
 import { createSpellOriginIndex, renderSpellOriginDetails } from "../characterCreator/spellProvenance.js";
@@ -6594,10 +6595,7 @@ function renderSpellPanel(
     )
       ? character.combat.concentration
       : null;
-  const pendingConcentrationCheck =
-    isRecord(character?.combat?.pendingConcentrationCheck)
-      ? character.combat.pendingConcentrationCheck
-      : null;
+  const pendingConcentrationCheck = readConcentrationChecks(character?.combat || {})[0] || null;
   const boundedClassSources =
     getBoundedClassSourceEntries(
       character,
@@ -6681,8 +6679,7 @@ function renderSpellPanel(
           ${printMode ? "" : `
             <div class="hg-sheet-inline-actions">
               ${pendingConcentrationCheck ? `
-                <button type="button" data-character-sheet-action="resolve-concentration-check" data-concentration-succeeded="true">Save Passed</button>
-                <button type="button" data-character-sheet-action="resolve-concentration-check" data-concentration-succeeded="false">Save Failed</button>
+                <button type="button" data-character-sheet-action="request-concentration-check" data-concentration-check-id="${escapeHtml(pendingConcentrationCheck.id)}">Request DM concentration save</button>
               ` : ""}
               <button
                 type="button"
@@ -10301,13 +10298,13 @@ export function createCharacterSheetView(options = {}) {
       return;
     }
 
-    if (action === "resolve-concentration-check") {
+    if (action === "request-concentration-check") {
       runTrackedAction(
         () => deps.onGameplayAction({
-          type: "resolve-concentration-check",
-          succeeded: button.dataset.concentrationSucceeded === "true"
+          type: "request-concentration-check",
+          checkId: button.dataset.concentrationCheckId
         }),
-        "Concentration check resolved."
+        "Concentration save requested. The DM can roll it in Spell results."
       );
       return;
     }
