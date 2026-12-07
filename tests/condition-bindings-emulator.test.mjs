@@ -62,7 +62,7 @@ import {calculateEffectModifiers} from '../effects/effectModifiers.js';
 import {submitStandingRequest} from '../combat/standingPersistence.js';
 
 async function seedConditionSpell(id,extra={}){
- const spell=getDefaultSpellById(id),request=createSpellOutcomeRequest({id:'condition-cast-'+id,spell,slot:{level:spell.level,spellSaveDc:15,spellAttackBonus:7},target:{affectedTokens:[{id:target.id}]},casterToken:source,tokens:[target],castingContext:{worldTime:100},random:()=>.5});request.concentrationStartedAtMillis=request.concentration?1:0;
+ const spell=getDefaultSpellById(id),request=createSpellOutcomeRequest({id:'condition-cast-'+id+'-'+globalThis.crypto.randomUUID(),spell,slot:{level:spell.level,spellSaveDc:15,spellAttackBonus:7},target:{affectedTokens:[{id:target.id}]},casterToken:source,tokens:[target],castingContext:{worldTime:100},random:()=>.5});request.concentrationStartedAtMillis=request.concentration?1:0;
  await environment.withSecurityRulesDisabled(async context=>{const db=context.firestore(),casterRef=doc(db,'rooms',ROOM,'characters','charmer'),actor=(await getDoc(casterRef)).data(),targetRef=doc(db,'rooms',ROOM,'characters','affected');await updateDoc(casterRef,{combat:{...actor.combat,concentration:request.concentration?{spellId:id,startedAtMillis:1}:null,spellOutcomes:[request]},revision:actor.revision+1});if(Object.keys(extra).length)await updateDoc(targetRef,extra);});
  return request;
 }
