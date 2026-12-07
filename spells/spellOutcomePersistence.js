@@ -1,3 +1,4 @@
+import {runActorTransaction} from '../combat/actorTransaction.js';
 import {prepareManualSavingThrowEvents} from '../combat/manualSavingThrowEvents.js';
 import {captureConditionRepeatTiming} from '../effects/conditionRepeatSaves.js';
 import {assertRequestSavingThrowEvents,settleSavingThrowEvents} from '../combat/savingThrowEvents.js';
@@ -53,12 +54,12 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
  decisions=clone(decisions);
  if(!dismiss){const offered=await offerAvailableDefenseWindows({db,doc,runTransaction,serverTimestamp,roomCode,userUid,sourceKind,sourceActorId,requestId,getCurrentScope,decisions});if(offered.opened)throw new Error('This attack is paused for a defensive reaction. Resolve or pass it before applying results.');}
  let committed;
- await runTransaction(db,async transaction=>{
+ await runActorTransaction({db,doc,runTransaction,roomCode,userUid,sourceKind,sourceActorId,getCurrentScope},async(transaction,capture)=>{
   assertScope();
   const roomRef=doc(db,'rooms',roomCode),sourceRef=doc(db,'rooms',roomCode,sourceKind,sourceActorId);
   const [roomSnap,sourceSnap]=await Promise.all([transaction.get(roomRef),transaction.get(sourceRef)]);
   if(!roomSnap.exists()||roomSnap.data().dmUid!==userUid)throw new Error('Only the current room DM can apply spell results.');
-  if(!sourceSnap.exists())throw new Error('The spellcaster no longer exists.');
+  if(!sourceSnap.exists())throw new Error('The spellcaster no longer exists.');capture(sourceSnap);
   const source=clone(sourceSnap.data()),sourceState=stateFor(source,sourceKind);
   const request=(Array.isArray(sourceState.spellOutcomes)?sourceState.spellOutcomes:[]).find(r=>r?.id===requestId);
   if(!request)throw new Error('This spell result is no longer pending.');
@@ -84,7 +85,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
    return {ref:targetRefs[i],token,id:captured.tokenId,captured};
   });
   const actors=new Map([[sourceKind+':'+sourceActorId,{ref:sourceRef,value:source,kind:sourceKind,id:sourceActorId,revision:Number(sourceSnap.data().revision)||0}]]);
-  for(const entry of tokenEntries){const key=actorKey(entry.token);if(!key||actors.has(key))continue;const split=key.indexOf(':'),kind=key.slice(0,split),id=key.slice(split+1);const ref=doc(db,'rooms',roomCode,kind,id),snap=await transaction.get(ref);if(!snap.exists())throw new Error('A linked spell target no longer exists.');actors.set(key,{ref,value:clone(snap.data()),kind,id,revision:Number(snap.data().revision)||0});}
+  for(const entry of tokenEntries){const key=actorKey(entry.token);if(!key||actors.has(key))continue;const split=key.indexOf(':'),kind=key.slice(0,split),id=key.slice(split+1);const ref=doc(db,'rooms',roomCode,kind,id),snap=await transaction.get(ref);if(!snap.exists())throw new Error('A linked spell target no longer exists.');capture(snap,{sourceKind:kind,sourceActorId:id});actors.set(key,{ref,value:clone(snap.data()),kind,id,revision:Number(snap.data().revision)||0});}
   for(const entry of tokenEntries){const form=entry.token.spellForm;if(!form)continue;const key=form.originalActorKind+':'+form.originalActorId;if(!['characters','monsters'].includes(form.originalActorKind)||!form.originalActorId)throw new Error('Invalid original creature record.');if(!actors.has(key)){const ref=doc(db,'rooms',roomCode,form.originalActorKind,form.originalActorId),snap=await transaction.get(ref);if(!snap.exists())throw new Error('The original creature no longer exists.');actors.set(key,{ref,value:clone(snap.data()),kind:form.originalActorKind,id:form.originalActorId,revision:Number(snap.data().revision)||0});}if(stateFor(actors.get(key).value,form.originalActorKind).activeSpellForm?.id!==form.id)throw new Error('The target transformation changed.');}
   const conditionKey=token=>token.spellForm?token.spellForm.originalActorKind+':'+token.spellForm.originalActorId:actorKey(token);
   const activeTargets=tokenEntries.filter(e=>{const units=request.units.length?request.units.filter(u=>u.targetId===e.id):[{id:e.id}];return units.some(u=>decisions[u.id]?.outcome!=='skip');});
@@ -188,9 +189,11 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
    }
    for(const rider of amounts.riders){
     if(rider.creatureTypes){const known=spellRiderCreatureType(conditionActor?.value||{},entry.token),choice=decisions[entry.id]?.riderCreatureType;if(!known&&!['undead','other'].includes(choice))throw new Error('Confirm the target creature type for '+request.spellName+'.');if(!rider.creatureTypes.includes(known||choice))continue;}
+    if(rider.consumeOn==='saving-throw-made'&&request.castingContext?.initiative?.combatActive&&!prepareSpellTurnExpiry(request,rider,entry.captured))throw Error('This next-save effect needs a tracked caster turn. Resolve the older or untracked cast with the DM.');
     let duration=prepareSpellDuration(request,rider,entry.captured);
     if(!prepareSpellTurnExpiry(request,rider,entry.captured)&&rider.nextTurn&&rider.duration.includes('end')&&request.castingContext?.initiative?.combatActive&&request.castingContext.initiative.currentCombatantId===(rider.duration.includes('source')?request.sourceTokenId:entry.id))duration={...duration,expiresAtTurnCounter:duration.expiresAtTurnCounter+request.castingContext.initiative.initiativeOrder.length};
-    const record=normalizeEffectInstance({id:'spell-'+request.id+'-'+index+'-'+rider.id,definitionId:'spell-rider',name:request.spellName,type:'debuff',description:describeSpellRider(rider),modifiers:rider.modifiers,roomCode,sourceId:request.sourceTokenId,targetTokenId:entry.id,targetCharacterId:entry.captured.characterId,createdByUid:userUid,createdAtMillis:request.createdAtMillis,duration,spell:{id:request.spellId,castId:request.id,riderId:rider.id,...(rider.consumeOn?{consumeOn:rider.consumeOn}:{}),sourceActorKey:sourceKind+':'+sourceActorId,...(prepareSpellTurnExpiry(request,rider,entry.captured)?{turnExpiry:prepareSpellTurnExpiry(request,rider,entry.captured)}:{}),castTurnCounter:Number(request.castingContext?.initiative?.turnCounter)||0,targetActorKey:conditionKey(entry.token)}});
+    const record=normalizeEffectInstance({id:'spell-'+request.id+'-'+index+'-'+rider.id,definitionId:'spell-rider',name:request.spellName,type:'debuff',description:describeSpellRider(rider),modifiers:rider.modifiers,roomCode,sourceId:request.sourceTokenId,targetTokenId:entry.id,targetCharacterId:entry.captured.characterId,createdByUid:userUid,createdAtMillis:request.createdAtMillis,duration,spell:{id:request.spellId,castId:request.id,riderId:rider.id,...(rider.consumeOn?{consumeOn:rider.consumeOn,...(rider.consumeOn==='saving-throw-made'?{saveConsumptionVersion:rider.saveConsumptionVersion}:{})}:{}),sourceActorKey:sourceKind+':'+sourceActorId,...(prepareSpellTurnExpiry(request,rider,entry.captured)?{turnExpiry:prepareSpellTurnExpiry(request,rider,entry.captured)}:{}),castTurnCounter:Number(request.castingContext?.initiative?.turnCounter)||0,targetActorKey:conditionKey(entry.token)}});
+    if(rider.consumeOn==='saving-throw-made'&&getEffectExpirationReason(record,{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative,spellTurns:roomSnap.data().spellTurns})){amounts.notes=[amounts.notes,'The next-save effect expired before these results were applied.'].filter(Boolean).join(' ');continue;}
     if(!getEffectExpirationReason(record,{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative,spellTurns:roomSnap.data().spellTurns})){targetConditions[record.id]='spell-rider';if(actorState){actorState.effectConditions[record.id]='spell-rider';const healingBlock=summarizeHealingBlock(record);if(healingBlock){actorState.spellHealingBlocks={...(actorState.spellHealingBlocks||{}),[record.id]:healingBlock};}}writes.push({ref:doc(db,'rooms',roomCode,'effects',record.id),value:{...serializeEffectInstance(record),updatedAt:serverTimestamp()}});amounts.notes=[amounts.notes,record.name+' applied.'].filter(Boolean).join(' ');}
    }
    entry.token.effectConditions=targetConditions;

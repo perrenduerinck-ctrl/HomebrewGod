@@ -4010,6 +4010,7 @@ function openRoom(roomCode, screenToShow = "room") {
       return;
     }
 
+    const previousSpellTurns=currentRoomData?.spellTurns;
     currentRoomData = room;
     currentIsDM = room.dmUid === currentUser.uid;
     ensureSpellOutcomePanel()?.connect();
@@ -4057,6 +4058,7 @@ function openRoom(roomCode, screenToShow = "room") {
     movementSystem?.applyRoomSnapshot(
       room
     );
+    if(['schemaVersion','combatSerial','revision'].some(key=>previousSpellTurns?.[key]!==room.spellTurns?.[key]))reconcileGameplayEffects();
     maybeHandleRequestedTurnAdvance(room);
     void ensureStandingController().reconcile();
     spellOutcomePanelSystem?.refresh();
