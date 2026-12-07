@@ -1,3 +1,5 @@
+import {assertLinkedTargetPayment} from '../spells/spellLinkedTargets.js';
+import {getPresetTargetCount} from '../spells/spellBehaviorPresets.js';
 import {assertSavingThrowRiderPayment} from '../spells/spellRiders.js';
 import {assertMovementDamagePayment} from '../spells/spellMovementDamage.js';
 import {assertSpellFollowUpPayment} from '../spells/spellFollowUps.js';
@@ -89,6 +91,7 @@ export function applyConfirmedMonsterSpellCast(monster = {}, reference = {}, spe
   if (!availability.available) throw new Error(availability.reason);
 
   assertMovementDamagePayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.movementDamage,getSpellBehaviorSpec(spellDefinition).params?.forcedMovement,{level:Number(selection.level??spellDefinition.level)||0,visibility:next.visibility});
+  assertLinkedTargetPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.linkedTargets,{maxTargets:getPresetTargetCount(spellDefinition,Number(selection.level??spellDefinition.level)),slotLevel:Number(selection.level??spellDefinition.level),visibility:next.visibility});
   assertSavingThrowRiderPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.riders,next.visibility);
   assertSpellFollowUpPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.followUps,next.visibility);
   if(selection.outcomeRequest?.kind==='guided'){

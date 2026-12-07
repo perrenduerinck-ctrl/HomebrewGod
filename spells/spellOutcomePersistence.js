@@ -1,3 +1,4 @@
+import {assertLinkedTargetReview} from './spellLinkedTargets.js';
 import {runActorTransaction} from '../combat/actorTransaction.js';
 import {prepareManualSavingThrowEvents} from '../combat/manualSavingThrowEvents.js';
 import {captureConditionRepeatTiming} from '../effects/conditionRepeatSaves.js';
@@ -69,6 +70,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   assertCastInterruptionReleased(castInterruptionRows(roomSnap.data()),sourceKind,sourceActorId,request);
   assertReactionWindowsResolved(roomSnap.data(),sourceKind,sourceActorId,request,decisions);
   if(!isSpellOutcomeRequest(request))throw new Error('This saved spell result needs manual resolution. Dismiss it after resolving with the DM.');
+  assertLinkedTargetReview(request,decisions.$spell);
   await assertRequestSavingThrowEvents(roomSnap.data(),sourceKind,sourceActorId,request);
   if(request.healingPool)request.healingPoolAllocation=getHealingPoolAllocation(request,decisions);
   if(request.concentration&&(sourceState.concentration?.spellId!==request.spellId||sourceState.concentration?.startedAtMillis!==request.concentrationStartedAtMillis))throw new Error('Concentration has ended or changed. Dismiss this pending spell.');
@@ -206,6 +208,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   const completedRequest=stateFor(actors.get(sourceKind+':'+sourceActorId).value,sourceKind).spellOutcomes.find(r=>r.id===requestId);
   const reactionHistory=reactionWindows(roomSnap.data()).filter(w=>matchesReactionEvent(w,sourceKind,sourceActorId,request.id));if(reactionHistory.length)completedRequest.reactions=structuredClone(reactionHistory);
   if(request.damageChoices){const selected=getSpellDamageChoiceSelections(request,decisions,{allowMissing:true});if(Object.keys(selected).length===request.damageChoices.components.length)completedRequest.damageChoiceSelections=selected;}
+  if(request.linkedTargets)completedRequest.linkedTargetReview={confirmedPrimaryVisibility:true,confirmedDeclaredGeometry:true,byUid:userUid,atMillis:Date.now()};
   completedRequest.status='applied';completedRequest.resolvedAtMillis=Date.now();completedRequest.results=results;
   if(request.areaPlacement&&request.areaInitialDamage){
    const sourceActor=actors.get(sourceKind+':'+sourceActorId).value,zone=stateFor(sourceActor,sourceKind).spellAreas.find(z=>z.id===request.id),seen=new Set(),captured=[];

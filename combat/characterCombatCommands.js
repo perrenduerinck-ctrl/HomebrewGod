@@ -1,3 +1,5 @@
+import {assertLinkedTargetPayment} from '../spells/spellLinkedTargets.js';
+import {getPresetTargetCount} from '../spells/spellBehaviorPresets.js';
 import {assertSavingThrowRiderPayment} from '../spells/spellRiders.js';
 import {assertMovementDamagePayment} from '../spells/spellMovementDamage.js';
 import {assertSpellFollowUpPayment} from '../spells/spellFollowUps.js';
@@ -333,6 +335,7 @@ export function applyConfirmedSpellCast(character = {}, spell = {}, selection = 
     throw new Error("Choose which spellcasting source is casting this spell.");
   }
   assertMovementDamagePayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.movementDamage,getSpellBehaviorSpec(spell).params?.forcedMovement,{level:Number(selection.level??spell.level)||0,visibility:next.visibility});
+  assertLinkedTargetPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.linkedTargets,{maxTargets:getPresetTargetCount(spell,Number(selection.level??spell.level)),slotLevel:Number(selection.level??spell.level),visibility:next.visibility});
   assertSavingThrowRiderPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.riders,next.visibility);
   assertSpellFollowUpPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.followUps,next.visibility);
   if(selection.outcomeRequest?.kind==='guided'){

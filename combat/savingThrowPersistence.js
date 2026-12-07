@@ -1,3 +1,4 @@
+import {assertLinkedTargetReview} from '../spells/spellLinkedTargets.js';
 import {captureSavingThrowEvent,assertSavingThrowEvent,findSavingThrowEvent,savingThrowRequestFingerprint} from './savingThrowEvents.js';
 import {prepareSavingThrowConsumption} from './savingThrowConsumption.js';
 import {getSpellTargetTypeState} from '../spells/spellTargetTypeEffects.js';
@@ -25,6 +26,7 @@ export async function recordSavingThrow({db,doc,runTransaction,serverTimestamp,r
   const eventIdentity={sourceKind,sourceActorId,requestId,targetId},requestFingerprint=await savingThrowRequestFingerprint(request);
   if(request.saveRolls?.[targetId]){assertSavingThrowEvent(room.data(),eventIdentity,request.saveRolls[targetId],requestFingerprint);return {alreadyRolled:true,roll:request.saveRolls[targetId]};}
   if(findSavingThrowEvent(room.data(),eventIdentity))throw Error('This saving throw was removed after the DM recorded it. Review the original event.');
+  assertLinkedTargetReview(request,options);
   const captured=request.targets.find(t=>t.tokenId===targetId);if(!captured||captured.collection!=='tokens'||request.sourceCollection!=='tokens')throw new Error('Private saves require a private DM workflow.');
   const from=await tx.get(doc(db,'rooms',roomCode,'tokens',request.sourceTokenId)),to=await tx.get(doc(db,'rooms',roomCode,'tokens',targetId));if(!from.exists()||!to.exists()||link(from.data())!==sourceKind+':'+sourceActorId||link(to.data())!==(captured.characterId?'characters:'+captured.characterId:captured.monsterId?'monsters:'+captured.monsterId:''))throw new Error('A spell token was removed or relinked.');
   for(const [token,sceneId,floorId] of [[from.data(),request.sceneId,request.floorId],[to.data(),captured.sceneId,captured.floorId]])if(String(token.sceneId||'')!==sceneId||String(token.floorId||'')!==floorId)throw new Error('A spell token changed map or floor.');
@@ -35,6 +37,7 @@ export async function recordSavingThrow({db,doc,runTransaction,serverTimestamp,r
   const context={worldTime:Number(room.data().worldTime)||0,initiative:room.data().initiativeState||{},spellTurns:room.data().spellTurns},effects=await readCombatEffects(tx,{db,doc,roomCode,token:{...to.data(),id:targetId},context}),derivedBonus=getActorSavingThrowBonus(target,kind,request.save.ability),bonus=options.bonus??derivedBonus;
   const targetType=getSpellTargetTypeState(request,target,to.data(),options.targetCreatureType||'');if(targetType.needsReview||targetType.eligible===false)throw Error(targetType.reason);
   const savingContext=getSavingThrowContext({ability:request.save.ability,actor:target,token:to.data(),effects:[...effects,...targetType.effects],bonus});savingContext.notes.push(...[targetType.reason,targetType.reviewNote].filter(Boolean));const roll=resolveSavingThrow({dice,dc:options.dc??request.save.dc,context:savingContext,extraDice:savingContext.automaticFailure?[]:recordDice(savingContext.bonusDice),rollMode:options.rollMode||'auto'});
+  if(request.linkedTargets)roll.notes.push('DM confirmed primary visibility and declared target geometry.');
   if(request.targetTypeEffects)roll.targetCreatureType=targetType.creatureType;
   if(options.rollMode&&options.rollMode!=='auto')roll.notes.push('DM selected '+options.rollMode+' saving throw mode.');
   if(options.bonus!=null)roll.notes.push('DM supplied the saving throw bonus'+(derivedBonus==null?'.':' (derived bonus '+derivedBonus+').'));

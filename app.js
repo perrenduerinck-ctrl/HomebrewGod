@@ -1,3 +1,4 @@
+import {prepareLinkedTargetCastingGuard} from './spells/spellLinkedTargets.js';
 import {previewConditionMovement,prepareConditionMovementGuard} from './combat/conditionMovementGuard.js';
 import {prepareConditionActionGuard} from './combat/conditionActionGuard.js';
 import {conditionActorKey} from './effects/conditionSourceRules.js';
@@ -2054,6 +2055,7 @@ async function commitCombatActionBarMutation({
       const remote = characterSnapshot.data() || {};
       if (!isDm && String(remote.ownerUid || "") !== userUid) throw new Error("You cannot change another player's character.");
       nextCharacter = characterMutator ? characterMutator(structuredClone(remote), { initiative, token: latestToken, room: latestRoom, roomCode }) : structuredClone(remote);
+      await prepareLinkedTargetCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextCharacter,sourceActorId:characterId,sourceTokenId:latestToken.id,room:latestRoom});
       await prepareConditionActionGuard(transaction,{db,doc,roomCode,token:latestToken,before:remote,after:nextCharacter,context:{initiative,worldTime:latestRoom.worldTime||0,spellTurns:latestRoom.spellTurns}});
     }
     if (monsterMutator || (trackSpellTurn && monsterRef)) {
@@ -2061,6 +2063,7 @@ async function commitCombatActionBarMutation({
       if (!monsterSnapshot?.exists()) throw new Error("The linked monster no longer exists.");
       const remote = monsterSnapshot.data() || {};
       nextMonster = monsterMutator ? monsterMutator(structuredClone(remote), { initiative, token: latestToken, room: latestRoom, roomCode }) : structuredClone(remote);
+      await prepareLinkedTargetCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextMonster,actorKind:'monsters',sourceActorId:monsterId,sourceTokenId:latestToken.id,room:latestRoom});
       await prepareConditionActionGuard(transaction,{db,doc,roomCode,token:latestToken,before:remote,after:nextMonster,actorKind:'monsters',context:{initiative,worldTime:latestRoom.worldTime||0,spellTurns:latestRoom.spellTurns}});
     }
 
@@ -6451,14 +6454,15 @@ function formatCastResolution(resolution, { preview = false } = {}) {
 function collectSpellProjectileCandidates(sessionState) {
   const caster = E.tokenLayer?.querySelector(`.hg-token[data-token-id="${CSS.escape(String(sessionState.casterToken?.id || ""))}"]`);
   const origin = getCastingCasterPoint(caster);
-  const selectionRange=getCreatureSelectionRangeFeet(sessionState.instruction);
+  const selectionRange=getCreatureSelectionRangeFeet(sessionState.instruction),linked=getSpellOutcomeSupport(sessionState.spell).linkedTargets;
   if (!origin||selectionRange===null) return [];
   return collectBattleMapTokenFootprints().filter(({element, footprint}) => {
     const style = getComputedStyle(element);
     if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0 || !element.getClientRects().length || footprint.width <= 0 || footprint.height <= 0) return false;
     const horizontal = Math.hypot(footprint.left + footprint.width / 2 - origin.x, footprint.top + footprint.height / 2 - origin.y) / getBattleMapGridPixelSize() * getRulerFeetPerSquare();
-    return Math.hypot(horizontal, footprint.elevation - normalizeElevation(caster.dataset.tokenElevation)) <= selectionRange + 0.001;
-  }).map(({footprint}) => ({...footprint, center: {x: footprint.left + footprint.width / 2, y: footprint.top + footprint.height / 2}}));
+    if(linked&&(element.dataset.tokenVisibility==='dm'||element.dataset.tokenType==='object'))return false;
+    return Math.hypot(horizontal, footprint.elevation - normalizeElevation(caster.dataset.tokenElevation)) <= selectionRange+(linked?.secondaryRangeFeet||0)+0.001;
+  }).map(({footprint}) => {const center={x:footprint.left+footprint.width/2,y:footprint.top+footprint.height/2},factor=getRulerFeetPerSquare()/getBattleMapGridPixelSize(),token=tokenSystem?.getRoomTokens?.().find(row=>row.id===footprint.id)||{};return {...footprint,center,...(linked?{linkedActorKey:conditionActorKey(token)||'token:'+footprint.id,linkedPointFeet:{x:center.x*factor,y:center.y*factor,elevation:footprint.elevation},distanceFromCasterFeet:Math.hypot((center.x-origin.x)*factor,(center.y-origin.y)*factor,footprint.elevation-normalizeElevation(caster.dataset.tokenElevation))}:{})};});
 }
 
 function renderSpellProjectileTargets(sessionState, preview) {
@@ -6473,6 +6477,12 @@ function renderSpellProjectileTargets(sessionState, preview) {
   container.replaceChildren();
   for(const row of preview.damageTypeChoices?.components||[]){
     const label=document.createElement('label'),select=document.createElement('select');label.append(document.createTextNode(row.label+' '));select.dataset.spellDamageChoice=String(row.index);select.add(new Option('Choose damage type',''));for(const type of row.types)select.add(new Option(type,type));select.value=preview.declaredDamageChoices?.[row.index]||'';select.disabled=['confirming','confirmed'].includes(sessionState.phase);select.addEventListener('change',()=>{activeSpellCastingSession?.setDamageChoice(row.index,select.value);renderSpellCastingPanel();});label.append(select);container.append(label);
+  }
+  if(preview.targetSelection?.mode==='linked'){
+    const selection=preview.targetSelection,locked=['confirming','confirmed'].includes(sessionState.phase),label=document.createElement('label'),select=document.createElement('select');label.append(document.createTextNode('Primary target '));select.dataset.spellLinkedPrimary='';select.add(new Option('Choose the first creature',''));
+    for(const token of candidates){const row=selection.options.find(row=>row.id===token.id),option=new Option(token.name,token.id);option.disabled=!row?.primaryEligible;select.add(option);}select.value=selection.primaryTokenId;select.disabled=locked;select.addEventListener('change',()=>{activeSpellCastingSession?.setLinkedPrimaryTarget(select.value);battleMapTemplates?.refresh();renderSpellCastingPanel();});label.append(select);container.append(label);
+    const note=document.createElement('p');note.textContent='Primary: within '+selection.primaryRangeFeet+' feet. Choose up to '+(selection.max-1)+' other creatures within '+selection.secondaryRangeFeet+' feet of it. '+(selection.reason||selection.ids.length+' selected.');container.append(note);
+    for(const token of candidates){const row=selection.options.find(row=>row.id===token.id),label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.dataset.spellCreatureTarget=token.id;input.checked=selection.ids.includes(token.id);const duplicate=token.linkedActorKey&&selection.ids.some(id=>id!==token.id&&candidates.find(other=>other.id===id)?.linkedActorKey===token.linkedActorKey);input.disabled=locked||token.id===selection.primaryTokenId||(!row?.secondaryEligible||duplicate)&&!input.checked;input.addEventListener('change',()=>{activeSpellCastingSession?.setCreatureTargets([...container.querySelectorAll('[data-spell-creature-target]:checked')].map(input=>input.dataset.spellCreatureTarget));battleMapTemplates?.refresh();renderSpellCastingPanel();});label.append(input,document.createTextNode(' '+token.name+(token.id===selection.primaryTokenId?' (primary)':row?.distanceFeet!=null?' · '+Number(row.distanceFeet.toFixed(1))+' ft from primary':'')));container.append(label);}return;
   }
   if(preview.targetSelection){const note=document.createElement('p');note.textContent='Choose up to '+preview.targetSelection.max+' creatures in range ('+preview.targetSelection.ids.length+' selected).';container.append(note);for(const token of candidates){const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.dataset.spellCreatureTarget=token.id;input.checked=preview.targetSelection.ids.includes(token.id);input.disabled=['confirming','confirmed'].includes(sessionState.phase);input.addEventListener('change',()=>{activeSpellCastingSession?.setCreatureTargets([...container.querySelectorAll('input:checked')].map(e=>e.dataset.spellCreatureTarget));battleMapTemplates?.refresh();renderSpellCastingPanel();});label.append(input,document.createTextNode(' '+token.name));container.append(label);}return;}
   if(!preview.projectileProfile)return;
@@ -6614,6 +6624,8 @@ function renderSpellCastingPanel() {
       E.spellCastingInstructions,
       "Saving the confirmed cast…"
     );
+  } else if (castPreview?.targetSelection?.mode==='linked'&&castPreview.targetSelection.reason) {
+    text(E.spellCastingInstructions,castPreview.targetSelection.reason);
   } else if (sessionState.target?.validTarget === false) {
     text(E.spellCastingInstructions, sessionState.target.invalidReason);
   } else if (

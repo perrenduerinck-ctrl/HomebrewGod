@@ -1,6 +1,16 @@
 # Spell preset expansion
 
-The five requested follow-up areas now have shared implementations and representative catalog recipes. Coverage is 74 supported result recipes out of 368 categorized spells; 294 spell rule sets remain explicitly manual. Supported results do not imply every special rule of a spell is automatic.
+The five requested follow-up areas now have shared implementations and representative catalog recipes. Development coverage is 75 supported result recipes out of 368 categorized spells (20.4%); 293 spell rule sets remain explicitly manual. Confirm publication against the release evidence in the roadmap. Supported results do not imply every special rule of a spell is automatic.
+
+## Linked primary and secondary targets
+
+Chain Lightning and renamed copies share a versioned linked-target profile: one primary within 150 feet of the caster and distinct secondary creatures within 30 feet of that primary. Level 6 permits four total targets; each higher slot adds one, up to seven at level 9. Damage remains one saved 10d8 lightning amount, with individual Dexterity saves, half damage on success and each creature's defenses. A linked alias cannot receive a second bolt.
+
+The map checks token-center distances and elevation. Before payment, a read-phase guard checks fresh caster and target positions, actor identities, map, scene and floor. Changed selections reject the transaction without spending the slot. Normal movement after payment does not rewrite captured cast geometry. Source identity, slot, profile and count are bound to payment; schema-4 capability linked-targets-v1 prevents older resolvers from silently ignoring the new rules. Recorded saves and interruption signatures also bind the linked declaration.
+
+The DM confirms primary visibility and declared geometry before recording new saves or applying HP changes. The map does not infer walls, sight, willingness or unusual footprints. The completed result retains that review. Objects, mixed creature/object chains and special geometry use an explicit guided mode for the entire chain, retaining the actual resource and DM ruling; it does not apply object or creature HP changes automatically. Private targeting remains a separate unfinished roadmap area.
+
+Existing saved custom spells are not rewritten into this profile. New copies preserve linked targeting and their guided alternative through homebrew normalization. Monster slots and limited uses use the same validation. Tests include casting cancellation, upcasting, resistance/immunity, reloads, competing DMs, stale selections, recorded-save tampering and the guided object mode.
 
 ## Catalog and immediate outcomes
 

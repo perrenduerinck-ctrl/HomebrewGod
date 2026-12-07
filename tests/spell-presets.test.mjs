@@ -9,11 +9,11 @@ import {createIndependentSpellCopy,mergeSpellCreatorDraft} from '../spells/spell
 import {createSpellOutcomeRequest,getSpellTargetAmounts} from '../spells/spellOutcomes.js';
 import {spellAreaTrigger,spellAreaEventKey} from '../spells/spellAreas.js';
 const spec=(...presets)=>({version:1,presets,params:{}});
-const cast=(s,extra={})=>createSpellOutcomeRequest({id:'test-cast',spell:s,slot:{level:Math.max(1,s.level),spellSaveDc:15,spellAttackBonus:7,spellcastingModifier:4},target:{affectedTokens:[{id:'target'}]},casterToken:{id:'caster'},tokens:[{id:'target',linkedCharacterId:'victim'}],random:()=>.5,...extra});
+const cast=(s,extra={})=>createSpellOutcomeRequest({id:'test-cast',spell:s,slot:{level:Math.max(1,s.level),spellSaveDc:15,spellAttackBonus:7,spellcastingModifier:4},target:{affectedTokens:[{id:'target'}],linkedPrimaryTargetId:'target'},areaMetrics:{width:1000,height:1000,pixelsPerSquare:50,feetPerSquare:5},casterToken:{id:'caster',linkedCharacterId:'source',x:40,y:50},tokens:[{id:'target',linkedCharacterId:'victim',x:50,y:50}],random:()=>.5,...extra});
 
 test('every catalog spell belongs to exactly one of 20 primary families; manual is distinct from supported results',()=>{
  const ids=Object.values(SPELL_BEHAVIOR_FAMILIES).flatMap(f=>f.spells.split(/\s+/));assert.equal(ids.length,new Set(ids).size);assert.equal(ids.length,368);assert.deepEqual([...ids].sort(),DEFAULT_SPELLS.map(s=>s.id).sort());
- const inventory=buildSpellPresetInventory(DEFAULT_SPELLS);assert.equal(inventory.groups.length,20);assert.equal(inventory.total,368);assert.equal(inventory.supportedResults,74);assert.equal(inventory.manual,294);assert.equal(inventory.groups.reduce((n,g)=>n+g.total,0),368);
+ const inventory=buildSpellPresetInventory(DEFAULT_SPELLS);assert.equal(inventory.groups.length,20);assert.equal(inventory.total,368);assert.equal(inventory.supportedResults,75);assert.equal(inventory.manual,293);assert.equal(inventory.groups.reduce((n,g)=>n+g.total,0),368);
  assert.equal(SPELL_FAMILY_BY_ID['armor-of-agathys'],'temporary-hp');assert.equal(SPELL_FAMILY_BY_ID['acid-arrow'],'recurring-action');assert.equal(SPELL_FAMILY_BY_ID['summon-elemental'],'summon');assert.equal(inventory.spells.find(s=>s.id==='mass-heal').coverage,'supported-results');assert.equal(inventory.spells.find(s=>s.id==='acid-arrow').coverage,'manual');assert.match(inventory.spells.find(s=>s.id==='spirit-guardians').remaining,/Follows the caster/);
 });
 
