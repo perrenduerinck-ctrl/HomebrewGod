@@ -1,3 +1,4 @@
+import {linkedTargetSelection} from '../spells/spellLinkedTargets.js';
 import {getTemporaryHpAmountFormula} from '../spells/spellTemporaryHp.js';
 import {getPresetSpellDuration,getPresetProjectileProfile,getPresetTargetCount,getSpellBehavior} from '../spells/spellBehaviorPresets.js';
 import {
@@ -26,6 +27,9 @@ function cloneAffectedTokens(tokens) {
         id: cleanText(token?.id),
         name: cleanText(token?.name, "Token"),
         type: cleanText(token?.type, "token"),
+        ...(typeof token?.linkedActorKey==='string'?{linkedActorKey:token.linkedActorKey}:{}),
+        ...(Number.isFinite(token?.distanceFromCasterFeet)?{distanceFromCasterFeet:token.distanceFromCasterFeet}:{}),
+        ...(token?.linkedPointFeet&&['x','y','elevation'].every(key=>Number.isFinite(token.linkedPointFeet[key]))?{linkedPointFeet:Object.freeze({...token.linkedPointFeet})}:{}),
         ...(Number.isFinite(centerX) && Number.isFinite(centerY)
           ? { center: Object.freeze({ x: centerX, y: centerY }) }
           : {}),
@@ -265,6 +269,13 @@ export function createSpellCastingSession({
   let characterLevel = 1;
   let projectileTargetIds = [];
   let creatureTargetIds = null;
+  let linkedPrimaryTargetId = '';
+  function refreshLinkedTargetPhase(locked=true){
+    const profile=spell&&getSpellBehavior(spell).linkedTargets;if(!profile||!target)return;const primary=linkedPrimaryTargetId||target.affectedTokens?.[0]?.id||'',row=target.availableTokens.find(row=>row.id===primary),valid=Boolean(row&&Number.isFinite(row.distanceFromCasterFeet)&&row.distanceFromCasterFeet<=profile.primaryRangeFeet+.000001);
+    target=Object.freeze({...target,validRange:valid,validTarget:valid,invalidReason:valid?'':'Choose a primary creature within '+profile.primaryRangeFeet+' feet.'});phase=valid&&(linkedPrimaryTargetId||locked)?'target-selected':'previewing';
+  }
+  function setLinkedPrimaryTarget(id=''){if(['confirming','confirmed','cancelled','idle'].includes(phase))return getState();linkedPrimaryTargetId=cleanText(id);confirmationError='';refreshLinkedTargetPhase();return getState();}
+
   let declaredDamageChoices = {};
   function damageChoicesReady(){
     if(!spell)return true;const profile=getSpellBehavior(spell).damageChoices;if(!profile)return true;
@@ -342,6 +353,7 @@ export function createSpellCastingSession({
     target = null;
     projectileTargetIds = [];
     creatureTargetIds = null;
+    linkedPrimaryTargetId = '';
     declaredDamageChoices = {};
     resolution = null;
     confirmationError = "";
@@ -408,6 +420,7 @@ export function createSpellCastingSession({
       ? "target-selected"
       : "previewing";
     confirmationError = "";
+    refreshLinkedTargetPhase(locked);
     return getState();
   }
 
@@ -444,8 +457,10 @@ export function createSpellCastingSession({
     return getState();
   }
 
-  function setCreatureTargets(ids=[]){if(['confirming','confirmed','cancelled','idle'].includes(phase))return getState();creatureTargetIds=[...new Set(ids.map(id=>cleanText(id)))];confirmationError='';return getState();}
+  function setCreatureTargets(ids=[]){if(['confirming','confirmed','cancelled','idle'].includes(phase))return getState();creatureTargetIds=[...new Set(ids.map(id=>cleanText(id)))];confirmationError='';refreshLinkedTargetPhase();return getState();}
   function resolvedTarget(slot) {
+    const linked=getSpellBehavior(spell).linkedTargets;
+    if(linked){const primary=linkedPrimaryTargetId||target?.affectedTokens?.[0]?.id||'',available=target?.availableTokens||[],ids=creatureTargetIds??[],selection=linkedTargetSelection({profile:linked,primaryTokenId:primary,ids,candidates:available,maxTargets:getPresetTargetCount(spell,slot.level)});return {...target,linkedPrimaryTargetId:primary,projectiles:[],targetSelection:selection,affectedTokens:selection.ids.map(id=>available.find(row=>row.id===id)).filter(Boolean)};}
     const count=getPresetTargetCount(spell,slot.level);if(count){const initial=getSpellBehavior(spell).targets?.initialSelection==='empty'?[]:target?.affectedTokens?.map(t=>t.id);const ids=creatureTargetIds??initial??[];const available=target?.availableTokens||[];return {...target,projectiles:[],targetSelection:{max:count,ids,valid:ids.length>0&&ids.length<=count&&ids.every(id=>available.some(t=>t.id===id))},affectedTokens:available.filter(t=>ids.includes(t.id))};}
     const profile = getSpellProjectileProfile(spell, slot.level, characterLevel);
     if (!profile) return {...target, projectiles: []};
@@ -501,7 +516,7 @@ export function createSpellCastingSession({
 
     if(!damageChoicesReady()){confirmationError='Choose the spell’s damage type before casting.';return Object.freeze({ok:false,error:confirmationError,state:getState()});}
     const castTarget = resolvedTarget(slot);
-    if(castTarget.targetSelection&&!castTarget.targetSelection.valid){confirmationError='Choose one to '+castTarget.targetSelection.max+' available creatures in range.';return Object.freeze({ok:false,error:confirmationError,state:getState()});}
+    if(castTarget.targetSelection&&!castTarget.targetSelection.valid){confirmationError=castTarget.targetSelection.reason||'Choose one to '+castTarget.targetSelection.max+' available creatures in range.';return Object.freeze({ok:false,error:confirmationError,state:getState()});}
     if (castTarget.projectiles.some((entry) => !entry.valid)) {
       confirmationError = "Choose an available creature in range for every projectile before confirming.";
       return Object.freeze({ok: false, error: confirmationError, state: getState()});
@@ -625,6 +640,7 @@ export function createSpellCastingSession({
     reset,
     setProjectileTargets,
     setCreatureTargets,
+    setLinkedPrimaryTarget,
     setDamageChoice,
     updateTarget
   });

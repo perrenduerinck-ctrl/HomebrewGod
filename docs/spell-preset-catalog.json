@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 74,
-  "manual": 294,
+  "supportedResults": 75,
+  "manual": 293,
   "groups": [
     {
       "id": "direct-damage",
       "label": "Immediate damage",
       "total": 49,
-      "supported": 37
+      "supported": 38
     },
     {
       "id": "weapon-rider",
@@ -1638,7 +1638,7 @@
         "debuff-on-save"
       ],
       "coverage": "supported-results",
-      "remaining": "A failed Charisma save applies timed d4 penalties to saved attack rolls and saving throws. Copies do not stack; target count scales by slot. External rolls require acknowledgment; separate concentration checks remain DM adjudication.",
+      "remaining": "A failed Charisma save applies timed d4 penalties to saved attack rolls and saving throws. Copies do not stack; target count scales by slot. External rolls require acknowledgment; recorded concentration saves use the shared dice and one-use-effect workflow.",
       "warnings": []
     },
     {
@@ -1667,7 +1667,7 @@
         "buff"
       ],
       "coverage": "supported-results",
-      "remaining": "Timed d4 bonuses apply to saved spell/weapon attack rolls and saved saving throws. Copies of the same spell do not stack. External rolls require acknowledgment; separate concentration-check controls still use DM adjudication.",
+      "remaining": "Timed d4 bonuses apply to saved spell/weapon attack rolls and saved saving throws. Copies of the same spell do not stack. External rolls require acknowledgment; recorded concentration saves use the shared dice and one-use-effect workflow.",
       "warnings": []
     },
     {
@@ -2558,7 +2558,7 @@
         "condition-on-save"
       ],
       "coverage": "supported-results",
-      "remaining": "Prone, incapacity, the standing restriction and manual repeat-save controls are supported. Crawling retains its normal speed and cost. Targets require Intelligence 5 or higher; unknown scores need a saved DM choice. Tracked linked-creature damage queues a saved Wisdom save with advantage and current modifiers after any required DM confirmation of player-entered damage. Unknown save bonuses require DM confirmation; untracked damage and older saved effect snapshots need review.",
+      "remaining": "Prone, incapacity, the standing restriction and recorded end-of-turn saves are supported. Crawling and standing use shared prone rules; the spell prevents standing while its incapacity remains. Targets require Intelligence 5 or higher; unknown scores need a saved DM choice. Tracked linked-creature damage queues a saved Wisdom save with advantage and current modifiers after any required DM confirmation of player-entered damage. Unknown save bonuses require DM confirmation; untracked damage and older saved effect snapshots need review.",
       "warnings": []
     },
     {
@@ -8136,7 +8136,7 @@
         "condition-on-save"
       ],
       "coverage": "supported-results",
-      "remaining": "Known undead targets are excluded. Unknown creature types require a DM choice; fresh known types cannot be overridden by a stale choice. Paralysis and manual repeat-save controls are supported. Older saved casts lacking the exclusion need DM review.",
+      "remaining": "Known undead targets are excluded. Unknown creature types require a DM choice; fresh known types cannot be overridden by a stale choice. Paralysis and recorded end-of-turn saves are supported. Older saved casts lacking the exclusion need DM review.",
       "warnings": []
     },
     {
@@ -8709,25 +8709,26 @@
       "familyLabel": "Immediate damage",
       "shape": "creature",
       "triggers": [
-        "saving throw"
+        "save"
       ],
       "outcomes": [
+        "declared alternatives: Objects or special geometry (DM)",
         "damage"
       ],
       "duration": "Instantaneous",
       "concentration": false,
       "scaling": [
-        "fixed / text rules"
+        "slot level"
       ],
       "classes": [
         "sorcerer",
         "wizard"
       ],
       "presets": [
-        "manual"
+        "save-damage"
       ],
-      "coverage": "manual",
-      "remaining": "Damage recipe needs a review of special targets, mixed damage, and secondary effects.",
+      "coverage": "supported-results",
+      "remaining": "Creature chains check a primary within 150 feet and distinct secondaries within 30 feet of that primary, including elevation and slot-scaled counts from four to seven. Each target receives one Dexterity save and its own defenses against the shared 10d8 amount. The DM confirms primary visibility and declared geometry. Objects, unusual footprints and private targets need the explicitly guided/private DM workflow.",
       "warnings": []
     },
     {
