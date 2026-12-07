@@ -1,3 +1,4 @@
+import {getTerrainMovementRules,prepareSpellTerrainCastingGuard} from './spells/spellTerrain.js';
 import {prepareLinkedTargetCastingGuard} from './spells/spellLinkedTargets.js';
 import {previewConditionMovement,prepareConditionMovementGuard} from './combat/conditionMovementGuard.js';
 import {prepareConditionActionGuard} from './combat/conditionActionGuard.js';
@@ -952,6 +953,8 @@ function initializeBattleMapToolbar() {
   battleToolbarInitialized = true;
   const menus = [...document.querySelectorAll("#battleTopBar > .battleToolbarMenu")];
   for (const menu of menus) {
+    const panel=menu.querySelector(':scope > .battleToolbarPanel');
+    if(panel&&!panel.querySelector('[data-battle-menu-close]')){const close=document.createElement('button');close.type='button';close.dataset.battleMenuClose='';close.textContent='Close';close.setAttribute('aria-label','Close '+(menu.querySelector('summary span')?.textContent?.trim()||'map')+' menu');close.addEventListener('click',()=>{menu.open=false;menu.querySelector('summary')?.focus({preventScroll:true});});panel.prepend(close);}
     menu.addEventListener("toggle", () => {
       if (menu.open) for (const other of menus) if (other !== menu) other.open = false;
     });
@@ -1212,7 +1215,7 @@ movementSystem = createMovementSystem({
   getTokens: function () {
     return tokenSystem?.getRoomTokens?.() || [];
   },
-  getMovementCost: function(token,mode){return getMovementCostRules({effects:getGameplayEffectsForToken(token?.id||token?.tokenId),mode});},
+  getMovementCost: function(token,mode,command){return getTerrainMovementRules({room:currentRoomData||{},token,command,mode,baseRules:getMovementCostRules({effects:getGameplayEffectsForToken(token?.id||token?.tokenId),mode})});},
   validateMovement: (token,command) => previewConditionMovement({actor:spellOutcomePanelSystem?.getActorForToken(token)||{},token,effects:getGameplayEffectsForToken(token.id),tokens:tokenSystem?.getRoomTokens?.()||[],command}),
   getEffectiveBaseSpeed: function (token, baseSpeed) {
     return calculateEffectModifiers({
@@ -1754,9 +1757,9 @@ async function commitMovementCommand(command, context) {
     }
     if (['sceneId','floorId'].some(key=>Object.hasOwn(command,key)&&String(command[key])!==String(token[key]||''))) throw new Error('The token changed map or floor. Preview its movement again.');
     await prepareConditionMovementGuard(transaction,{db,doc,roomCode,token,command,context:{initiative,worldTime:latestRoom.worldTime||0,spellTurns:latestRoom.spellTurns},sourceTokenIds:(tokenSystem?.getRoomTokens?.()||[]).filter(t=>t.visibility!=='dm').map(t=>t.id)});
-    const costRules=getMovementCostRules({effects:activeEffects,mode:movementMode});
+    const costRules=getTerrainMovementRules({room:latestRoom,token,command,mode:movementMode,baseRules:getMovementCostRules({effects:activeEffects,mode:movementMode})});
     if(costRules.requiresFlightDecision)throw new Error('Prone flight needs the DM to resolve hovering, magical support or falling before this move.');
-    if((Number(command.costMultiplier)||1)!==costRules.costMultiplier)throw new Error('Movement conditions changed. Preview this move again.');
+    if(Math.abs((Number(command.costMultiplier)||1)-costRules.costMultiplier)>.000001)throw new Error('Movement conditions changed. Preview this move again.');
     const verifiedDistanceFeet = deriveMovementDistance(command);
     const withPending = createPendingMovement(latestMovement, {
       ...command,
@@ -2055,6 +2058,7 @@ async function commitCombatActionBarMutation({
       const remote = characterSnapshot.data() || {};
       if (!isDm && String(remote.ownerUid || "") !== userUid) throw new Error("You cannot change another player's character.");
       nextCharacter = characterMutator ? characterMutator(structuredClone(remote), { initiative, token: latestToken, room: latestRoom, roomCode }) : structuredClone(remote);
+      prepareSpellTerrainCastingGuard(remote,nextCharacter,{sourceActorId:characterId,token:latestToken,room:latestRoom});
       await prepareLinkedTargetCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextCharacter,sourceActorId:characterId,sourceTokenId:latestToken.id,room:latestRoom});
       await prepareConditionActionGuard(transaction,{db,doc,roomCode,token:latestToken,before:remote,after:nextCharacter,context:{initiative,worldTime:latestRoom.worldTime||0,spellTurns:latestRoom.spellTurns}});
     }
@@ -2063,6 +2067,7 @@ async function commitCombatActionBarMutation({
       if (!monsterSnapshot?.exists()) throw new Error("The linked monster no longer exists.");
       const remote = monsterSnapshot.data() || {};
       nextMonster = monsterMutator ? monsterMutator(structuredClone(remote), { initiative, token: latestToken, room: latestRoom, roomCode }) : structuredClone(remote);
+      prepareSpellTerrainCastingGuard(remote,nextMonster,{actorKind:'monsters',sourceActorId:monsterId,token:latestToken,room:latestRoom});
       await prepareLinkedTargetCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextMonster,actorKind:'monsters',sourceActorId:monsterId,sourceTokenId:latestToken.id,room:latestRoom});
       await prepareConditionActionGuard(transaction,{db,doc,roomCode,token:latestToken,before:remote,after:nextMonster,actorKind:'monsters',context:{initiative,worldTime:latestRoom.worldTime||0,spellTurns:latestRoom.spellTurns}});
     }
@@ -4014,6 +4019,7 @@ function openRoom(roomCode, screenToShow = "room") {
     }
 
     const previousSpellTurns=currentRoomData?.spellTurns;
+    const previousSpellTerrains=currentRoomData?.spellTerrains;
     currentRoomData = room;
     currentIsDM = room.dmUid === currentUser.uid;
     ensureSpellOutcomePanel()?.connect();
@@ -4065,6 +4071,7 @@ function openRoom(roomCode, screenToShow = "room") {
     maybeHandleRequestedTurnAdvance(room);
     void ensureStandingController().reconcile();
     spellOutcomePanelSystem?.refresh();
+    if(JSON.stringify(previousSpellTerrains)!==JSON.stringify(room.spellTerrains))renderSavedSpellAreas();
 
     text(E.currentRoomNameText, room.roomName || "Unnamed Room");
     text(E.roomCodeText, cleanCode);
@@ -7498,12 +7505,12 @@ function renderSavedSpellAreas() {
   if(!E.tokenLayer)return;
   E.tokenLayer.querySelectorAll('[data-saved-spell-area]').forEach(el=>el.remove());
   const floor=floorSystem?.getState?.()||{};
-  for(const {zone} of spellOutcomePanelSystem?.getAreas()||[]) {
+  for(const zone of [...(spellOutcomePanelSystem?.getAreas()||[]).map(row=>row.zone),...(spellOutcomePanelSystem?.getTerrains()||[])]) {
     if(zone.mapId!==currentMapId||zone.sceneId!==String(floor.sceneId||'')||zone.floorId!==String(floor.floorId||''))continue;
     const node=document.createElement('div');node.dataset.savedSpellArea=zone.id;node.className='hg-saved-spell-area';
-    node.dataset.spellId=zone.spellId;node.title=zone.spellName;node.setAttribute('aria-label',zone.spellName+' active area');
+    node.dataset.spellId=zone.spellId;node.title=zone.spellName+(zone.profile?.kind==='difficult-ground'?' · difficult ground at '+zone.groundElevation+' ft':'');node.setAttribute('aria-label',zone.spellName+' active area');
     Object.assign(node.style,{position:'absolute',pointerEvents:'none',boxSizing:'border-box',border:'2px solid '+(zone.spellId==='moonbeam'?'#b9e5ff':'#bc8cf5'),borderRadius:zone.area.shape==='box'?'3px':'50%',background:zone.spellId==='moonbeam'?'rgba(160,210,255,.15)':'rgba(60,20,100,.28)',left:(zone.area.x-zone.area.radiusX)+'%',top:(zone.area.y-zone.area.radiusY)+'%',width:zone.area.radiusX*2+'%',height:zone.area.radiusY*2+'%'});
-    const label=document.createElement('span');label.textContent=zone.spellName;Object.assign(label.style,{fontSize:'12px',color:'#fff',background:'#151426',padding:'2px 5px',borderRadius:'4px'});node.append(label);E.tokenLayer.prepend(node);
+    const label=document.createElement('span');label.textContent=zone.spellName+(zone.profile?.kind==='difficult-ground'?' · difficult ground':'');Object.assign(label.style,{fontSize:'12px',color:'#fff',background:'#151426',padding:'2px 5px',borderRadius:'4px'});node.append(label);E.tokenLayer.prepend(node);
   }
 }
 function chooseSpellAreaMovePoint(zone) {
@@ -7543,7 +7550,7 @@ function ensureSpellOutcomePanel() {
     getCastInterruptions:()=>Array.isArray(currentRoomData?.castInterruptions)?currentRoomData.castInterruptions:[],
     onInterruptionReveal:()=>{if(activeSpellCastingSession?.getState()?.phase==='confirmed')cancelActiveSpellCasting();},
     getInterruptionScale:()=>{const rect=battleMapTemplates?.getOverlayElement()?.getBoundingClientRect();return rect?captureForcedMovementScale({width:rect.width,height:rect.height,pixelsPerSquare:getBattleMapGridPixelSize(),feetPerSquare:getRulerFeetPerSquare()}):null;},
-    getContext:gameplayEffectContext,getTokens:()=>tokenSystem?.getRoomTokens?.()||[],onOpenConditionSaves:targetId=>{openNavigationTool("effects");gameplayEffectPanelSystem?.focusToken?.(targetId,{edit:false});},
+    getContext:gameplayEffectContext,getRoomData:()=>currentRoomData||{},getTokens:()=>tokenSystem?.getRoomTokens?.()||[],onOpenConditionSaves:targetId=>{openNavigationTool("effects");gameplayEffectPanelSystem?.focusToken?.(targetId,{edit:false});},
     getAreaScope:()=>({mapId:currentMapId,sceneId:floorSystem?.getState?.().sceneId||'',floorId:floorSystem?.getState?.().floorId||''}),
     getMovementObjects:()=>mapObjectSystem?.getObjects?.()||[],onMovementPreview:previewSpellForcedMovement,
     getEffects:getGameplayEffectsForToken,getAllEffects:()=>gameplayEffectRuntime.getSnapshot(),getAreaMovePoint:chooseSpellAreaMovePoint,onActorsChanged:()=>{void ensureStandingController().reconcile();reconcileGameplayEffects();movementSystem?.sync?.(currentRoomData||{});combatActionBarSystem?.refresh?.();},

@@ -31,7 +31,7 @@ test('spell dice accept bounded formulas, preserve rolls, and reject unsupported
 });
 
 test('all supported built-in spells build valid persisted outcomes across slot levels and cantrip tiers',()=>{
- const supported=DEFAULT_SPELLS.filter(s=>getSpellOutcomeSupport(s).supported&&!getSpellOutcomeSupport(s).interruption&&!getSpellOutcomeSupport(s).reactionDefense&&!getSpellOutcomeSupport(s).area&&!getSpellOutcomeSupport(s).entity);assert.equal(supported.length,63);
+ const supported=DEFAULT_SPELLS.filter(s=>getSpellOutcomeSupport(s).supported&&!getSpellOutcomeSupport(s).interruption&&!getSpellOutcomeSupport(s).reactionDefense&&!getSpellOutcomeSupport(s).area&&!getSpellOutcomeSupport(s).entity);assert.equal(supported.length,64);
  for(const s of supported)for(const level of [Math.max(1,s.level),9])for(const characterLevel of [1,5,11,17]){
   const r=makeRequest(s.id,{slot:{level,spellcastingModifier:-1,spellSaveDc:12,spellAttackBonus:4},characterLevel});assert.ok(r,s.id);assert.doesNotThrow(()=>getSpellTargetAmounts(r,'target',{target:{outcome:r.attack?'hit':r.save?'failed-save':'automatic',...(r.healingPool?{healingAllocation:10}:{}),...(r.targetTypeEffects?{acknowledgeTargetTypeSave:true}:{})},...(r.damagePool?{$spell:{damageType:r.damagePool.choices[0]}}:r.damageChoices?{$spell:Object.fromEntries(r.damageChoices.components.map(row=>['damageChoice'+row.index,row.types[0]]))}:{})},{creatureType:'humanoid',abilities:{scores:{int:10}},combat:{currentHp:20,maxHp:20}}),s.id);
  }
@@ -907,4 +907,21 @@ test('linked damage resolves one shared roll against separate saves and defenses
 });
 test('linked saving throws require DM review and bind the recorded primary/secondary geometry',async()=>{
  const {recordSavingThrow}=await import('../combat/savingThrowPersistence.js'),f=linkedAmountFixture(),before=clone([...f.store]);await assert.rejects(recordSavingThrow({...f.deps,targetId:'target',random:()=>.5}),/Confirm primary target visibility/);assert.deepEqual([...f.store],before);const saved=await recordSavingThrow({...f.deps,targetId:'target',options:{acknowledgeLinkedTargets:true},random:()=>.5});assert.match(saved.roll.notes.join(' '),/DM confirmed primary visibility/);const request=f.caster().combat.spellOutcomes[0];request.linkedTargets.primaryTokenId='chain-other';assert.equal((await import('../spells/spellOutcomes.js')).isSpellOutcomeRequest(request),true);const changed=clone([...f.store]);await assert.rejects(f.apply({decisions:{$spell:{acknowledgeLinkedTargets:true},'chain-other':{outcome:'saved'}}}),/changed after the DM recorded/);assert.deepEqual([...f.store],changed);
+});
+
+function terrainFixture({empty=false,expired=false}={}){
+ const request=makeRequest('ice-storm',empty?{target:{geometry:{shape:'cylinder',anchor:{x:500,y:500},sizePixels:200,verticalBounds:{minFeet:0,maxFeet:40,heightFeet:40}},affectedTokens:[]}}:{}),f=fixture(request,{retry:true});f.store.set('rooms/OUTCOME',{dmUid:'dm',worldTime:expired?106:100});return {request,...f};
+}
+
+test('ground terrain commits with mixed damage once and review failure leaves both HP and area unchanged',async()=>{
+ const f=terrainFixture(),before=clone([...f.store]);await assert.rejects(f.apply(),/Confirm the mapped ground/);assert.deepEqual([...f.store],before);const decisions={target:{outcome:'failed-save'},$spell:{terrainReviewed:true,terrainElevation:0}},result=await f.apply({decisions});assert.equal(result.terrainResult.status,'active');assert.equal(f.victim().combat.currentHp,19);assert.equal(f.token().currentHp,19);assert.equal(f.store.get('rooms/OUTCOME').spellTerrains.length,1);const area=clone(f.store.get('rooms/OUTCOME').spellTerrains[0]);assert.equal((await f.apply({decisions})).alreadyApplied,true);assert.deepEqual(f.store.get('rooms/OUTCOME').spellTerrains,[area]);assert.equal(f.caster().combat.spellOutcomes[0].terrainResult.reviewedByUid,'dm');
+});
+
+test('an empty ground area still activates, while delayed terrain expiration never suppresses the original damage',async()=>{
+ const empty=terrainFixture({empty:true});await empty.apply({decisions:{$spell:{terrainReviewed:true,terrainElevation:0}}});assert.equal(empty.store.get('rooms/OUTCOME').spellTerrains.length,1);assert.equal(empty.caster().combat.spellOutcomes[0].results.length,0);assert.equal(empty.victim().combat.currentHp,40);
+ const late=terrainFixture({expired:true}),result=await late.apply({decisions:{target:{outcome:'saved'},$spell:{terrainReviewed:true,terrainElevation:0}}});assert.equal(result.terrainResult.status,'expired-before-resolution');assert.equal(late.store.get('rooms/OUTCOME').spellTerrains,undefined);assert.equal(late.victim().combat.currentHp,32);
+});
+
+test('full or malformed active terrain refuses the entire result before damage writes',async()=>{
+ const f=terrainFixture(),decision={$spell:{terrainReviewed:true,terrainElevation:0},target:{outcome:'failed-save'}},{prepareSpellTerrain}=await import('../spells/spellTerrain.js'),zone=prepareSpellTerrain(f.request,decision.$spell,{worldTime:100},'dm');f.store.get('rooms/OUTCOME').spellTerrains=Array.from({length:64},(_,i)=>({...zone,id:'terrain-existing-'+i}));let before=clone([...f.store]);await assert.rejects(f.apply({decisions:decision}),/Resolve existing spell terrain/);assert.deepEqual([...f.store],before);f.store.get('rooms/OUTCOME').spellTerrains=[{...zone,area:{}}];before=clone([...f.store]);await assert.rejects(f.apply({decisions:decision}),/DM review/);assert.deepEqual([...f.store],before);
 });

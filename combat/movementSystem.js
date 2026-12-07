@@ -636,7 +636,7 @@ export function createMovementSystem({
     })) {
       throw new Error("You do not control that token.");
     }
-    const cost=getMovementCost(token,state.movementMode);
+    const cost=getMovementCost(token,state.movementMode,details);
     if(cost.requiresFlightDecision)throw new Error('Prone flight needs the DM to resolve hovering, magical support or falling before this move.');
     try { validateMovement(token,details); }
     catch (error) { state = cancelPendingMovement(state); notify("preview-blocked"); throw error; }

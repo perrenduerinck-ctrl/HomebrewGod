@@ -1,6 +1,18 @@
 # Spell preset expansion
 
-The five requested follow-up areas now have shared implementations and representative catalog recipes. Development coverage is 75 supported result recipes out of 368 categorized spells (20.4%); 293 spell rule sets remain explicitly manual. Confirm publication against the release evidence in the roadmap. Supported results do not imply every special rule of a spell is automatic.
+The five requested follow-up areas now have shared implementations and representative catalog recipes. Development coverage is 76 supported result recipes out of 368 categorized spells (20.7%); 292 spell rule sets remain explicitly manual. Confirm publication against the release evidence in the roadmap. Supported results do not imply every special rule of a spell is automatic.
+
+## Ground terrain and Ice Storm
+
+Ice Storm uses shared immediate mixed damage and a saved difficult-ground profile. Its bludgeoning dice increase with higher slots while cold remains 4d6. Creature damage and the reviewed ground area resolve in one DM transaction. A cast into an empty creature area can still leave terrain. Known object tokens are excluded from these creature results.
+
+The area is shown on the map and in active spell results. After the DM confirms the surface and elevation, normal walking spends an extra foot only for the portion of its center path within the area. Overlapping areas do not stack; crawling adds its cost. Range boundaries use analytic clipping, rather than sample points that can miss a narrow crossing. Fresh command reads reject changed costs before position or budget writes. Flying avoids ground terrain; uncertain surfaces and unusual footprints require DM resolution. No walls, support or private facts are inferred.
+
+The source actor's saved turn boundary ends terrain after the caster's next turn, including alias tokens and reorder-safe counters. Outside combat the fallback is six campaign seconds. An already expired area does not return when damage is resolved late. Reloads retain the original area and duration. Early DM ending records a reason without changing HP or spending another spell resource. Expired areas are filtered by every movement client and pruned when later terrain is created; no continuously connected DM is needed for ordinary expiry.
+
+Renamed copies retain the profile. Existing custom damage spells that did not declare terrain remain independent. Character slots, monster slots/daily uses, older-client capability rejection and recorded-save geometry fingerprints are checked. The current room limit is 64 active terrain areas; replacing general encounter caps is still a separate roadmap requirement.
+
+Mobile map popovers now include a sticky Close button so a popup covering its original summary remains dismissible by touch.
 
 ## Linked primary and secondary targets
 

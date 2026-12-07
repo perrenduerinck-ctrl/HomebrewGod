@@ -1,3 +1,4 @@
+import {prepareSpellTerrain,activeSpellTerrains} from './spellTerrain.js';
 import {assertLinkedTargetReview} from './spellLinkedTargets.js';
 import {runActorTransaction} from '../combat/actorTransaction.js';
 import {prepareManualSavingThrowEvents} from '../combat/manualSavingThrowEvents.js';
@@ -71,11 +72,13 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   assertReactionWindowsResolved(roomSnap.data(),sourceKind,sourceActorId,request,decisions);
   if(!isSpellOutcomeRequest(request))throw new Error('This saved spell result needs manual resolution. Dismiss it after resolving with the DM.');
   assertLinkedTargetReview(request,decisions.$spell);
+  const terrain=request.terrain?prepareSpellTerrain(request,decisions.$spell,roomSnap.data(),userUid):null;
+  const priorTerrains=request.terrain?activeSpellTerrains(roomSnap.data()):[];if(terrain&&priorTerrains.length>=64)throw Error('Resolve existing spell terrain before adding another area.');
   await assertRequestSavingThrowEvents(roomSnap.data(),sourceKind,sourceActorId,request);
   if(request.healingPool)request.healingPoolAllocation=getHealingPoolAllocation(request,decisions);
   if(request.concentration&&(sourceState.concentration?.spellId!==request.spellId||sourceState.concentration?.startedAtMillis!==request.concentrationStartedAtMillis))throw new Error('Concentration has ended or changed. Dismiss this pending spell.');
   if(request.mapId && String(roomSnap.data().currentMap?.id||roomSnap.data().currentMapId||'')!==request.mapId)throw new Error('The current map changed. Dismiss this result and resolve it with the DM.');
-  if(!Array.isArray(request.targets)||request.targets.length<1&&!request.followUps||request.targets.length>24)throw new Error('This cast has invalid targets.');
+  if(!Array.isArray(request.targets)||request.targets.length<1&&!request.followUps&&!request.terrain||request.targets.length>24)throw new Error('This cast has invalid targets.');
   const sourceTokenRef=doc(db,'rooms',roomCode,request.sourceCollection,request.sourceTokenId);
   const targetRefs=request.targets.map(t=>{if(t.collection!=='tokens')throw new Error('Private targets require their existing DM controls.');return doc(db,'rooms',roomCode,t.collection,t.tokenId);});
   if(!['tokens','dmTokens'].includes(request.sourceCollection))throw new Error('Invalid caster token collection.');
@@ -209,6 +212,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   const reactionHistory=reactionWindows(roomSnap.data()).filter(w=>matchesReactionEvent(w,sourceKind,sourceActorId,request.id));if(reactionHistory.length)completedRequest.reactions=structuredClone(reactionHistory);
   if(request.damageChoices){const selected=getSpellDamageChoiceSelections(request,decisions,{allowMissing:true});if(Object.keys(selected).length===request.damageChoices.components.length)completedRequest.damageChoiceSelections=selected;}
   if(request.linkedTargets)completedRequest.linkedTargetReview={confirmedPrimaryVisibility:true,confirmedDeclaredGeometry:true,byUid:userUid,atMillis:Date.now()};
+  if(request.terrain)completedRequest.terrainResult={status:terrain?'active':'expired-before-resolution',groundElevation:decisions.$spell.terrainElevation,reviewedByUid:userUid};
   completedRequest.status='applied';completedRequest.resolvedAtMillis=Date.now();completedRequest.results=results;
   if(request.areaPlacement&&request.areaInitialDamage){
    const sourceActor=actors.get(sourceKind+':'+sourceActorId).value,zone=stateFor(sourceActor,sourceKind).spellAreas.find(z=>z.id===request.id),seen=new Set(),captured=[];
@@ -216,6 +220,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
    if(captured.length){const initial=createSpellAreaTriggerRequest(zone,captured,'cast',{id:request.areaInitialId,initiative:request.castingContext.initiative,worldTime:request.castingContext.worldTime,damage:request.areaInitialDamage});queueSpellOutcome(sourceActor,initial,sourceKind);for(const token of captured)zone.receipts.push(spellAreaEventKey(zone,token,'cast',request.castingContext.initiative.turnCounter));}
   }
   assertScope();
+  if(terrain)transaction.update(roomRef,{spellTerrains:[...priorTerrains,terrain],updatedAt:serverTimestamp()});
   const appliedSaveEvents=settleSavingThrowEvents(manualSaves.room,{sourceKind,sourceActorId,requestId});if(appliedSaveEvents)transaction.update(roomRef,{savingThrowEvents:appliedSaveEvents,updatedAt:serverTimestamp()});
   const closedInterruption=finishCastInterruption(roomSnap.data(),sourceKind,sourceActorId,request);if(closedInterruption.receipt){request.interruption=closedInterruption.receipt;transaction.update(roomRef,{castInterruptions:closedInterruption.rows,updatedAt:serverTimestamp()});}
   if(reactionHistory.length)transaction.update(roomRef,{reactionWindows:reactionWindows(roomSnap.data()).map(w=>matchesReactionEvent(w,sourceKind,sourceActorId,request.id)?{...w,archived:true}:w),updatedAt:serverTimestamp()});
@@ -225,7 +230,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   entities.write();
   for(const ref of deletes.values())transaction.delete(ref);
   for(const entry of writes)transaction.set(entry.ref,entry.value);
-  committed={alreadyApplied:false,actors:[...actors.values()].map(a=>({kind:a.kind,id:a.id,value:a.value})),results};
+  committed={alreadyApplied:false,...(completedRequest.terrainResult?{terrainResult:completedRequest.terrainResult}:{}),actors:[...actors.values()].map(a=>({kind:a.kind,id:a.id,value:a.value})),results};
  });
  return committed;
 }
