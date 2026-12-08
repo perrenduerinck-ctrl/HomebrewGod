@@ -1,4 +1,4 @@
-import {settleInitialRepeatAttack} from '../spells/spellRepeatAttackResults.js';
+import {settleInitialRepeatAttack,nextRepeatAttackRoomRevision} from '../spells/spellRepeatAttackResults.js';
 import {stopGuidedSpellCast,decideGuidedSpellCast} from '../spells/guidedSpellCasts.js';
 import {prepareCounterspellResponses} from './counterspellResponses.js';
 import {collectInterruptionParticipants} from './castInterruptionParticipants.js';
@@ -64,7 +64,7 @@ export function writeCastInterruption(tx, d, event, stack, sourcePatch = {}) {
   event.request.interruption = { id: stack.id, status: stack.status, rules: stack.rules,
     ...(stack.status === 'open' ? {} : { frames: copy(stack.frames), context: copy(stack.context), ...(stack.manualResolution?{manualResolution:copy(stack.manualResolution)}:{}) }) };
   if (['countered', 'dismissed'].includes(stack.status)) {
-    if(event.request.repeatAttack)event.request.repeatAttackResult=settleInitialRepeatAttack(event.actorState,event.request,{status:'dismissed',worldTime:event.room?.worldTime,byUid:d.userUid});
+    if(event.request.repeatAttack){event.request.repeatAttackResult=settleInitialRepeatAttack(event.actorState,event.request,{status:'dismissed',worldTime:event.room?.worldTime,byUid:d.userUid});tx.update(event.roomRef,{spellRepeatAttackRevision:nextRepeatAttackRoomRevision(event.room),updatedAt:d.serverTimestamp()});}
     if (event.request.concentration) clearConcentrationForSpell(event.actorState, event.request.spellId, event.request.concentrationStartedAtMillis);
     if(event.request.kind==='guided'){
       const decision={commandId:stack.id,byUid:d.userUid,summary:stack.status==='countered'?'The spell was countered before its effects resolved.':'The DM cancelled this cast.',atMillis:Date.now()};

@@ -4,6 +4,7 @@ import {validRepeatAttackState,repeatAttackIdentity,settleRepeatAttackCast} from
 const plain=value=>Boolean(value&&typeof value==='object'&&!Array.isArray(value));
 const signature=value=>JSON.stringify(value,(_key,row)=>plain(row)?Object.fromEntries(Object.entries(row).sort(([a],[b])=>a.localeCompare(b))):row);
 const point=token=>({x:Number(token.x),y:Number(token.y),elevation:Number(token.elevation??0)});
+export function nextRepeatAttackRoomRevision(room={}){const revision=room.spellRepeatAttackRevision??0;if(!Number.isSafeInteger(revision)||revision<0||revision>=Number.MAX_SAFE_INTEGER)throw Error('The room’s placed-weapon revision needs DM review.');return revision+1;}
 export function repeatAttackReviewFacts(tokens=[]){return tokens.map(token=>({tokenId:token.id,characterId:token.linkedCharacterId||'',monsterId:token.linkedMonsterId||token.linkedMonster?.id||'',formId:token.spellForm?.id||'',sceneId:String(token.sceneId||''),floorId:String(token.floorId||''),...point(token),sizeCategory:String(token.sizeCategory||token.creatureSize||'medium').toLowerCase()}));}
 export function reviewInitialRepeatAttack(request,decision={},tokens=[]){
  if(!request.repeatAttack)return null;
