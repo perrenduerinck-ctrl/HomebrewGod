@@ -71,6 +71,7 @@ function normalizeSlotOption(option = {}) {
       ? finiteInteger(option.spellSaveDc, 0, 0)
       : null,
     spellAttackBonus: optionalInteger(option.spellAttackBonus),
+    ...(option.spellcastingAbility?{spellcastingAbility:cleanText(option.spellcastingAbility).toLowerCase()}:{}),
     castingTime: cleanText(option.castingTime),
     label: cleanText(
       option.label,

@@ -1,3 +1,4 @@
+import {prepareRepeatAttackCastingGuard} from './spells/spellRepeatAttackCapture.js';
 import {refreshTargetFollowUpAnchor} from './spells/spellFollowUps.js';
 import {preparePeriodicHealingCastingGuard} from './spells/periodicHealingCapture.js';
 import {getTerrainMovementRules,prepareSpellTerrainCastingGuard,readSpellTerrainContext} from './spells/spellTerrain.js';
@@ -2064,6 +2065,7 @@ async function commitCombatActionBarMutation({
       const remote = characterSnapshot.data() || {};
       if (!isDm && String(remote.ownerUid || "") !== userUid) throw new Error("You cannot change another player's character.");
       nextCharacter = characterMutator ? characterMutator(structuredClone(remote), { initiative, token: latestToken, room: latestRoom, roomCode }) : structuredClone(remote);
+      await prepareRepeatAttackCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextCharacter,sourceActorId:characterId,token:latestToken,room:latestRoom});
       await preparePeriodicHealingCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextCharacter,sourceActorId:characterId,token:latestToken,room:latestRoom});
       refreshTargetFollowUpAnchor(remote,nextCharacter,{worldTime:latestRoom.worldTime});
       prepareSpellTerrainCastingGuard(remote,nextCharacter,{sourceActorId:characterId,token:latestToken,room:latestRoom});
@@ -2075,6 +2077,7 @@ async function commitCombatActionBarMutation({
       if (!monsterSnapshot?.exists()) throw new Error("The linked monster no longer exists.");
       const remote = monsterSnapshot.data() || {};
       nextMonster = monsterMutator ? monsterMutator(structuredClone(remote), { initiative, token: latestToken, room: latestRoom, roomCode }) : structuredClone(remote);
+      await prepareRepeatAttackCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextMonster,actorKind:'monsters',sourceActorId:monsterId,token:latestToken,room:latestRoom});
       await preparePeriodicHealingCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextMonster,actorKind:'monsters',sourceActorId:monsterId,token:latestToken,room:latestRoom});
       refreshTargetFollowUpAnchor(remote,nextMonster,{actorKind:'monsters',worldTime:latestRoom.worldTime});
       prepareSpellTerrainCastingGuard(remote,nextMonster,{actorKind:'monsters',sourceActorId:monsterId,token:latestToken,room:latestRoom});

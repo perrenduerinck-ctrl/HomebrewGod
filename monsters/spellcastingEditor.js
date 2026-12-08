@@ -75,6 +75,7 @@ export function normalizeMonsterSpellcasting(value) {
     spellTurnState: source.spellTurnState && typeof source.spellTurnState === "object" ? JSON.parse(JSON.stringify(source.spellTurnState)) : null,
     longCasting: source.longCasting && typeof source.longCasting === "object" ? JSON.parse(JSON.stringify(source.longCasting)) : null,
     ...(source.activeSpellForm?{activeSpellForm:JSON.parse(JSON.stringify(source.activeSpellForm))}:{}),
+    ...(Array.isArray(source.spellRepeatAttacks)?{spellRepeatAttacks:JSON.parse(JSON.stringify(source.spellRepeatAttacks))}:{}),
     ...(Array.isArray(source.spellEntities)?{spellEntities:JSON.parse(JSON.stringify(source.spellEntities.slice(-64)))}:{}),
     ...(Array.isArray(source.spellAreas) ? {spellAreas: JSON.parse(JSON.stringify(source.spellAreas.slice(-8)))} : {}),
     ...(Array.isArray(source.spellOutcomes) ? {spellOutcomes: JSON.parse(JSON.stringify(retainActiveSpellOutcomes(source.spellOutcomes,32)))} : {}),
