@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 77,
-  "manual": 291,
+  "supportedResults": 78,
+  "manual": 290,
   "groups": [
     {
       "id": "direct-damage",
@@ -32,7 +32,7 @@
       "id": "healing-restoration",
       "label": "Healing and restoration",
       "total": 14,
-      "supported": 9
+      "supported": 10
     },
     {
       "id": "temporary-hp",
@@ -9970,9 +9970,13 @@
       "familyLabel": "Healing and restoration",
       "shape": "creature",
       "triggers": [
-        "cast / ongoing effect"
+        "cast",
+        "target turn start",
+        "every six campaign seconds outside combat"
       ],
       "outcomes": [
+        "initial healing; nonstacking recurring healing; reviewed missed intervals",
+        "saved-target timed secondary tasks: Restore severed members",
         "healing"
       ],
       "duration": "1 hour",
@@ -9986,10 +9990,10 @@
         "druid"
       ],
       "presets": [
-        "manual"
+        "healing"
       ],
-      "coverage": "manual",
-      "remaining": "Needs healing/restoration choices, pools, consumption, or special recovery rules.",
+      "coverage": "supported-results",
+      "remaining": "Supported listed results. Complete the one-minute casting time before paying the selected resource and applying the initial 4d8 + 15 healing. One linked public creature then regains 1 HP at each actual turn start; outside combat the rate is ten per campaign minute. Same-spell copies do not add together. Healing restrictions and known death are respected. Missed or ambiguous intervals require a recorded DM decision. Limb restoration has a separate timed target decision, including the immediate reattachment exception. Private, unlinked and untracked initiative creatures need DM resolution.",
       "warnings": []
     },
     {

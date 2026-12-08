@@ -1,3 +1,4 @@
+import {assertPeriodicHealingPayment} from '../spells/periodicHealingCapture.js';
 import {captureSpellConditionDurations} from '../spells/spellConditionDuration.js';
 import {assertSpellTerrainPayment} from '../spells/spellTerrain.js';
 import {assertLinkedTargetPayment} from '../spells/spellLinkedTargets.js';
@@ -337,6 +338,7 @@ export function applyConfirmedSpellCast(character = {}, spell = {}, selection = 
     throw new Error("Choose which spellcasting source is casting this spell.");
   }
   assertMovementDamagePayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.movementDamage,getSpellBehaviorSpec(spell).params?.forcedMovement,{level:Number(selection.level??spell.level)||0,visibility:next.visibility});
+  assertPeriodicHealingPayment(selection.outcomeRequest,spell,selection,{visibility:next.visibility});
   const terrainProfile=getSpellBehaviorSpec(spell).params?.terrain;
   assertSpellTerrainPayment(selection.outcomeRequest,spell.id,terrainProfile,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility,duration:terrainProfile?.version===2?getPresetSpellDuration(spell,Number(selection.level??spell.level)):null,conditions:terrainProfile?.version===2?captureSpellConditionDurations(getSpellBehavior(spell).conditions,spell):[]});
   assertLinkedTargetPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.linkedTargets,{maxTargets:getPresetTargetCount(spell,Number(selection.level??spell.level)),slotLevel:Number(selection.level??spell.level),visibility:next.visibility});

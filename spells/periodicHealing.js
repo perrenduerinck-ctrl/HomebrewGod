@@ -22,6 +22,11 @@ function validCursor(cursor){
 export function validPeriodicHealingSchedule(row){
  return only(row,['version','id','castId','spellId','spellName','sourceActorKey','targetActorKey','targetTokenId','profile','startedAtWorldTime','expiresAtWorldTime','createdAtMillis','cursor','status'])&&row.version===1&&['active','ended'].includes(row.status)&&[row.id,row.castId,row.spellId,row.targetTokenId].every(id)&&typeof row.spellName==='string'&&row.spellName.length<=300&&actorKey(row.sourceActorKey)&&actorKey(row.targetActorKey)&&validPeriodicHealingProfile(row.profile)&&finite(row.startedAtWorldTime)&&finite(row.expiresAtWorldTime)&&row.expiresAtWorldTime>row.startedAtWorldTime&&row.expiresAtWorldTime-row.startedAtWorldTime<=86400&&finite(row.createdAtMillis)&&row.createdAtMillis>0&&validCursor(row.cursor)&&row.cursor.worldTime>=row.startedAtWorldTime;
 }
+export function readPeriodicHealingSchedules(room={}){
+ const rows=room.spellHealingSchedules??[];
+ if(!Array.isArray(rows)||rows.length>64||rows.some(row=>!validPeriodicHealingSchedule(row))||new Set(rows.map(row=>row.id)).size!==rows.length)throw Error('The room recurring-healing schedules need DM review.');
+ return copy(rows);
+}
 export function createPeriodicHealingSchedule({id:scheduleId,castId,spellId,spellName,sourceActorKey,targetActorKey,targetTokenId,profile,worldTime,durationSeconds,createdAtMillis=Date.now(),room={}}){
  if(!finite(worldTime)||!Number.isSafeInteger(durationSeconds)||durationSeconds<6||durationSeconds>86400)throw Error('Recurring healing needs a known campaign time and supported spell duration.');
  if(!actorKey(sourceActorKey)||!actorKey(targetActorKey)||![scheduleId,castId,spellId,targetTokenId].every(id)||!validPeriodicHealingProfile(profile))throw Error('Review the saved recurring-healing declaration.');
