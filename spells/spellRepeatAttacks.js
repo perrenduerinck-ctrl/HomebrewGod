@@ -55,9 +55,13 @@ export function replaceSameSpellRepeatAttacks(states,incoming){
 }
 const footprint={tiny:2.5,small:5,medium:5,large:10,huge:15,gargantuan:20};
 export function repeatAttackTargetDistance(state,target,from=state?.point){
- if(!validRepeatAttackState(state)||!point(from)||!target||!id(target.id)||target.visibility==='dm'||String(target.sceneId||'')!==state.sceneId||String(target.floorId||'')!==state.floorId||target.type==='object'||target.sourceType==='object'||target.linkedObjectId||![target.x,target.y].every(value=>finite(value)&&value>=0&&value<=100)||!finite(target.elevation)||Math.abs(target.elevation)>10000)throw Error('Choose a public creature with known position and elevation on this spell’s floor.');
+ if(!validRepeatAttackState(state))throw Error('Review this saved spell weapon before measuring its reach.');
+ return repeatAttackPointDistance({...state,point:from},target);
+}
+export function repeatAttackPointDistance({point:from,scale,sceneId='',floorId=''}={},target){
+ if(!point(from)||!validForcedMovementScale(scale)||!target||!id(target.id)||target.visibility==='dm'||target.collection==='dmTokens'||String(target.sceneId||'')!==sceneId||String(target.floorId||'')!==floorId||target.type==='object'||target.sourceType==='object'||target.linkedObjectId||![target.x,target.y].every(value=>finite(value)&&value>=0&&value<=100)||!finite(target.elevation)||Math.abs(target.elevation)>10000)throw Error('Choose a public creature with known position and elevation on this spell’s floor.');
  const size=String(target.sizeCategory||target.creatureSize||'medium').toLowerCase();if(!Object.hasOwn(footprint,size))throw Error('Review the creature footprint before attacking.');
- const half=footprint[size]/2,dx=Math.max(0,Math.abs(target.x-from.x)*state.scale.feetPerPercentX-half),dy=Math.max(0,Math.abs(target.y-from.y)*state.scale.feetPerPercentY-half);
+ const half=footprint[size]/2,dx=Math.max(0,Math.abs(target.x-from.x)*scale.feetPerPercentX-half),dy=Math.max(0,Math.abs(target.y-from.y)*scale.feetPerPercentY-half);
  // A map token does not specify a creature's physical vertical extent. Different
  // elevations need a bound DM decision rather than an invented body height.
  return {horizontalFeet:Math.hypot(dx,dy),differentElevation:target.elevation!==from.elevation};

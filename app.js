@@ -1,3 +1,4 @@
+import {repeatAttackPlacementPoint,repeatAttackPlacementCandidates} from './spells/spellRepeatAttackTargeting.js';
 import {prepareRepeatAttackCastingGuard} from './spells/spellRepeatAttackCapture.js';
 import {refreshTargetFollowUpAnchor} from './spells/spellFollowUps.js';
 import {preparePeriodicHealingCastingGuard} from './spells/periodicHealingCapture.js';
@@ -6251,7 +6252,7 @@ function updateAffectedTokenHighlights(geometry) {
   geometry = prepareSpellTemplateGeometry(geometry, activeSpellTemplateInstruction);
   const tokenEntries =
     collectBattleMapTokenFootprints();
-  let affectedTokens = geometry && !activeSpellTemplateInstruction?.placementOnly
+  let affectedTokens = geometry && !activeSpellTemplateInstruction?.placementOnly && !activeSpellTemplateInstruction?.repeatAttackPlacement
     ? findAffectedTokens(
         geometry,
         tokenEntries.map((entry) => (
@@ -6471,11 +6472,15 @@ function formatCastResolution(resolution, { preview = false } = {}) {
       : "Cast confirmed. Resolve any remaining spell text at the table.";
 }
 
-function collectSpellProjectileCandidates(sessionState) {
+function getSpellMapMetrics(){const r=battleMapTemplates?.getOverlayElement()?.getBoundingClientRect();return r?{width:r.width,height:r.height,pixelsPerSquare:getBattleMapGridPixelSize(),feetPerSquare:getRulerFeetPerSquare(),tokenPixels:Number(currentRoomData?.tokenMediumSize || currentRoomData?.tokenScale?.mediumSize)||64}:null;}
+
+function collectSpellProjectileCandidates(sessionState,repeatPlacement={}) {
   const caster = E.tokenLayer?.querySelector(`.hg-token[data-token-id="${CSS.escape(String(sessionState.casterToken?.id || ""))}"]`);
   const origin = getCastingCasterPoint(caster);
   const selectionRange=getCreatureSelectionRangeFeet(sessionState.instruction),linked=getSpellOutcomeSupport(sessionState.spell).linkedTargets;
   if (!origin||selectionRange===null) return [];
+  const repeat=getSpellOutcomeSupport(sessionState.spell).repeatAttack;
+  if(repeat){const all=tokenSystem?.getRoomTokens?.()||[],source=all.find(token=>token.id===sessionState.casterToken?.id)||sessionState.casterToken,visible=new Set(collectBattleMapTokenFootprints().filter(({element,footprint})=>{const style=getComputedStyle(element);return style.display!=='none'&&style.visibility!=='hidden'&&Number(style.opacity)!==0&&element.getClientRects().length&&footprint.width>0&&footprint.height>0;}).map(({footprint})=>footprint.id));return repeatAttackPlacementCandidates(repeat,{placement:repeatPlacement.point||sessionState.target?.repeatAttackPoint,metrics:repeatPlacement.metrics||getSpellMapMetrics(),tokens:all.filter(token=>visible.has(token.id)).map(token=>({...token,elevation:Number(token.elevation??0)})),sceneId:String(source?.sceneId||''),floorId:String(source?.floorId||'')});}
   return collectBattleMapTokenFootprints().filter(({element, footprint}) => {
     const style = getComputedStyle(element);
     if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0 || !element.getClientRects().length || footprint.width <= 0 || footprint.height <= 0) return false;
@@ -6497,6 +6502,9 @@ function renderSpellProjectileTargets(sessionState, preview) {
   container.replaceChildren();
   for(const row of preview.damageTypeChoices?.components||[]){
     const label=document.createElement('label'),select=document.createElement('select');label.append(document.createTextNode(row.label+' '));select.dataset.spellDamageChoice=String(row.index);select.add(new Option('Choose damage type',''));for(const type of row.types)select.add(new Option(type,type));select.value=preview.declaredDamageChoices?.[row.index]||'';select.disabled=['confirming','confirmed'].includes(sessionState.phase);select.addEventListener('change',()=>{activeSpellCastingSession?.setDamageChoice(row.index,select.value);renderSpellCastingPanel();});label.append(select);container.append(label);
+  }
+  if(preview.targetSelection?.mode==='repeat-attack'){
+    const selection=preview.targetSelection,chosen=selection.ids[0]||'',label=document.createElement('label'),select=document.createElement('select');label.style.gridColumn='1 / -1';label.append(document.createTextNode('First attack '));select.dataset.spellRepeatInitialTarget='';select.add(new Option('No initial attack — place the weapon only',''));if(chosen&&!candidates.some(token=>token.id===chosen))select.add(new Option('Target moved out of reach — choose again',chosen));for(const token of candidates)select.add(new Option(token.name+(token.repeatAttackElevationReview?' · DM checks vertical reach':''),token.id));select.value=chosen;select.disabled=['confirming','confirmed'].includes(sessionState.phase);select.addEventListener('change',()=>{const focused=document.activeElement===select;activeSpellCastingSession?.setCreatureTargets(select.value?[select.value]:[]);battleMapTemplates?.refresh();renderSpellCastingPanel();if(focused)container.querySelector('[data-spell-repeat-initial-target]')?.focus({preventScroll:true});});label.append(select);const note=document.createElement('p');note.textContent=selection.reason||'The weapon can attack one creature within '+selection.reachFeet+' feet. Leaving this empty still creates the weapon.';container.append(label,note);return;
   }
   if(preview.targetSelection?.mode==='linked'){
     const selection=preview.targetSelection,locked=['confirming','confirmed'].includes(sessionState.phase),label=document.createElement('label'),select=document.createElement('select');label.append(document.createTextNode('Primary target '));select.dataset.spellLinkedPrimary='';select.add(new Option('Choose the first creature',''));
@@ -6741,6 +6749,7 @@ function syncActiveSpellCastingTarget(
   }
 
   const geometry = templateState.enabled ? prepareSpellTemplateGeometry(templateState.geometry, sessionState.instruction) : null;
+  const repeatProfile=getSpellOutcomeSupport(sessionState.spell).repeatAttack;
   const casterElement = E.tokenLayer?.querySelector(`.hg-token[data-token-id="${CSS.escape(String(sessionState.casterToken?.id || ""))}"]`);
   const currentCasterPoint = getCastingCasterPoint(casterElement);
   if (currentCasterPoint) activeSpellCastingCasterPoint = currentCasterPoint;
@@ -6802,7 +6811,9 @@ function syncActiveSpellCastingTarget(
     );
 
   if(templateState.phase==='confirmed'&&validRange)E.spellCastingPanel?.classList.remove('is-aiming');
+  const repeatMetrics=repeatProfile?getSpellMapMetrics():null,repeatPoint=repeatProfile?repeatAttackPlacementPoint(geometry,repeatMetrics,targetElevationFeet):null;
   activeSpellCastingSession.updateTarget({
+    ...(repeatProfile?{repeatAttackPoint:repeatPoint}:{}),
     locked:
       templateState.phase ===
         "confirmed" &&
@@ -6818,20 +6829,20 @@ function syncActiveSpellCastingTarget(
     endElevationFeet:
       targetElevationFeet,
     affectedTokens,
-    availableTokens: collectSpellProjectileCandidates(sessionState),
+    availableTokens: collectSpellProjectileCandidates(sessionState,{point:repeatPoint,metrics:repeatMetrics}),
     selectedPoint: geometry?.pointer || null,
     geometry
   });
   // Projectile choices own their targets after allocation; the initial map point may no longer contain a selected creature.
   const projectilePreview = activeSpellCastingSession.preview(decodeSpellSlotOption(E.spellCastingSlotSelect?.value));
   if ((projectilePreview?.projectileProfile||projectilePreview?.targetSelection) && geometry && templateState.phase === "confirmed") {
-    const validProjectiles = Boolean(currentCasterPoint) && (projectilePreview.targetSelection?projectilePreview.targetSelection.valid:projectilePreview.projectiles.every((entry) => entry.valid));
+    const validProjectiles = Boolean(currentCasterPoint) && (!repeatProfile||validRange) && (projectilePreview.targetSelection?projectilePreview.targetSelection.valid:projectilePreview.projectiles.every((entry) => entry.valid));
     activeSpellCastingSession.updateTarget({
       ...activeSpellCastingSession.getState().target,
       locked: validProjectiles,
       validRange: validProjectiles,
       validTarget: validProjectiles,
-      invalidReason: validProjectiles ? "" : "Choose an available creature in range for every projectile."
+      invalidReason: validProjectiles ? "" : repeatProfile ? (validRange?projectilePreview.targetSelection?.reason:"Place the weapon within its casting range.") : "Choose an available creature in range for every projectile."
     });
   }
   renderSpellCastingPanel();
@@ -8459,7 +8470,7 @@ async function beginCharacterSpellTargeting({
           tokens: tokenSystem?.getRoomTokens?.() || [],
           characterLevel: effectiveCastingLevel,
           ...defaultSpellcastingStats, castingContext: gameplayEffectContext(), mapId: currentMapId,
-          areaMetrics: (()=>{const r=battleMapTemplates?.getOverlayElement()?.getBoundingClientRect();return r?{width:r.width,height:r.height,pixelsPerSquare:getBattleMapGridPixelSize(),feetPerSquare:getRulerFeetPerSquare(),tokenPixels:Number(currentRoomData?.tokenMediumSize || currentRoomData?.tokenScale?.mediumSize)||64}:null;})()
+          areaMetrics: getSpellMapMetrics()
         }) : null;
         const behavior=getSpellOutcomeSupport(spell);
         if(currentRoomCode&&currentUser?.uid&&!behavior.supported&&behavior.errors.length===0&&behavior.presets.length===1&&behavior.presets[0]==='manual'){
