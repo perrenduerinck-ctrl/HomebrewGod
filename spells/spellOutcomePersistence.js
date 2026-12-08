@@ -1,3 +1,7 @@
+import {getHealingEligibility,isKnownDeadCreature} from './spellHealingEligibility.js';
+import {applySpellTargetHealing} from './spellTargetHealing.js';
+import {activatePeriodicHealing} from './periodicHealingCapture.js';
+import {readPeriodicHealingSchedules} from './periodicHealing.js';
 import {prepareSpellTerrain,activeSpellTerrains,readSpellTerrainContext} from './spellTerrain.js';
 import {assertLinkedTargetReview} from './spellLinkedTargets.js';
 import {runActorTransaction} from '../combat/actorTransaction.js';
@@ -123,10 +127,13 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
    }];
    if(!spellAreaActive(sourceState.spellAreas.at(-1),sourceState,{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative}))throw new Error('This spell area expired before activation. Dismiss its saved placement.');
   }
+  const periodicSchedules=request.periodicHealing?readPeriodicHealingSchedules(roomSnap.data()).filter(row=>row.status==='active'):null;let activatedHealing=null;
+  if(periodicSchedules?.some(row=>row.id==='healing-'+request.id))throw Error('This recurring-healing cast is already registered. Review its saved result before applying it again.');
   const writes=[],deletes=new Map(),results=[],movementObjectCache=new Map();
   const manualSaves=await prepareManualSavingThrowEvents(transaction,{db,doc,roomCode,userUid,room:roomSnap.data(),request,decisions,sourceKind,sourceActorId,sourceToken:sourceTokenSnap.data(),tokenEntries,actors,extraTokens,deletes,context:{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative,spellTurns:roomSnap.data().spellTurns}});
   await prepareManualAttackEvents(transaction,{db,doc,roomCode,request,decisions,sourceKind,sourceActorId,sourceToken:sourceTokenSnap.data(),tokenEntries,actors,extraTokens,deletes,context:{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative,spellTurns:roomSnap.data().spellTurns}});
   for(const [index,entry] of tokenEntries.entries()){
+   const healingTargetEffects=[...effects.values()].map(row=>row.value).filter(effect=>!deletes.has(effect.id)&&(effect.targetTokenId===entry.id||effect.spell?.targetActorKey===conditionKey(entry.token)));
    const linked=actors.get(actorKey(entry.token)),actor=linked?.value||{};let amounts=getSpellTargetAmounts(request,entry.id,decisions,actor,entry.token,{reactionNegation:reactionNegationForTarget(roomSnap.data(),sourceKind,sourceActorId,request,entry.id),effects:[...effects.values()].map(e=>e.value).filter(e=>!deletes.has(e.id)&&(e.targetTokenId===entry.id||e.spell?.targetActorKey===conditionKey(entry.token))),context:{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative,spellTurns:roomSnap.data().spellTurns}});
    if(amounts.forcedMovement){if(request.movementDamage)assertMovementDamageSource(request,sourceTokenSnap.data(),source);amounts.forcedMovement=await prepareSpellForcedMovement(transaction,{db,doc,roomCode,request,entry,actor,damage:amounts.damage,rule:amounts.forcedMovement,decision:decisions[entry.id]||{},objectCache:movementObjectCache});amounts.notes=[amounts.notes,amounts.forcedMovement.status==='moved'?request.spellName+' '+amounts.forcedMovement.direction+' moved the creature '+amounts.forcedMovement.distanceFeet+' feet.':amounts.forcedMovement.reason].filter(Boolean).join(' ');}
    amounts=resolveSpellMovementDamage(request,amounts,sourceTokenSnap.data(),entry.token,source);
@@ -163,7 +170,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
     if(linked?.kind==='characters'){
      previousHp=Number(actor.combat?.currentHp);if(!Number.isFinite(previousHp)||!(Number(actor.combat?.maxHp)>0))throw new Error('Set target HP before applying this spell.');
      for(const hit of amounts.results)if(hit.damage)applyGameplayAction(actor,{type:'damage',amount:hit.damage,context:{worldTime:roomSnap.data().worldTime}});
-     if(amounts.healing)applyGameplayAction(actor,{type:'heal',amount:amounts.healing,context:{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative}});
+     if(amounts.healing){const healed=applySpellTargetHealing({actor,actorKind:'characters',token:entry.token,logicalActor:conditionActor?.value||actor,effects:healingTargetEffects,context:{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative,spellTurns:roomSnap.data().spellTurns},decision:decisions[entry.id]||{},rules:request.rules},amounts.healing);if(request.periodicHealing)amounts.healingApplied=healed.healing;}
      if(amounts.temporaryHp)applyGameplayAction(actor,{type:'set-temp-hp',amount:Math.max(Number(actor.combat.temporaryHp)||0,amounts.temporaryHp)});
      if(Object.hasOwn(actor.combat,'temporaryHpGrant'))entry.token.temporaryHpGrant=structuredClone(actor.combat.temporaryHpGrant);
      entry.token.temporaryHp=actor.combat.temporaryHp;nextHp=actor.combat.currentHp;actor.currentHp=nextHp;entry.token.currentHp=nextHp;entry.token.hp={...(entry.token.hp||{}),current:nextHp};
@@ -172,7 +179,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
      if(!Number.isFinite(previousHp)||!Number.isFinite(maximum)||maximum<1)throw new Error('Set target HP before applying this spell.');
      nextHp=previousHp;let temporaryHp=Math.max(0,Number(entry.token.temporaryHp)||0);
      for(const hit of amounts.results){if(!hit.damage)continue;const owned=entry.token.temporaryHpGrant!=null?absorbTemporaryHp(entry.token,hit.damage,{worldTime:roomSnap.data().worldTime}):null,absorbed=owned?owned.absorbed:Math.min(temporaryHp,hit.damage);temporaryHp=owned?owned.remaining:temporaryHp-absorbed;const overflow=Math.max(0,hit.damage-absorbed-nextHp);nextHp=Math.max(0,nextHp-hit.damage+absorbed);if(entry.token.spellForm)applySpellFormDamage(conditionActor,hit.damage,overflow,{worldTime:roomSnap.data().worldTime});if(linked){const next=applyMonsterConcentrationEvent(actor,{type:'damage',amount:hit.damage,currentHp:nextHp});actor.spellcasting=next.spellcasting;}}
-     nextHp=Math.min(maximum,nextHp+amounts.healing);if(linked)reconcileStability(actor.spellcasting,{currentHp:nextHp,clearDeathSaves:amounts.healing>0});temporaryHp=Math.max(temporaryHp,amounts.temporaryHp);
+     if(amounts.healing){entry.token.currentHp=nextHp;const healed=applySpellTargetHealing({actor,actorKind:'monsters',token:entry.token,logicalActor:conditionActor?.value||actor,effects:healingTargetEffects,context:{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative,spellTurns:roomSnap.data().spellTurns},decision:decisions[entry.id]||{},rules:request.rules},amounts.healing);nextHp=healed.nextHp;if(request.periodicHealing)amounts.healingApplied=healed.healing;}else if(linked)reconcileStability(actor.spellcasting,{currentHp:nextHp});temporaryHp=Math.max(temporaryHp,amounts.temporaryHp);
      entry.token.currentHp=nextHp;entry.token.hp={...(entry.token.hp||{}),current:nextHp};entry.token.temporaryHp=temporaryHp;
     }
    }
@@ -203,6 +210,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
     if(rider.consumeOn==='saving-throw-made'&&getEffectExpirationReason(record,{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative,spellTurns:roomSnap.data().spellTurns})){amounts.notes=[amounts.notes,'The next-save effect expired before these results were applied.'].filter(Boolean).join(' ');continue;}
     if(!getEffectExpirationReason(record,{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative,spellTurns:roomSnap.data().spellTurns})){targetConditions[record.id]='spell-rider';if(actorState){actorState.effectConditions[record.id]='spell-rider';const healingBlock=summarizeHealingBlock(record);if(healingBlock){actorState.spellHealingBlocks={...(actorState.spellHealingBlocks||{}),[record.id]:healingBlock};}}writes.push({ref:doc(db,'rooms',roomCode,'effects',record.id),value:{...serializeEffectInstance(record),updatedAt:serverTimestamp()}});amounts.notes=[amounts.notes,record.name+' applied.'].filter(Boolean).join(' ');}
    }
+   if(request.periodicHealing&&amounts.results.some(result=>result.outcome!=='skip')){const life=getHealingEligibility(actor,entry.token,decisions[entry.id]||{},request.rules);if(life.needsReview)throw Error(life.reason);if(life.eligible&&!isKnownDeadCreature(conditionActor?.value||actor,entry.token)){if(periodicSchedules.length>=64)throw Error('Resolve existing recurring-healing effects before activating another.');activatedHealing=activatePeriodicHealing(request,{token:{...entry.token,id:entry.id},userUid,room:roomSnap.data()});amounts.notes=[amounts.notes,roomSnap.data().worldTime>=activatedHealing.expiresAtWorldTime?'The recurring duration has ended; any unresolved earlier intervals require a DM decision.':'Recurring healing is active; ordinary ticks and any missed intervals are tracked separately.'].filter(Boolean).join(' ');}}
    entry.token.effectConditions=targetConditions;
    results.push({tokenId:entry.id,name:entry.token.name||entry.captured.name,...amounts,...(previousHp===undefined?{}:{previousHp,nextHp})});
   }
@@ -214,6 +222,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   const reactionHistory=reactionWindows(roomSnap.data()).filter(w=>matchesReactionEvent(w,sourceKind,sourceActorId,request.id));if(reactionHistory.length)completedRequest.reactions=structuredClone(reactionHistory);
   if(request.damageChoices){const selected=getSpellDamageChoiceSelections(request,decisions,{allowMissing:true});if(Object.keys(selected).length===request.damageChoices.components.length)completedRequest.damageChoiceSelections=selected;}
   if(request.linkedTargets)completedRequest.linkedTargetReview={confirmedPrimaryVisibility:true,confirmedDeclaredGeometry:true,byUid:userUid,atMillis:Date.now()};
+  if(request.periodicHealing)completedRequest.periodicHealingResult={status:activatedHealing?(roomSnap.data().worldTime>=activatedHealing.expiresAtWorldTime?'expired-pending-review':'active'):'not-applied',scheduleId:activatedHealing?.id||''};
   if(request.terrain)completedRequest.terrainResult={status:terrain?'active':'expired-before-resolution',groundElevation:decisions.$spell.terrainElevation,reviewedByUid:userUid};
   completedRequest.status='applied';completedRequest.resolvedAtMillis=Date.now();completedRequest.results=results;
   if(request.areaPlacement&&request.areaInitialDamage){
@@ -222,6 +231,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
    if(captured.length){const initial=createSpellAreaTriggerRequest(zone,captured,'cast',{id:request.areaInitialId,initiative:request.castingContext.initiative,worldTime:request.castingContext.worldTime,damage:request.areaInitialDamage});queueSpellOutcome(sourceActor,initial,sourceKind);for(const token of captured)zone.receipts.push(spellAreaEventKey(zone,token,'cast',request.castingContext.initiative.turnCounter));}
   }
   assertScope();
+  if(activatedHealing)transaction.update(roomRef,{spellHealingSchedules:[...periodicSchedules,activatedHealing],updatedAt:serverTimestamp()});
   if(terrain)transaction.update(roomRef,{spellTerrains:[...priorTerrains,terrain],updatedAt:serverTimestamp()});
   const appliedSaveEvents=settleSavingThrowEvents(manualSaves.room,{sourceKind,sourceActorId,requestId});if(appliedSaveEvents)transaction.update(roomRef,{savingThrowEvents:appliedSaveEvents,updatedAt:serverTimestamp()});
   const closedInterruption=finishCastInterruption(roomSnap.data(),sourceKind,sourceActorId,request);if(closedInterruption.receipt){request.interruption=closedInterruption.receipt;transaction.update(roomRef,{castInterruptions:closedInterruption.rows,updatedAt:serverTimestamp()});}

@@ -1,3 +1,5 @@
+import {refreshTargetFollowUpAnchor} from '../spells/spellFollowUps.js';
+import {preparePeriodicHealingCastingGuard} from '../spells/periodicHealingCapture.js';
 import {prepareSpellTerrainCastingGuard} from '../spells/spellTerrain.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -35,7 +37,7 @@ function fixture({unknown=false,expired=false,retry=null,kind='characters'}={}){
  };
  const deps={db:{},doc:(_, ...parts)=>parts.join('/'),currentRoomCode:'ROOM',currentUser:{uid:'dm'},currentRoomData:{},currentIsDM:true,
   tokenCollectionForRecord:()=> 'tokens',runActorTransaction:(_,fn)=>run(fn),runTransaction:(_,fn)=>run(fn),serverTimestamp:()=>0,
-  canControlToken,normalizeInitiativeState,readCombatEffects,getCombatActionBlockReason,getSpellcasterBlockReason,prepareConditionActionGuard,prepareLinkedTargetCastingGuard,prepareSpellTerrainCastingGuard,
+  canControlToken,normalizeInitiativeState,readCombatEffects,getCombatActionBlockReason,getSpellcasterBlockReason,prepareConditionActionGuard,prepareLinkedTargetCastingGuard,prepareSpellTerrainCastingGuard,preparePeriodicHealingCastingGuard,refreshTargetFollowUpAnchor,
   synchronizeActionEconomy,synchronizeReactionEconomy,hydrateActorSpellTurnState,applyActionEconomyCommand,toCombatTurnDocument,toActorSpellTurnState,captureSpellTurnAnchor,
   spellOutcomePanelSystem:null};
  const commit=Function(...Object.keys(deps),functionSource+'\nreturn commitCombatActionBarMutation;')(...Object.values(deps));
