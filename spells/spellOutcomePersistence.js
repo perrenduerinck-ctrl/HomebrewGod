@@ -91,7 +91,8 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   const targetRefs=request.targets.map(t=>{if(t.collection!=='tokens')throw new Error('Private targets require their existing DM controls.');return doc(db,'rooms',roomCode,t.collection,t.tokenId);});
   if(!['tokens','dmTokens'].includes(request.sourceCollection))throw new Error('Invalid caster token collection.');
   const [sourceTokenSnap,...targetSnaps]=await Promise.all([transaction.get(sourceTokenRef),...targetRefs.map(ref=>transaction.get(ref))]);
-  if(request.sourceCollection!=='tokens'||!sourceTokenSnap.exists()||sourceTokenSnap.data().visibility==='dm'||actorKey(sourceTokenSnap.data())!==sourceKind+':'+sourceActorId||String(sourceTokenSnap.data().sceneId||'')!==request.sceneId||String(sourceTokenSnap.data().floorId||'')!==request.floorId)throw new Error('The caster token was removed or relinked.');
+  if(sourceTokenSnap.exists()&&sourceTokenSnap.data().visibility==='dm')throw Error('The public spell caster became private. Use private DM resolution.');
+  if(request.sourceCollection!=='tokens'||!sourceTokenSnap.exists()||actorKey(sourceTokenSnap.data())!==sourceKind+':'+sourceActorId||String(sourceTokenSnap.data().sceneId||'')!==request.sceneId||String(sourceTokenSnap.data().floorId||'')!==request.floorId)throw new Error('The caster token was removed or relinked.');
   const tokenEntries=targetSnaps.map((snap,i)=>{if(!snap.exists())throw new Error('A spell target no longer exists.');const token=clone(snap.data()),captured=request.targets[i];
    if(token.visibility==='dm')throw Error('A public spell target became private. Resolve it with the DM’s private controls.');
    const expected=captured.characterId?'characters:'+captured.characterId:captured.monsterId?'monsters:'+captured.monsterId:'';

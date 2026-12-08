@@ -1,3 +1,4 @@
+import {activateRepeatSpellAttack} from '../spells/spellRepeatAttackPersistence.js';
 import test,{before,after,beforeEach} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -49,4 +50,28 @@ test('a moved initial target aborts owner payment before spending the chosen slo
 });
 test('actual interruption cancellation ends the pending weapon and records DM-only room authority without HP',async()=>{
  await seed();await openCastInterruption({...deps(),stackId:'weapon-stack'});await cancelInterruptedCast({...deps(),stackId:'weapon-stack',reason:'The DM cancels the original weapon casting.'});const source=await read(['characters','caster']);assert.equal(source.combat.spellOutcomes[0].status,'dismissed');assert.equal(source.combat.spellRepeatAttacks[0].status,'ended');assert.equal((await read(['characters','patient'])).combat.currentHp,40);assert.equal((await read()).spellRepeatAttackRevision,1);
+});
+
+async function activeFixture(){
+ await seed({empty:true});await apply();await patch([],{worldTime:106,initiativeState:{combatActive:true,currentCombatantId:'caster-token',turnCounter:1,roundNumber:1,initiativeOrder:[{tokenId:'caster-token'}]}});
+ return {effectId:'repeat-weapon-cast',commandId:'later-command',expectedRevision:1,destination:{x:60,y:50,elevation:0},targetTokenId:'target'};
+}
+const activate=(declaration,extra={})=>activateRepeatSpellAttack({...deps(),declaration,random:()=>.5,...extra});
+
+test('two actual DM clients save one later attack and spend one bonus action with no second slot payment',async()=>{
+ const declaration=await activeFixture(),results=await Promise.allSettled([activate(declaration,{db:client()}),activate(declaration,{db:client()})]);assert.equal(results.filter(result=>result.status==='fulfilled'&&!result.value.alreadyApplied).length,1);for(const result of results)if(result.status==='rejected')assert.match(result.reason.message,/contention|ABORTED|PERMISSION_DENIED/i);
+ const source=await read(['characters','caster']);assert.equal(source.combat.spellRepeatAttacks[0].commands.length,1);assert.equal(source.combat.spellRepeatAttacks[0].point.x,60);assert.equal(source.magic.slotUsage.normal[2],1);assert.equal(source.combat.spellOutcomes.filter(row=>row.repeatAction).length,1);assert.equal(source.combat.spellOutcomes.find(row=>row.repeatAction).damage[0].total,9);assert.equal(source.combat.spellTurnState.spellCastCount,0);assert.equal((await read(['combatTurns','caster-token'])).bonusActionsRemaining,0);assert.equal((await read(['characters','patient'])).combat.currentHp,40);assert.equal((await read()).spellRepeatAttackRevision,2);
+ await patch(['tokens','target'],{x:90});await patch([],{worldTime:200});const replay=await activate(declaration,{random:()=>{throw Error('committed replay cannot roll');}});assert.deepEqual(replay,{alreadyApplied:true,requestId:'attack-later-command'});assert.equal((await read()).spellRepeatAttackRevision,2);
+});
+
+test('the later movement authority write rejects an owner forging DM identity even when all other writes are owned',async()=>{
+ const declaration={...await activeFixture(),targetTokenId:''},db=client(OWNER);await assert.rejects(activate(declaration,{db,userUid:OWNER}),/Only the room DM/);await assert.rejects(activate(declaration,{db,userUid:DM}),/permission|PERMISSION_DENIED/i);const source=await read(['characters','caster']);assert.equal(source.combat.spellRepeatAttacks[0].commands.length,0);assert.equal(source.combat.spellRepeatAttacks[0].point.x,55);assert.equal(source.magic.slotUsage.normal[2],1);assert.equal((await read(['combatTurns','caster-token'])),undefined);assert.equal((await read()).spellRepeatAttackRevision,1);
+});
+
+test('a different second activation cannot move or queue another attack after the turn bonus action was spent',async()=>{
+ const declaration=await activeFixture();await activate(declaration);const before=await read(['characters','caster']);await assert.rejects(activate({...declaration,commandId:'second',expectedRevision:2,destination:{x:55,y:50,elevation:0}}),/No Bonus Action remains/);assert.deepEqual(await read(['characters','caster']),before);assert.equal((await read()).spellRepeatAttackRevision,2);
+});
+
+test('later public automation refuses a target or its linked actor becoming private and preserves the pending action',async()=>{
+ for(const path of [['tokens','target'],['characters','patient']]){await environment.clearFirestore();const declaration=await activeFixture();await makePrivate(path);const before=await read(['characters','caster']);await assert.rejects(activate(declaration),/private/);assert.deepEqual(await read(['characters','caster']),before);assert.equal((await read(['combatTurns','caster-token'])),undefined);assert.equal((await read()).spellRepeatAttackRevision,1);}
 });
