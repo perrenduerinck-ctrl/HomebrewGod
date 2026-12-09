@@ -3278,7 +3278,7 @@ export function createTokenSystem(options) {
 
     const requestedHp = cleanPatch.currentHp ?? cleanPatch.hp?.current;
     let linkedHpChange = null;
-    async function prepareLinkedHpChange(transaction, latest) {
+    async function prepareLinkedHpChange(transaction, latest, room) {
       linkedHpChange = null;
       const characterId = String(latest.linkedCharacterId || "").trim();
       const editsCharacterHp = Object.hasOwn(cleanPatch, "currentHp") || Object.hasOwn(cleanPatch.hp || {}, "current");
@@ -3289,7 +3289,7 @@ export function createTokenSystem(options) {
         const remote = snapshot.data();
         const character = structuredClone(remote);
         const { applyGameplayAction } = await import("../characterSheet/gameplayState.js");
-        const result = applyGameplayAction(character, { type: "set-current-hp", amount: requestedHp });
+        const result = applyGameplayAction(character, { type: "set-current-hp", amount: requestedHp, context: {worldTime: room.worldTime, characterId} });
         const hp = character.combat.currentHp;
         cleanPatch.currentHp = hp;
         cleanPatch.maxHp = character.combat.maxHp;
@@ -3300,7 +3300,7 @@ export function createTokenSystem(options) {
         character.currentHp = hp;
         character.revision = Math.max(0, Number(remote.revision) || 0) + 1;
         linkedHpChange = { reference, characterId, character };
-        return { combat: character.combat, currentHp: hp, revision: character.revision, updatedAtMillis: Date.now(), updatedAt: deps.serverTimestamp() };
+        return { combat: character.combat, currentHp: hp, maxHp: character.combat.maxHp, revision: character.revision, updatedAtMillis: Date.now(), updatedAt: deps.serverTimestamp() };
       }
       const previousHp = Number(latest.currentHp ?? latest.hp?.current);
       const nextHp = Number(cleanPatch.currentHp ?? cleanPatch.hp?.current ?? previousHp);
@@ -3343,7 +3343,7 @@ export function createTokenSystem(options) {
         const [roomSnapshot, sourceSnapshot] = await Promise.all([transaction.get(roomReference), transaction.get(sourceReference)]);
         if (!roomSnapshot.exists() || roomSnapshot.data()?.dmUid !== actorUid) throw new Error("Only the current room DM can edit tokens.");
         if (!sourceSnapshot.exists()) throw new Error("That token no longer exists.");
-        const actorPatch = await prepareLinkedHpChange(transaction, sourceSnapshot.data());
+        const actorPatch = await prepareLinkedHpChange(transaction, sourceSnapshot.data(), roomSnapshot.data());
         transaction.update(sourceReference, cleanPatch);
         if (actorPatch) transaction.update(linkedHpChange.reference, actorPatch);
         return normalizeToken({ ...sourceSnapshot.data(), ...cleanPatch, id: String(tokenId) });
@@ -3372,7 +3372,7 @@ export function createTokenSystem(options) {
       ) {
         throw new Error("Remove this token from initiative before hiding it from players.");
       }
-      const actorPatch = await prepareLinkedHpChange(transaction, sourceSnapshot.data());
+      const actorPatch = await prepareLinkedHpChange(transaction, sourceSnapshot.data(), roomSnapshot.data());
       const nextRecord = {
         ...(sourceSnapshot.data() || {}),
         ...cleanPatch,

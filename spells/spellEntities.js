@@ -112,7 +112,7 @@ export function applySpellFormDamage(original,damage,overflow,context={}){
  const actor=original.value;
  if(original.kind==='characters'){
   const checks=readConcentrationChecks(actor.combat);
-  if(overflow>0)applyGameplayAction(actor,{type:'damage',amount:overflow,context});
+  if(overflow>0)applyGameplayAction(actor,{type:'damage',amount:overflow,context:{...context,characterId:original.id||context.characterId}});
   const state=actor.combat;
   if(state.concentration){state.pendingConcentrationChecks=checks;state.pendingConcentrationCheck=checks[0]||null;enqueueConcentrationCheck(state,{dc:Math.max(10,Math.floor(damage/2)),damage,createdAtMillis:Date.now()});}
   actor.currentHp=state.currentHp;

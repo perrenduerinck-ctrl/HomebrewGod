@@ -1,3 +1,4 @@
+import {readCharacterMaximumHp,expireCharacterMaximumHp} from '../spells/spellMaximumHpCharacter.js';
 import { captureCreatorViewPosition } from "./viewPosition.js?v=bard-cleric-choices-20261122";
 import { getSpellbookProgress, chooseSpellbookAcquisition } from "./spellbookProgression.js";
 import { createSpellOriginIndex, renderSpellOriginDetails } from "./spellProvenance.js";
@@ -3811,8 +3812,8 @@ export function createCharacterCreator(options = {}) {
         hpCalculation:
           normalizeHpCalculation(
             raw.combat?.hpCalculation,
-            raw.combat?.maxHp ??
-            raw.maxHp
+            readCharacterMaximumHp(raw).baseMaximum ??
+            raw.combat?.maxHp ?? raw.maxHp
           ),
 
         baseSpeed: {
@@ -4549,8 +4550,6 @@ export function createCharacterCreator(options = {}) {
     synchronizeCanonicalSpellSources(sourceCharacter, { fromCompatibility: true });
 
     const normalized = normalizeCharacter(sourceCharacter);
-
-    normalized.id = null;
 
     syncSection18DerivedValues(
       normalized
@@ -7487,10 +7486,11 @@ export function createCharacterCreator(options = {}) {
         getAbilityScore(character, "con")
       );
 
+    const baseMaximum = readCharacterMaximumHp(character).baseMaximum ?? character?.combat?.maxHp;
     const hpCalculation =
       normalizeHpCalculation(
         character?.combat?.hpCalculation,
-        character?.combat?.maxHp
+        baseMaximum
       );
 
     let maximumHp;
@@ -7507,7 +7507,7 @@ export function createCharacterCreator(options = {}) {
         calculateRuleManualHp({
           manualOverride:
             hpCalculation.manualOverride ??
-            character?.combat?.maxHp
+            baseMaximum
         });
     } else if (hpCalculation.mode === "rolled") {
       maximumHp =
@@ -7602,6 +7602,8 @@ export function createCharacterCreator(options = {}) {
         character?.combat?.hpCalculation,
       maximumHp:
         character?.combat?.maxHp,
+      maximumHpAdjustments:
+        character?.combat?.spellMaximumHp,
       species: character?.species,
       classChoices:
         character?.classChoices,
@@ -12432,7 +12434,8 @@ export function createCharacterCreator(options = {}) {
   }
 
   function performSection16Rest(
-    restType
+    restType,
+    roomContext = deps.getCurrentRoomData?.() || {}
   ) {
     const type =
       restType === "longRest"
@@ -12440,7 +12443,9 @@ export function createCharacterCreator(options = {}) {
         : "shortRest";
     const draft =
       creatorState.draft;
-    let changed = false;
+    const maximumHp = expireCharacterMaximumHp(draft, {characterId: creatorState.currentCharacterId || undefined, worldTime: roomContext.worldTime});
+    if (maximumHp.needsReview) throw new Error(maximumHp.reason);
+    let changed = maximumHp.changed === true;
 
     changed =
       restoreSection16ResourceList(
@@ -15944,7 +15949,7 @@ export function createCharacterCreator(options = {}) {
     const hpCalculation =
       normalizeHpCalculation(
         draft.combat.hpCalculation,
-        draft.combat.maxHp
+        readCharacterMaximumHp(draft).baseMaximum ?? draft.combat.maxHp
       );
     const rawRecords = getHpRollRawRecords(
       hpCalculation.laterLevelValues
@@ -22690,6 +22695,7 @@ export function createCharacterCreator(options = {}) {
 
     if (
       suggestedHp !== null &&
+      creatorState.draft.combat.spellMaximumHp === undefined &&
       safeNumber(
         creatorState.draft
           .combat
@@ -38039,27 +38045,28 @@ export function createCharacterCreator(options = {}) {
   function handleSection17SheetGameplayAction(
     action
   ) {
-    const roomContext=deps.getCurrentRoomData?.()||{},ownedDamage=action.type==='damage'&&creatorState.draft.combat?.temporaryHpGrant!=null,worldTime=roomContext.worldTime;
+    const roomContext=deps.getCurrentRoomData?.()||{},ownedDamage=action.type==='damage'&&creatorState.draft.combat?.temporaryHpGrant!=null,ownedMaximum=['damage','heal','set-current-hp','long-rest-cleanup'].includes(action.type)&&creatorState.draft.combat?.spellMaximumHp!==undefined,ownedHp=ownedDamage||ownedMaximum,worldTime=roomContext.worldTime;
     return persistSection17SheetMutation(
       () => {
         return applyGameplayAction(
           creatorState.draft,
-          {...action,context:{worldTime:ownedDamage?worldTime:worldTime||0,initiative:roomContext.initiativeState||{},spellTurns:roomContext.spellTurns}}
+          {...action,context:{worldTime:ownedHp?worldTime:worldTime||0,characterId:creatorState.currentCharacterId,initiative:roomContext.initiativeState||{},spellTurns:roomContext.spellTurns}}
         );
       },
       "Gameplay saved.",
-      ownedDamage?{expectedTemporaryHpWorldTime:worldTime}:{}
+      ownedHp?{expectedTemporaryHpWorldTime:worldTime}:{}
     );
   }
 
   function handleSection17SheetRest(
     restType
   ) {
+    const roomContext=deps.getCurrentRoomData?.()||{},ownedMaximum=creatorState.draft.combat?.spellMaximumHp!==undefined;
     return persistSection17SheetMutation(
       () => {
         const restChanged =
           performSection16Rest(
-            restType
+            restType, roomContext
           );
         const cleanup =
           restType === "longRest"
@@ -38067,7 +38074,8 @@ export function createCharacterCreator(options = {}) {
                 creatorState.draft,
                 {
                   type:
-                    "long-rest-cleanup"
+                    "long-rest-cleanup",
+                  context: {worldTime: roomContext.worldTime, characterId: creatorState.currentCharacterId}
                 }
               )
             : {
@@ -38086,7 +38094,8 @@ export function createCharacterCreator(options = {}) {
             } rest completed and saved.`
         };
       },
-      "Rest completed and saved."
+      "Rest completed and saved.",
+      ownedMaximum?{expectedTemporaryHpWorldTime:roomContext.worldTime}:{}
     );
   }
 

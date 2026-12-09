@@ -1,3 +1,4 @@
+import {readCharacterMaximumHp,rebaseCharacterMaximumHp} from '../spells/spellMaximumHpCharacter.js';
 import {verifyTemporaryHpRoomTime} from '../spells/spellTemporaryHp.js';
 import { synchronizeCanonicalSpellSources } from "./spellSources.js";
 import {
@@ -601,23 +602,13 @@ export function createCharacterPersistence(context) {
                   .hpCalculation
                   ?.laterLevelValues
         },
-        character.combat.maxHp
+        readCharacterMaximumHp(character).baseMaximum ?? character.combat.maxHp
       );
 
-    character.combat.maxHp =
-      hpSummary.maximumHp;
-
-    character.combat.currentHp =
-      Math.min(
-        Math.max(
-          0,
-          safeNumber(
-            character.combat.currentHp,
-            hpSummary.maximumHp
-          )
-        ),
-        hpSummary.maximumHp
-      );
+    const maximumHpUpdate = rebaseCharacterMaximumHp(character, hpSummary.maximumHp);
+    if (maximumHpUpdate.needsReview) {
+      throw new Error(`HP maximum needs review: ${maximumHpUpdate.reason}`);
+    }
 
     character.combat.hitDice =
       calculateCharacterHitDice(
