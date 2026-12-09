@@ -144,10 +144,10 @@ test('temporary HP absorbs damage before checking whether the creature can still
  const f=fixture({hp:3,actorPatch:{combat:{currentHp:3,maxHp:40,temporaryHp:10}}}),result=await applySpellOutcome({...f.deps,decisions:{target:f.choice()},random:()=>.5});assert.equal(result.results[0].forcedMovement.status,'moved');assert.equal(f.store.get('rooms/TEST/characters/victim').combat.currentHp,3);assert.equal(f.store.get('rooms/TEST/characters/victim').combat.temporaryHp,6);
 });
 
-test('every changed random-movement module and its legacy aliases reload from one checked cache cohort',async()=>{
+test('random-movement modules and the later app entry retain their checked cache versions and legacy aliases',async()=>{
  const {readFile}=await import('node:fs/promises'),html=await readFile(new URL('../index.html',import.meta.url),'utf8'),imports=JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
  const paths=['app.js','combat/characterCombatCommands.js','combat/monsterSpellcasting.js','data/spellExecutionRecipes.js','monsters/spellcastingEditor.js','spells/spellBehaviorPresets.js','spells/spellCastingRules.js','spells/spellCreator.js','spells/spellForcedMovement.js','spells/spellForcedMovementPanel.js','spells/spellOutcomePanel.js','spells/spellOutcomePersistence.js','spells/spellOutcomeProtocol.js','spells/spellOutcomes.js','spells/spellPresetInventory.js','spells/spellRandomMovement.js','spells/spellRandomMovementPersistence.js'];
- for(const path of paths){const key='./'+path;assert.equal(imports[key],key+'?v=random-movement-20261209');for(const value of Object.values(imports).filter(value=>value.split('?')[0]===key))assert.equal(value,imports[key]);}
+ for(const path of paths){const key='./'+path;assert.equal(imports[key],key+'?v='+(path==='app.js'?'preview-navigation-20261209':'random-movement-20261209'));for(const value of Object.values(imports).filter(value=>value.split('?')[0]===key))assert.equal(value,imports[key]);}
  assert.equal(html.match(/src="(\.\/app\.js\?v=[^"]+)"/)[1],imports['./app.js']);
 });
 
