@@ -1,3 +1,5 @@
+import {assertRepeatAttackUseReceipt} from '../spells/spellRepeatAttackMarkers.js';
+import {repeatAttackSourceKey,readRepeatAttackActors} from '../spells/spellRepeatAttackSource.js';
 import {assertCastInterruptionReleased,castInterruptionRows} from './castInterruptions.js';
 import {getSpellRequestWardTag} from '../spells/spellBehaviorPresets.js';
 import {runActorTransaction} from './actorTransaction.js';
@@ -16,20 +18,23 @@ export async function offerAvailableDefenseWindows(d){
   const roomRef=doc(db,'rooms',roomCode),roomSnap=await tx.get(roomRef);if(!roomSnap.exists()||roomSnap.data().dmUid!==userUid)throw new Error('Only the current room DM can offer defensive reactions.');
   const room=structuredClone(roomSnap.data()),initiative=room.initiativeState||{};if(!initiative.combatActive)return {opened:0};
   const sourceSnap=await tx.get(doc(db,'rooms',roomCode,sourceKind,sourceActorId));capture(sourceSnap);const request=sourceSnap.exists()?state(sourceSnap.data(),sourceKind)?.spellOutcomes?.find(r=>r.id===requestId):null;
-  if(!request||request.status!=='pending'||!isSpellOutcomeRequest(request)||!request.attack&&!getSpellRequestWardTag(request)||request.sourceCollection!=='tokens')return {opened:0};
+  if(sourceSnap.data()?.visibility==='dm'||!request||request.status!=='pending'||!isSpellOutcomeRequest(request)||!request.attack&&!getSpellRequestWardTag(request)||request.sourceCollection!=='tokens')return {opened:0};
+  await assertRepeatAttackUseReceipt(room,request,{sourceActorKey:sourceKind+':'+sourceActorId});
   assertCastInterruptionReleased(castInterruptionRows(room),sourceKind,sourceActorId,request);
   const fromSnap=await tx.get(doc(db,'rooms',roomCode,'tokens',request.sourceTokenId)),from=fromSnap.exists()?{...fromSnap.data(),id:request.sourceTokenId}:null;
-  if(!from||from.visibility==='dm'||reactionActorKey(from)!==sourceKind+':'+sourceActorId||String(from.sceneId||'')!==request.sceneId||String(from.floorId||'')!==request.floorId||request.mapId&&String(room.currentMap?.id||room.currentMapId||'')!==request.mapId)return {opened:0};
+  if(!from||from.visibility==='dm'||repeatAttackSourceKey(request,from)!==sourceKind+':'+sourceActorId||!request.repeatAction&&(String(from.sceneId||'')!==request.sceneId||String(from.floorId||'')!==request.floorId)||request.mapId&&String(room.currentMap?.id||room.currentMapId||'')!==request.mapId)return {opened:0};
+  const repeatActors=new Map([[sourceKind+':'+sourceActorId,{value:sourceSnap.data(),kind:sourceKind,id:sourceActorId}]]);if(request.repeatAction)await readRepeatAttackActors(tx,{...d,token:from,actors:repeatActors});
   let opened=0;const visited=new Set(),context={initiative,worldTime:Number(room.worldTime)||0,spellTurns:room.spellTurns},turnKey=[initiative.roundNumber,initiative.turnCounter,initiative.currentCombatantId].join(':');
   for(const target of request.targets){
    if(target.collection!=='tokens')continue;const toSnap=await tx.get(doc(db,'rooms',roomCode,'tokens',target.tokenId)),to=toSnap.exists()?{...toSnap.data(),id:target.tokenId}:null,expected=target.characterId?'characters:'+target.characterId:target.monsterId?'monsters:'+target.monsterId:'';
    if(!to||to.visibility==='dm'||reactionActorKey(to)!==expected||String(to.sceneId||'')!==request.sceneId||String(to.floorId||'')!==request.floorId)continue;
+   if(request.repeatAction)await readRepeatAttackActors(tx,{...d,token:to,actors:repeatActors});
    const owner=reactionOwnerKey(to);if(!owner||visited.has(owner))continue;
    const trigger=request.attack?'attack':'ward',units=trigger==='ward'?[{id:target.tokenId}]:request.units.length?request.units.filter(u=>u.targetId===target.tokenId):[{id:target.tokenId}];
    if(trigger==='ward'&&reactionWindows(room).some(w=>matchesReactionEvent(w,sourceKind,sourceActorId,request.id)&&w.trigger==='ward'&&w.targetActorKey===owner&&(w.rollSignature===reactionEventSignature(request,w.unitId,'ward',w.targetTokenId)||w.finalRollSignature===reactionEventSignature(request,w.unitId,'ward',w.targetTokenId)))){visited.add(owner);continue;}
    const unit=units.find(u=>{if(trigger==='attack'&&!['hit','critical'].includes(request.attackRolls?.[u.id]?.outcome||d.decisions?.[u.id]?.outcome))return false;const sig=reactionEventSignature(request,u.id,trigger,target.tokenId);return !reactionWindows(room).some(w=>matchesReactionEvent(w,sourceKind,sourceActorId,request.id)&&w.unitId===u.id&&(w.rollSignature===sig||w.finalRollSignature===sig));});if(!unit)continue;
    const split=owner.indexOf(':'),kind=owner.slice(0,split),id=owner.slice(split+1);if(!['characters','monsters'].includes(kind)||!id)continue;
-   const actorSnap=owner===sourceKind+':'+sourceActorId?sourceSnap:await tx.get(doc(db,'rooms',roomCode,kind,id));if(!actorSnap.exists())continue;const actor=actorSnap.data();
+   const actorSnap=owner===sourceKind+':'+sourceActorId?sourceSnap:await tx.get(doc(db,'rooms',roomCode,kind,id));if(!actorSnap.exists()||actorSnap.data().visibility==='dm')continue;const actor=actorSnap.data();
    const ledgerSnap=await tx.get(doc(db,'rooms',roomCode,'combatTurns',to.id)),economy=hydrateActorSpellTurnState(synchronizeReactionEconomy(ledgerSnap.exists()?ledgerSnap.data():{},initiative,to.id),state(actor,kind)?.spellTurnState,turnKey);if(!economy.combatActive||!economy.reactionAvailable)continue;
    const effects=await readCombatEffects(tx,{db,doc,roomCode,token:to,context});if(trigger==='ward'&&effects.some(e=>e.spell?.wardTags?.includes(getSpellRequestWardTag(request))))continue;
    if(!getReactionDefenseOptions({actor,kind,token:to,effects}).some(o=>trigger!=='ward'||o.profile.wardTag===getSpellRequestWardTag(request)))continue;

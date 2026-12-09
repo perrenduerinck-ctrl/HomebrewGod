@@ -1,3 +1,4 @@
+import {getSpellBehavior} from '../spells/spellBehaviorPresets.js';
 import {
   normalizeTemplateDistance,
   normalizeTemplateHeight
@@ -72,6 +73,11 @@ export function createSpellTemplateInstruction(spell = {}, { allowTouchPreview =
       rangeFeet: self ? null : normalizeTemplateDistance(vfxPreview.rangeFeet, 5),
       rangeText: cleanText(vfxPreview.label, self ? "Self (visual preview)" : "Preview reach"),
       singleTarget: !cube, previewOnly: true });
+  }
+
+  const behavior=!allowTouchPreview?getSpellBehavior(spell):null;
+  if(behavior?.supported&&behavior.repeatAttack&&rangeFeet!==null&&rangeFeet>0){
+    return Object.freeze({supported:true,spellId:cleanText(spell.id),spellName:name,sourceShape:'repeat-attack',templateShape:'circle',targetType:'point',sourceTargetType:'point',placementMode:'point',sizeFeet:2.5,widthFeet:5,heightFeet:0,rangeType:'distance',rangeFeet,rangeText:cleanText(spell.range),singleTarget:false,repeatAttackPlacement:true,manualResolution:'Place the spell weapon, then optionally choose one creature within '+behavior.repeatAttack.reachFeet+' feet. The marker is its position, not a damage area.'});
   }
 
   if (!allowTouchPreview && (targetType === "special" || targeting?.range?.type === "special")) {

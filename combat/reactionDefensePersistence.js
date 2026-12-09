@@ -1,3 +1,4 @@
+import {saveRepeatAttackRollReceipt} from '../spells/spellRepeatAttackMarkers.js';
 import {getSpellRequestWardTag} from '../spells/spellBehaviorPresets.js';
 import {runActorTransaction} from './actorTransaction.js';
 import {reactionWindows,validReactionWindow,validReactionChoice,reactionEventSignature,addReactionWindow,recalculateReactionAttack} from './reactionWindows.js';
@@ -58,9 +59,10 @@ export async function resolveReactionDefense(d) {
   nextState.effectConditions={...nextState.effectConditions,[record.id]:'spell-buff'};nextState.spellTurnState=toActorSpellTurnState(spent,turnKey);
   if(choice){const saved=nextState.reactionChoices.find(c=>c.id===choiceId);saved.status='resolved';saved.resolvedAtMillis=Date.now();}
   window.status='closed';window.finalRollSignature=reactionEventSignature(request,window.unitId,window.trigger,window.targetTokenId);window.resolution={decision:'cast-defense',reason,resolvedByUid:userUid,resolvedAtMillis:Date.now(),spellId:option.spell.id,spellName:option.spell.name,...(window.trigger==='ward'?{wardTag:option.profile.wardTag}:{}),optionKey,payment:{...option.selection,atWill:option.atWill,label:option.resourceLabel},effectId:record.id,armorClass,...(choice?{choiceId,requestedByUid:choice.requesterUid}:{})};
+  const repeatMarkers=await saveRepeatAttackRollReceipt(room,request);
   scope();tx.update(event.ref,{[sourceKind==='characters'?'combat':'spellcasting']:state(nextSource,sourceKind),...(same&&p.kind==='characters'?{magic:nextReactor.magic||{},...(nextReactor.featMechanics?{featMechanics:nextReactor.featMechanics}:{})}:{}),revision:(Number(event.snap.data().revision)||0)+1,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
   if(!same)tx.update(reactorRef,{[p.kind==='characters'?'combat':'spellcasting']:nextState,...(p.kind==='characters'?{magic:nextReactor.magic,...(nextReactor.featMechanics?{featMechanics:nextReactor.featMechanics}:{})}:{}),revision:(Number(reactorSnap.data().revision)||0)+1,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
   tx.update(doc(db,'rooms',roomCode,'tokens',window.targetTokenId),{effectConditions:{...event.to.effectConditions,[record.id]:'spell-buff'},updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
-  tx.set(doc(db,'rooms',roomCode,'effects',record.id),{...serializeEffectInstance(record),updatedAt:serverTimestamp()});tx.set(economyRef,{...toCombatTurnDocument(spent),updatedAt:serverTimestamp()});tx.update(roomRef,{reactionWindows:room.reactionWindows,updatedAt:serverTimestamp()});return {alreadyResolved:false,window,roll:request.attackRolls?.[window.unitId]||null,effect:record};
+  tx.set(doc(db,'rooms',roomCode,'effects',record.id),{...serializeEffectInstance(record),updatedAt:serverTimestamp()});tx.set(economyRef,{...toCombatTurnDocument(spent),updatedAt:serverTimestamp()});tx.update(roomRef,{reactionWindows:room.reactionWindows,...(repeatMarkers?{spellRepeatAttackMarkers:repeatMarkers}:{}),updatedAt:serverTimestamp()});return {alreadyResolved:false,window,roll:request.attackRolls?.[window.unitId]||null,effect:record};
  });
 }

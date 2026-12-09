@@ -32,3 +32,19 @@ not permitted in the built-in catalog.
 ## Explicit Homebrew God spell selections
 
 At the user's request, the additional subclass spell set may select 2014 or 2024 spell mechanics. Each selection carries a separate `mechanicsEdition` and reason, displayed as a homebrew choice. Character progression, eligibility, and multiclass slot calculations continue to use the active 2014 framework. This exception does not import 2024 class features or silently replace existing catalog spells. SRD 5.2.1 adaptations are attributed in `SRD-5.2.1-ATTRIBUTION.txt`.
+
+## Explicit spell-weapon campaign rule (local development)
+
+The public repeat-attack workflow has a versioned campaign choice for close-range
+attack effects. The homebrew default measures proximity from the floating weapon;
+the DM can instead select the caster. This is a visible Homebrew God resolution
+choice, not a silent change to the selected spell or character rules edition.
+Sight and fear checks belong to the caster. Attack statistics retain the class
+source selected and paid for at the original casting; current roll modifiers and
+conditions, including the caster's current body, still apply.
+
+Owner requests bind the current rule. Launched attacks retain their saved rule and
+positions when the campaign setting later changes. Known footprint distances can
+resolve proximity; ambiguous vertical extent needs a DM decision. Unknown profile
+versions are retained for review. This scoped setting does not constitute complete
+campaign rules, components, 2024 support or private automation.

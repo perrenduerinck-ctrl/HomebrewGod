@@ -27,6 +27,7 @@ function cloneAffectedTokens(tokens) {
         id: cleanText(token?.id),
         name: cleanText(token?.name, "Token"),
         type: cleanText(token?.type, "token"),
+        ...(Number.isFinite(token?.repeatAttackDistanceFeet)?{repeatAttackDistanceFeet:token.repeatAttackDistanceFeet,repeatAttackElevationReview:token.repeatAttackElevationReview===true}:{}),
         ...(typeof token?.linkedActorKey==='string'?{linkedActorKey:token.linkedActorKey}:{}),
         ...(Number.isFinite(token?.distanceFromCasterFeet)?{distanceFromCasterFeet:token.distanceFromCasterFeet}:{}),
         ...(token?.linkedPointFeet&&['x','y','elevation'].every(key=>Number.isFinite(token.linkedPointFeet[key]))?{linkedPointFeet:Object.freeze({...token.linkedPointFeet})}:{}),
@@ -71,6 +72,7 @@ function normalizeSlotOption(option = {}) {
       ? finiteInteger(option.spellSaveDc, 0, 0)
       : null,
     spellAttackBonus: optionalInteger(option.spellAttackBonus),
+    ...(option.spellcastingAbility?{spellcastingAbility:cleanText(option.spellcastingAbility).toLowerCase()}:{}),
     castingTime: cleanText(option.castingTime),
     label: cleanText(
       option.label,
@@ -374,6 +376,7 @@ export function createSpellCastingSession({
     affectedTokens = [],
     availableTokens = null,
     selectedPoint = null,
+    repeatAttackPoint = null,
     geometry = null
   } = {}) {
     if (
@@ -413,6 +416,7 @@ export function createSpellCastingSession({
         Number.isFinite(Number(selectedPoint?.y))
         ? Object.freeze({ x: Number(selectedPoint.x), y: Number(selectedPoint.y) })
         : null,
+      ...(getSpellBehavior(spell).repeatAttack?{repeatAttackPoint:repeatAttackPoint&&['x','y','elevation'].every(key=>typeof repeatAttackPoint[key]==='number'&&Number.isFinite(repeatAttackPoint[key]))&&repeatAttackPoint.x>=0&&repeatAttackPoint.x<=100&&repeatAttackPoint.y>=0&&repeatAttackPoint.y<=100&&Math.abs(repeatAttackPoint.elevation)<=10000?Object.freeze({...repeatAttackPoint}):null}:{}),
       geometry,
       ...(getSpellBehavior(spell).damageChoices?{declaredDamageChoices:Object.freeze({...declaredDamageChoices})}:{})
     });
@@ -459,6 +463,8 @@ export function createSpellCastingSession({
 
   function setCreatureTargets(ids=[]){if(['confirming','confirmed','cancelled','idle'].includes(phase))return getState();creatureTargetIds=[...new Set(ids.map(id=>cleanText(id)))];confirmationError='';refreshLinkedTargetPhase();return getState();}
   function resolvedTarget(slot) {
+    const repeat=getSpellBehavior(spell).repeatAttack;
+    if(repeat){const available=target?.availableTokens||[],ids=creatureTargetIds??[],valid=Boolean(target?.repeatAttackPoint)&&ids.length<=1&&ids.every(id=>available.some(row=>row.id===id&&Number.isFinite(row.repeatAttackDistanceFeet)&&row.repeatAttackDistanceFeet<=repeat.reachFeet+1e-6)),reason=!target?.repeatAttackPoint?'Place and lock the spell weapon on the map.':ids.length>1?'Choose at most one creature for the initial spell attack.':valid?'':'The chosen creature is no longer within the weapon’s reach. Choose again, or cast without an initial attack.';return {...target,projectiles:[],targetSelection:{mode:'repeat-attack',max:1,ids,valid,reason,reachFeet:repeat.reachFeet},affectedTokens:available.filter(row=>ids.includes(row.id))};}
     const linked=getSpellBehavior(spell).linkedTargets;
     if(linked){const primary=linkedPrimaryTargetId||target?.affectedTokens?.[0]?.id||'',available=target?.availableTokens||[],ids=creatureTargetIds??[],selection=linkedTargetSelection({profile:linked,primaryTokenId:primary,ids,candidates:available,maxTargets:getPresetTargetCount(spell,slot.level)});return {...target,linkedPrimaryTargetId:primary,projectiles:[],targetSelection:selection,affectedTokens:selection.ids.map(id=>available.find(row=>row.id===id)).filter(Boolean)};}
     const count=getPresetTargetCount(spell,slot.level);if(count){const initial=getSpellBehavior(spell).targets?.initialSelection==='empty'?[]:target?.affectedTokens?.map(t=>t.id);const ids=creatureTargetIds??initial??[];const available=target?.availableTokens||[];return {...target,projectiles:[],targetSelection:{max:count,ids,valid:ids.length>0&&ids.length<=count&&ids.every(id=>available.some(t=>t.id===id))},affectedTokens:available.filter(t=>ids.includes(t.id))};}

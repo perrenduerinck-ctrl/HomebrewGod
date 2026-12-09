@@ -1,3 +1,5 @@
+import {readRepeatAttackActors} from '../spells/spellRepeatAttackSource.js';
+import {assertRepeatAttackUseReceipt,saveRepeatAttackRollReceipt} from '../spells/spellRepeatAttackMarkers.js';
 import {assertCastInterruptionReleased,castInterruptionRows} from './castInterruptions.js';
 import {getSpellRequestWardTag} from '../spells/spellBehaviorPresets.js';
 import {runActorTransaction} from './actorTransaction.js';
@@ -13,8 +15,10 @@ export async function readReactionEvent(tx,d,room,window) {
   if(!snap.exists())throw new Error('The attacking creature no longer exists.');
   const actor=structuredClone(snap.data()),request=state(actor,window.sourceKind).spellOutcomes?.find(r=>r.id===window.requestId);
   if(!request||!isSpellOutcomeRequest(request))throw new Error('The recorded attack is unavailable.');
+  await assertRepeatAttackUseReceipt(room,request,{sourceActorKey:window.sourceKind+':'+window.sourceActorId});
   const read=async id=>{const ref=d.doc(d.db,'rooms',d.roomCode,'tokens',id),s=await tx.get(ref);return s.exists()?{...s.data(),id}:null;};
   const from=await read(window.sourceTokenId),to=await read(window.targetTokenId);
+  if(request.repeatAction&&from&&to){const actors=new Map([[window.sourceKind+':'+window.sourceActorId,{ref,value:actor,kind:window.sourceKind,id:window.sourceActorId}]]);await readRepeatAttackActors(tx,{...d,token:from,actors});await readRepeatAttackActors(tx,{...d,token:to,actors});}
   return {ref,snap,actor,request,from,to,changed:!from||!to||reactionContextChanged(window,room,from,to,request)};
 }
 export async function openAttackReactionWindow(d) {
@@ -27,13 +31,15 @@ export async function openAttackReactionWindow(d) {
     const room=roomSnap.data(),sourceSnap=await tx.get(doc(db,'rooms',roomCode,sourceKind,sourceActorId));capture(sourceSnap);
     const request=sourceSnap.exists()?state(sourceSnap.data(),sourceKind).spellOutcomes?.find(r=>r.id===requestId):null;
     if(!request||request.status!=='pending'||!isSpellOutcomeRequest(request))throw new Error('The attack is no longer awaiting a result.');
+  await assertRepeatAttackUseReceipt(room,request,{sourceActorKey:sourceKind+':'+sourceActorId});
   assertCastInterruptionReleased(castInterruptionRows(room),sourceKind,sourceActorId,request);
     const unit=!request.attack&&getSpellRequestWardTag(request)?request.targets.find(t=>t.tokenId===unitId):request.units.length?request.units.find(u=>u.id===unitId):request.targets.find(t=>t.tokenId===unitId),targetId=unit?.targetId||unit?.tokenId;
     if(!targetId)throw new Error('Choose an attack target.');
     const fromSnap=await tx.get(doc(db,'rooms',roomCode,'tokens',request.sourceTokenId)),toSnap=await tx.get(doc(db,'rooms',roomCode,'tokens',targetId));
     if(!fromSnap.exists()||!toSnap.exists())throw new Error('The public attack tokens are unavailable.');
     const sourceToken={...fromSnap.data(),id:request.sourceTokenId},targetToken={...toSnap.data(),id:targetId},captured=request.targets.find(t=>t.tokenId===targetId);
-    if(String(sourceToken.sceneId||'')!==String(targetToken.sceneId||'')||String(sourceToken.floorId||'')!==String(targetToken.floorId||'')||String(sourceToken.sceneId||'')!==request.sceneId||String(sourceToken.floorId||'')!==request.floorId||String(targetToken.sceneId||'')!==captured.sceneId||String(targetToken.floorId||'')!==captured.floorId||reactionActorKey(targetToken)!==(captured.characterId?'characters:'+captured.characterId:captured.monsterId?'monsters:'+captured.monsterId:'')||request.mapId&&String(room.currentMap?.id||room.currentMapId||'')!==request.mapId)throw new Error('The attack map or linked target changed.');
+    if(!request.repeatAction&&(String(sourceToken.sceneId||'')!==String(targetToken.sceneId||'')||String(sourceToken.floorId||'')!==String(targetToken.floorId||'')||String(sourceToken.sceneId||'')!==request.sceneId||String(sourceToken.floorId||'')!==request.floorId)||String(targetToken.sceneId||'')!==captured.sceneId||String(targetToken.floorId||'')!==captured.floorId||reactionActorKey(targetToken)!==(captured.characterId?'characters:'+captured.characterId:captured.monsterId?'monsters:'+captured.monsterId:'')||request.mapId&&String(room.currentMap?.id||room.currentMapId||'')!==request.mapId)throw new Error('The attack map or linked target changed.');
+    if(request.repeatAction){const actors=new Map([[sourceKind+':'+sourceActorId,{value:sourceSnap.data(),kind:sourceKind,id:sourceActorId}]]);await readRepeatAttackActors(tx,{...d,token:sourceToken,actors});await readRepeatAttackActors(tx,{...d,token:targetToken,actors});}
     const window=captureReactionWindow({id:windowId,room,sourceKind,sourceActorId,request,unitId,sourceToken,targetToken}),result=addReactionWindow(room,window);
     if(!result.alreadyOpen){checkScope(d);tx.update(roomRef,{reactionWindows:result.rows,updatedAt:serverTimestamp()});}
     return result;
@@ -72,8 +78,9 @@ export async function resolveReactionWindow(d) {
     if(!expired&&decision==='manual'&&window.trigger!=='ward'){event.request.attackRolls[window.unitId]=recalculateReactionAttack(event.request.attackRolls[window.unitId],{...adjustment,reason});window.resolution.originalRollSignature=window.rollSignature;}
     if(!expired&&window.status==='closed')window.finalRollSignature=reactionEventSignature(event.request,window.unitId,window.trigger,window.targetTokenId);
     if(choice){choice.status=expired?'expired':'resolved';choice.resolvedAtMillis=Date.now();choice.resolution=window.resolution;}
+    const repeatMarkers=!expired&&decision==='manual'?await saveRepeatAttackRollReceipt(room,event.request):null;
     checkScope(d);if(!expired&&decision==='manual'||responder&&responder.actor===event.actor)tx.update(event.ref,{[window.sourceKind==='characters'?'combat':'spellcasting']:state(event.actor,window.sourceKind),revision:(Number(event.snap.data().revision)||0)+1,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
     if(responder&&responder.actor!==event.actor)tx.update(responder.ref,{combat:responder.actor.combat,revision:(Number(responder.snap.data().revision)||0)+1,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
-    tx.update(roomRef,{reactionWindows:room.reactionWindows,updatedAt:serverTimestamp()});return {alreadyResolved:false,window};
+    tx.update(roomRef,{reactionWindows:room.reactionWindows,...(repeatMarkers?{spellRepeatAttackMarkers:repeatMarkers}:{}),updatedAt:serverTimestamp()});return {alreadyResolved:false,window};
   });
 }

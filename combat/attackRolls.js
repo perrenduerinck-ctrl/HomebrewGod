@@ -1,10 +1,10 @@
-import {collectConditionSources,reviewCharmedHarm,assertCharmedHarmAllowed} from '../effects/conditionSourceRules.js';
+import {collectConditionSources,reviewCharmedHarm,assertCharmedHarmAllowed,conditionActorKey} from '../effects/conditionSourceRules.js';
 import {getRollDiceModifiers,resolveRollDice,validRecordedRollDice,recordedRollDiceTotal,describeRecordedRollDice} from './rollDiceModifiers.js';
 import {conditionEffects} from '../effects/combatRules.js';
 import {calculateEffectModifiers,resolveRollMode} from '../effects/effectModifiers.js';
 
 const ids=(actor,token,effects,inactiveEffectIds=[])=>new Set([...conditionEffects(actor,token,{inactiveEffectIds}),...effects].filter(e=>e.type==='condition').map(e=>e.definitionId||e.id));
-const actorKey=t=>t?.linkedCharacterId?'characters:'+t.linkedCharacterId:(t?.linkedMonsterId||t?.linkedMonster?.id)?'monsters:'+(t.linkedMonsterId||t.linkedMonster.id):'';
+const actorKey=conditionActorKey;
 const matches=(modifier,category,effect,target)=>
  (!modifier.attackCategory||modifier.attackCategory==='any'||modifier.attackCategory===category)&&
  (modifier.against!=='source'||effect.sourceId===target?.id||Boolean(effect.spell?.sourceActorKey&&effect.spell.sourceActorKey===actorKey(target)));

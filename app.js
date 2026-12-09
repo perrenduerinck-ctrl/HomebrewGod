@@ -1,3 +1,6 @@
+import {renderSpellWeaponMarkers} from './battleMap/spellWeaponMarkers.js';
+import {repeatAttackPlacementPoint,repeatAttackPlacementCandidates} from './spells/spellRepeatAttackTargeting.js';
+import {prepareRepeatAttackCastingGuard} from './spells/spellRepeatAttackCapture.js';
 import {refreshTargetFollowUpAnchor} from './spells/spellFollowUps.js';
 import {preparePeriodicHealingCastingGuard} from './spells/periodicHealingCapture.js';
 import {getTerrainMovementRules,prepareSpellTerrainCastingGuard,readSpellTerrainContext} from './spells/spellTerrain.js';
@@ -2064,6 +2067,7 @@ async function commitCombatActionBarMutation({
       const remote = characterSnapshot.data() || {};
       if (!isDm && String(remote.ownerUid || "") !== userUid) throw new Error("You cannot change another player's character.");
       nextCharacter = characterMutator ? characterMutator(structuredClone(remote), { initiative, token: latestToken, room: latestRoom, roomCode }) : structuredClone(remote);
+      await prepareRepeatAttackCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextCharacter,sourceActorId:characterId,token:latestToken,room:latestRoom});
       await preparePeriodicHealingCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextCharacter,sourceActorId:characterId,token:latestToken,room:latestRoom});
       refreshTargetFollowUpAnchor(remote,nextCharacter,{worldTime:latestRoom.worldTime});
       prepareSpellTerrainCastingGuard(remote,nextCharacter,{sourceActorId:characterId,token:latestToken,room:latestRoom});
@@ -2075,6 +2079,7 @@ async function commitCombatActionBarMutation({
       if (!monsterSnapshot?.exists()) throw new Error("The linked monster no longer exists.");
       const remote = monsterSnapshot.data() || {};
       nextMonster = monsterMutator ? monsterMutator(structuredClone(remote), { initiative, token: latestToken, room: latestRoom, roomCode }) : structuredClone(remote);
+      await prepareRepeatAttackCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextMonster,actorKind:'monsters',sourceActorId:monsterId,token:latestToken,room:latestRoom});
       await preparePeriodicHealingCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextMonster,actorKind:'monsters',sourceActorId:monsterId,token:latestToken,room:latestRoom});
       refreshTargetFollowUpAnchor(remote,nextMonster,{actorKind:'monsters',worldTime:latestRoom.worldTime});
       prepareSpellTerrainCastingGuard(remote,nextMonster,{actorKind:'monsters',sourceActorId:monsterId,token:latestToken,room:latestRoom});
@@ -4081,6 +4086,7 @@ function openRoom(roomCode, screenToShow = "room") {
     maybeHandleRequestedTurnAdvance(room);
     void ensureStandingController().reconcile();
     spellOutcomePanelSystem?.refresh();
+    renderSavedSpellWeapons();
     if(JSON.stringify(previousSpellTerrains)!==JSON.stringify(room.spellTerrains))renderSavedSpellAreas();
 
     text(E.currentRoomNameText, room.roomName || "Unnamed Room");
@@ -6248,7 +6254,7 @@ function updateAffectedTokenHighlights(geometry) {
   geometry = prepareSpellTemplateGeometry(geometry, activeSpellTemplateInstruction);
   const tokenEntries =
     collectBattleMapTokenFootprints();
-  let affectedTokens = geometry && !activeSpellTemplateInstruction?.placementOnly
+  let affectedTokens = geometry && !activeSpellTemplateInstruction?.placementOnly && !activeSpellTemplateInstruction?.repeatAttackPlacement
     ? findAffectedTokens(
         geometry,
         tokenEntries.map((entry) => (
@@ -6468,11 +6474,15 @@ function formatCastResolution(resolution, { preview = false } = {}) {
       : "Cast confirmed. Resolve any remaining spell text at the table.";
 }
 
-function collectSpellProjectileCandidates(sessionState) {
+function getSpellMapMetrics(){const r=battleMapTemplates?.getOverlayElement()?.getBoundingClientRect();return r?{width:r.width,height:r.height,pixelsPerSquare:getBattleMapGridPixelSize(),feetPerSquare:getRulerFeetPerSquare(),tokenPixels:Number(currentRoomData?.tokenMediumSize || currentRoomData?.tokenScale?.mediumSize)||64}:null;}
+
+function collectSpellProjectileCandidates(sessionState,repeatPlacement={}) {
   const caster = E.tokenLayer?.querySelector(`.hg-token[data-token-id="${CSS.escape(String(sessionState.casterToken?.id || ""))}"]`);
   const origin = getCastingCasterPoint(caster);
   const selectionRange=getCreatureSelectionRangeFeet(sessionState.instruction),linked=getSpellOutcomeSupport(sessionState.spell).linkedTargets;
   if (!origin||selectionRange===null) return [];
+  const repeat=getSpellOutcomeSupport(sessionState.spell).repeatAttack;
+  if(repeat){const all=tokenSystem?.getRoomTokens?.()||[],source=all.find(token=>token.id===sessionState.casterToken?.id)||sessionState.casterToken,visible=new Set(collectBattleMapTokenFootprints().filter(({element,footprint})=>{const style=getComputedStyle(element);return style.display!=='none'&&style.visibility!=='hidden'&&Number(style.opacity)!==0&&element.getClientRects().length&&footprint.width>0&&footprint.height>0;}).map(({footprint})=>footprint.id));return repeatAttackPlacementCandidates(repeat,{placement:repeatPlacement.point||sessionState.target?.repeatAttackPoint,metrics:repeatPlacement.metrics||getSpellMapMetrics(),tokens:all.filter(token=>visible.has(token.id)).map(token=>({...token,elevation:Number(token.elevation??0)})),sceneId:String(source?.sceneId||''),floorId:String(source?.floorId||'')});}
   return collectBattleMapTokenFootprints().filter(({element, footprint}) => {
     const style = getComputedStyle(element);
     if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0 || !element.getClientRects().length || footprint.width <= 0 || footprint.height <= 0) return false;
@@ -6494,6 +6504,9 @@ function renderSpellProjectileTargets(sessionState, preview) {
   container.replaceChildren();
   for(const row of preview.damageTypeChoices?.components||[]){
     const label=document.createElement('label'),select=document.createElement('select');label.append(document.createTextNode(row.label+' '));select.dataset.spellDamageChoice=String(row.index);select.add(new Option('Choose damage type',''));for(const type of row.types)select.add(new Option(type,type));select.value=preview.declaredDamageChoices?.[row.index]||'';select.disabled=['confirming','confirmed'].includes(sessionState.phase);select.addEventListener('change',()=>{activeSpellCastingSession?.setDamageChoice(row.index,select.value);renderSpellCastingPanel();});label.append(select);container.append(label);
+  }
+  if(preview.targetSelection?.mode==='repeat-attack'){
+    const selection=preview.targetSelection,chosen=selection.ids[0]||'',label=document.createElement('label'),select=document.createElement('select');label.style.gridColumn='1 / -1';label.append(document.createTextNode('First attack '));select.dataset.spellRepeatInitialTarget='';select.add(new Option('No initial attack — place the weapon only',''));if(chosen&&!candidates.some(token=>token.id===chosen))select.add(new Option('Target moved out of reach — choose again',chosen));for(const token of candidates)select.add(new Option(token.name+(token.repeatAttackElevationReview?' · DM checks vertical reach':''),token.id));select.value=chosen;select.disabled=['confirming','confirmed'].includes(sessionState.phase);select.addEventListener('change',()=>{const focused=document.activeElement===select;activeSpellCastingSession?.setCreatureTargets(select.value?[select.value]:[]);battleMapTemplates?.refresh();renderSpellCastingPanel();if(focused)container.querySelector('[data-spell-repeat-initial-target]')?.focus({preventScroll:true});});label.append(select);const note=document.createElement('p');note.textContent=selection.reason||'The weapon can attack one creature within '+selection.reachFeet+' feet. Leaving this empty still creates the weapon.';container.append(label,note);return;
   }
   if(preview.targetSelection?.mode==='linked'){
     const selection=preview.targetSelection,locked=['confirming','confirmed'].includes(sessionState.phase),label=document.createElement('label'),select=document.createElement('select');label.append(document.createTextNode('Primary target '));select.dataset.spellLinkedPrimary='';select.add(new Option('Choose the first creature',''));
@@ -6738,6 +6751,7 @@ function syncActiveSpellCastingTarget(
   }
 
   const geometry = templateState.enabled ? prepareSpellTemplateGeometry(templateState.geometry, sessionState.instruction) : null;
+  const repeatProfile=getSpellOutcomeSupport(sessionState.spell).repeatAttack;
   const casterElement = E.tokenLayer?.querySelector(`.hg-token[data-token-id="${CSS.escape(String(sessionState.casterToken?.id || ""))}"]`);
   const currentCasterPoint = getCastingCasterPoint(casterElement);
   if (currentCasterPoint) activeSpellCastingCasterPoint = currentCasterPoint;
@@ -6799,7 +6813,9 @@ function syncActiveSpellCastingTarget(
     );
 
   if(templateState.phase==='confirmed'&&validRange)E.spellCastingPanel?.classList.remove('is-aiming');
+  const repeatMetrics=repeatProfile?getSpellMapMetrics():null,repeatPoint=repeatProfile?repeatAttackPlacementPoint(geometry,repeatMetrics,targetElevationFeet):null;
   activeSpellCastingSession.updateTarget({
+    ...(repeatProfile?{repeatAttackPoint:repeatPoint}:{}),
     locked:
       templateState.phase ===
         "confirmed" &&
@@ -6815,20 +6831,20 @@ function syncActiveSpellCastingTarget(
     endElevationFeet:
       targetElevationFeet,
     affectedTokens,
-    availableTokens: collectSpellProjectileCandidates(sessionState),
+    availableTokens: collectSpellProjectileCandidates(sessionState,{point:repeatPoint,metrics:repeatMetrics}),
     selectedPoint: geometry?.pointer || null,
     geometry
   });
   // Projectile choices own their targets after allocation; the initial map point may no longer contain a selected creature.
   const projectilePreview = activeSpellCastingSession.preview(decodeSpellSlotOption(E.spellCastingSlotSelect?.value));
   if ((projectilePreview?.projectileProfile||projectilePreview?.targetSelection) && geometry && templateState.phase === "confirmed") {
-    const validProjectiles = Boolean(currentCasterPoint) && (projectilePreview.targetSelection?projectilePreview.targetSelection.valid:projectilePreview.projectiles.every((entry) => entry.valid));
+    const validProjectiles = Boolean(currentCasterPoint) && (!repeatProfile||validRange) && (projectilePreview.targetSelection?projectilePreview.targetSelection.valid:projectilePreview.projectiles.every((entry) => entry.valid));
     activeSpellCastingSession.updateTarget({
       ...activeSpellCastingSession.getState().target,
       locked: validProjectiles,
       validRange: validProjectiles,
       validTarget: validProjectiles,
-      invalidReason: validProjectiles ? "" : "Choose an available creature in range for every projectile."
+      invalidReason: validProjectiles ? "" : repeatProfile ? (validRange?projectilePreview.targetSelection?.reason:"Place the weapon within its casting range.") : "Choose an available creature in range for every projectile."
     });
   }
   renderSpellCastingPanel();
@@ -7511,7 +7527,10 @@ function restoreCombatEffectController(record) {
   };
 }
 
+function renderSavedSpellWeapons(){renderSpellWeaponMarkers({layer:E.tokenLayer,room:currentRoomData||{},mapId:currentMapId||'',sceneId:floorSystem?.getState?.().sceneId||'',floorId:floorSystem?.getState?.().floorId||'',worldTime:currentRoomData?.worldTime,onError:error=>{if(currentIsDM)text(E.templateStatus,error.message);}});}
+
 function renderSavedSpellAreas() {
+  renderSavedSpellWeapons();
   if(!E.tokenLayer)return;
   E.tokenLayer.querySelectorAll('[data-saved-spell-area]').forEach(el=>el.remove());
   const floor=floorSystem?.getState?.()||{};
@@ -7522,6 +7541,13 @@ function renderSavedSpellAreas() {
     Object.assign(node.style,{position:'absolute',pointerEvents:'none',boxSizing:'border-box',border:'2px solid '+(zone.spellId==='moonbeam'?'#b9e5ff':'#bc8cf5'),borderRadius:zone.area.shape==='box'?'3px':'50%',background:zone.spellId==='moonbeam'?'rgba(160,210,255,.15)':'rgba(60,20,100,.28)',left:(zone.area.x-zone.area.radiusX)+'%',top:(zone.area.y-zone.area.radiusY)+'%',width:zone.area.radiusX*2+'%',height:zone.area.radiusY*2+'%'});
     const label=document.createElement('span');label.textContent=zone.spellName+(zone.profile?.kind==='difficult-ground'?' · difficult ground':'');Object.assign(label.style,{fontSize:'12px',color:'#fff',background:'#151426',padding:'2px 5px',borderRadius:'4px'});node.append(label);E.tokenLayer.prepend(node);
   }
+}
+function getVisibleSpellWeaponTargets(){const visible=new Set([...E.tokenLayer?.querySelectorAll('.hg-token[data-token-id]')||[]].filter(element=>{const rect=element.getBoundingClientRect(),style=getComputedStyle(element);return rect.width>0&&rect.height>0&&style.display!=='none'&&style.visibility!=='hidden'&&Number(style.opacity)!==0&&element.getClientRects().length;}).map(element=>element.dataset.tokenId));return (tokenSystem?.getRoomTokens?.()||[]).filter(token=>token.visibility!=='dm'&&visible.has(token.id)).map(token=>({...token,elevation:Number(token.elevation??0)}));}
+function chooseSpellWeaponPoint(weapon){
+ const view=floorSystem?.getState?.();if(activeMainScreenName!=='battle'||!E.tokenLayer||weapon.mapId!==currentMapId||weapon.sceneId!==String(view?.sceneId||'')||weapon.floorId!==String(view?.floorId||''))throw Error('Open the weapon’s map and floor before choosing its position.');
+ const layer=E.tokenLayer,panel=document.getElementById('spellOutcomesPanel'),wasOpen=panel?.open,scope=JSON.stringify([currentRoomCode,currentUser?.uid,currentMapId,floorSystem?.getState?.().sceneId,floorSystem?.getState?.().floorId]);if(panel)panel.open=false;
+ text(E.templateStatus,'Click the spell weapon’s new position, up to '+weapon.profile.moveFeet+' feet. Escape cancels. Nothing is spent until approval.');
+ return new Promise(resolve=>{let release=()=>{},done=false;const finish=value=>{if(done)return;done=true;document.removeEventListener('click',click,true);document.removeEventListener('keydown',key,true);release();if(panel&&scope===JSON.stringify([currentRoomCode,currentUser?.uid,currentMapId,floorSystem?.getState?.().sceneId,floorSystem?.getState?.().floorId]))panel.open=wasOpen;resolve(value);},key=event=>{if(event.key==='Escape')finish(null);},click=event=>{if(event.target.closest?.('button,input,select,textarea,a,label,#spellOutcomesPanel,#spellCastingPanel'))return;if(!event.target.closest?.('#battleMapViewport,#battleMapViewer,#tokenLayer'))return;const rect=layer.getBoundingClientRect();if(!rect.width||!rect.height)return;const point={x:(event.clientX-rect.left)/rect.width*100,y:(event.clientY-rect.top)/rect.height*100};if(point.x<0||point.x>100||point.y<0||point.y>100)return;event.preventDefault();event.stopImmediatePropagation();finish(point);};release=mapInteractionController.acquire({id:'spell-weapon-position',label:'Place '+weapon.spellName,cancel:()=>finish(null)});document.addEventListener('click',click,true);document.addEventListener('keydown',key,true);});
 }
 function chooseSpellAreaMovePoint(zone) {
   const profile=getSpellAreaProfile(zone);
@@ -7563,7 +7589,7 @@ function ensureSpellOutcomePanel() {
     getContext:gameplayEffectContext,getRoomData:()=>currentRoomData||{},getTokens:()=>tokenSystem?.getRoomTokens?.()||[],onOpenConditionSaves:targetId=>{openNavigationTool("effects");gameplayEffectPanelSystem?.focusToken?.(targetId,{edit:false});},
     getAreaScope:()=>({mapId:currentMapId,sceneId:floorSystem?.getState?.().sceneId||'',floorId:floorSystem?.getState?.().floorId||''}),
     getMovementObjects:()=>mapObjectSystem?.getObjects?.()||[],onMovementPreview:previewSpellForcedMovement,
-    getEffects:getGameplayEffectsForToken,getAllEffects:()=>gameplayEffectRuntime.getSnapshot(),getAreaMovePoint:chooseSpellAreaMovePoint,onActorsChanged:()=>{void ensureStandingController().reconcile();reconcileGameplayEffects();movementSystem?.sync?.(currentRoomData||{});combatActionBarSystem?.refresh?.();},
+    getEffects:getGameplayEffectsForToken,getAllEffects:()=>gameplayEffectRuntime.getSnapshot(),getAreaMovePoint:chooseSpellAreaMovePoint,getWeaponMapPoint:chooseSpellWeaponPoint,getWeaponTargets:getVisibleSpellWeaponTargets,onActorsChanged:()=>{void ensureStandingController().reconcile();reconcileGameplayEffects();movementSystem?.sync?.(currentRoomData||{});combatActionBarSystem?.refresh?.();},
     onCommitted:async(result,roomCode)=>{
       if(currentRoomCode!==roomCode)return;
       const userUid=currentUser?.uid;
@@ -8456,7 +8482,7 @@ async function beginCharacterSpellTargeting({
           tokens: tokenSystem?.getRoomTokens?.() || [],
           characterLevel: effectiveCastingLevel,
           ...defaultSpellcastingStats, castingContext: gameplayEffectContext(), mapId: currentMapId,
-          areaMetrics: (()=>{const r=battleMapTemplates?.getOverlayElement()?.getBoundingClientRect();return r?{width:r.width,height:r.height,pixelsPerSquare:getBattleMapGridPixelSize(),feetPerSquare:getRulerFeetPerSquare(),tokenPixels:Number(currentRoomData?.tokenMediumSize || currentRoomData?.tokenScale?.mediumSize)||64}:null;})()
+          areaMetrics: getSpellMapMetrics()
         }) : null;
         const behavior=getSpellOutcomeSupport(spell);
         if(currentRoomCode&&currentUser?.uid&&!behavior.supported&&behavior.errors.length===0&&behavior.presets.length===1&&behavior.presets[0]==='manual'){
@@ -11130,6 +11156,7 @@ if (!tokenSystem) {
       spellOutcomePanelSystem?.observeMovement(tokens);
       void standingController?.reconcile();
       spellOutcomePanelSystem?.refresh();
+    renderSavedSpellWeapons();
       void spellOutcomePanelSystem?.reconcileEntities();
       renderSavedSpellAreas();
     },

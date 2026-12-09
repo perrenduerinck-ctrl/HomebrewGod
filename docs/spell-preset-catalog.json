@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 78,
-  "manual": 290,
+  "supportedResults": 80,
+  "manual": 288,
   "groups": [
     {
       "id": "direct-damage",
@@ -26,7 +26,7 @@
       "id": "recurring-action",
       "label": "Repeated actions and delayed damage",
       "total": 15,
-      "supported": 0
+      "supported": 2
     },
     {
       "id": "healing-restoration",
@@ -4752,11 +4752,13 @@
       "level": 2,
       "family": "recurring-action",
       "familyLabel": "Repeated actions and delayed damage",
-      "shape": "creature",
+      "shape": "floating weapon point / creature within reach",
       "triggers": [
-        "later action / delayed event"
+        "cast / optional first attack",
+        "bonus-action move / optional attack"
       ],
       "outcomes": [
+        "saved floating weapon; paid later actions; public attack results; duration/concentration/recast cleanup",
         "damage"
       ],
       "duration": "1 minute",
@@ -4768,10 +4770,10 @@
         "cleric"
       ],
       "presets": [
-        "manual"
+        "attack-damage"
       ],
-      "coverage": "manual",
-      "remaining": "Needs later action or delayed-event tracking and resource/action checks.",
+      "coverage": "supported-results",
+      "remaining": "Placement, optional first attack, one-bonus-action later movement/attack, original class statistics, slot scaling, saved public results and duration/recast cleanup are supported. Campaign proximity is explicit. Sight, ambiguous vertical reach, components and private creatures need DM review; automatic cleanup needs a connected DM.",
       "warnings": []
     },
     {
@@ -9583,11 +9585,13 @@
       "level": 7,
       "family": "recurring-action",
       "familyLabel": "Repeated actions and delayed damage",
-      "shape": "creature",
+      "shape": "floating weapon point / creature within reach",
       "triggers": [
-        "later action / delayed event"
+        "cast / optional first attack",
+        "bonus-action move / optional attack"
       ],
       "outcomes": [
+        "saved floating weapon; paid later actions; public attack results; duration/concentration/recast cleanup",
         "damage"
       ],
       "duration": "Up to 1 minute",
@@ -9600,10 +9604,10 @@
         "wizard"
       ],
       "presets": [
-        "manual"
+        "attack-damage"
       ],
-      "coverage": "manual",
-      "remaining": "Needs later action or delayed-event tracking and resource/action checks.",
+      "coverage": "supported-results",
+      "remaining": "Placement, optional first attack, bonus-action movement/attack, visible destination review, original class statistics, saved public results and exact concentration/duration cleanup are supported. The reusable 250 gp component remains a DM check. Campaign proximity is explicit; private creatures and ambiguous context require DM review.",
       "warnings": []
     },
     {
