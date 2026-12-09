@@ -24,7 +24,9 @@
 .hg-spell-forced-movement { width:100%; }
 .hg-spell-forced-movement label { display:block; margin:0.4rem 0; }
 
-.hg-spell-force-review { position:absolute; top:140px; left:50%; transform:translateX(-50%); z-index:9003; display:flex; align-items:center; flex-wrap:wrap; gap:8px; max-width:calc(100% - 24px); padding:10px; border:1px solid #fbbf24; border-radius:10px; background:#141a2c; color:#edf0ff; pointer-events:auto; }
+.hg-spell-force-review { position:fixed; bottom:calc(16px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); z-index:15000; display:flex; align-items:center; flex-wrap:wrap; gap:8px; width:min(560px,calc(100vw - 24px)); max-height:min(40dvh,300px); box-sizing:border-box; overflow:auto; padding:10px; border:1px solid #fbbf24; border-radius:10px; background:#141a2c; color:#edf0ff; pointer-events:auto; }
+.hg-spell-force-review span { flex:1 1 200px; min-width:0; overflow-wrap:anywhere; }
+.hg-spell-force-review button { min-height:42px; flex:0 0 auto; }
 
 #spellOutcomesPanel.has-cast-interruption { z-index:8300; max-height:76dvh; width:min(580px,calc(100vw - 28px)); }
 [data-cast-interruption] label {display:block;margin:8px 0;}

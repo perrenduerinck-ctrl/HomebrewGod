@@ -1,3 +1,4 @@
+import {assertRandomMovementPayment} from '../spells/spellRandomMovement.js';
 import {assertRepeatAttackPayment,registerRepeatAttackCast} from '../spells/spellRepeatAttackCapture.js';
 import {assertPeriodicHealingPayment} from '../spells/periodicHealingCapture.js';
 import {captureSpellConditionDurations} from '../spells/spellConditionDuration.js';
@@ -339,6 +340,7 @@ export function applyConfirmedSpellCast(character = {}, spell = {}, selection = 
     throw new Error("Choose which spellcasting source is casting this spell.");
   }
   if(getSpellBehaviorSpec(spell).params?.repeatAttack||selection.outcomeRequest?.repeatAttack){const actual=getCharacterSpellSlotOptions(next,spell).find(option=>option.kind===selection.kind&&option.level===Number(selection.level)&&text(option.sourceId)===text(selection.sourceId)&&text(option.castingSourceId)===castingSourceId);assertRepeatAttackPayment(selection.outcomeRequest,spell,actual,{visibility:next.visibility,sourceActorKey:next.id?'characters:'+next.id:''});}
+  assertRandomMovementPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.forcedMovement,{level:Number(selection.level??spell.level)||0,visibility:next.visibility});
   assertMovementDamagePayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.movementDamage,getSpellBehaviorSpec(spell).params?.forcedMovement,{level:Number(selection.level??spell.level)||0,visibility:next.visibility});
   assertPeriodicHealingPayment(selection.outcomeRequest,spell,selection,{visibility:next.visibility});
   const terrainProfile=getSpellBehaviorSpec(spell).params?.terrain;
