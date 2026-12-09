@@ -1,3 +1,4 @@
+import {repeatAttackProximity,captureRepeatAttackCaster,validRepeatAttackCaster} from '../spells/spellRepeatAttackSource.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRepeatAttackState,planRepeatAttackUse} from '../spells/spellRepeatAttacks.js';
@@ -6,11 +7,12 @@ import {isSpellOutcomeRequest,getSpellTargetAmounts,queueSpellOutcome} from '../
 import {isInterruptibleSpellCast} from '../combat/castInterruptions.js';
 const copy=structuredClone;
 const context={worldTime:106,initiative:{combatActive:true,currentCombatantId:'caster'},activeActorKey:'characters:cleric'};
+const sourceToken={id:'caster',linkedCharacterId:'cleric',x:50,y:50,elevation:0,sceneId:'scene',floorId:'floor'};
 const target={id:'victim',linkedCharacterId:'patient',name:'Patient',x:57,y:50,elevation:0,sceneId:'scene',floorId:'floor'};
 const initial=(extra={})=>createRepeatAttackState({id:'weapon',castId:'paid-cast',spellId:'spiritual-weapon',spellName:'Spiritual Weapon',slotLevel:4,sourceActorKey:'characters:cleric',sourceTokenId:'caster',mapId:'map',sceneId:'scene',floorId:'floor',profile:{version:1,action:'bonus-action',moveFeet:20,reachFeet:5,placementRequiresSight:false,moveRequiresSight:false,recast:'same-spell-replaces'},placement:{x:50,y:50,elevation:0},metrics:{width:1000,height:1000,pixelsPerSquare:50,feetPerSquare:5},stats:{castingSourceId:'cleric-class',ability:'wis',abilityModifier:4,attackBonus:8},damage:{formula:'2d8 + 4',damageType:'force'},worldTime:100,durationSeconds:60,...extra});
 function fixture(extra={}){
  const state=initial(extra),declaration={effectId:state.id,commandId:'command',expectedRevision:0,destination:{x:55,y:50,elevation:0},targetTokenId:target.id},intent=repeatAttackUseIntent(declaration),plan=planRepeatAttackUse(state,{...declaration,requestId:'attack-command',target,context,intent,actorState:{concentration:state.concentration}});
- return {state,plan,intent,request:createRepeatAttackUseRequest({state:plan.state,commandId:'command',target,castingContext:context,createdAtMillis:1000,random:()=>.5})};
+ return {state,plan,intent,request:createRepeatAttackUseRequest({sourceToken,state:plan.state,commandId:'command',target,castingContext:context,createdAtMillis:1000,random:()=>.5})};
 }
 
 test('later attacks retain their paid slot level, class statistics, weapon origin and verifiable damage dice',()=>{
@@ -41,10 +43,20 @@ test('declarations have stable exact input identity for reconnects, with bounded
 });
 
 test('only a committed attack command with matching current target facts can create a request',()=>{
- const {plan}=fixture();assert.throws(()=>createRepeatAttackUseRequest({state:initial(),commandId:'command',target,castingContext:context}),/matching spell action/);for(const extra of [{target:{...target,x:58}},{target:{...target,linkedCharacterId:'other'}},{target:{...target,spellForm:{id:'new-body'}}},{target:{...target,visibility:'dm'}},{castingContext:{worldTime:112}}])assert.throws(()=>createRepeatAttackUseRequest({state:plan.state,commandId:'command',target,castingContext:context,...extra}),/changed|public attack target|matching spell action/);
+ const {plan}=fixture();assert.throws(()=>createRepeatAttackUseRequest({sourceToken,state:initial(),commandId:'command',target,castingContext:context}),/matching spell action/);for(const extra of [{target:{...target,x:58}},{target:{...target,linkedCharacterId:'other'}},{target:{...target,spellForm:{id:'new-body'}}},{target:{...target,visibility:'dm'}},{castingContext:{worldTime:112}}])assert.throws(()=>createRepeatAttackUseRequest({sourceToken,state:plan.state,commandId:'command',target,castingContext:context,...extra}),/changed|public attack target|matching spell action/);
 });
 
 test('the complete repeat-attack module cohort is available together to reloaded browsers',async()=>{
  const {readFile}=await import('node:fs/promises'),html=await readFile(new URL('../index.html',import.meta.url),'utf8'),imports=JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
  for(const path of ['spells/spellRepeatAttacks.js','spells/spellRepeatAttackCapture.js','spells/spellRepeatAttackResults.js','spells/spellRepeatAttackUse.js','spells/spellRepeatAttackActivation.js','spells/spellRepeatAttackPersistence.js','spells/spellOutcomes.js','spells/spellOutcomeProtocol.js','spells/spellOutcomePersistence.js','effects/combatRules.js'])assert.equal(imports['./'+path],'./'+path+'?v=repeat-attacks-20261208');
+});
+
+test('weapon proximity uses captured footprints, exact five-foot bounds and explicit unknown vertical extent',()=>{
+ const {request}=fixture();assert.equal(repeatAttackProximity(request),true);const original=copy(request);request.repeatAction.target.x=62.5;assert.equal(repeatAttackProximity(request),true);request.repeatAction.target.x=62.5001;assert.equal(repeatAttackProximity(request),false);request.repeatAction.target.x=57;request.repeatAction.target.elevation=10;assert.equal(repeatAttackProximity(request),null);assert.equal(repeatAttackProximity(request,true),true);assert.equal(repeatAttackProximity(request,false),false);request.repeatAction.target.x=70;request.repeatAction.target.elevation=0;request.repeatAction.target.sizeCategory='gargantuan';assert.equal(repeatAttackProximity(request),true);assert.deepEqual(original.repeatAction.origin,request.repeatAction.origin);
+});
+test('caster proximity keeps the saved caster position and cannot bridge another scene or floor',()=>{
+ const {request}=fixture();request.repeatAction.rules.proximity='caster';request.repeatAction.caster.x=20;assert.equal(repeatAttackProximity(request),false);request.repeatAction.caster.x=55;assert.equal(repeatAttackProximity(request),true);request.repeatAction.caster.floorId='other';assert.equal(repeatAttackProximity(request),false);assert.equal(validRepeatAttackUseRequest({...request,repeatAction:{...request.repeatAction,rules:{version:99,proximity:'caster'}}}),false);
+});
+test('captured caster bodies retain real pose and reject private, missing or mismatched transformation identities',()=>{
+ const token={...copy(sourceToken),linkedCharacterId:null,linkedMonsterId:'bear',spellForm:{id:'bear',originalActorKind:'characters',originalActorId:'cleric'},x:20,sceneId:'other-scene',floorId:'other-floor'},before=copy(token),snapshot=captureRepeatAttackCaster(token);assert(validRepeatAttackCaster(snapshot));assert.equal(snapshot.actorKey,'characters:cleric');assert.equal(snapshot.bodyKey,'monsters:bear');assert.equal(snapshot.x,20);assert.deepEqual(token,before);for(const extra of [{visibility:'dm'},{linkedMonsterId:'another-body'},{x:NaN},{spellForm:{id:'bear',originalActorKind:'characters',originalActorId:'unrelated/actor'}}])assert.throws(()=>captureRepeatAttackCaster({...token,...extra}),/public caster/);
 });

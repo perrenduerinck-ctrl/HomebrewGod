@@ -41,6 +41,6 @@ export function planRepeatAttackActivation({actor,actorKind='characters',actorId
   economy=applyActionEconomyCommand(hydrated,{type:'repeat-spell-attack',resource,actorUid:userUid,updatedAtMillis:atMillis});nextState.spellTurnState=toActorSpellTurnState(economy);
  }
  let request=null;
- if(target){request=createRepeatAttackUseRequest({state:plan.state,commandId:declaration.commandId,target,castingContext:context,createdAtMillis:atMillis,random});assertRepeatAttackUseCommand(request,plan.state);queueSpellOutcome(next,request,actorKind);}
+ if(target){request=createRepeatAttackUseRequest({state:plan.state,commandId:declaration.commandId,target,sourceToken,castingContext:context,createdAtMillis:atMillis,random});assertRepeatAttackUseCommand(request,plan.state);queueSpellOutcome(next,request,actorKind);}
  return {alreadyApplied:false,actor:next,economy,state:plan.state,request,requestId};
 }

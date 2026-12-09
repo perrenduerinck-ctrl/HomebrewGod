@@ -1,3 +1,4 @@
+import {readRepeatAttackActors} from '../spells/spellRepeatAttackSource.js';
 import {assertRepeatAttackUseReceipt,saveRepeatAttackRollReceipt} from '../spells/spellRepeatAttackMarkers.js';
 import {assertCastInterruptionReleased,castInterruptionRows} from './castInterruptions.js';
 import {getSpellRequestWardTag} from '../spells/spellBehaviorPresets.js';
@@ -17,6 +18,7 @@ export async function readReactionEvent(tx,d,room,window) {
   await assertRepeatAttackUseReceipt(room,request,{sourceActorKey:window.sourceKind+':'+window.sourceActorId});
   const read=async id=>{const ref=d.doc(d.db,'rooms',d.roomCode,'tokens',id),s=await tx.get(ref);return s.exists()?{...s.data(),id}:null;};
   const from=await read(window.sourceTokenId),to=await read(window.targetTokenId);
+  if(request.repeatAction&&from&&to){const actors=new Map([[window.sourceKind+':'+window.sourceActorId,{ref,value:actor,kind:window.sourceKind,id:window.sourceActorId}]]);await readRepeatAttackActors(tx,{...d,token:from,actors});await readRepeatAttackActors(tx,{...d,token:to,actors});}
   return {ref,snap,actor,request,from,to,changed:!from||!to||reactionContextChanged(window,room,from,to,request)};
 }
 export async function openAttackReactionWindow(d) {
@@ -36,7 +38,8 @@ export async function openAttackReactionWindow(d) {
     const fromSnap=await tx.get(doc(db,'rooms',roomCode,'tokens',request.sourceTokenId)),toSnap=await tx.get(doc(db,'rooms',roomCode,'tokens',targetId));
     if(!fromSnap.exists()||!toSnap.exists())throw new Error('The public attack tokens are unavailable.');
     const sourceToken={...fromSnap.data(),id:request.sourceTokenId},targetToken={...toSnap.data(),id:targetId},captured=request.targets.find(t=>t.tokenId===targetId);
-    if(String(sourceToken.sceneId||'')!==String(targetToken.sceneId||'')||String(sourceToken.floorId||'')!==String(targetToken.floorId||'')||String(sourceToken.sceneId||'')!==request.sceneId||String(sourceToken.floorId||'')!==request.floorId||String(targetToken.sceneId||'')!==captured.sceneId||String(targetToken.floorId||'')!==captured.floorId||reactionActorKey(targetToken)!==(captured.characterId?'characters:'+captured.characterId:captured.monsterId?'monsters:'+captured.monsterId:'')||request.mapId&&String(room.currentMap?.id||room.currentMapId||'')!==request.mapId)throw new Error('The attack map or linked target changed.');
+    if(!request.repeatAction&&(String(sourceToken.sceneId||'')!==String(targetToken.sceneId||'')||String(sourceToken.floorId||'')!==String(targetToken.floorId||'')||String(sourceToken.sceneId||'')!==request.sceneId||String(sourceToken.floorId||'')!==request.floorId)||String(targetToken.sceneId||'')!==captured.sceneId||String(targetToken.floorId||'')!==captured.floorId||reactionActorKey(targetToken)!==(captured.characterId?'characters:'+captured.characterId:captured.monsterId?'monsters:'+captured.monsterId:'')||request.mapId&&String(room.currentMap?.id||room.currentMapId||'')!==request.mapId)throw new Error('The attack map or linked target changed.');
+    if(request.repeatAction){const actors=new Map([[sourceKind+':'+sourceActorId,{value:sourceSnap.data(),kind:sourceKind,id:sourceActorId}]]);await readRepeatAttackActors(tx,{...d,token:sourceToken,actors});await readRepeatAttackActors(tx,{...d,token:targetToken,actors});}
     const window=captureReactionWindow({id:windowId,room,sourceKind,sourceActorId,request,unitId,sourceToken,targetToken}),result=addReactionWindow(room,window);
     if(!result.alreadyOpen){checkScope(d);tx.update(roomRef,{reactionWindows:result.rows,updatedAt:serverTimestamp()});}
     return result;

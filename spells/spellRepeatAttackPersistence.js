@@ -1,3 +1,4 @@
+import {readRepeatAttackRules} from './spellRepeatAttackRules.js';
 import {assertRepeatAttackMarkerState,advanceRepeatAttackMarker,assertRepeatAttackOwnerReceipt} from './spellRepeatAttackMarkers.js';
 import {readRepeatAttackRequests,assertRepeatAttackRequestCurrent,approveRepeatAttackRequestDeclaration,settleRepeatAttackRequest} from './spellRepeatAttackRequests.js';
 import {runActorTransaction} from '../combat/actorTransaction.js';
@@ -52,7 +53,7 @@ export async function activateRepeatSpellAttack(d){
   const sourceToken=await readToken(state.sourceTokenId);if(reactionOwnerKey(sourceToken)!==state.sourceActorKey)throw Error('The active spell caster token was relinked.');
   const sourceBody=await reviewBody(sourceToken),target=declaration.targetTokenId?await readToken(declaration.targetTokenId):null;if(target)await reviewBody(target);
   if(ownerRequest){if(sourceToken.ownerUid!==ownerRequest.requesterUid)throw Error('The requester no longer owns this caster token.');assertRepeatAttackRequestCurrent(ownerRequest,{state,sourceToken,target,room});}
-  const context={worldTime:room.worldTime,mapId:String(room.currentMap?.id||room.currentMapId||''),initiative:room.initiativeState||{},spellTurns:room.spellTurns,activeActorKey:''};
+  const context={repeatAttackRules:readRepeatAttackRules(room),worldTime:room.worldTime,mapId:String(room.currentMap?.id||room.currentMapId||''),initiative:room.initiativeState||{},spellTurns:room.spellTurns,activeActorKey:''};
   if(context.initiative.combatActive){const active=context.initiative.currentCombatantId===sourceToken.id?sourceToken:await readToken(context.initiative.currentCombatantId);context.activeActorKey=reactionOwnerKey(active);}
   const effects=await readCombatEffectContext(tx,{db,doc,roomCode,token:sourceToken,context}),economyRef=doc(db,'rooms',roomCode,'combatTurns',sourceToken.id),economySnap=context.initiative.combatActive?await tx.get(economyRef):null;
   // The original actor keeps the active spell; its current transformed body

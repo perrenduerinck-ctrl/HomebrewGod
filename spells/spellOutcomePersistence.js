@@ -1,3 +1,4 @@
+import {assertRepeatAttackSourceToken,readRepeatAttackActors} from './spellRepeatAttackSource.js';
 import {settleRepeatAttackReplacementHistory} from './spellRepeatAttackLifecycle.js';
 import {assertRepeatAttackUseReceipt,saveRepeatAttackRollReceipt} from './spellRepeatAttackMarkers.js';
 import {addRepeatAttackMarker} from './spellRepeatAttackMarkers.js';
@@ -96,7 +97,8 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   if(!['tokens','dmTokens'].includes(request.sourceCollection))throw new Error('Invalid caster token collection.');
   const [sourceTokenSnap,...targetSnaps]=await Promise.all([transaction.get(sourceTokenRef),...targetRefs.map(ref=>transaction.get(ref))]);
   if(sourceTokenSnap.exists()&&sourceTokenSnap.data().visibility==='dm')throw Error('The public spell caster became private. Use private DM resolution.');
-  if(request.sourceCollection!=='tokens'||!sourceTokenSnap.exists()||actorKey(sourceTokenSnap.data())!==sourceKind+':'+sourceActorId||String(sourceTokenSnap.data().sceneId||'')!==request.sceneId||String(sourceTokenSnap.data().floorId||'')!==request.floorId)throw new Error('The caster token was removed or relinked.');
+  if(request.sourceCollection!=='tokens'||!sourceTokenSnap.exists())throw Error('The caster token was removed or relinked.');
+  assertRepeatAttackSourceToken(request,{...sourceTokenSnap.data(),id:request.sourceTokenId},sourceKind+':'+sourceActorId);
   const tokenEntries=targetSnaps.map((snap,i)=>{if(!snap.exists())throw new Error('A spell target no longer exists.');const token=clone(snap.data()),captured=request.targets[i];
    if(token.visibility==='dm')throw Error('A public spell target became private. Resolve it with the DM’s private controls.');
    const expected=captured.characterId?'characters:'+captured.characterId:captured.monsterId?'monsters:'+captured.monsterId:'';
@@ -106,6 +108,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   const actors=new Map([[sourceKind+':'+sourceActorId,{ref:sourceRef,value:source,kind:sourceKind,id:sourceActorId,revision:Number(sourceSnap.data().revision)||0}]]);
   for(const entry of tokenEntries){const key=actorKey(entry.token);if(!key||actors.has(key))continue;const split=key.indexOf(':'),kind=key.slice(0,split),id=key.slice(split+1);const ref=doc(db,'rooms',roomCode,kind,id),snap=await transaction.get(ref);if(!snap.exists())throw new Error('A linked spell target no longer exists.');if(snap.data().visibility==='dm')throw Error('This public token now refers to a private creature. Use private DM resolution.');capture(snap,{sourceKind:kind,sourceActorId:id});actors.set(key,{ref,value:clone(snap.data()),kind,id,revision:Number(snap.data().revision)||0});}
   for(const entry of tokenEntries){const form=entry.token.spellForm;if(!form)continue;const key=form.originalActorKind+':'+form.originalActorId;if(!['characters','monsters'].includes(form.originalActorKind)||!form.originalActorId)throw new Error('Invalid original creature record.');if(!actors.has(key)){const ref=doc(db,'rooms',roomCode,form.originalActorKind,form.originalActorId),snap=await transaction.get(ref);if(!snap.exists())throw new Error('The original creature no longer exists.');if(snap.data().visibility==='dm')throw Error('The transformed creature needs private DM resolution.');actors.set(key,{ref,value:clone(snap.data()),kind:form.originalActorKind,id:form.originalActorId,revision:Number(snap.data().revision)||0});}if(stateFor(actors.get(key).value,form.originalActorKind).activeSpellForm?.id!==form.id)throw new Error('The target transformation changed.');}
+  if(request.repeatAction){await readRepeatAttackActors(transaction,{db,doc,roomCode,token:{...sourceTokenSnap.data(),id:request.sourceTokenId},actors,capture});for(const entry of tokenEntries)await readRepeatAttackActors(transaction,{db,doc,roomCode,token:{...entry.token,id:entry.id},actors,capture});}
   const conditionKey=token=>token.spellForm?token.spellForm.originalActorKind+':'+token.spellForm.originalActorId:actorKey(token);
   const activeTargets=tokenEntries.filter(e=>{const units=request.units.length?request.units.filter(u=>u.targetId===e.id):[{id:e.id}];return units.some(u=>decisions[u.id]?.outcome!=='skip');});
   if(activeTargets.length>(request.maxTargets||24))throw new Error('Choose no more than '+request.maxTargets+' affected targets.');

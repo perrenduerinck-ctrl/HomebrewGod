@@ -1,3 +1,4 @@
+import {repeatAttackSourceKey} from '../spells/spellRepeatAttackSource.js';
 import {getSpellRequestWardTag} from '../spells/spellBehaviorPresets.js';
 // A reaction window is a saved pause in a particular recorded event. It never
 // rerolls that event, and owner-writable actor data cannot close the DM's pause.
@@ -28,7 +29,7 @@ export function captureReactionWindow({id = globalThis.crypto.randomUUID(),room,
   if (!unit||(unit.targetId||unit.tokenId)!==targetToken.id||trigger==='attack'&&(!request.attack||!roll||!['hit','critical'].includes(roll.outcome))||trigger==='ward'&&!request.units.some(u=>u.targetId===targetToken.id))throw new Error('Record a hit or choose a creature targeted by automatic wardable projectiles.');
   if (sourceToken.visibility==='dm' || targetToken.visibility==='dm' || request.sourceCollection!=='tokens' ||
       !request.targets.some(t=>t.tokenId===targetToken.id && t.collection==='tokens')) throw new Error('Private reactions need the private DM workflow.');
-  if (reactionActorKey(sourceToken)!==sourceKind+':'+sourceActorId) throw new Error('The attacking creature changed.');
+  if (repeatAttackSourceKey(request,sourceToken)!==sourceKind+':'+sourceActorId) throw new Error('The attacking creature changed.');
   const initiative=room.initiativeState || {};
   const window={schemaVersion:1,id,status:'open',trigger,sourceKind,sourceActorId,requestId:request.id,unitId,
     sourceTokenId:sourceToken.id,targetTokenId:targetToken.id,targetActorKey:reactionOwnerKey(targetToken),
@@ -66,7 +67,7 @@ export function reactionContextChanged(window, room, sourceToken, targetToken, r
   return request.status!=='pending' || reactionActorKey(sourceToken)!==window.sourceActorKey || reactionActorKey(targetToken)!==window.targetLinkKey ||
     reactionOwnerKey(targetToken)!==window.targetActorKey || sourceToken.visibility==='dm' || targetToken.visibility==='dm' ||
     String(room.currentMap?.id || room.currentMapId || '')!==window.mapId ||
-    [sourceToken,targetToken].some(t=>String(t.sceneId||'')!==window.sceneId || String(t.floorId||'')!==window.floorId) ||
+    (request.repeatAction?[targetToken]:[sourceToken,targetToken]).some(t=>String(t.sceneId||'')!==window.sceneId || String(t.floorId||'')!==window.floorId) ||
     String(targetToken.spellForm?.id || '')!==window.formId || (i.combatActive===true)!==window.combatActive ||
     (Number(room.spellTurns?.combatSerial)||0)!==window.combatSerial || window.combatActive &&
     ((Number(i.turnCounter)||0)!==window.turnCounter || String(i.currentCombatantId||'')!==window.currentCombatantId) ||

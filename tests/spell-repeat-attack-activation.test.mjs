@@ -39,7 +39,7 @@ test('incapacitating effects prevent activating spells while expired mirrored ef
 });
 
 test('existing non-concentration spell control does not require casting through rage, silence or a transformed body',()=>{
- const f=fixture();f.actor.combat.conditions=['deafened'];f.actor.combat.rage={active:true};f.sourceToken={...f.sourceToken,linkedCharacterId:undefined,linkedMonsterId:'bear',spellForm:{id:'bear-form',originalActorKind:'characters',originalActorId:'cleric'}};assert(planRepeatAttackActivation(f).request);
+ const f=fixture();f.actor.combat.conditions=['deafened'];f.actor.combat.rage={active:true};f.sourceToken={...f.sourceToken,linkedCharacterId:undefined,linkedMonsterId:'bear',spellForm:{id:'bear',originalActorKind:'characters',originalActorId:'cleric'}};assert(planRepeatAttackActivation(f).request);
 });
 
 test('full pending result queues and unknown saved weapon data fail without mutating the actor',()=>{

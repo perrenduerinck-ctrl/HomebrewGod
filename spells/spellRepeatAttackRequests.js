@@ -1,3 +1,4 @@
+import {readRepeatAttackRules,validRepeatAttackRules} from './spellRepeatAttackRules.js';
 import {validRepeatAttackState,repeatAttackIdentity,repeatAttackEnding,repeatAttackPointDistance} from './spellRepeatAttacks.js';
 import {repeatAttackUseIntent} from './spellRepeatAttackUse.js';
 import {repeatAttackReviewFacts} from './spellRepeatAttackResults.js';
@@ -23,14 +24,14 @@ export function repeatAttackOwnerDeclaration(input){
 }
 function requestContext(room,sourceToken){
  const initiative=room.initiativeState||{};
- return {mapId:String(room.currentMap?.id||room.currentMapId||''),sceneId:String(sourceToken.sceneId||''),floorId:String(sourceToken.floorId||''),formId:String(sourceToken.spellForm?.id||''),sourcePoint:point(sourceToken),combatActive:initiative.combatActive===true,combatSerial:room.spellTurns?.combatSerial??0,turnCounter:initiative.turnCounter??0,roundNumber:initiative.roundNumber??0,currentCombatantId:String(initiative.currentCombatantId||'')};
+ return {rules:readRepeatAttackRules(room),mapId:String(room.currentMap?.id||room.currentMapId||''),sceneId:String(sourceToken.sceneId||''),floorId:String(sourceToken.floorId||''),formId:String(sourceToken.spellForm?.id||''),sourcePoint:point(sourceToken),combatActive:initiative.combatActive===true,combatSerial:room.spellTurns?.combatSerial??0,turnCounter:initiative.turnCounter??0,roundNumber:initiative.roundNumber??0,currentCombatantId:String(initiative.currentCombatantId||'')};
 }
 export function validRepeatAttackRequest(request){
  try{
   if(!only(request,['schemaVersion','id','status','sourceActorKey','sourceTokenId','requesterUid','effectId','effectIdentity','declaration','targetFacts','context','createdAtMillis','resolution'])||request.schemaVersion!==1||![request.id,request.sourceTokenId,request.requesterUid,request.effectId].every(id)||request.id.length>173||!['pending','applied','cancelled','rejected'].includes(request.status)||typeof request.effectIdentity!=='string'||request.effectIdentity.length>6000||!integer(request.createdAtMillis)||request.createdAtMillis===0)return false;
   const state=stateFrom(request),declaration=repeatAttackOwnerDeclaration(request.declaration),context=request.context;
   if(!validRepeatAttackState(state)||repeatAttackIdentity(state)!==request.effectIdentity||!same(declaration,request.declaration)||request.id!==declaration.commandId||request.effectId!==state.id||declaration.effectId!==state.id||request.sourceActorKey!==state.sourceActorKey||request.sourceTokenId!==state.sourceTokenId)return false;
-  if(!only(context,['mapId','sceneId','floorId','formId','sourcePoint','combatActive','combatSerial','turnCounter','roundNumber','currentCombatantId'])||!['mapId','sceneId','floorId','formId','currentCombatantId'].every(key=>scope(context[key]))||context.mapId!==state.mapId||!position(context.sourcePoint)||typeof context.combatActive!=='boolean'||!integer(context.combatSerial)||!integer(context.turnCounter)||!integer(context.roundNumber))return false;
+  if(!validRepeatAttackRules(context?.rules)||!only(context,['rules','mapId','sceneId','floorId','formId','sourcePoint','combatActive','combatSerial','turnCounter','roundNumber','currentCombatantId'])||!['mapId','sceneId','floorId','formId','currentCombatantId'].every(key=>scope(context[key]))||context.mapId!==state.mapId||!position(context.sourcePoint)||typeof context.combatActive!=='boolean'||!integer(context.combatSerial)||!integer(context.turnCounter)||!integer(context.roundNumber))return false;
   if(declaration.targetTokenId){
    const fact=request.targetFacts;if(!only(fact,['tokenId','characterId','monsterId','formId','sceneId','floorId','x','y','elevation','sizeCategory'])||fact.tokenId!==declaration.targetTokenId||!['characterId','monsterId','formId'].every(key=>scope(fact[key]))||fact.characterId&&fact.monsterId)return false;
    if(repeatAttackPointDistance({...state,point:declaration.destination},{...fact,id:fact.tokenId,visibility:'shared'}).horizontalFeet>state.profile.reachFeet+1e-6)return false;

@@ -29,7 +29,7 @@ test('changed declarations, expired spells, unavailable actions and invalid scop
 
 test('private raw and original body records stop public automation before copying facts or spending an action',async()=>{
  for(const path of ['characters/cleric','characters/patient','tokens/caster','tokens/victim']){const f=await fixture();f.store.get('rooms/ROOM/'+path).visibility='dm';const original=copy([...f.store]);await assert.rejects(activateRepeatSpellAttack(f.d),/private/);assert.deepEqual([...f.store],original);}
- const f=await fixture();f.target().linkedCharacterId=undefined;f.target().linkedMonsterId='wolf';f.target().spellForm={id:'form',originalActorKind:'characters',originalActorId:'patient'};f.store.set('rooms/ROOM/monsters/wolf',{spellcasting:{},visibility:'shared'});f.store.get('rooms/ROOM/characters/patient').combat.activeSpellForm={id:'form'};f.store.get('rooms/ROOM/characters/patient').visibility='dm';await assert.rejects(activateRepeatSpellAttack(f.d),/private/);assert.equal(f.writes.length,0);
+ const f=await fixture();f.target().linkedCharacterId=undefined;f.target().linkedMonsterId='wolf';f.target().spellForm={id:'form',originalActorKind:'characters',originalActorId:'patient'};f.store.set('rooms/ROOM/monsters/wolf',{spellcasting:{},visibility:'shared'});f.store.get('rooms/ROOM/characters/patient').combat.activeSpellForm={id:'bear'};f.store.get('rooms/ROOM/characters/patient').visibility='dm';await assert.rejects(activateRepeatSpellAttack(f.d),/private/);assert.equal(f.writes.length,0);
 });
 
 test('known charm-source restrictions are read before spending the bonus action or queueing a harmful attack',async()=>{
@@ -38,7 +38,7 @@ test('known charm-source restrictions are read before spending the bonus action 
 });
 
 test('source-form incapacity is enforced while the original actor owns the persistent spell',async()=>{
- for(const incapacitated of [false,true]){const f=await fixture();delete f.token().linkedCharacterId;f.token().linkedMonsterId='bear';f.token().spellForm={id:'form',originalActorKind:'characters',originalActorId:'cleric'};f.source().combat.activeSpellForm={id:'form'};f.store.set('rooms/ROOM/monsters/bear',{revision:1,spellcasting:{},conditions:incapacitated?['stunned']:[]});if(incapacitated){await assert.rejects(activateRepeatSpellAttack(f.d),/prevents actions/);assert.equal(f.writes.length,0);}else{await activateRepeatSpellAttack(f.d);assert.equal(f.source().combat.spellOutcomes.length,1);}}
+ for(const incapacitated of [false,true]){const f=await fixture();delete f.token().linkedCharacterId;f.token().linkedMonsterId='bear';f.token().spellForm={id:'bear',originalActorKind:'characters',originalActorId:'cleric'};f.source().combat.activeSpellForm={id:'bear'};f.store.set('rooms/ROOM/monsters/bear',{revision:1,spellcasting:{},conditions:incapacitated?['stunned']:[]});if(incapacitated){await assert.rejects(activateRepeatSpellAttack(f.d),/prevents actions/);assert.equal(f.writes.length,0);}else{await activateRepeatSpellAttack(f.d);assert.equal(f.source().combat.spellOutcomes.length,1);}}
 });
 
 test('explicit DM authority and a fresh room/account are required even for movement without an attack',async()=>{
