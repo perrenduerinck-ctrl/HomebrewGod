@@ -1022,7 +1022,10 @@ function navigateMainScreen(screenName) {
   // must not restore the older URL view over that choice.
   if (!alreadyUsedStartupLink && startupRoomCode === currentRoomCode && currentRoomData) alreadyUsedStartupLink = true;
   syncMainScreenRoute(screenName);
-  if (screenName !== "battle") navigationToolDrawer?.close({ focus: false });
+  if (screenName !== "battle") {
+    navigationToolDrawer?.close({ focus: false });
+    spellOutcomePanelSystem?.collapse();
+  }
   initializeBattleMapToolbar();
   closeBattleMapMenus();
   E.authScreen.classList.add("hidden");
