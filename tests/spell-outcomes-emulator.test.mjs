@@ -8,6 +8,7 @@ import {getMovementCostRules} from '../combat/movementCostRules.js';
 import {prepareConditionMovementGuard} from '../combat/conditionMovementGuard.js';
 import {prepareLinkedTargetCastingGuard} from '../spells/spellLinkedTargets.js';
 import {verifyTemporaryHpRoomTime} from '../spells/spellTemporaryHp.js';
+import {grantSpellMaximumHp} from '../spells/spellMaximumHp.js';
 import test,{before,after,beforeEach} from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
 import {initializeTestEnvironment,assertFails} from '@firebase/rules-unit-testing';
 import {doc,getDoc,setDoc,deleteDoc,deleteField,updateDoc,runTransaction,serverTimestamp} from 'firebase/firestore';
@@ -37,6 +38,45 @@ async function seed(id='fireball',extra={}){
  return request;
 }
 const apply=(db=client(),overrides={})=>applySpellOutcome({db,doc,runTransaction,serverTimestamp,roomCode:ROOM,userUid:'outcome-dm',sourceKind:'characters',sourceActorId:'source',requestId:'outcome-test',decisions:{target:{outcome:'failed-save'}},context:{worldTime:100},...overrides});
+
+async function timedMaximumFixture(id='cure-wounds',{self=false}={}){
+ await seed(id,self?{target:{affectedTokens:[{id:'caster'}]},tokens:[{id:'caster',name:'Caster',linkedCharacterId:'source'}]}:{});
+ await environment.withSecurityRulesDisabled(async context=>{
+  const db=context.firestore(),actorId=self?'source':'victim',actor=await read(['characters',actorId],db);
+  grantSpellMaximumHp(actor.combat,{id:'maximum-bonus',castId:'maximum-cast',spellId:'aid',sourceActorKey:'characters:source',kind:'increase',amount:10,startsAtWorldTime:100,expiresAtWorldTime:106,removalTags:['spell-ending']},{worldTime:100,ownerKey:'characters:'+actorId});
+  actor.combat.currentHp=45;actor.combat.temporaryHp=0;actor.currentHp=45;actor.maxHp=50;
+  await setDoc(doc(db,'rooms',ROOM,'characters',actorId),actor);
+  await updateDoc(doc(db,'rooms',ROOM),{worldTime:106});
+  await updateDoc(doc(db,'rooms',ROOM,'tokens',self?'caster':'target'),{currentHp:45,maxHp:50,hp:{current:45,maximum:50}});
+ });
+}
+
+test('maximum HP: a paid heal expires the bonus using fresh room time and reports actual zero recovery',async()=>{
+ await timedMaximumFixture();
+ const results=await Promise.allSettled([apply(client(),{decisions:{}}),apply(client(),{decisions:{}})]);
+ assert.equal(results.filter(row=>row.status==='fulfilled'&&!row.value.alreadyApplied).length,1);
+ const actor=await read(['characters','victim']),token=await read(['tokens','target']),source=await read(['characters','source']);
+ assert.equal(actor.combat.maxHp,40);assert.equal(actor.combat.currentHp,40);assert.equal(actor.maxHp,40);assert.equal(actor.currentHp,40);assert.equal(actor.combat.spellMaximumHp.entries.length,0);
+ assert.equal(token.maxHp,40);assert.deepEqual(token.hp,{current:40,maximum:40});assert.equal(source.combat.spellOutcomes[0].status,'applied');assert.equal(source.combat.spellOutcomes[0].results[0].healingApplied,0);assert.equal(source.combat.spellOutcomes[0].results[0].maximumHpChanged,true);
+ await apply(client(),{decisions:{}});assert.equal((await read(['characters','victim'])).combat.currentHp,40);
+});
+
+test('maximum HP: conditional damage uses HP after expiration rather than the stale wounded pool',async()=>{
+ await timedMaximumFixture('toll-the-dead');await apply();
+ const actor=await read(['characters','victim']),source=await read(['characters','source']);
+ assert.equal(actor.combat.maxHp,40);assert.equal(actor.combat.currentHp,35);assert.equal(source.combat.spellOutcomes[0].results[0].damage,5);assert.equal(source.combat.spellOutcomes[0].results[0].results[0].conditionalDamage.alternative,false);
+});
+
+test('maximum HP: a self-damage cast retains its pending record and atomically completes exactly once',async()=>{
+ await timedMaximumFixture('fireball',{self:true});await apply(client(),{decisions:{caster:{outcome:'failed-save'}}});
+ const actor=await read(['characters','source']);assert.equal(actor.combat.currentHp,8);assert.equal(actor.combat.maxHp,40);assert.equal(actor.combat.spellOutcomes[0].status,'applied');assert.equal(actor.combat.spellOutcomes[0].results[0].nextHp,8);
+ assert.equal((await apply()).alreadyApplied,true);assert.equal((await read(['characters','source'])).combat.currentHp,8);
+});
+
+test('maximum HP: a player cannot expire another creature’s HP by applying the DM result path',async()=>{
+ await timedMaximumFixture();const before=await read(['characters','victim']);
+ await assert.rejects(apply(client('outcome-player'),{userUid:'outcome-player',decisions:{}}),/Only the current room DM/);assert.deepEqual(await read(['characters','victim']),before);assert.equal((await read(['characters','source'])).combat.spellOutcomes[0].status,'pending');
+});
 
 test('two independent DM clients apply a spell once, atomically with its durable completion record',async()=>{
  await seed();const results=await Promise.allSettled([apply(client()),apply(client())]);assert.equal(results.filter(r=>r.status==='fulfilled'&&!r.value.alreadyApplied).length,1);for(const result of results)if(result.status==='rejected')assert.match(result.reason.message,/PERMISSION_DENIED|contention|ABORTED/i);assert.equal((await read(['characters','victim'])).combat.currentHp,13);assert.equal((await read(['tokens','target'])).currentHp,13);assert.equal((await read(['characters','victim'])).combat.pendingConcentrationCheck.dc,16);assert.equal((await read(['characters','source'])).combat.spellOutcomes[0].status,'applied');

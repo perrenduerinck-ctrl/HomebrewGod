@@ -13,12 +13,12 @@ const grant=(actor,row=effect())=>grantSpellMaximumHp(actor.combat,row,{worldTim
 test('cached creator modules and legacy aliases resolve to the complete maximum-HP foundation',async()=>{
  const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
  const imports=JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
- for(const path of ['./characterCreator/index.js','./characterCreator/persistence.base.js','./characterCreator/steps/abilitiesStep.js','./spells/spellMaximumHp.js','./spells/spellMaximumHpCharacter.js']){
+ for(const path of ['./characterCreator/index.js','./characterCreator/persistence.base.js','./characterCreator/steps/abilitiesStep.js','./spells/spellMaximumHp.js','./spells/spellMaximumHpCharacter.js','./app.js','./tokens/index.js','./characterSheet/gameplayState.js','./spells/periodicHealingPersistence.js','./spells/spellEntities.js','./spells/spellOutcomePanel.js','./spells/spellOutcomePersistence.js','./spells/spellTargetHealing.js']){
   const aliases=Object.entries(imports).filter(([key])=>key===path||key.startsWith(path+'?'));
   assert.ok(aliases.length,path);for(const [key,value] of aliases)assert.equal(value,path+'?v=maximum-hp-core-20261209',key);
  }
  const pkg=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8'));
- assert.ok(pkg.scripts['test:unit'].includes('tests/spell-maximum-hp.test.mjs'));assert.ok(pkg.scripts['test:unit'].includes('tests/spell-maximum-hp-character.test.mjs'));assert.ok(pkg.scripts['test:browser'].includes('tests/spell-maximum-hp-character.spec.mjs'));
+ assert.ok(pkg.scripts['test:unit'].includes('tests/spell-maximum-hp.test.mjs'));assert.ok(pkg.scripts['test:unit'].includes('tests/spell-maximum-hp-character.test.mjs'));assert.ok(pkg.scripts['test:unit'].includes('tests/spell-maximum-hp-gameplay.test.mjs'));assert.ok(pkg.scripts['test:browser'].includes('tests/spell-maximum-hp-character.spec.mjs'));
 });
 
 function abilities(actor){

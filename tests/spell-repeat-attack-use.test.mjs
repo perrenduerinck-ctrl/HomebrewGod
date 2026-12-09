@@ -48,7 +48,7 @@ test('only a committed attack command with matching current target facts can cre
 
 test('the complete repeat-attack module cohort is available together to reloaded browsers',async()=>{
  const {readFile}=await import('node:fs/promises'),html=await readFile(new URL('../index.html',import.meta.url),'utf8'),imports=JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
- for(const path of ['spells/spellRepeatAttacks.js','spells/spellRepeatAttackCapture.js','spells/spellRepeatAttackResults.js','spells/spellRepeatAttackUse.js','spells/spellRepeatAttackActivation.js','spells/spellRepeatAttackPersistence.js','spells/spellOutcomes.js','spells/spellOutcomeProtocol.js','spells/spellOutcomePersistence.js','effects/combatRules.js'])assert.equal(imports['./'+path],'./'+path+'?v='+(['spells/spellOutcomes.js','spells/spellOutcomeProtocol.js','spells/spellOutcomePersistence.js'].includes(path)?'random-movement-20261209':'repeat-attacks-20261209'));
+ for(const path of ['spells/spellRepeatAttacks.js','spells/spellRepeatAttackCapture.js','spells/spellRepeatAttackResults.js','spells/spellRepeatAttackUse.js','spells/spellRepeatAttackActivation.js','spells/spellRepeatAttackPersistence.js','spells/spellOutcomes.js','spells/spellOutcomeProtocol.js','spells/spellOutcomePersistence.js','effects/combatRules.js'])assert.equal(imports['./'+path],'./'+path+'?v='+(path==='spells/spellOutcomePersistence.js'?'maximum-hp-core-20261209':['spells/spellOutcomes.js','spells/spellOutcomeProtocol.js'].includes(path)?'random-movement-20261209':'repeat-attacks-20261209'));
 });
 
 test('weapon proximity uses captured footprints, exact five-foot bounds and explicit unknown vertical extent',()=>{

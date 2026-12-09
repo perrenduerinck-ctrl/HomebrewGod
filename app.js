@@ -11525,13 +11525,15 @@ async function adjustTokenHpFromContext(token) {
     const result = await commitCombatActionBarMutation({
       token,
       allowOffTurn: true,
-      characterMutator: (remote) => {
+      characterMutator: (remote, {room, token: latestToken}) => {
         previousHp = Math.max(0, Number(remote.combat?.currentHp ?? remote.currentHp) || 0);
         const remoteMaximum = Math.max(0, Number(remote.combat?.maxHp ?? remote.maxHp) || 0);
         nextHp = remoteMaximum > 0 ? Math.min(remoteMaximum, requested) : requested;
         const next = structuredClone(remote);
-        applyGameplayAction(next, { type: "set-current-hp", amount: nextHp });
+        applyGameplayAction(next, { type: "set-current-hp", amount: requested, context: {worldTime: room.worldTime, characterId: latestToken.linkedCharacterId} });
+        nextHp = next.combat.currentHp;
         next.currentHp = nextHp;
+        next.maxHp = next.combat.maxHp;
         return next;
       }
     });

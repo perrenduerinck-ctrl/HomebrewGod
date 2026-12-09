@@ -1,6 +1,19 @@
 import {test,expect} from '@playwright/test';
 
 for(const viewport of [{name:'desktop',width:1400,height:900},{name:'phone',width:390,height:844}]){
+ test(`legacy fractional and large manual HP remain saveable on ${viewport.name}`,async({page})=>{
+  await page.setViewportSize(viewport);
+  await page.goto('tests/browser-pages/character-creator-performance.html',{waitUntil:'domcontentloaded'});
+  await expect(page.locator('body')).toHaveAttribute('data-test-status','ready');
+  const values=await page.evaluate(()=>{
+   const creator=window.__CHARACTER_CREATOR_PERFORMANCE__;
+   return [80.5,2000000].map(maximum=>{
+    const draft=creator.getDraft();draft.combat.maxHp=100;draft.combat.currentHp=33;draft.combat.hpCalculation={mode:'manual',manualOverride:maximum};
+    const saved=creator.getCharacter();return {maximum:saved.combat.maxHp,current:saved.combat.currentHp,managed:saved.combat.spellMaximumHp!==undefined};
+   });
+  });
+  expect(values).toEqual([{maximum:80.5,current:33,managed:false},{maximum:2000000,current:33,managed:false}]);
+ });
  test(`maximum-HP creator controls distinguish base HP and preserve wounds on ${viewport.name}`,async({page})=>{
   await page.setViewportSize(viewport);
   await page.goto('tests/browser-pages/character-creator-performance.html',{waitUntil:'domcontentloaded'});
@@ -32,7 +45,7 @@ for(const viewport of [{name:'desktop',width:1400,height:900},{name:'phone',widt
   const result=await page.evaluate(async()=>{
    const {createCharacterCreator}=await import('/characterCreator/index.js');
    const {grantSpellMaximumHp,expireSpellMaximumHp}=await import('/spells/spellMaximumHp.js');
-   const creator=createCharacterCreator(),draft=creator.getDraft();
+   const creator=createCharacterCreator({getCurrentRoomData:()=>({worldTime:200})}),draft=creator.getDraft();
    draft.id='maximum-hp-browser-hero';
    draft.combat.maxHp=100;draft.combat.currentHp=40;
    draft.combat.hpCalculation={mode:'manual',manualOverride:null};
@@ -44,10 +57,11 @@ for(const viewport of [{name:'desktop',width:1400,height:900},{name:'phone',widt
    creator.replaceDraft({...JSON.parse(JSON.stringify(edited)),id:draft.id},{characterId:draft.id,skipDiscardGuard:true});
    const restored=creator.getCharacter(),body=structuredClone(restored.combat);
    expireSpellMaximumHp(body,{ownerKey:'characters:'+draft.id,worldTime:200});
+   creator.takeRest('longRest');const rest=creator.getCharacter();
    const summarize=value=>({maximum:value.combat.maxHp,current:value.combat.currentHp,base:value.combat.spellMaximumHp.baseMaximum,expires:value.combat.spellMaximumHp.entries[0]?.expiresAtWorldTime,manual:value.combat.hpCalculation.manualOverride});
    creator.cleanup();
-   return {first:summarize(first),edited:summarize(edited),restored:summarize(restored),expired:{maximum:body.maxHp,current:body.currentHp,entries:body.spellMaximumHp.entries.length}};
+   return {first:summarize(first),edited:summarize(edited),restored:summarize(restored),expired:{maximum:body.maxHp,current:body.currentHp,entries:body.spellMaximumHp.entries.length},rest:{maximum:rest.combat.maxHp,current:rest.combat.currentHp,entries:rest.combat.spellMaximumHp.entries.length}};
   });
-  expect(result).toEqual({first:{maximum:110,current:40,base:100,expires:200,manual:100},edited:{maximum:130,current:40,base:120,expires:200,manual:120},restored:{maximum:130,current:40,base:120,expires:200,manual:120},expired:{maximum:120,current:40,entries:0}});
+  expect(result).toEqual({first:{maximum:110,current:40,base:100,expires:200,manual:100},edited:{maximum:130,current:40,base:120,expires:200,manual:120},restored:{maximum:130,current:40,base:120,expires:200,manual:120},expired:{maximum:120,current:40,entries:0},rest:{maximum:120,current:120,entries:0}});
  });
 }

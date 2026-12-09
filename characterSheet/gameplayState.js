@@ -1,3 +1,4 @@
+import {expireCharacterMaximumHp} from '../spells/spellMaximumHpCharacter.js';
 import {getHealingEligibility} from '../spells/spellHealingEligibility.js';
 import {readTemporaryHpPool,absorbTemporaryHp} from '../spells/spellTemporaryHp.js';
 import {reconcileStability,stabilizeCreatureState} from '../spells/spellStabilization.js';
@@ -314,6 +315,25 @@ function toggleEquipmentState(character, action) {
 }
 
 export function applyGameplayAction(character, action = {}) {
+  const touchesHp=['damage','heal','set-current-hp','long-rest-cleanup'].includes(action.type);
+  if(!touchesHp||character?.combat?.spellMaximumHp===undefined)return applyGameplayActionWithCurrentMaximum(character,action);
+  // Validate and resolve on an isolated HP state so a later invalid damage
+  // pool or unavailable clock cannot partially expire the original effects.
+  // The HP actions below replace nested HP/check values rather than mutating
+  // unrelated cast records. Keep those records' identities for the enclosing
+  // spell transaction, which may still be completing this same cast.
+  const combat=character.combat,next={...character,combat:{...combat}};
+  const maximum=expireCharacterMaximumHp(next,{characterId:action.context?.characterId,worldTime:action.context?.worldTime});
+  if(maximum.needsReview)throw Error(maximum.reason);
+  const result=applyGameplayActionWithCurrentMaximum(next,action);
+  for(const key of Object.keys(combat))if(!Object.hasOwn(next.combat,key))delete combat[key];
+  Object.assign(combat,next.combat);
+  if(Object.hasOwn(next,'maxHp'))character.maxHp=next.combat.maxHp;
+  if(Object.hasOwn(next,'currentHp'))character.currentHp=next.combat.currentHp;
+  return maximum.changed?{...result,changed:true,maximumHp:maximum}:result;
+}
+
+function applyGameplayActionWithCurrentMaximum(character, action = {}) {
   if(action.type==='heal'&&character&&typeof character==='object'){const life=getHealingEligibility(character);if(!life.eligible||life.needsReview)return {changed:false,message:life.reason};}
   if(action.type==='damage'&&character?.combat?.temporaryHpGrant!=null){const pool=readTemporaryHpPool(character.combat);if(pool.needsReview)throw Error(pool.reason);}
   const combat = ensureGameplayState(character);

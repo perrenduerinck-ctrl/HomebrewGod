@@ -1,4 +1,5 @@
 import {applyGameplayAction} from '../characterSheet/gameplayState.js';
+import {settleCharacterMaximumHpTarget} from './spellMaximumHpCharacter.js';
 import {getHealingEligibility,getHealingTargetHp,isKnownDeadCreature} from './spellHealingEligibility.js';
 import {getHealingBlockReason} from '../effects/healingRules.js';
 import {reconcileStability} from './spellStabilization.js';
@@ -9,9 +10,11 @@ export function applySpellTargetHealing({actor={},actorKind,token,logicalActor=a
  if(!['characters','monsters'].includes(actorKind)||!actor||!token||!Number.isSafeInteger(offered)||offered<0||offered>1440000)throw Error('Review the linked healing target and amount.');
  const form=(logicalActor.combat||logicalActor.spellcasting||{}).activeSpellForm;
  if((form||token.spellForm)&&form?.id!==token.spellForm?.id)throw Object.assign(Error('Refresh this creature’s current transformation before healing it.'),{code:'healing-form-review-required'});
+ const maximum=actorKind==='characters'?settleCharacterMaximumHpTarget(actor,token,context):{needsReview:false,changed:false};
+ if(maximum.needsReview)throw Object.assign(Error(maximum.reason),{code:'maximum-hp-review-required'});
  const hp=getHealingTargetHp(actor,token);
  if(hp.currentHp===null||hp.maxHp===null||hp.currentHp<0||hp.maxHp<1||hp.currentHp>hp.maxHp)throw Error('Set known current and maximum HP before healing.');
- const unchanged={offered,healing:0,previousHp:hp.currentHp,nextHp:hp.currentHp};
+ const unchanged={offered,healing:0,previousHp:hp.currentHp,nextHp:hp.currentHp,...(maximum.changed?{maximumHpChanged:true}: {})};
  if(token.spellForm&&hp.currentHp===0)throw Object.assign(Error('Finish the depleted transformation’s reversion before healing its current creature.'),{code:'healing-form-review-required'});
  if(isKnownDeadCreature(logicalActor,token))return {...unchanged,status:'ineligible',reason:'Ordinary healing cannot restore a dead creature.'};
  const blocked=getHealingBlockReason(logicalActor,{effects,context,token});if(blocked)return {...unchanged,status:'blocked',reason:blocked};
@@ -20,7 +23,7 @@ export function applySpellTargetHealing({actor={},actorKind,token,logicalActor=a
  if(!eligible.eligible)return {...unchanged,status:'ineligible',reason:eligible.reason};
  if(!offered)return {...unchanged,status:'unchanged',reason:'No healing was offered.'};
  if(actorKind==='characters'&&!token.spellForm){
-  applyGameplayAction(actor,{type:'heal',amount:offered,context});actor.currentHp=actor.combat.currentHp;token.currentHp=actor.combat.currentHp;
+  applyGameplayAction(actor,{type:'heal',amount:offered,context:{...context,characterId:token.linkedCharacterId}});actor.currentHp=actor.combat.currentHp;token.currentHp=actor.combat.currentHp;
  }else{
   token.currentHp=Math.min(hp.maxHp,hp.currentHp+offered);reconcileStability(actor.spellcasting||=( {}),{currentHp:token.currentHp,clearDeathSaves:token.currentHp>hp.currentHp});
  }

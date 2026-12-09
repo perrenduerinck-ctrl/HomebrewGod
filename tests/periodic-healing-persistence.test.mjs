@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createPeriodicHealingSchedule,periodicHealingOpportunity} from '../spells/periodicHealing.js';
 import {resolvePeriodicHealing,periodicHealingIdentity,periodicHealingEventIdentity,periodicHealingLifeFacts} from '../spells/periodicHealingPersistence.js';
+import {grantSpellMaximumHp} from '../spells/spellMaximumHp.js';
 const profile={version:1,amount:1,intervalSeconds:6,trigger:'target-start',stacking:'same-spell-highest'};
 const make=(extra={})=>createPeriodicHealingSchedule({id:'healing-cast',castId:'cast',spellId:'regenerate',spellName:'Regenerate',sourceActorKey:'characters:healer',targetActorKey:'characters:patient',targetTokenId:'patient-token',profile,worldTime:100,durationSeconds:3600,createdAtMillis:1,...extra});
 function fixture({row=make(),worldTime=106,actor={revision:1,combat:{currentHp:5,maxHp:20}},token={linkedCharacterId:'patient',currentHp:5,maxHp:20},others=[]}={}){
@@ -10,6 +11,30 @@ function fixture({row=make(),worldTime=106,actor={revision:1,combat:{currentHp:5
  const room=()=>store.get('rooms/ROOM'),current=()=>room().spellHealingSchedules.find(item=>item.id===row.id),event=()=>periodicHealingOpportunity(current(),room());
  return {store,writes,d,room,current,event,resolve:extra=>resolvePeriodicHealing({...d,...extra}),review:extra=>resolvePeriodicHealing({...d,mode:'resolve',reason:'The DM checked eligible missed ticks, life, restrictions and overlapping copies.',reviewedRules:true,expectedEvent:periodicHealingEventIdentity(current(),event()),...extra})};
 }
+
+test('a recurring tick expires a maximum bonus and persists all HP mirrors even when no healing fits',async()=>{
+ const actor={revision:1,combat:{currentHp:5,maxHp:20}};
+ grantSpellMaximumHp(actor.combat,{id:'bonus',castId:'bonus-cast',spellId:'aid',sourceActorKey:'characters:healer',kind:'increase',amount:10,startsAtWorldTime:100,expiresAtWorldTime:106,removalTags:['spell-ending']},{worldTime:100,ownerKey:'characters:patient'});actor.combat.currentHp=25;
+ const f=fixture({actor,token:{linkedCharacterId:'patient',currentHp:25,maxHp:30,hp:{current:25,maximum:30}}}),result=await f.resolve();
+ assert.equal(result.receipt.healing,0);assert.equal(result.receipt.maximumHpChanged,true);assert.equal(result.receipt.previousHp,20);assert.equal(result.receipt.nextHp,20);
+ const saved=f.store.get('rooms/ROOM/characters/patient');assert.equal(saved.combat.maxHp,20);assert.equal(saved.maxHp,20);assert.equal(saved.currentHp,20);assert.equal(saved.combat.spellMaximumHp.entries.length,0);
+ for(const id of ['patient-token','alias']){const token=f.store.get('rooms/ROOM/tokens/'+id);assert.equal(token.maxHp,20);assert.equal(token.currentHp,20);assert.deepEqual(token.hp,{current:20,maximum:20});}
+ const writes=f.writes.length;assert.equal((await f.resolve()).alreadyResolved,true);assert.equal(f.writes.length,writes);
+});
+
+test('a recurring tick uses a restored maximum after reduction expiry without restoring extra HP',async()=>{
+ const actor={revision:1,combat:{currentHp:5,maxHp:20}};
+ grantSpellMaximumHp(actor.combat,{id:'reduction',castId:'harm-cast',spellId:'harm',sourceActorKey:'characters:healer',kind:'reduction',amount:10,startsAtWorldTime:100,expiresAtWorldTime:106,removalTags:['disease-removal']},{worldTime:100,ownerKey:'characters:patient'});
+ const f=fixture({actor,token:{linkedCharacterId:'patient',currentHp:5,maxHp:10,hp:{current:5,maximum:10}}}),result=await f.resolve();
+ assert.equal(result.receipt.healing,1);assert.equal(result.receipt.nextHp,6);assert.equal(f.store.get('rooms/ROOM/characters/patient').combat.maxHp,20);assert.equal(f.store.get('rooms/ROOM/tokens/alias').maxHp,20);assert.equal(f.store.get('rooms/ROOM/tokens/alias').currentHp,6);
+});
+
+test('a recurring tick with future maximum-HP state waits for DM review without advancing or writing',async()=>{
+ const actor={revision:1,combat:{currentHp:5,maxHp:20}};
+ grantSpellMaximumHp(actor.combat,{id:'future',castId:'future-cast',spellId:'aid',sourceActorKey:'characters:healer',kind:'increase',amount:10,startsAtWorldTime:200,expiresAtWorldTime:300,removalTags:['spell-ending']},{worldTime:200,ownerKey:'characters:patient'});
+ const f=fixture({actor,token:{linkedCharacterId:'patient',currentHp:5,maxHp:30}}),before=structuredClone([...f.store]);
+ assert.equal((await f.resolve()).needsReview,true);assert.equal(f.writes.length,0);assert.deepEqual([...f.store],before);
+});
 test('a normal saved tick heals and synchronizes aliases once, recording actual HP and retaining the paid source',async()=>{
  const f=fixture(),result=await f.resolve();assert.equal(result.receipt.healing,1);assert.equal(result.receipt.previousHp,5);assert.equal(result.receipt.nextHp,6);assert.equal(f.store.get('rooms/ROOM/characters/patient').combat.currentHp,6);assert.equal(f.store.get('rooms/ROOM/tokens/alias').currentHp,6);assert.equal(f.current().sourceActorKey,'characters:healer');const writes=f.writes.length;assert.equal((await f.resolve()).alreadyResolved,true);assert.equal(f.writes.length,writes);assert.equal(f.room().spellHealingHistory.length,1);
 });
