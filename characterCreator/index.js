@@ -1,3 +1,4 @@
+import {readCharacterMaximumHp} from '../spells/spellMaximumHpCharacter.js';
 import { captureCreatorViewPosition } from "./viewPosition.js?v=bard-cleric-choices-20261122";
 import { getSpellbookProgress, chooseSpellbookAcquisition } from "./spellbookProgression.js";
 import { createSpellOriginIndex, renderSpellOriginDetails } from "./spellProvenance.js";
@@ -3811,8 +3812,8 @@ export function createCharacterCreator(options = {}) {
         hpCalculation:
           normalizeHpCalculation(
             raw.combat?.hpCalculation,
-            raw.combat?.maxHp ??
-            raw.maxHp
+            readCharacterMaximumHp(raw).baseMaximum ??
+            raw.combat?.maxHp ?? raw.maxHp
           ),
 
         baseSpeed: {
@@ -4549,8 +4550,6 @@ export function createCharacterCreator(options = {}) {
     synchronizeCanonicalSpellSources(sourceCharacter, { fromCompatibility: true });
 
     const normalized = normalizeCharacter(sourceCharacter);
-
-    normalized.id = null;
 
     syncSection18DerivedValues(
       normalized
@@ -7487,10 +7486,11 @@ export function createCharacterCreator(options = {}) {
         getAbilityScore(character, "con")
       );
 
+    const baseMaximum = readCharacterMaximumHp(character).baseMaximum ?? character?.combat?.maxHp;
     const hpCalculation =
       normalizeHpCalculation(
         character?.combat?.hpCalculation,
-        character?.combat?.maxHp
+        baseMaximum
       );
 
     let maximumHp;
@@ -7507,7 +7507,7 @@ export function createCharacterCreator(options = {}) {
         calculateRuleManualHp({
           manualOverride:
             hpCalculation.manualOverride ??
-            character?.combat?.maxHp
+            baseMaximum
         });
     } else if (hpCalculation.mode === "rolled") {
       maximumHp =
@@ -7602,6 +7602,8 @@ export function createCharacterCreator(options = {}) {
         character?.combat?.hpCalculation,
       maximumHp:
         character?.combat?.maxHp,
+      maximumHpAdjustments:
+        character?.combat?.spellMaximumHp,
       species: character?.species,
       classChoices:
         character?.classChoices,
@@ -15944,7 +15946,7 @@ export function createCharacterCreator(options = {}) {
     const hpCalculation =
       normalizeHpCalculation(
         draft.combat.hpCalculation,
-        draft.combat.maxHp
+        readCharacterMaximumHp(draft).baseMaximum ?? draft.combat.maxHp
       );
     const rawRecords = getHpRollRawRecords(
       hpCalculation.laterLevelValues
@@ -22690,6 +22692,7 @@ export function createCharacterCreator(options = {}) {
 
     if (
       suggestedHp !== null &&
+      creatorState.draft.combat.spellMaximumHp === undefined &&
       safeNumber(
         creatorState.draft
           .combat

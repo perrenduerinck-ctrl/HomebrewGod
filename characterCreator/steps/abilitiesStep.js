@@ -1,3 +1,4 @@
+import {readCharacterMaximumHp,rebaseCharacterMaximumHp} from '../../spells/spellMaximumHpCharacter.js';
 const ABILITIES_STEP_ACTIONS = Object.freeze([
   "refresh-level-progression",
   "calculate-character-hp",
@@ -672,7 +673,7 @@ export function createAbilitiesStep(dependencies = {}) {
     hpCalculation =
       normalizeHpCalculation(
         character?.combat?.hpCalculation,
-        character?.combat?.maxHp
+        readCharacterMaximumHp(character).baseMaximum ?? character?.combat?.maxHp
       )
   ) {
     const levelRecords =
@@ -787,9 +788,7 @@ export function createAbilitiesStep(dependencies = {}) {
         creatorState.draft
           .combat
           .hpCalculation,
-        creatorState.draft
-          .combat
-          .maxHp
+        readCharacterMaximumHp(creatorState.draft).baseMaximum ?? creatorState.draft.combat.maxHp
       );
 
     const levelNumber =
@@ -1023,13 +1022,13 @@ export function createAbilitiesStep(dependencies = {}) {
         creatorState.draft
       );
 
-    creatorState.draft
-      .combat
-      .maxHp = hpSummary.maximumHp;
-
-    creatorState.draft
-      .combat
-      .currentHp = hpSummary.maximumHp;
+    const maximumHpUpdate = rebaseCharacterMaximumHp(
+      creatorState.draft, hpSummary.maximumHp, {restoreCurrent: true}
+    );
+    if (maximumHpUpdate.needsReview) {
+      setStatus(`HP maximum needs review: ${maximumHpUpdate.reason}`, true);
+      return null;
+    }
 
     creatorState.draft
       .combat
@@ -1338,7 +1337,7 @@ export function createAbilitiesStep(dependencies = {}) {
     const hpCalculation =
       normalizeHpCalculation(
         draft.combat.hpCalculation,
-        draft.combat.maxHp
+        readCharacterMaximumHp(draft).baseMaximum ?? draft.combat.maxHp
       );
 
     const armorClass =
@@ -1535,9 +1534,17 @@ export function createAbilitiesStep(dependencies = {}) {
             path: "combat.maxHp",
             valueType: "number",
             extra:
-              'min="1" step="1"'
+              'min="1" step="1"' + (draft.combat.spellMaximumHp === undefined ? "" : ' readonly aria-describedby="ccMaximumHpExplanation"')
           }
         )}
+
+        ${draft.combat.spellMaximumHp === undefined ? "" : `
+          <p id="ccMaximumHpExplanation" role="note">
+            ${escapeHtml(readCharacterMaximumHp(draft).needsReview
+              ? `HP maximum needs review: ${readCharacterMaximumHp(draft).reason}`
+              : `Base HP: ${readCharacterMaximumHp(draft).baseMaximum}. Spells currently set your maximum to ${draft.combat.maxHp}. Change HP Calculation or Manual HP Override to edit base HP. Recalculating keeps wounds and active spells.`)}
+          </p>
+        `}
 
         ${wizardField(
           "Current HP",
@@ -2396,8 +2403,11 @@ export function createAbilitiesStep(dependencies = {}) {
       applySection13SuggestedHp();
 
     if (hp === null) {
+      const maximumHp = readCharacterMaximumHp(creatorState.draft);
       setStatus(
-        "Choose a class before calculating suggested hit points."
+        maximumHp.needsReview
+          ? `HP maximum needs review: ${maximumHp.reason}`
+          : "Choose a class before calculating suggested hit points."
       );
 
       renderCreatorView();
@@ -2672,9 +2682,12 @@ export function createAbilitiesStep(dependencies = {}) {
 
 
   function getStepWarnings(character = creatorState.draft) {
-    return isSection17AbilitiesComplete(character)
+    const warnings = isSection17AbilitiesComplete(character)
       ? []
       : ["Review and confirm the ability scores before finishing."];
+    const maximumHp = readCharacterMaximumHp(character);
+    if (maximumHp.needsReview) warnings.push(`HP maximum needs review: ${maximumHp.reason}`);
+    return warnings;
   }
 
   function renderStep() {
@@ -2730,7 +2743,7 @@ export function createAbilitiesStep(dependencies = {}) {
   }
 
   function isStepComplete(character = creatorState.draft) {
-    return isSection17AbilitiesComplete(character);
+    return getStepWarnings(character).length === 0;
   }
 
   return Object.freeze({
