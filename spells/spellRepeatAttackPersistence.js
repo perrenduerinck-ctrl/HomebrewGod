@@ -64,7 +64,7 @@ export async function activateRepeatSpellAttack(d){
   await prepareConditionActionGuard(tx,{db,doc,roomCode,token:sourceToken,before:actor,after:result.actor,actorKind:sourceKind,context});
   if(bodyContext&&sourceBody&&result.request){const bodyKind=reactionActorKey(sourceToken).split(':')[0],after=copy(sourceBody);after[field(bodyKind)]={...(after[field(bodyKind)]||{}),spellOutcomes:[...(after[field(bodyKind)]?.spellOutcomes||[]),result.request]};await prepareConditionActionGuard(tx,{db,doc,roomCode,token:bodyToken,before:sourceBody,after,actorKind:bodyKind,context});}
   if(ownerRequest){const rows=result.actor.combat.spellRepeatAttackRequests,index=rows.findIndex(row=>row.id===ownerRequest.id);rows[index]=settleRepeatAttackRequest(ownerRequest,{status:'applied',byUid:userUid,requestId:result.requestId,weaponRevision:result.state.revision,approvedDeclaration:declaration});}
-  const markerRows=await advanceRepeatAttackMarker(room,state,result.state);
+  const markerRows=await advanceRepeatAttackMarker(room,state,result.state,result.request);
   const roomRevision=nextRepeatAttackRoomRevision(room),revision=actor.revision??0;if(!Number.isSafeInteger(revision)||revision<0||revision>=Number.MAX_SAFE_INTEGER)throw Error('The caster revision needs DM review.');
   assertScope();
   tx.update(roomRef,{spellRepeatAttackRevision:roomRevision,spellRepeatAttackMarkers:markerRows});

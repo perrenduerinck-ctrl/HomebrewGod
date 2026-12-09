@@ -1,3 +1,5 @@
+import {settleRepeatAttackReplacementHistory} from './spellRepeatAttackLifecycle.js';
+import {assertRepeatAttackUseReceipt,saveRepeatAttackRollReceipt} from './spellRepeatAttackMarkers.js';
 import {addRepeatAttackMarker} from './spellRepeatAttackMarkers.js';
 import {reviewInitialRepeatAttack,settleInitialRepeatAttack,nextRepeatAttackRoomRevision} from './spellRepeatAttackResults.js';
 import {getHealingEligibility,isKnownDeadCreature} from './spellHealingEligibility.js';
@@ -78,6 +80,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   assertCastInterruptionReleased(castInterruptionRows(roomSnap.data()),sourceKind,sourceActorId,request);
   assertReactionWindowsResolved(roomSnap.data(),sourceKind,sourceActorId,request,decisions);
   if(!isSpellOutcomeRequest(request))throw new Error('This saved spell result needs manual resolution. Dismiss it after resolving with the DM.');
+  await assertRepeatAttackUseReceipt(roomSnap.data(),request,{sourceActorKey:sourceKind+':'+sourceActorId});
   assertLinkedTargetReview(request,decisions.$spell);
   const terrainRoom=request.terrain?await readSpellTerrainContext(transaction,{db,doc,roomCode,room:roomSnap.data()}):null;
   if(terrainRoom&&request.terrain.version===2)terrainRoom.terrainConcentrationByActor[request.sourceActorKey]=sourceState.concentration||null;
@@ -231,15 +234,17 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   if(request.periodicHealing)completedRequest.periodicHealingResult={status:activatedHealing?(roomSnap.data().worldTime>=activatedHealing.expiresAtWorldTime?'expired-pending-review':'active'):'not-applied',scheduleId:activatedHealing?.id||''};
   if(request.terrain)completedRequest.terrainResult={status:terrain?'active':'expired-before-resolution',groundElevation:decisions.$spell.terrainElevation,reviewedByUid:userUid};
   if(request.repeatAttack)completedRequest.repeatAttackResult=settleInitialRepeatAttack(stateFor(actors.get(sourceKind+':'+sourceActorId).value,sourceKind),completedRequest,{status:'applied',worldTime:roomSnap.data().worldTime,review:repeatReview,byUid:userUid});
-  let repeatMarkerRows;if(request.repeatAttack&&completedRequest.repeatAttackResult.status==='active'){const weapon=stateFor(actors.get(sourceKind+':'+sourceActorId).value,sourceKind).spellRepeatAttacks.find(row=>row.id===request.repeatAttack.state.id);repeatMarkerRows=await addRepeatAttackMarker(roomSnap.data(),weapon);}
+  let repeatMarkerRows,repeatEndingHistory;if(request.repeatAttack&&completedRequest.repeatAttackResult.status==='active'){const weapon=stateFor(actors.get(sourceKind+':'+sourceActorId).value,sourceKind).spellRepeatAttacks.find(row=>row.id===request.repeatAttack.state.id);repeatMarkerRows=await addRepeatAttackMarker(roomSnap.data(),weapon);repeatEndingHistory=settleRepeatAttackReplacementHistory(roomSnap.data(),repeatMarkerRows,stateFor(actors.get(sourceKind+':'+sourceActorId).value,sourceKind),userUid);}
   completedRequest.status='applied';completedRequest.resolvedAtMillis=Date.now();completedRequest.results=results;
   if(request.areaPlacement&&request.areaInitialDamage){
    const sourceActor=actors.get(sourceKind+':'+sourceActorId).value,zone=stateFor(sourceActor,sourceKind).spellAreas.find(z=>z.id===request.id),seen=new Set(),captured=[];
    for(const entry of tokenEntries){const key=actorKey(entry.token)||entry.id;if(seen.has(key)||!request.areaCastTargetIds.includes(entry.id)||!spellAreaTargetEligible(zone,{...entry.token,id:entry.id}))continue;seen.add(key);captured.push({...entry.token,id:entry.id});}
    if(captured.length){const initial=createSpellAreaTriggerRequest(zone,captured,'cast',{id:request.areaInitialId,initiative:request.castingContext.initiative,worldTime:request.castingContext.worldTime,damage:request.areaInitialDamage});queueSpellOutcome(sourceActor,initial,sourceKind);for(const token of captured)zone.receipts.push(spellAreaEventKey(zone,token,'cast',request.castingContext.initiative.turnCounter));}
   }
+  const repeatRollMarkers=await saveRepeatAttackRollReceipt(roomSnap.data(),request);
   assertScope();
-  if(request.repeatAttack)transaction.update(roomRef,{spellRepeatAttackRevision:nextRepeatAttackRoomRevision(roomSnap.data()),...(repeatMarkerRows?{spellRepeatAttackMarkers:repeatMarkerRows}:{}),updatedAt:serverTimestamp()});
+  if(repeatRollMarkers)transaction.update(roomRef,{spellRepeatAttackMarkers:repeatRollMarkers});
+  if(request.repeatAttack)transaction.update(roomRef,{spellRepeatAttackRevision:nextRepeatAttackRoomRevision(roomSnap.data()),...(repeatMarkerRows?{spellRepeatAttackMarkers:repeatMarkerRows}:{}),...(repeatEndingHistory?{spellRepeatAttackHistory:repeatEndingHistory}:{}),updatedAt:serverTimestamp()});
   if(activatedHealing)transaction.update(roomRef,{spellHealingSchedules:[...periodicSchedules,activatedHealing],updatedAt:serverTimestamp()});
   if(terrain)transaction.update(roomRef,{spellTerrains:[...priorTerrains,terrain],updatedAt:serverTimestamp()});
   const appliedSaveEvents=settleSavingThrowEvents(manualSaves.room,{sourceKind,sourceActorId,requestId});if(appliedSaveEvents)transaction.update(roomRef,{savingThrowEvents:appliedSaveEvents,updatedAt:serverTimestamp()});

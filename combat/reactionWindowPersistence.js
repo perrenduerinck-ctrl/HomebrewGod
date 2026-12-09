@@ -1,3 +1,4 @@
+import {assertRepeatAttackUseReceipt,saveRepeatAttackRollReceipt} from '../spells/spellRepeatAttackMarkers.js';
 import {assertCastInterruptionReleased,castInterruptionRows} from './castInterruptions.js';
 import {getSpellRequestWardTag} from '../spells/spellBehaviorPresets.js';
 import {runActorTransaction} from './actorTransaction.js';
@@ -13,6 +14,7 @@ export async function readReactionEvent(tx,d,room,window) {
   if(!snap.exists())throw new Error('The attacking creature no longer exists.');
   const actor=structuredClone(snap.data()),request=state(actor,window.sourceKind).spellOutcomes?.find(r=>r.id===window.requestId);
   if(!request||!isSpellOutcomeRequest(request))throw new Error('The recorded attack is unavailable.');
+  await assertRepeatAttackUseReceipt(room,request,{sourceActorKey:window.sourceKind+':'+window.sourceActorId});
   const read=async id=>{const ref=d.doc(d.db,'rooms',d.roomCode,'tokens',id),s=await tx.get(ref);return s.exists()?{...s.data(),id}:null;};
   const from=await read(window.sourceTokenId),to=await read(window.targetTokenId);
   return {ref,snap,actor,request,from,to,changed:!from||!to||reactionContextChanged(window,room,from,to,request)};
@@ -27,6 +29,7 @@ export async function openAttackReactionWindow(d) {
     const room=roomSnap.data(),sourceSnap=await tx.get(doc(db,'rooms',roomCode,sourceKind,sourceActorId));capture(sourceSnap);
     const request=sourceSnap.exists()?state(sourceSnap.data(),sourceKind).spellOutcomes?.find(r=>r.id===requestId):null;
     if(!request||request.status!=='pending'||!isSpellOutcomeRequest(request))throw new Error('The attack is no longer awaiting a result.');
+  await assertRepeatAttackUseReceipt(room,request,{sourceActorKey:sourceKind+':'+sourceActorId});
   assertCastInterruptionReleased(castInterruptionRows(room),sourceKind,sourceActorId,request);
     const unit=!request.attack&&getSpellRequestWardTag(request)?request.targets.find(t=>t.tokenId===unitId):request.units.length?request.units.find(u=>u.id===unitId):request.targets.find(t=>t.tokenId===unitId),targetId=unit?.targetId||unit?.tokenId;
     if(!targetId)throw new Error('Choose an attack target.');
@@ -72,8 +75,9 @@ export async function resolveReactionWindow(d) {
     if(!expired&&decision==='manual'&&window.trigger!=='ward'){event.request.attackRolls[window.unitId]=recalculateReactionAttack(event.request.attackRolls[window.unitId],{...adjustment,reason});window.resolution.originalRollSignature=window.rollSignature;}
     if(!expired&&window.status==='closed')window.finalRollSignature=reactionEventSignature(event.request,window.unitId,window.trigger,window.targetTokenId);
     if(choice){choice.status=expired?'expired':'resolved';choice.resolvedAtMillis=Date.now();choice.resolution=window.resolution;}
+    const repeatMarkers=!expired&&decision==='manual'?await saveRepeatAttackRollReceipt(room,event.request):null;
     checkScope(d);if(!expired&&decision==='manual'||responder&&responder.actor===event.actor)tx.update(event.ref,{[window.sourceKind==='characters'?'combat':'spellcasting']:state(event.actor,window.sourceKind),revision:(Number(event.snap.data().revision)||0)+1,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
     if(responder&&responder.actor!==event.actor)tx.update(responder.ref,{combat:responder.actor.combat,revision:(Number(responder.snap.data().revision)||0)+1,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
-    tx.update(roomRef,{reactionWindows:room.reactionWindows,updatedAt:serverTimestamp()});return {alreadyResolved:false,window};
+    tx.update(roomRef,{reactionWindows:room.reactionWindows,...(repeatMarkers?{spellRepeatAttackMarkers:repeatMarkers}:{}),updatedAt:serverTimestamp()});return {alreadyResolved:false,window};
   });
 }
