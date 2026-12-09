@@ -7,7 +7,7 @@ import {applyConfirmedSpellCast,getCharacterSpellSlotOptions} from '../combat/ch
 import {applyConfirmedMonsterSpellCast} from '../combat/monsterSpellcasting.js';
 import {normalizeMonsterSpellcasting} from '../monsters/spellcastingEditor.js';
 import {validRepeatAttackCapture,assertRepeatAttackPayment,prepareRepeatAttackCastingGuard} from '../spells/spellRepeatAttackCapture.js';
-import {repeatAttackIdentity} from '../spells/spellRepeatAttacks.js';
+import {repeatAttackDurationSeconds,repeatAttackIdentity} from '../spells/spellRepeatAttacks.js';
 import {COUNTERSPELL_2014_PROFILE,addCounterspellFrame,castInterruptionSignature,createCastInterruption,resolveCastFrame,assertCastInterruptionReleased} from '../combat/castInterruptions.js';
 import {applySpellOutcome} from '../spells/spellOutcomePersistence.js';
 import {repeatAttackReviewFacts} from '../spells/spellRepeatAttackResults.js';
@@ -86,4 +86,8 @@ test('the DM can still dismiss a newly private caster’s pending automation wit
 });
 test('a missing or unfamiliar active-state mirror blocks HP but remains dismissible without erasing unknown saved data',async()=>{
  for(const unknown of [undefined,[{version:99,id:'unfamiliar-weapon'}]]){const f=resultFixture();if(unknown===undefined)delete f.source().combat.spellRepeatAttacks;else f.source().combat.spellRepeatAttacks=copy(unknown);const before=copy([...f.store]);await assert.rejects(f.apply(),/weapon list needs DM review/);assert.deepEqual([...f.store],before);await f.apply({dismiss:true});assert.equal(f.source().combat.spellOutcomes[0].repeatAttackResult.status,'dismissed-needs-state-review');assert.deepEqual(f.source().combat.spellRepeatAttacks,unknown);assert.equal(f.store.get('rooms/ROOM/characters/patient').combat.currentHp,40);}
+});
+
+test('fractional campaign clocks preserve a whole-minute repeat spell and its fresh payment anchor',async()=>{
+ for(const worldTime of [100.123,100.789]){const s=spell(),actor=character(s),actual=getCharacterSpellSlotOptions(actor,s).find(option=>option.kind==='normal'&&option.level===2&&option.castingSourceId==='cleric-main'),request=make({slot:actual,castingContext:{worldTime}}),paid=applyConfirmedSpellCast(actor,s,{...actual,outcomeRequest:request}),now=worldTime+.01;await prepareRepeatAttackCastingGuard({get:async()=>({exists:()=>true,data:()=>target})},{db:{},doc:(_,...parts)=>parts.join('/'),roomCode:'ROOM',before:actor,after:paid,sourceActorId:'caster',token:caster,room:{worldTime:now,currentMap:{id:'map'}}});const queued=paid.combat.spellOutcomes[0];assert.equal(queued.repeatAttack.state.startedAtWorldTime,now);assert.equal(queued.repeatAttack.state.expiresAtWorldTime,now+60);assert.equal(repeatAttackDurationSeconds(queued.repeatAttack.state),60);assert(validRepeatAttackCapture(queued));assert.equal(paid.magic.slotUsage.normal[2],1);assert.equal(actor.magic.slotUsage,undefined);}
 });

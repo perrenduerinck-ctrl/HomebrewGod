@@ -1,3 +1,4 @@
+import {renderSpellWeaponMarkers} from './battleMap/spellWeaponMarkers.js';
 import {repeatAttackPlacementPoint,repeatAttackPlacementCandidates} from './spells/spellRepeatAttackTargeting.js';
 import {prepareRepeatAttackCastingGuard} from './spells/spellRepeatAttackCapture.js';
 import {refreshTargetFollowUpAnchor} from './spells/spellFollowUps.js';
@@ -4085,6 +4086,7 @@ function openRoom(roomCode, screenToShow = "room") {
     maybeHandleRequestedTurnAdvance(room);
     void ensureStandingController().reconcile();
     spellOutcomePanelSystem?.refresh();
+    renderSavedSpellWeapons();
     if(JSON.stringify(previousSpellTerrains)!==JSON.stringify(room.spellTerrains))renderSavedSpellAreas();
 
     text(E.currentRoomNameText, room.roomName || "Unnamed Room");
@@ -7525,7 +7527,10 @@ function restoreCombatEffectController(record) {
   };
 }
 
+function renderSavedSpellWeapons(){renderSpellWeaponMarkers({layer:E.tokenLayer,room:currentRoomData||{},mapId:currentMapId||'',sceneId:floorSystem?.getState?.().sceneId||'',floorId:floorSystem?.getState?.().floorId||'',worldTime:currentRoomData?.worldTime,onError:error=>{if(currentIsDM)text(E.templateStatus,error.message);}});}
+
 function renderSavedSpellAreas() {
+  renderSavedSpellWeapons();
   if(!E.tokenLayer)return;
   E.tokenLayer.querySelectorAll('[data-saved-spell-area]').forEach(el=>el.remove());
   const floor=floorSystem?.getState?.()||{};
@@ -7536,6 +7541,13 @@ function renderSavedSpellAreas() {
     Object.assign(node.style,{position:'absolute',pointerEvents:'none',boxSizing:'border-box',border:'2px solid '+(zone.spellId==='moonbeam'?'#b9e5ff':'#bc8cf5'),borderRadius:zone.area.shape==='box'?'3px':'50%',background:zone.spellId==='moonbeam'?'rgba(160,210,255,.15)':'rgba(60,20,100,.28)',left:(zone.area.x-zone.area.radiusX)+'%',top:(zone.area.y-zone.area.radiusY)+'%',width:zone.area.radiusX*2+'%',height:zone.area.radiusY*2+'%'});
     const label=document.createElement('span');label.textContent=zone.spellName+(zone.profile?.kind==='difficult-ground'?' · difficult ground':'');Object.assign(label.style,{fontSize:'12px',color:'#fff',background:'#151426',padding:'2px 5px',borderRadius:'4px'});node.append(label);E.tokenLayer.prepend(node);
   }
+}
+function getVisibleSpellWeaponTargets(){const visible=new Set([...E.tokenLayer?.querySelectorAll('.hg-token[data-token-id]')||[]].filter(element=>{const rect=element.getBoundingClientRect(),style=getComputedStyle(element);return rect.width>0&&rect.height>0&&style.display!=='none'&&style.visibility!=='hidden'&&Number(style.opacity)!==0&&element.getClientRects().length;}).map(element=>element.dataset.tokenId));return (tokenSystem?.getRoomTokens?.()||[]).filter(token=>token.visibility!=='dm'&&visible.has(token.id)).map(token=>({...token,elevation:Number(token.elevation??0)}));}
+function chooseSpellWeaponPoint(weapon){
+ const view=floorSystem?.getState?.();if(activeMainScreenName!=='battle'||!E.tokenLayer||weapon.mapId!==currentMapId||weapon.sceneId!==String(view?.sceneId||'')||weapon.floorId!==String(view?.floorId||''))throw Error('Open the weapon’s map and floor before choosing its position.');
+ const layer=E.tokenLayer,panel=document.getElementById('spellOutcomesPanel'),wasOpen=panel?.open,scope=JSON.stringify([currentRoomCode,currentUser?.uid,currentMapId,floorSystem?.getState?.().sceneId,floorSystem?.getState?.().floorId]);if(panel)panel.open=false;
+ text(E.templateStatus,'Click the spell weapon’s new position, up to '+weapon.profile.moveFeet+' feet. Escape cancels. Nothing is spent until approval.');
+ return new Promise(resolve=>{let release=()=>{},done=false;const finish=value=>{if(done)return;done=true;document.removeEventListener('click',click,true);document.removeEventListener('keydown',key,true);release();if(panel&&scope===JSON.stringify([currentRoomCode,currentUser?.uid,currentMapId,floorSystem?.getState?.().sceneId,floorSystem?.getState?.().floorId]))panel.open=wasOpen;resolve(value);},key=event=>{if(event.key==='Escape')finish(null);},click=event=>{if(event.target.closest?.('button,input,select,textarea,a,label,#spellOutcomesPanel,#spellCastingPanel'))return;if(!event.target.closest?.('#battleMapViewport,#battleMapViewer,#tokenLayer'))return;const rect=layer.getBoundingClientRect();if(!rect.width||!rect.height)return;const point={x:(event.clientX-rect.left)/rect.width*100,y:(event.clientY-rect.top)/rect.height*100};if(point.x<0||point.x>100||point.y<0||point.y>100)return;event.preventDefault();event.stopImmediatePropagation();finish(point);};release=mapInteractionController.acquire({id:'spell-weapon-position',label:'Place '+weapon.spellName,cancel:()=>finish(null)});document.addEventListener('click',click,true);document.addEventListener('keydown',key,true);});
 }
 function chooseSpellAreaMovePoint(zone) {
   const profile=getSpellAreaProfile(zone);
@@ -7577,7 +7589,7 @@ function ensureSpellOutcomePanel() {
     getContext:gameplayEffectContext,getRoomData:()=>currentRoomData||{},getTokens:()=>tokenSystem?.getRoomTokens?.()||[],onOpenConditionSaves:targetId=>{openNavigationTool("effects");gameplayEffectPanelSystem?.focusToken?.(targetId,{edit:false});},
     getAreaScope:()=>({mapId:currentMapId,sceneId:floorSystem?.getState?.().sceneId||'',floorId:floorSystem?.getState?.().floorId||''}),
     getMovementObjects:()=>mapObjectSystem?.getObjects?.()||[],onMovementPreview:previewSpellForcedMovement,
-    getEffects:getGameplayEffectsForToken,getAllEffects:()=>gameplayEffectRuntime.getSnapshot(),getAreaMovePoint:chooseSpellAreaMovePoint,onActorsChanged:()=>{void ensureStandingController().reconcile();reconcileGameplayEffects();movementSystem?.sync?.(currentRoomData||{});combatActionBarSystem?.refresh?.();},
+    getEffects:getGameplayEffectsForToken,getAllEffects:()=>gameplayEffectRuntime.getSnapshot(),getAreaMovePoint:chooseSpellAreaMovePoint,getWeaponMapPoint:chooseSpellWeaponPoint,getWeaponTargets:getVisibleSpellWeaponTargets,onActorsChanged:()=>{void ensureStandingController().reconcile();reconcileGameplayEffects();movementSystem?.sync?.(currentRoomData||{});combatActionBarSystem?.refresh?.();},
     onCommitted:async(result,roomCode)=>{
       if(currentRoomCode!==roomCode)return;
       const userUid=currentUser?.uid;
@@ -11144,6 +11156,7 @@ if (!tokenSystem) {
       spellOutcomePanelSystem?.observeMovement(tokens);
       void standingController?.reconcile();
       spellOutcomePanelSystem?.refresh();
+    renderSavedSpellWeapons();
       void spellOutcomePanelSystem?.reconcileEntities();
       renderSavedSpellAreas();
     },

@@ -1,3 +1,5 @@
+import {submitRepeatSpellAttackRequest,closeRepeatSpellAttackRequest} from '../spells/spellRepeatAttackRequestPersistence.js';
+import {approveRepeatAttackRequestDeclaration,settleRepeatAttackRequest} from '../spells/spellRepeatAttackRequests.js';
 import {activateRepeatSpellAttack} from '../spells/spellRepeatAttackPersistence.js';
 import test,{before,after,beforeEach} from 'node:test';
 import assert from 'node:assert/strict';
@@ -74,4 +76,25 @@ test('a different second activation cannot move or queue another attack after th
 
 test('later public automation refuses a target or its linked actor becoming private and preserves the pending action',async()=>{
  for(const path of [['tokens','target'],['characters','patient']]){await environment.clearFirestore();const declaration=await activeFixture();await makePrivate(path);const before=await read(['characters','caster']);await assert.rejects(activate(declaration),/private/);assert.deepEqual(await read(['characters','caster']),before);assert.equal((await read(['combatTurns','caster-token'])),undefined);assert.equal((await read()).spellRepeatAttackRevision,1);}
+});
+
+const ownerSubmit=(declaration,extra={})=>submitRepeatSpellAttackRequest({...deps(client(OWNER),OWNER),declaration,...extra});
+const ownerApprove=(declaration,extra={})=>activateRepeatSpellAttack({...deps(),ownerRequestId:declaration.commandId,...extra});
+
+test('real owner submission changes only its request record and two DM clients approve one authoritative activation',async()=>{
+ const declaration=await activeFixture(),before=await read(['characters','caster']);await ownerSubmit(declaration);const pending=await read(['characters','caster']);assert.equal(pending.combat.spellRepeatAttackRequests[0].status,'pending');assert.deepEqual(pending.combat.spellRepeatAttacks,before.combat.spellRepeatAttacks);assert.equal(pending.magic.slotUsage.normal[2],1);assert.equal((await read(['combatTurns','caster-token'])),undefined);assert.equal((await read()).spellRepeatAttackRevision,1);
+ const results=await Promise.allSettled([ownerApprove(declaration,{db:client()}),ownerApprove(declaration,{db:client()})]);assert.equal(results.filter(result=>result.status==='fulfilled'&&!result.value.alreadyApplied).length,1);for(const result of results)if(result.status==='rejected')assert.match(result.reason.message,/contention|ABORTED|PERMISSION_DENIED/i);
+ const source=await read(['characters','caster']),room=await read();assert.equal(source.combat.spellRepeatAttackRequests[0].status,'applied');assert.equal(source.combat.spellOutcomes.filter(row=>row.repeatAction).length,1);assert.equal(source.magic.slotUsage.normal[2],1);assert.equal(room.spellRepeatAttackMarkers[0].point.x,60);assert.equal(room.spellRepeatAttackMarkers[0].commands[0].id,declaration.commandId);assert.equal((await read(['combatTurns','caster-token'])).bonusActionsRemaining,0);assert.equal((await read(['characters','patient'])).combat.currentHp,40);assert.equal((await ownerApprove(declaration)).alreadyApplied,true);assert.equal((await read()).spellRepeatAttackRevision,2);
+});
+
+test('an owner cannot approve its movement request by passing a forged DM UID to the action API',async()=>{
+ const declaration={...await activeFixture(),targetTokenId:''};await ownerSubmit(declaration);const source=await read(['characters','caster']),room=await read();await assert.rejects(ownerApprove(declaration,{db:client(OWNER),userUid:DM}),/permission|PERMISSION_DENIED/i);assert.deepEqual(await read(['characters','caster']),source);assert.deepEqual(await read(),room);assert.equal((await read(['combatTurns','caster-token'])),undefined);
+});
+
+test('a real owner-writable applied flag cannot pass as a DM room command receipt',async()=>{
+ const declaration=await activeFixture();await ownerSubmit(declaration);const source=await read(['characters','caster']),request=source.combat.spellRepeatAttackRequests[0],approved=approveRepeatAttackRequestDeclaration(request),forged=settleRepeatAttackRequest(request,{status:'applied',byUid:DM,requestId:'attack-'+request.id,weaponRevision:declaration.expectedRevision+1,approvedDeclaration:approved});await updateDoc(doc(client(OWNER),'rooms',ROOM,'characters','caster'),{'combat.spellRepeatAttackRequests':[forged],revision:source.revision+1});const before=await read(['characters','caster']);await assert.rejects(ownerApprove(declaration),/no matching DM-approved/);assert.deepEqual(await read(['characters','caster']),before);assert.equal((await read()).spellRepeatAttackMarkers[0].commands.length,0);assert.equal((await read(['combatTurns','caster-token'])),undefined);
+});
+
+test('an owner can cancel a request but cannot forge DM rejection or modify the public marker',async()=>{
+ const declaration=await activeFixture();await ownerSubmit(declaration);const args={...deps(client(OWNER),OWNER),requestId:declaration.commandId,reason:'This declaration is withdrawn.'};await assert.rejects(closeRepeatSpellAttackRequest({...args,status:'rejected'}),/only the DM/);await assert.rejects(closeRepeatSpellAttackRequest({...args,userUid:DM,status:'rejected'}),/permission|PERMISSION_DENIED/i);await closeRepeatSpellAttackRequest({...args,status:'cancelled'});assert.equal((await read(['characters','caster'])).combat.spellRepeatAttackRequests[0].status,'cancelled');assert.equal((await read()).spellRepeatAttackRevision,1);assert.equal((await read(['combatTurns','caster-token'])),undefined);await assertFails(updateDoc(doc(client(OWNER),'rooms',ROOM),{spellRepeatAttackMarkers:[]}));
 });
