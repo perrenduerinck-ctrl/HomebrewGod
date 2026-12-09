@@ -9,7 +9,7 @@ This checklist tracks the user's sixteen requirements. A checked item requires v
 | 3 | Reactions and interruptions | In progress | Saved public attack/projectile pauses, owner requests, DM approval and Shield have implementation and regression coverage. Saved public Counterspell chains, owner requests and class-aware checks now have implementations. Finish spells without saved result recipes, private events, non-initiative triggers and other reaction types. |
 | 4 | Targeting and environment | Partial | Existing shapes/range/elevation remain. Shared linked primary/secondary targeting now has a published and verified Chain Lightning implementation; sight and special object geometry require an explicit DM decision. Public healing exclusions now have explicit unknown-type review published and verified in PR 94. Complete cover, walls, sight, willingness, remaining size/type/senses checks and private eligibility. |
 | 5 | Components and equipment | Planned | Configurable verbal/somatic/material/focus/hand checks and atomic costly/consumed components. |
-| 6 | Campaign rules | Partial, local | Repeat attacks now have a visible versioned DM-selectable proximity rule, bound owner requests and immutable launched-attack rules. Complete edition selection and other campaign/homebrew settings across creator, sheet and combat. |
+| 6 | Campaign rules | Partial | Repeat attacks now have a published versioned DM-selectable proximity rule, bound owner requests and immutable launched-attack rules. Complete edition selection and other campaign/homebrew settings across creator, sheet and combat. |
 | 7 | Class access and resources | Partial | Existing canonical sources, multiclass statistics, rituals and slots have tests. Expand matrix alongside new features and safe level changes. |
 | 8 | Private DM automation | Planned | Equivalent private results with no hidden data copied into shared actor records or messages. |
 | 9 | Turns and reconnects | Partial | Saved receipts prevent duplicate existing triggers. Add durable event ordering, recovery choices and explicit missed-event handling. |
@@ -31,7 +31,9 @@ Every push, merge and published release must include a short progress report: an
 
 Report supported spell recipes separately, with both numerator and denominator. Recipe coverage does not mean complete end-to-end automation, and local development counts must not be presented as live coverage. Keep release evidence and unresolved work explicit.
 
-## Canonical floating weapons — checked locally, release pending
+## Canonical floating weapons — published and verified (PR 112)
+
+Release progress: **confirmed live, approximately 30% overall**. PR 112 merged as `b353af0429c5fe1f3b80c950a358f76ec89b4257`. Both exact-head source runs (48344208630 and 48344301421) passed. Main run 48348641591 passed all seven source gates and deployment job 148478973036 passed all 49 deployed-site checks (6.0 minutes). The independent read-only live check matched 154 unique published files against the merged commit and verified startup, the 368-spell / 80-supported catalog and the shared spell-weapon runtime. No production room or library writes were used for that check. The pre-release implementation and validation details follow.
 
 The shared preset captures the original class statistics, upcast damage, paid slot level, duration, placement and exact concentration identity. Initial results arm a pending weapon in the same commit as damage; cancellation, replacement and expiration cannot resurrect it. Initial public permission checks pass against the existing Firestore rules, including a DM-only room authority write. No production rules changed.
 
@@ -65,7 +67,7 @@ The canonical Wizard 15 / Cleric 3 browser journey selects different Wisdom and 
 
 Final local evidence: full project checks and Pages build; 265 real spell permission/concurrency cases (225 existing plus 40 repeat-attack cases); all 29 spell-editor browser checks; the final three multiplayer weapon journeys (1.2 minutes); all legal slot levels, granted free-use, monster daily/at-will, force immunity, misses, copied recipes and old explicit manual copies; and a read-only 154-file/runtime probe. Every changed runtime module and legacy casting-session import alias points to the same release cohort. No production rules, production data or dependencies changed.
 
-Development coverage is **80/368 supported result recipes (21.7%), 288 manual**. The last confirmed live release remains **78/368 (21.2%), 290 manual**, pending this batch's source CI, merge, deployment and independent live verification. Overall completion remains roughly **30%** of the full sixteen-area roadmap. Cleanup needs a connected DM; equivalent private automation, component/equipment tracking, fuller targeting/environment checks, larger encounters, full-session correction history and durable offline processing remain open. This is a completed local recipe batch, not completion of the roadmap.
+Published coverage is **80/368 supported result recipes (21.7%), 288 manual**. Overall completion remains roughly **30%** of the full sixteen-area roadmap. Cleanup needs a connected DM; equivalent private automation, component/equipment tracking, fuller targeting/environment checks, larger encounters, full-session correction history and durable offline processing remain open. This is a published recipe batch, not completion of the roadmap.
 
 ## Recurring healing and timed target recovery — published and verified (PR 111)
 
