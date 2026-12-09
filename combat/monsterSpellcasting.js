@@ -1,3 +1,4 @@
+import {assertRandomMovementPayment} from '../spells/spellRandomMovement.js';
 import {assertRepeatAttackPayment,registerRepeatAttackCast} from '../spells/spellRepeatAttackCapture.js';
 import {assertPeriodicHealingPayment} from '../spells/periodicHealingCapture.js';
 import {captureSpellConditionDurations} from '../spells/spellConditionDuration.js';
@@ -95,6 +96,7 @@ export function applyConfirmedMonsterSpellCast(monster = {}, reference = {}, spe
   if (!availability.available) throw new Error(availability.reason);
 
   if(getSpellBehaviorSpec(spellDefinition).params?.repeatAttack||selection.outcomeRequest?.repeatAttack){const stats=resolveMonsterSpellcastingStats({...next,spellcasting}),actual={...selection,level:spell.usage==='slot'?availability.level:Number(spellDefinition.level)||0,castingSourceId:'',spellcastingAbility:String(spellcasting.ability||'int').toLowerCase(),spellcastingModifier:stats.spellcastingModifier,spellAttackBonus:stats.spellAttackBonus};assertRepeatAttackPayment(selection.outcomeRequest,spellDefinition,actual,{visibility:next.visibility,sourceActorKey:next.id?'monsters:'+next.id:''});}
+  assertRandomMovementPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.forcedMovement,{level:Number(selection.level??spellDefinition.level)||0,visibility:next.visibility});
   assertMovementDamagePayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.movementDamage,getSpellBehaviorSpec(spellDefinition).params?.forcedMovement,{level:Number(selection.level??spellDefinition.level)||0,visibility:next.visibility});
   assertPeriodicHealingPayment(selection.outcomeRequest,spellDefinition,selection,{visibility:next.visibility});
   const terrainProfile=getSpellBehaviorSpec(spellDefinition).params?.terrain;

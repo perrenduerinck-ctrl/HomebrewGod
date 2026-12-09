@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 80,
-  "manual": 288,
+  "supportedResults": 81,
+  "manual": 287,
   "groups": [
     {
       "id": "direct-damage",
       "label": "Immediate damage",
       "total": 49,
-      "supported": 40
+      "supported": 41
     },
     {
       "id": "weapon-rider",
@@ -621,9 +621,10 @@
       "familyLabel": "Immediate damage",
       "shape": "creature",
       "triggers": [
-        "saving throw"
+        "save"
       ],
       "outcomes": [
+        "forced movement",
         "damage"
       ],
       "duration": "Instantaneous",
@@ -638,10 +639,10 @@
         "wizard"
       ],
       "presets": [
-        "manual"
+        "save-damage"
       ],
-      "coverage": "manual",
-      "remaining": "Damage recipe needs a review of special targets, mixed damage, and secondary effects.",
+      "coverage": "supported-results",
+      "remaining": "Failed-save poison damage and one d4-selected cardinal move commit together. All four routes are reviewed first; blocked directions leave the creature in place. Current speed, original/body conditions, HP and known physical barriers are checked without spending turn movement or provoking opportunity attacks. Map north, sight, occupants, support, other movement modes and private context require DM review.",
       "warnings": []
     },
     {

@@ -48,3 +48,9 @@ positions when the campaign setting later changes. Known footprint distances can
 resolve proximity; ambiguous vertical extent needs a DM decision. Unknown profile
 versions are retained for review. This scoped setting does not constitute complete
 campaign rules, components, 2024 support or private automation.
+
+## Random movement and current creature conditions
+
+Infestation follows its existing 2014 catalog entry. A failed save applies poison damage and a five-foot move selected by one d4. The four directions are north, south, east and west; a blocked rolled route leaves the creature in place. Map top is explicitly labeled north in the preview and confirmed by the DM. The move requires a usable speed of at least five feet, uses no remaining-turn movement and provokes no opportunity attack. The DM resolves other movement modes, unsupported surfaces, unmarked blockers and private context. Reference: [Infestation spell rules](https://www.aidedd.org/dnd/sorts.php?vo=infestation).
+
+The transaction verifies the creature before damage and then applies the resulting eligibility. Temporary HP can absorb the hit without preventing movement. Damage can end Hypnotic Pattern's own restrictions before the move, while a creature reduced to zero HP cannot move. Original and current-body conditions and current public aura effects both count. Manual monster condition lists remain present through damage and rest and are included in casting restrictions. Preserved unfamiliar records remain available for DM review.

@@ -21,6 +21,8 @@ import {grantTemporaryHpPool,absorbTemporaryHp,assertTemporaryHpRoomTime,assertT
 import {stabilizeCreatureState,reconcileStability} from './spellStabilization.js';
 import {clearConcentrationForSpell} from '../combat/concentrationChecks.js';
 import {assertCastInterruptionReleased,castInterruptionRows,finishCastInterruption} from '../combat/castInterruptions.js';
+import {prepareRandomSpellMovement} from './spellRandomMovementPersistence.js';
+import {nextRandomMovementRevision} from './spellRandomMovement.js';
 import {prepareSpellForcedMovement} from './spellForcedMovementPersistence.js';
 import {offerAvailableDefenseWindows} from '../combat/reactionOpportunities.js';
 import {assertReactionWindowsResolved,reactionNegationForTarget,reactionWindows,matchesReactionEvent} from '../combat/reactionWindows.js';
@@ -59,12 +61,12 @@ function prepareSpellDuration(request,rule,target){
  return prepareEffectDuration(value,{...request.castingContext,sourceTokenId:request.sourceTokenId,targetTokenId:target.tokenId});
 }
 
-export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,roomCode,userUid,sourceKind,sourceActorId,requestId,decisions={},dismiss=false,getCurrentScope=()=>({roomCode,userUid}),context={}}){
+export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,roomCode,userUid,sourceKind,sourceActorId,requestId,decisions={},dismiss=false,getCurrentScope=()=>({roomCode,userUid}),context={},random=Math.random}){
  if(!['characters','monsters'].includes(sourceKind)||!sourceActorId||!requestId)throw new Error('Select a saved spell result.');
  const assertScope=()=>{const now=getCurrentScope();if(now.roomCode!==roomCode||now.userUid!==userUid)throw new Error('The room or account changed. Spell results were not applied.');};
  decisions=clone(decisions);
  if(!dismiss){const offered=await offerAvailableDefenseWindows({db,doc,runTransaction,serverTimestamp,roomCode,userUid,sourceKind,sourceActorId,requestId,getCurrentScope,decisions});if(offered.opened)throw new Error('This attack is paused for a defensive reaction. Resolve or pass it before applying results.');}
- let committed;
+ let committed;const randomMovementDice=new Map();
  await runActorTransaction({db,doc,runTransaction,roomCode,userUid,sourceKind,sourceActorId,getCurrentScope},async(transaction,capture)=>{
   assertScope();
   const roomRef=doc(db,'rooms',roomCode),sourceRef=doc(db,'rooms',roomCode,sourceKind,sourceActorId);
@@ -146,8 +148,8 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   await prepareManualAttackEvents(transaction,{db,doc,roomCode,request,decisions,sourceKind,sourceActorId,sourceToken:sourceTokenSnap.data(),tokenEntries,actors,extraTokens,deletes,context:{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative,spellTurns:roomSnap.data().spellTurns}});
   for(const [index,entry] of tokenEntries.entries()){
    const healingTargetEffects=[...effects.values()].map(row=>row.value).filter(effect=>!deletes.has(effect.id)&&(effect.targetTokenId===entry.id||effect.spell?.targetActorKey===conditionKey(entry.token)));
-   const linked=actors.get(actorKey(entry.token)),actor=linked?.value||{};let amounts=getSpellTargetAmounts(request,entry.id,decisions,actor,entry.token,{reactionNegation:reactionNegationForTarget(roomSnap.data(),sourceKind,sourceActorId,request,entry.id),effects:[...effects.values()].map(e=>e.value).filter(e=>!deletes.has(e.id)&&(e.targetTokenId===entry.id||e.spell?.targetActorKey===conditionKey(entry.token))),context:{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative,spellTurns:roomSnap.data().spellTurns}});
-   if(amounts.forcedMovement){if(request.movementDamage)assertMovementDamageSource(request,sourceTokenSnap.data(),source);amounts.forcedMovement=await prepareSpellForcedMovement(transaction,{db,doc,roomCode,request,entry,actor,damage:amounts.damage,rule:amounts.forcedMovement,decision:decisions[entry.id]||{},objectCache:movementObjectCache});amounts.notes=[amounts.notes,amounts.forcedMovement.status==='moved'?request.spellName+' '+amounts.forcedMovement.direction+' moved the creature '+amounts.forcedMovement.distanceFeet+' feet.':amounts.forcedMovement.reason].filter(Boolean).join(' ');}
+   const linked=actors.get(actorKey(entry.token)),actor=linked?.value||{},randomMovementBefore=request.forcedMovement?.profile?.version===2?{actor:clone(actor),logicalActor:clone(actors.get(conditionKey(entry.token))?.value||actor),token:clone(entry.token)}:null;let amounts=getSpellTargetAmounts(request,entry.id,decisions,actor,entry.token,{reactionNegation:reactionNegationForTarget(roomSnap.data(),sourceKind,sourceActorId,request,entry.id),effects:[...effects.values()].map(e=>e.value).filter(e=>!deletes.has(e.id)&&(e.targetTokenId===entry.id||e.spell?.targetActorKey===conditionKey(entry.token))),context:{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative,spellTurns:roomSnap.data().spellTurns}});
+   if(amounts.forcedMovement&&amounts.forcedMovement.version!==2){if(request.movementDamage)assertMovementDamageSource(request,sourceTokenSnap.data(),source);amounts.forcedMovement=await prepareSpellForcedMovement(transaction,{db,doc,roomCode,request,entry,actor,damage:amounts.damage,rule:amounts.forcedMovement,decision:decisions[entry.id]||{},objectCache:movementObjectCache});amounts.notes=[amounts.notes,amounts.forcedMovement.status==='moved'?request.spellName+' '+amounts.forcedMovement.direction+' moved the creature '+amounts.forcedMovement.distanceFeet+' feet.':amounts.forcedMovement.reason].filter(Boolean).join(' ');}
    amounts=resolveSpellMovementDamage(request,amounts,sourceTokenSnap.data(),entry.token,source);
    if(request.areaPlacement)amounts.notes=request.areaInitialDamage?'Area placed. Appearance damage is saved below for its captured targets.':'Area placed. Damage is queued on its turn triggers; casting deals no immediate damage.';
    const conditionActor=actors.get(conditionKey(entry.token));const targetConditions={...(entry.token.effectConditions||{})};let actorState=conditionActor?stateFor(conditionActor.value,conditionActor.kind):null;if(actorState)actorState.effectConditions={...(actorState.effectConditions||{})};
@@ -195,6 +197,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
      entry.token.currentHp=nextHp;entry.token.hp={...(entry.token.hp||{}),current:nextHp};entry.token.temporaryHp=temporaryHp;
     }
    }
+   if(amounts.forcedMovement?.version===2){amounts.forcedMovement=await prepareRandomSpellMovement(transaction,{db,doc,roomCode,request,entry,actor,logicalActor:conditionActor?.value||actor,before:randomMovementBefore,decision:decisions[entry.id]||{},context:{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative:roomSnap.data().initiativeState||context.initiative,spellTurns:roomSnap.data().spellTurns},inactiveEffectIds:[...deletes.keys()],objectCache:movementObjectCache,directionDice:randomMovementDice,random});amounts.notes=[amounts.notes,(amounts.forcedMovement.roll?'Direction d4 '+amounts.forcedMovement.roll.total+' ('+amounts.forcedMovement.direction+'). ':'')+(amounts.forcedMovement.status==='moved'?'Moved '+amounts.forcedMovement.distanceFeet+' feet without spending turn movement or provoking an opportunity attack.':amounts.forcedMovement.reason)].filter(Boolean).join(' ');}
    actorState=conditionActor?stateFor(conditionActor.value,conditionActor.kind):null;
    for(const conditionId of amounts.conditions){
     const condition=request.conditions.find(c=>c.id===conditionId||c.choice?.includes(conditionId));const definition=defaultEffectRegistry.get(conditionId);if(!definition)throw new Error('That condition is unavailable.');
@@ -246,6 +249,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   }
   const repeatRollMarkers=await saveRepeatAttackRollReceipt(roomSnap.data(),request);
   assertScope();
+  if(results.some(row=>row.forcedMovement)&&request.forcedMovement?.profile?.version===2)transaction.update(roomRef,{spellRandomMovementRevision:nextRandomMovementRevision(roomSnap.data()),updatedAt:serverTimestamp()});
   if(repeatRollMarkers)transaction.update(roomRef,{spellRepeatAttackMarkers:repeatRollMarkers});
   if(request.repeatAttack)transaction.update(roomRef,{spellRepeatAttackRevision:nextRepeatAttackRoomRevision(roomSnap.data()),...(repeatMarkerRows?{spellRepeatAttackMarkers:repeatMarkerRows}:{}),...(repeatEndingHistory?{spellRepeatAttackHistory:repeatEndingHistory}:{}),updatedAt:serverTimestamp()});
   if(activatedHealing)transaction.update(roomRef,{spellHealingSchedules:[...periodicSchedules,activatedHealing],updatedAt:serverTimestamp()});

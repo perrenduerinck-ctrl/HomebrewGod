@@ -80,6 +80,7 @@ export function normalizeMonsterSpellcasting(value) {
     ...(Array.isArray(source.spellAreas) ? {spellAreas: JSON.parse(JSON.stringify(source.spellAreas.slice(-8)))} : {}),
     ...(Array.isArray(source.spellOutcomes) ? {spellOutcomes: JSON.parse(JSON.stringify(retainActiveSpellOutcomes(source.spellOutcomes,32)))} : {}),
     ...(source.effectConditions && typeof source.effectConditions === "object" ? {effectConditions: {...source.effectConditions}} : {}),
+    ...(Array.isArray(source.conditions) ? {conditions: JSON.parse(JSON.stringify(source.conditions))} : {}),
     ...(Array.isArray(source.conditionDamageEvents)?{conditionDamageEvents:JSON.parse(JSON.stringify(source.conditionDamageEvents))}:{}),
     ...(Array.isArray(source.conditionDamageHistory)?{conditionDamageHistory:JSON.parse(JSON.stringify(source.conditionDamageHistory))}:{}),
     ...(Array.isArray(source.conditionSavingThrowHistory)?{conditionSavingThrowHistory:JSON.parse(JSON.stringify(source.conditionSavingThrowHistory))}:{}),
