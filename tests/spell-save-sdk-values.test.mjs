@@ -67,5 +67,5 @@ for(const rich of ['source','target','original-token'])test('SDK save audit: ord
 test('SDK save modules and historical import aliases load the checked persistence version',async()=>{
  const fs=await import('node:fs/promises'),html=await fs.readFile(new URL('../index.html',import.meta.url),'utf8'),imports=JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
  for(const path of ['./combat/concentrationSavePersistence.js','./combat/savingThrowPersistence.js','./combat/savingThrowConsumption.js']){assert.equal(imports[path],path+'?v=spell-save-data-20261211');for(const [key,value] of Object.entries(imports))if(key.split('?')[0]===path)assert.equal(value,imports[path]);}
- const pkg=JSON.parse(await fs.readFile(new URL('../package.json',import.meta.url),'utf8'));assert(pkg.scripts['test:unit'].includes('tests/spell-save-sdk-values.test.mjs'));assert(pkg.scripts['test:spell-audit:emulator'].includes('tests/spell-save-sdk-emulator.test.mjs'));
+ const pkg=JSON.parse(await fs.readFile(new URL('../package.json',import.meta.url),'utf8'));assert(pkg.scripts['test:unit'].includes('tests/spell-save-sdk-values.test.mjs'));assert(pkg.scripts['test:spell-audit:emulator'].includes('tests/spell-save-sdk-emulator.test.mjs'));assert(pkg.scripts['test:browser'].includes('tests/spell-save-sdk-values.spec.mjs'));
 });
