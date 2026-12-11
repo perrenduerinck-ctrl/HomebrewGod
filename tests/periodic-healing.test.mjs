@@ -6,6 +6,15 @@ const key='characters:patient';
 const room=(starts=0,active=true,worldTime=100,serial=1)=>({worldTime,initiativeState:{combatActive:true},spellTurns:{schemaVersion:1,combatSerial:serial,revision:starts,activeKey:active?key:'characters:other',tokens:{[key]:{starts,ends:0}}}});
 const create=(extra={})=>createPeriodicHealingSchedule({id:'recovery',castId:'cast',spellId:'regenerate',spellName:'Regenerate',sourceActorKey:'characters:healer',targetActorKey:key,targetTokenId:'patient-token',profile,worldTime:100,durationSeconds:3600,createdAtMillis:1,room:room(),...extra});
 
+test('same-spell healing stacks per character but per physical monster token',()=>{
+ const first=create({targetActorKey:'monsters:ogre',targetTokenId:'first',room:{worldTime:100}}),second=create({id:'second',targetActorKey:'monsters:ogre',targetTokenId:'second',createdAtMillis:2,room:{worldTime:100}});
+ assert.equal(selectPeriodicHealingSources([first,second]).length,2);
+ assert.deepEqual(selectPeriodicHealingSources([first,{...second,targetTokenId:'first'}]).map(row=>row.id),['second']);
+ const hero=create(),alias=create({id:'alias',targetTokenId:'other-character-alias',createdAtMillis:2});
+ assert.deepEqual(selectPeriodicHealingSources([hero,alias]).map(row=>row.id),['alias']);
+ const relinked={...second,targetTokenId:'first',targetActorKey:'monsters:other'};assert.equal(selectPeriodicHealingSources([first,relinked]).length,2);
+});
+
 test('recurring healing profiles and immutable source/target schedules reject unsupported rules',()=>{
  assert(validPeriodicHealingProfile(profile));assert(validPeriodicHealingSchedule(create()));for(const invalid of [{...profile,amount:0},{...profile,intervalSeconds:12},{...profile,trigger:'source-start'},{...profile,stacking:'sum'},{...profile,extra:true}])assert.equal(validPeriodicHealingProfile(invalid),false);assert.throws(()=>create({targetActorKey:'dmMonsters:secret'}),/declaration/);assert.throws(()=>create({room:{initiativeState:{combatActive:true}}}),/tracked target turn/);
 });

@@ -1,3 +1,6 @@
+import {cloneFirestoreData} from '../shared/firestoreData.js';
+import {prepareTokenHpChange,assertTokenHpEditContext,validateTokenHpEditContext} from './tokenHp.js';
+import {expireCharacterMaximumHp} from '../spells/spellMaximumHpCharacter.js';
 // =====================================================
 // TOKENS SECTION 1 — TOKEN SYSTEM EXPORT / DEPENDENCIES
 // Firestore subcollection version.
@@ -3211,11 +3214,12 @@ export function createTokenSystem(options) {
       };
     }
 
+    const template=buildMonsterLinkedTokenPatch(monster,roomData||{});
+    // Existing tokens are physical instances. Refresh template statistics without
+    // resetting their wounds, rolled maxima or saved spell adjustments.
+    const fields=Object.fromEntries(Object.entries(template).filter(([key])=>!["currentHp","maxHp","hp","temporaryHp","temporaryHpGrant","spellMaximumHp","spellMaximumHpDisplay"].includes(key)));
     const updatePatch = {
-      ...buildMonsterLinkedTokenPatch(
-        monster,
-        roomData || {}
-      ),
+      ...fields,
       updatedAtMillis: Date.now(),
       updatedAt: deps.serverTimestamp()
     };
@@ -3254,7 +3258,8 @@ export function createTokenSystem(options) {
 
     return {
       monsterId,
-      updatedCount: linkedTokenDocuments.length
+      updatedCount: linkedTokenDocuments.length,
+      preservedInstanceHp: true
     };
   }
 
@@ -3265,8 +3270,9 @@ export function createTokenSystem(options) {
     if (!roomCode || !current || deps.getCurrentIsDM?.() !== true) {
       throw new Error("Only the room DM can edit that token.");
     }
+    const hpEditContext=validateTokenHpEditContext(patch.hpEditContext)||undefined;
     const cleanPatch = Object.fromEntries(
-      Object.entries(patch || {}).filter(([key, value]) => key !== "id" && value !== undefined)
+      Object.entries(patch || {}).filter(([key, value]) => key !== "id" && key !== "hpEditContext" && value !== undefined)
     );
     const currentVisibility = normalizeTokenVisibility(current.visibility);
     const nextVisibility = Object.hasOwn(cleanPatch, "visibility")
@@ -3277,33 +3283,41 @@ export function createTokenSystem(options) {
     cleanPatch.updatedAt = deps.serverTimestamp();
 
     const requestedHp = cleanPatch.currentHp ?? cleanPatch.hp?.current;
+    const requestedMaximum = cleanPatch.maxHp ?? cleanPatch.hp?.maximum;
+    const assertHpScope=()=>{if(deps.getCurrentRoomCode?.()!==roomCode||String(deps.getCurrentUserUid?.()||'')!==actorUid)throw Error('The active room or account changed. The token was not updated.');};
     let linkedHpChange = null;
     async function prepareLinkedHpChange(transaction, latest, room) {
       linkedHpChange = null;
       const characterId = String(latest.linkedCharacterId || "").trim();
-      const editsCharacterHp = Object.hasOwn(cleanPatch, "currentHp") || Object.hasOwn(cleanPatch.hp || {}, "current");
-      if (characterId && editsCharacterHp) {
+      assertTokenHpEditContext(latest,hpEditContext);
+      const editsCharacterHp = requestedHp!==undefined||requestedMaximum!==undefined;
+      if (!editsCharacterHp) return;
+      if (characterId) {
         const reference = deps.doc(deps.db, "rooms", roomCode, "characters", characterId);
         const snapshot = await transaction.get(reference);
         if (!snapshot.exists()) throw new Error("The linked character no longer exists. Repair its link before changing HP.");
         const remote = snapshot.data();
-        const character = structuredClone(remote);
+        const character = cloneFirestoreData(remote);
+        if(hpEditContext?.editMaximum===true)throw Error('Edit the linked character’s base HP in the character creator.');
+        const expired=expireCharacterMaximumHp(character,{characterId,worldTime:room.worldTime});if(expired.needsReview)throw Error(expired.reason);
+        const desiredHp=hpEditContext?.editCurrent===false||requestedHp===undefined?character.combat?.currentHp??character.currentHp:requestedHp;
         const { applyGameplayAction } = await import("../characterSheet/gameplayState.js");
-        const result = applyGameplayAction(character, { type: "set-current-hp", amount: requestedHp, context: {worldTime: room.worldTime, characterId} });
+        const result = applyGameplayAction(character, { type: "set-current-hp", amount: desiredHp, context: {worldTime: room.worldTime, characterId} });
         const hp = character.combat.currentHp;
         cleanPatch.currentHp = hp;
         cleanPatch.maxHp = character.combat.maxHp;
         cleanPatch.hp = { current: hp, maximum: character.combat.maxHp };
-        cleanPatch.linkedCharacterRevision = Math.max(0, Number(remote.revision) || 0) + (result.changed ? 1 : 0);
+        cleanPatch.linkedCharacterRevision = Math.max(0, Number(remote.revision) || 0) + (result.changed||expired.changed ? 1 : 0);
         cleanPatch.hpAuthority = "character";
-        if (!result.changed) return;
+        if (!result.changed&&!expired.changed) return;
         character.currentHp = hp;
         character.revision = Math.max(0, Number(remote.revision) || 0) + 1;
         linkedHpChange = { reference, characterId, character };
         return { combat: character.combat, currentHp: hp, maxHp: character.combat.maxHp, revision: character.revision, updatedAtMillis: Date.now(), updatedAt: deps.serverTimestamp() };
       }
-      const previousHp = Number(latest.currentHp ?? latest.hp?.current);
-      const nextHp = Number(cleanPatch.currentHp ?? cleanPatch.hp?.current ?? previousHp);
+      const prepared=prepareTokenHpChange(latest,{tokenId:String(tokenId),worldTime:room.worldTime,currentHp:requestedHp,maxHp:requestedMaximum,hpEditContext:hpEditContext||undefined});
+      Object.assign(cleanPatch,prepared.patch);
+      const previousHp=prepared.previousHp,nextHp=prepared.nextHp;
       const monsterId = String(latest.linkedMonsterId || latest.linkedMonster?.id || "").trim();
       if (!monsterId || !Number.isFinite(previousHp) || !Number.isFinite(nextHp) || nextHp === previousHp) return;
       const reference = deps.doc(deps.db, "rooms", roomCode, "monsters", monsterId);
@@ -3320,7 +3334,7 @@ export function createTokenSystem(options) {
       try { await deps.onLinkedActorHpChanged?.({ roomCode, monsterId: linkedHpChange.monsterId, monster: linkedHpChange.monster, characterId: linkedHpChange.characterId, character: linkedHpChange.character }); }
       catch (error) { console.error("Could not refresh linked actor HP presentation.", error); }
     }
-    const editsHp = Object.hasOwn(cleanPatch, "currentHp") || Object.hasOwn(cleanPatch.hp || {}, "current");
+    const editsHp = requestedHp!==undefined||requestedMaximum!==undefined;
     if (currentVisibility === nextVisibility && !editsHp) {
       await deps.updateDoc(tokenDocumentReference(roomCode, current), cleanPatch);
       return normalizeToken({ ...current, ...cleanPatch });
@@ -3344,6 +3358,7 @@ export function createTokenSystem(options) {
         if (!roomSnapshot.exists() || roomSnapshot.data()?.dmUid !== actorUid) throw new Error("Only the current room DM can edit tokens.");
         if (!sourceSnapshot.exists()) throw new Error("That token no longer exists.");
         const actorPatch = await prepareLinkedHpChange(transaction, sourceSnapshot.data(), roomSnapshot.data());
+        assertHpScope();
         transaction.update(sourceReference, cleanPatch);
         if (actorPatch) transaction.update(linkedHpChange.reference, actorPatch);
         return normalizeToken({ ...sourceSnapshot.data(), ...cleanPatch, id: String(tokenId) });
@@ -3378,6 +3393,7 @@ export function createTokenSystem(options) {
         ...cleanPatch,
         visibility: nextVisibility
       };
+      assertHpScope();
       transaction.set(destinationReference, nextRecord);
       if (actorPatch) transaction.update(linkedHpChange.reference, actorPatch);
       transaction.delete(sourceReference);

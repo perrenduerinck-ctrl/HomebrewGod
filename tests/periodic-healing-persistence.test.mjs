@@ -5,6 +5,27 @@ import {resolvePeriodicHealing,periodicHealingIdentity,periodicHealingEventIdent
 import {grantSpellMaximumHp} from '../spells/spellMaximumHp.js';
 const profile={version:1,amount:1,intervalSeconds:6,trigger:'target-start',stacking:'same-spell-highest'};
 const make=(extra={})=>createPeriodicHealingSchedule({id:'healing-cast',castId:'cast',spellId:'regenerate',spellName:'Regenerate',sourceActorKey:'characters:healer',targetActorKey:'characters:patient',targetTokenId:'patient-token',profile,worldTime:100,durationSeconds:3600,createdAtMillis:1,...extra});
+
+test('a recurring physical-token tick restores an expired cap and leaves another monster copy untouched',async()=>{
+ const token={linkedMonsterId:'patient',currentHp:100,maxHp:100,temporaryHp:9};
+ grantSpellMaximumHp(token,{id:'harm-effect',castId:'harm-cast',spellId:'harm',sourceActorKey:'characters:healer',kind:'reduction',amount:56,startsAtWorldTime:100,expiresAtWorldTime:106,removalTags:['disease-removal']},{ownerKey:'tokens:patient-token',bodyKey:'monsters:patient',worldTime:100});
+ const f=fixture({row:make({targetActorKey:'monsters:patient'}),token});
+ f.store.set('rooms/ROOM/monsters/patient',{revision:1,currentHp:500,maxHp:500,spellcasting:{}});
+ const other={linkedMonsterId:'patient',currentHp:10,maxHp:100};f.store.set('rooms/ROOM/tokens/alias',other);
+ const result=await f.resolve(),actual=f.store.get('rooms/ROOM/tokens/patient-token');
+ assert.equal(result.receipt.healing,1);assert.equal(actual.currentHp,45);assert.equal(actual.maxHp,100);assert.equal(actual.hp.maximum,100);
+ assert.equal(actual.spellMaximumHp.entries.length,0);assert.equal(actual.spellMaximumHp.history[0].reason,'expired');assert.equal(actual.temporaryHp,9);
+ assert.deepEqual(f.store.get('rooms/ROOM/tokens/alias'),other);assert.equal(f.store.get('rooms/ROOM/monsters/patient').currentHp,500);
+});
+
+test('a full physical pool persists expiry even when its recurring tick restores zero HP',async()=>{
+ const token={linkedMonsterId:'patient',currentHp:100,maxHp:100};
+ grantSpellMaximumHp(token,{id:'bonus',castId:'bonus-cast',spellId:'aid',sourceActorKey:'characters:healer',kind:'increase',amount:10,startsAtWorldTime:100,expiresAtWorldTime:106,removalTags:['spell-ending']},{ownerKey:'tokens:patient-token',bodyKey:'monsters:patient',worldTime:100});
+ token.currentHp=105;
+ const f=fixture({row:make({targetActorKey:'monsters:patient'}),token});f.store.set('rooms/ROOM/monsters/patient',{revision:1,spellcasting:{}});
+ const result=await f.resolve(),actual=f.store.get('rooms/ROOM/tokens/patient-token');
+ assert.equal(result.receipt.healing,0);assert.equal(result.receipt.maximumHpChanged,true);assert.equal(actual.currentHp,100);assert.equal(actual.maxHp,100);assert.equal(actual.spellMaximumHp.entries.length,0);
+});
 function fixture({row=make(),worldTime=106,actor={revision:1,combat:{currentHp:5,maxHp:20}},token={linkedCharacterId:'patient',currentHp:5,maxHp:20},others=[]}={}){
  const store=new Map([['rooms/ROOM',{dmUid:'dm',worldTime,spellHealingSchedules:[row,...others]}],['rooms/ROOM/characters/patient',structuredClone(actor)],['rooms/ROOM/tokens/patient-token',structuredClone(token)],['rooms/ROOM/tokens/alias',{...structuredClone(token),name:'Alias'}]]),writes=[];
  const d={db:{},doc:(_,...parts)=>parts.join('/'),serverTimestamp:()=>0,roomCode:'ROOM',userUid:'dm',scheduleId:row.id,expectedSchedule:periodicHealingIdentity(row),aliasTokenIds:['alias'],runTransaction:async(_,fn)=>{const pending=[];let writing=false;const result=await fn({get:async ref=>{assert.equal(writing,false,'all event reads precede every write');return {exists:()=>store.has(ref),data:()=>structuredClone(store.get(ref))};},update:(ref,patch)=>{writing=true;pending.push([ref,structuredClone(patch)]);}});for(const [ref,patch]of pending){writes.push([ref,patch]);store.set(ref,{...store.get(ref),...patch});}return result;}};

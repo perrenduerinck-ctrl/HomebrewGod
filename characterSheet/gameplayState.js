@@ -334,6 +334,7 @@ export function applyGameplayAction(character, action = {}) {
 }
 
 function applyGameplayActionWithCurrentMaximum(character, action = {}) {
+  if(action.type==='damage'&&action.minimumCurrentHp!==undefined&&action.minimumCurrentHp!==1)throw Error('Review the spell’s supported minimum-current-HP rule before applying damage.');
   if(action.type==='heal'&&character&&typeof character==='object'){const life=getHealingEligibility(character);if(!life.eligible||life.needsReview)return {changed:false,message:life.reason};}
   if(action.type==='damage'&&character?.combat?.temporaryHpGrant!=null){const pool=readTemporaryHpPool(character.combat);if(pool.needsReview)throw Error(pool.reason);}
   const combat = ensureGameplayState(character);
@@ -364,8 +365,8 @@ function applyGameplayActionWithCurrentMaximum(character, action = {}) {
     );
     const remaining = amount - absorbed;
     if(poolState){combat.temporaryHp=poolState.temporaryHp;if(poolState.temporaryHpGrant)combat.temporaryHpGrant=poolState.temporaryHpGrant;else combat.temporaryHpGrant=null;}else combat.temporaryHp -= absorbed;
-    combat.currentHp = Math.max(
-      0,
+    combat.currentHp = combat.currentHp === 0 ? 0 : Math.max(
+      action.minimumCurrentHp ?? 0,
       combat.currentHp - remaining
     );
     const concentrationSpell = cleanText(combat.concentration?.spellName || "spell");

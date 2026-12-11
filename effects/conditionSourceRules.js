@@ -12,6 +12,29 @@ export function conditionActorKey(token={}){
  return tokenId(token.linkedCharacterId)?'characters:'+token.linkedCharacterId:tokenId(token.linkedMonsterId||token.linkedMonster?.id)?'monsters:'+(token.linkedMonsterId||token.linkedMonster.id):'';
 }
 
+// Character aliases represent one creature; a monster library link may supply
+// several independent creatures. Saved effects stay on their physical targets.
+export function conditionEffectMatchesToken(record={},token={}){
+ record||={};token||={};const key=(record.spell||record.timing?.spell)?.targetActorKey||record.timing?.conditionBinding?.targetActorKey||(record.targetCharacterId?'characters:'+record.targetCharacterId:'');
+ if(!key)return record.targetTokenId===token.id;
+ return typeof key==='string'&&key===conditionActorKey(token)&&(!key.startsWith('monsters:')||record.targetTokenId===token.id);
+}
+// Only call on transaction-owned clones after the referenced effects end.
+export function clearEndedEffectReferences(actor={},ids=[]){
+ const changed=[];
+ for(const field of ['combat','spellcasting']){
+  const state=actor[field];if(!state||typeof state!=='object'||Array.isArray(state))continue;let touched=false;
+  for(const name of ['effectConditions','spellHealingBlocks'])if(state[name]&&typeof state[name]==='object')for(const id of ids)if(Object.hasOwn(state[name],id)){delete state[name][id];touched=true;}
+  if(touched)changed.push(field);
+ }
+ return changed;
+}
+
+export function findConditionTargetToken(record={},tokens=[]){
+ const available=tokens.filter(token=>token.visibility!=='dm'&&token.collection!=='dmTokens'&&conditionEffectMatchesToken(record,token));
+ return available.find(token=>token.id===record.targetTokenId)||available[0]||null;
+}
+
 export function normalizeConditionBinding(value,{sourceTokenId='',targetTokenId=''}={}){
  if(value==null)return undefined;
  if(!plain(value)||Object.keys(value).some(key=>!['version','sourceTokenId','sourceActorKey','sourceVerified','targetTokenId','targetActorKey'].includes(key))||value.version!==1||typeof value.sourceVerified!=='boolean'||value.sourceTokenId!==sourceTokenId||value.targetTokenId!==targetTokenId||!tokenId(value.targetTokenId)||!(value.sourceTokenId===''||tokenId(value.sourceTokenId))||![value.sourceActorKey,value.targetActorKey].every(key=>key===''||actorId(key))||value.sourceVerified&&!value.sourceTokenId||!value.sourceVerified&&value.sourceActorKey!=='')return null;
@@ -38,7 +61,7 @@ export function collectConditionSources({actor={},token={},effects=[],inactiveEf
   if(sourceKey(row)||sourceId(row)||tokenId(row?.targetTokenId)||row?.definitionId&&row.id!==row.definitionId){accounted.add(definitionId);if(inactive.has(row.id))continue;real.set(row.id,row);add(row,definitionId,row.id);}
  }
  for(const state of [actor,actor.combat,actor.spellcasting,token]){
-  for(const [id,value] of Object.entries(plain(state?.effectConditions)?state.effectConditions:{})){
+  for(const [id,value] of Object.entries((state===token||!conditionActorKey(token).startsWith('monsters:'))&&plain(state?.effectConditions)?state.effectConditions:{})){
    accounted.add(conditionId(value));
    if(inactive.has(id)||real.has(id))continue;
    add(plain(value)?value:{},conditionId(value),id);
@@ -56,7 +79,13 @@ export function collectConditionSources({actor={},token={},effects=[],inactiveEf
 export function conditionSourceRelation(condition,target={},tokens=[]){
  target ||= {};const key=sourceKey(condition),id=sourceId(condition),targetKey=conditionActorKey(target),source=tokens.find(token=>token?.id===id);
  if(condition?.sourceBindingVersion===1&&condition.sourceVerified!==true)return 'unknown';
- if(key&&targetKey)return key===targetKey?'same':'other';
+ if(key&&targetKey){
+  if(key!==targetKey)return 'other';
+  if(!key.startsWith('monsters:'))return 'same';
+  if(!id||!target.id)return 'unknown';
+  if(id===target.id)return 'same';
+  return source&&conditionActorKey(source)===key?'other':'unknown';
+ }
  if(condition?.sourceBindingVersion===1&&!key){
   if(id&&target.id===id)return targetKey?'unknown':'same';
   return source&&!conditionActorKey(source)?'other':'unknown';
@@ -84,7 +113,7 @@ export function assertCharmedHarmAllowed(review={},reason=''){
 }
 
 export function reviewFearVisibility({conditions=[],visibility={}}={}){
- const facts=conditions.filter(row=>conditionId(row)==='frightened').map(row=>{const key=sourceKey(row)||sourceId(row);return key&&Object.hasOwn(visibility,key)?visibility[key]:null;});
+ const facts=conditions.filter(row=>conditionId(row)==='frightened').map(row=>{if(row?.sourceBindingVersion===1&&row.sourceVerified!==true)return null;const bound=sourceKey(row),key=bound.startsWith('monsters:')?sourceId(row):bound||sourceId(row);return key&&Object.hasOwn(visibility,key)?visibility[key]:null;});
  if(facts.some(value=>value===true))return {mode:'disadvantage',needsReview:false};
  return {mode:'normal',needsReview:facts.some(value=>value!==false)};
 }
@@ -95,6 +124,7 @@ function resolveSourceToken(condition,tokens){
  if(condition?.sourceBindingVersion===1&&condition.sourceVerified!==true)return null;
  if(!key&&direct&&conditionActorKey(direct))return null;
  if(direct&&(!key||conditionActorKey(direct)===key))return direct;
+ if(key.startsWith('monsters:'))return null;
  const aliases=key?tokens.filter(token=>conditionActorKey(token)===key):[];
  return aliases.length===1?aliases[0]:null;
 }

@@ -1,4 +1,4 @@
-import {conditionRepeatOpportunity} from './conditionRepeatSaves.js';
+import {conditionRepeatOpportunity,describeConditionRepeatReview} from './conditionRepeatSaves.js';
 import {captureConditionBinding} from './conditionSourceRules.js';
 import {
   EFFECT_DURATION_MODES,
@@ -251,10 +251,10 @@ export function createEffectPanel({
   function refreshRepeatSaves(){
     const records=new Map(runtime.getSnapshot().map(record=>[record.id,record]));
     for(const button of root.querySelectorAll('[data-condition-repeat-save]')){
-      const record=records.get(button.dataset.conditionRepeatSave),item=button.closest('.hg-gameplay-effect-card');let review='';
-      try{const opportunity=record&&conditionRepeatOpportunity(record,getContext());if(!opportunity)review='Wait until the affected creature has ended its turn.';else button.title=opportunity.needsReview?'The DM must review this untracked or missed repeat save before the app rolls it.':'Includes current conditions and saving throw effects.';}catch(error){review=error.message;}
+      const record=records.get(button.dataset.conditionRepeatSave),item=button.closest('.hg-gameplay-effect-card');let review='',timingNote='';
+      try{const opportunity=record&&conditionRepeatOpportunity(record,getContext());if(!opportunity)review='Wait until the affected creature has ended its turn.';else {timingNote=opportunity.needsReview?describeConditionRepeatReview(opportunity)+' The DM must confirm one eligible save.':'';button.title=timingNote||'Includes current conditions and saving throw effects.';}}catch(error){review=error.message;}
       button.disabled=getIsDm()!==true||Boolean(review)||button.dataset.repeatBusy==='true';
-      let note=item.querySelector('[data-condition-repeat-review]');if(review){if(!note){note=document.createElement('p');note.dataset.conditionRepeatReview=record?.id||'';item.append(note);}note.textContent=review;}else note?.remove();
+      const noteText=review||timingNote;let note=item.querySelector('[data-condition-repeat-review]');if(noteText){if(!note){note=document.createElement('p');note.dataset.conditionRepeatReview=record?.id||'';item.append(note);}note.textContent=noteText;}else note?.remove();
     }
   }
 

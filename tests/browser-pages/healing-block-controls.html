@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Healing restriction controls</title><link rel="stylesheet" href="../../assets/styles/app.css"><link rel="stylesheet" href="../../spells/spellOutcomePanel.css"><style>body{margin:0;background:#0c1424;color:#eff4ff;font:16px system-ui}main{box-sizing:border-box;max-width:680px;margin:auto;padding:16px}article{border:1px solid #53678e;border-radius:10px;padding:12px;margin:12px 0;overflow-wrap:anywhere}label{display:grid;gap:8px}input{box-sizing:border-box;max-width:100%;font:inherit}</style></head>
+<body data-test-status="loading"><main><h2>Shared healing pool</h2><div id="controls"></div></main>
+<script type="module">
+import {getDefaultSpellById} from '../../data/defaultSpells.js';
+import {createSpellOutcomeRequest} from '../../spells/spellOutcomes.js';
+import {normalizeEffectInstance,serializeEffectInstance} from '../../effects/effectModel.js';
+import {getHealingBlockState,summarizeHealingBlock} from '../../effects/healingRules.js';
+import {getHealingPoolTotal,healingPoolTargetRecovery} from '../../spells/spellHealingPool.js';
+import {getHealingEligibility} from '../../spells/spellHealingEligibility.js';
+import {conditionEffectMatchesToken} from '../../effects/conditionSourceRules.js';
+const tokens=[{id:'first',name:'First ogre',linkedMonsterId:'ogre',currentHp:5,maxHp:20},{id:'second',name:'Second ogre',linkedMonsterId:'ogre',currentHp:5,maxHp:20}],caster={id:'caster',linkedCharacterId:'healer'},context={worldTime:100};
+const block=normalizeEffectInstance({id:'touch',roomCode:'ROOM',definitionId:'spell-rider',type:'debuff',name:'Chill Touch',sourceId:'caster',targetTokenId:'first',createdByUid:'dm',createdAtMillis:1,updatedAtMillis:1,duration:{mode:'world-time',expiresAtWorldTime:112},modifiers:[{kind:'healing-restriction',mode:'restricted'}],spell:{id:'chill-touch',castId:'touch-cast',targetActorKey:'monsters:ogre'}});
+let actor,known=[];const request=createSpellOutcomeRequest({id:'pool-scope-preview',spell:getDefaultSpellById('mass-heal'),slot:{level:9,spellcastingModifier:0},casterToken:caster,tokens,target:{affectedTokens:tokens},castingContext:context,random:()=>0});
+const source=await (await fetch('../../spells/spellOutcomePanel.js')).text(),begin=source.indexOf(' function healingPoolInfo('),end=source.indexOf(' function updateHealingPoolStatus(',begin);if(begin<0||end<0)throw Error('Actual healing controls not found');
+const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const dependencies={getTokens:()=>tokens,getActorForToken:()=>actor,healingPoolTargetRecovery,getHealingBlockState,getEffects:id=>known.length&&conditionEffectMatchesToken(block,tokens.find(token=>token.id===id))?[block]:[],getAllEffects:()=>known,getContext:()=>context,getHealingEligibility,getIsDm:()=>true,getHealingPoolTotal,escape};
+const methods=new Function('dependencies','const {getTokens,getActorForToken,healingPoolTargetRecovery,getHealingBlockState,getEffects,getAllEffects,getContext,getHealingEligibility,getIsDm,getHealingPoolTotal,escape}=dependencies;'+source.slice(begin,end)+';return {healingPoolInfo,healingPoolControls};')(dependencies);
+function seed(mode='new'){
+ const summary=summarizeHealingBlock(block);if(mode!=='new')delete summary.targetTokenId;actor={creatureType:'giant',spellcasting:{spellHealingBlocks:{touch:summary}}};known=mode==='unknown'?[]:[serializeEffectInstance(block)];
+ document.getElementById('controls').innerHTML=tokens.map(token=>'<article data-creature="'+token.id+'"><h3>'+token.name+'</h3>'+methods.healingPoolControls(request,{id:token.id,targetId:token.id},{})+'</article>').join('');
+}
+window.__HEALING_BLOCK_CONTROLS__={seed,info:id=>methods.healingPoolInfo(id),request};seed();document.body.dataset.testStatus='passed';
+</script></body></html>

@@ -1,8 +1,36 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {applySpellTargetHealing} from '../spells/spellTargetHealing.js';
+import {grantSpellMaximumHp} from '../spells/spellMaximumHp.js';
 const character=()=>({combat:{currentHp:0,maxHp:20,stable:true,deathSaves:{successes:1,failures:1}}});
 const hero=()=>({id:'hero',linkedCharacterId:'patient',currentHp:0,maxHp:20});
+
+const physicalPool=(kind='reduction',amount=56)=>{
+ const token={linkedMonsterId:'patient',currentHp:39,maxHp:100,temporaryHp:9};
+ grantSpellMaximumHp(token,{id:'maximum',castId:'maximum-cast',spellId:kind==='reduction'?'harm':'aid',sourceActorKey:'characters:healer',kind,amount,startsAtWorldTime:100,expiresAtWorldTime:106,removalTags:['spell-ending']},{ownerKey:'tokens:body',bodyKey:'monsters:patient',worldTime:100});
+ token.hp={current:token.currentHp,maximum:token.maxHp};return token;
+};
+
+test('healing settles an expired physical maximum before capping the actual HP regained',()=>{
+ const token=physicalPool(),actor={currentHp:500,maxHp:500,spellcasting:{}};
+ const result=applySpellTargetHealing({actor,actorKind:'monsters',token,context:{tokenId:'body',worldTime:106}},60);
+ assert.equal(result.healing,60);assert.equal(result.nextHp,99);assert.equal(result.maximumHpChanged,true);
+ assert.equal(token.maxHp,100);assert.equal(token.hp.maximum,100);assert.equal(token.spellMaximumHp.entries.length,0);assert.equal(token.temporaryHp,9);
+ assert.equal(actor.currentHp,500);assert.equal(actor.maxHp,500);
+});
+
+test('zero healing still expires a physical maximum bonus without restoring wounds or losing temporary HP',()=>{
+ const token=physicalPool('increase',10);token.currentHp=105;token.hp.current=105;
+ const result=applySpellTargetHealing({actor:{},actorKind:'monsters',token,context:{tokenId:'body',worldTime:106}},0);
+ assert.equal(result.healing,0);assert.equal(result.maximumHpChanged,true);assert.equal(token.currentHp,100);assert.equal(token.maxHp,100);assert.equal(token.temporaryHp,9);
+});
+
+test('unknown clocks and changed physical identities preserve the token for DM review',()=>{
+ for(const patch of [{tokenId:'other',worldTime:106},{tokenId:'body',worldTime:undefined},{tokenId:'body',worldTime:99}]){
+  const token=physicalPool(),before=structuredClone(token);
+  assert.throws(()=>applySpellTargetHealing({actor:{},actorKind:'monsters',token,context:patch},10),error=>error.code==='maximum-hp-review-required');assert.deepEqual(token,before);
+ }
+});
 test('one healing path caps character HP, synchronizes its token and clears the prior zero-HP episode',()=>{
  const actor=character(),token=hero(),result=applySpellTargetHealing({actor,actorKind:'characters',token},25);assert.equal(result.healing,20);assert.equal(actor.combat.currentHp,20);assert.equal(token.currentHp,20);assert.equal(actor.combat.stable,false);assert.deepEqual(actor.combat.deathSaves,{successes:0,failures:0});assert.equal(applySpellTargetHealing({actor,actorKind:'characters',token},1).healing,0);
 });

@@ -294,6 +294,7 @@ export const SUPPORTED_BASE_CLASS_FEATURE_TYPES = Object.freeze([
 export const SUPPORTED_BASE_CLASS_EFFECT_TYPES = Object.freeze([
   "armorClassFormula",
   "divineSmite",
+  "diseaseImmunity",
   "eldritchInvocations",
   "expertise",
   "extraAttack",

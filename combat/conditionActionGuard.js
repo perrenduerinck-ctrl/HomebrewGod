@@ -36,7 +36,7 @@ export async function prepareConditionActionGuard(transaction,{db,doc,roomCode,t
   if(value.visibility==='dm')throw Error('This condition needs the private DM workflow; nothing was spent.');
   tokens.set(id,value);return value;
  }
- for(const row of own.conditionSources.filter(row=>row.definitionId==='charmed'&&row.sourceBindingVersion===1&&row.sourceVerified&&!row.sourceActorKey&&row.sourceId)){
+ for(const row of own.conditionSources.filter(row=>row.definitionId==='charmed'&&row.sourceId&&(row.sourceActorKey?.startsWith('monsters:')||row.sourceBindingVersion===1&&row.sourceVerified&&!row.sourceActorKey))){
   const snap=await transaction.get(doc(db,'rooms',roomCode,'tokens',row.sourceId));
   if(snap.exists()&&snap.data().visibility!=='dm')tokens.set(row.sourceId,{...snap.data(),id:row.sourceId});
  }

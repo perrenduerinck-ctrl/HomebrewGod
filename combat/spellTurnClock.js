@@ -1,3 +1,4 @@
+import {normalizePhysicalSpellTurns,advancePhysicalSpellTurns} from './physicalSpellTurns.js';
 import {isGuidedSpellCast} from '../spells/guidedSpellCasts.js';
 // Public turn counters contain only keys derived from verified public tokens.
 // Counters are monotonic within a fight; order edits and navigation do not invent
@@ -10,7 +11,7 @@ export function spellTurnKey(token={}) {
 export function normalizeSpellTurns(value={}) {
  const tokens=Object.fromEntries(Object.entries(value?.tokens||{}).filter(([key,v])=>/^(characters|monsters|token):/.test(key)&&key.length<=240&&v&&typeof v==='object').slice(-4096).map(([key,v])=>[key,{starts:integer(v.starts),ends:integer(v.ends)}]));
  const participants=Object.fromEntries(Object.entries(value?.participants||{}).filter(([id,key])=>id.length<=180&&typeof key==='string'&&/^(characters|monsters|token):/.test(key)&&key.length<=240));
- return {schemaVersion:1,combatSerial:integer(value?.combatSerial),revision:integer(value?.revision),highWaterTurnCounter:integer(value?.highWaterTurnCounter),activeKey:typeof value?.activeKey==='string'?value.activeKey:'',tokens,participants};
+ return {...(value?.physicalTurns!==undefined?{physicalTurns:normalizePhysicalSpellTurns(value.physicalTurns)}:{}),schemaVersion:1,combatSerial:integer(value?.combatSerial),revision:integer(value?.revision),highWaterTurnCounter:integer(value?.highWaterTurnCounter),activeKey:typeof value?.activeKey==='string'?value.activeKey:'',tokens,participants};
 }
 export function advanceSpellTurns(value,previous={},next={}, {fromToken=null,toToken=null,participants=null}={}) {
  const clock=normalizeSpellTurns(value),from=spellTurnKey(fromToken),to=spellTurnKey(toToken);
@@ -19,6 +20,7 @@ export function advanceSpellTurns(value,previous={},next={}, {fromToken=null,toT
  for(const token of [fromToken,toToken]){const key=spellTurnKey(token);if(key&&nextIds.has(token.id))clock.participants[token.id]=key;}clock.activeKey=next.combatActive?to:'';
  const start=next.combatActive===true&&previous.combatActive!==true,end=previous.combatActive===true&&next.combatActive!==true;
  const forward=previous.combatActive===true&&next.combatActive===true&&integer(next.turnCounter)>Math.max(integer(previous.turnCounter),clock.highWaterTurnCounter);
+ clock.physicalTurns=advancePhysicalSpellTurns(clock.physicalTurns,{start,forward,end,revision:clock.revision,fromId:from?fromToken.id:'',toId:to?toToken.id:'',participantIds:Object.keys(clock.participants)});
  if(!start&&!end&&!forward)return clock;
  if(start){clock.combatSerial++;clock.tokens={};clock.highWaterTurnCounter=integer(next.turnCounter);}
  else clock.highWaterTurnCounter=Math.max(clock.highWaterTurnCounter,integer(next.turnCounter));

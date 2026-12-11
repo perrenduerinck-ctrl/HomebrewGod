@@ -1,3 +1,5 @@
+import {cloneFirestoreData} from '../shared/firestoreData.js';
+import {assertMaximumHpDamagePayment} from '../spells/spellMaximumHpDamageCapture.js';
 import {assertRandomMovementPayment} from '../spells/spellRandomMovement.js';
 import {assertRepeatAttackPayment,registerRepeatAttackCast} from '../spells/spellRepeatAttackCapture.js';
 import {assertPeriodicHealingPayment} from '../spells/periodicHealingCapture.js';
@@ -21,11 +23,7 @@ function text(value) {
   return String(value ?? "").trim();
 }
 
-function clone(value) {
-  return typeof structuredClone === "function"
-    ? structuredClone(value)
-    : JSON.parse(JSON.stringify(value));
-}
+const clone = cloneFirestoreData;
 
 function findReference(monster = {}, reference = {}) {
   const spellcasting = normalizeMonsterSpellcasting(monster.spellcasting);
@@ -96,6 +94,7 @@ export function applyConfirmedMonsterSpellCast(monster = {}, reference = {}, spe
   if (!availability.available) throw new Error(availability.reason);
 
   if(getSpellBehaviorSpec(spellDefinition).params?.repeatAttack||selection.outcomeRequest?.repeatAttack){const stats=resolveMonsterSpellcastingStats({...next,spellcasting}),actual={...selection,level:spell.usage==='slot'?availability.level:Number(spellDefinition.level)||0,castingSourceId:'',spellcastingAbility:String(spellcasting.ability||'int').toLowerCase(),spellcastingModifier:stats.spellcastingModifier,spellAttackBonus:stats.spellAttackBonus};assertRepeatAttackPayment(selection.outcomeRequest,spellDefinition,actual,{visibility:next.visibility,sourceActorKey:next.id?'monsters:'+next.id:''});}
+  if(getSpellBehaviorSpec(spellDefinition).params?.maximumHpDamage||selection.outcomeRequest?.maximumHpDamage){const stats=resolveMonsterSpellcastingStats({...next,spellcasting}),actual={level:spell.usage==='slot'?availability.level:Number(spellDefinition.level)||0,spellSaveDc:stats.spellSaveDc,spellcastingModifier:stats.spellcastingModifier};assertMaximumHpDamagePayment(selection.outcomeRequest,spellDefinition,getSpellBehaviorSpec(spellDefinition).params?.maximumHpDamage,actual,{visibility:next.visibility,sourceActorKey:next.id?'monsters:'+next.id:''});}
   assertRandomMovementPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.forcedMovement,{level:Number(selection.level??spellDefinition.level)||0,visibility:next.visibility});
   assertMovementDamagePayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.movementDamage,getSpellBehaviorSpec(spellDefinition).params?.forcedMovement,{level:Number(selection.level??spellDefinition.level)||0,visibility:next.visibility});
   assertPeriodicHealingPayment(selection.outcomeRequest,spellDefinition,selection,{visibility:next.visibility});
@@ -153,7 +152,7 @@ export function restoreMonsterSpellResources(monster = {}, restType = "long") {
 
 export function applyMonsterConcentrationEvent(monster = {}, event = {}) {
   const next = clone(monster);
-  next.spellcasting = normalizeMonsterSpellcasting(next.spellcasting);
+  next.spellcasting = {...(next.spellcasting||{}),...normalizeMonsterSpellcasting(next.spellcasting)};
   const state = next.spellcasting;
   if(event.type==='damage')enqueueConditionDamageEvent(state,Number(event.amount));
   reconcileStability(state,{damage:event.type==='damage'?event.amount:0,currentHp:event.currentHp,clearDeathSaves:event.type==='hp'});

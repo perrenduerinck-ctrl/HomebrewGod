@@ -3118,6 +3118,13 @@ export const validateDefaultClassCollection = (
           ? feature.effects
           : []
         ).forEach((effect, effectIndex) => {
+          if (effect?.type === "diseaseImmunity" && (
+            effect.version !== 1 ||
+            !Number.isInteger(effect.minimumClassLevel) ||
+            effect.minimumClassLevel < 1 || effect.minimumClassLevel > 20
+          )) {
+            errors.push(`${path}.effects[${effectIndex}] needs a supported disease-immunity version and class level.`);
+          }
           if (
             !SUPPORTED_BASE_CLASS_EFFECT_TYPES
               .includes(effect?.type)

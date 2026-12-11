@@ -587,6 +587,16 @@ export function applyDefaultClassFeatureRules(classes) {
     }]
   });
 
+  // Legacy 2014 class-level benefits, independent of total multiclass level.
+  // https://www.dndbeyond.com/sources/dnd/basic-rules-2014/classes
+  mergeFeature(classes, "paladin", "divine-health", {
+    summary: "Become immune to disease.",
+    effects: [{ type: "diseaseImmunity", version: 1, minimumClassLevel: 3 }]
+  });
+  mergeFeature(classes, "monk", "purity-of-body", {
+    effects: [{ type: "diseaseImmunity", version: 1, minimumClassLevel: 10 }]
+  });
+
   mergeFeature(classes, "rogue", "sneak-attack", {
     effects: [{
       type: "sneakAttack",

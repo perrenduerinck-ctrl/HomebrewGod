@@ -4,7 +4,9 @@ export const SPELL_MAXIMUM_HP_LIMITS=Object.freeze({entries:64,history:64,maximu
 const plain=value=>Boolean(value&&typeof value==='object'&&!Array.isArray(value));
 const only=(value,keys)=>plain(value)&&Object.keys(value).every(key=>keys.includes(key));
 const id=value=>typeof value==='string'&&value.length>0&&value.length<=180&&value===value.trim()&&!/[\u0000-\u001f/]/.test(value);
-const owner=value=>typeof value==='string'&&/^(characters|monsters):/.test(value)&&id(value.slice(value.indexOf(':')+1));
+const actor=value=>typeof value==='string'&&/^(characters|monsters):/.test(value)&&id(value.slice(value.indexOf(':')+1));
+const owner=value=>actor(value)||typeof value==='string'&&value.startsWith('tokens:')&&id(value.slice(7));
+const body=value=>value==='unlinked'||actor(value);
 const clock=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=1000000000000;
 const whole=(value,min,max)=>typeof value==='number'&&Number.isSafeInteger(value)&&value>=min&&value<=max;
 const copy=value=>structuredClone(value);
@@ -14,7 +16,7 @@ const signature=value=>JSON.stringify(value,(_key,row)=>plain(row)?Object.fromEn
 const number=value=>whole(value,0,SPELL_MAXIMUM_HP_LIMITS.maximum)?value:typeof value==='string'&&/^\d+$/.test(value.trim())&&whole(Number(value),0,SPELL_MAXIMUM_HP_LIMITS.maximum)?Number(value):null;
 
 export function validSpellMaximumHpEntry(entry){
- return only(entry,['id','castId','spellId','sourceActorKey','kind','amount','startsAtWorldTime','expiresAtWorldTime','removalTags'])&&Object.keys(entry).length===9&&[entry.id,entry.castId,entry.spellId].every(id)&&owner(entry.sourceActorKey)&&['increase','reduction'].includes(entry.kind)&&whole(entry.amount,1,SPELL_MAXIMUM_HP_LIMITS.adjustment)&&clock(entry.startsAtWorldTime)&&clock(entry.expiresAtWorldTime)&&entry.expiresAtWorldTime>entry.startsAtWorldTime&&Array.isArray(entry.removalTags)&&entry.removalTags.length<=tags.size&&new Set(entry.removalTags).size===entry.removalTags.length&&entry.removalTags.every(tag=>tags.has(tag));
+ return only(entry,['id','castId','spellId','sourceActorKey','kind','amount','startsAtWorldTime','expiresAtWorldTime','removalTags'])&&Object.keys(entry).length===9&&[entry.id,entry.castId,entry.spellId].every(id)&&actor(entry.sourceActorKey)&&['increase','reduction'].includes(entry.kind)&&whole(entry.amount,1,SPELL_MAXIMUM_HP_LIMITS.adjustment)&&clock(entry.startsAtWorldTime)&&clock(entry.expiresAtWorldTime)&&entry.expiresAtWorldTime>entry.startsAtWorldTime&&Array.isArray(entry.removalTags)&&entry.removalTags.length<=tags.size&&new Set(entry.removalTags).size===entry.removalTags.length&&entry.removalTags.every(tag=>tags.has(tag));
 }
 
 export function spellMaximumHpTotal(baseMaximum,entries=[]){
@@ -33,7 +35,10 @@ function validHistory(row){
  return !['expired','expired-before-application'].includes(row.reason)||row.endedAtWorldTime>=row.entry.expiresAtWorldTime;
 }
 function validLedger(value){
- if(!only(value,['version','ownerKey','baseMaximum','appliedMaximum','asOfWorldTime','revision','entries','history'])||Object.keys(value).length!==8||value.version!==1||!owner(value.ownerKey)||!clock(value.asOfWorldTime)||!whole(value.revision,1,Number.MAX_SAFE_INTEGER)||!whole(value.baseMaximum,1,SPELL_MAXIMUM_HP_LIMITS.maximum)||!Array.isArray(value.entries)||value.entries.length>SPELL_MAXIMUM_HP_LIMITS.entries||!Array.isArray(value.history)||value.history.length>SPELL_MAXIMUM_HP_LIMITS.history)return false;
+ const physical=value?.version===2;
+ const keys=['version','ownerKey','baseMaximum','appliedMaximum','asOfWorldTime','revision','entries','history',...(physical?['bodyKey']:[])];
+ if(!only(value,keys)||Object.keys(value).length!==keys.length||
+   !(physical?typeof value.ownerKey==='string'&&value.ownerKey.startsWith('tokens:')&&owner(value.ownerKey)&&body(value.bodyKey):value.version===1&&actor(value.ownerKey))||!clock(value.asOfWorldTime)||!whole(value.revision,1,Number.MAX_SAFE_INTEGER)||!whole(value.baseMaximum,1,SPELL_MAXIMUM_HP_LIMITS.maximum)||!Array.isArray(value.entries)||value.entries.length>SPELL_MAXIMUM_HP_LIMITS.entries||!Array.isArray(value.history)||value.history.length>SPELL_MAXIMUM_HP_LIMITS.history)return false;
  const entries=value.entries;
  if(entries.some(entry=>!validSpellMaximumHpEntry(entry)||entry.startsAtWorldTime>value.asOfWorldTime||entry.expiresAtWorldTime<=value.asOfWorldTime)||value.history.some(row=>!validHistory(row)||row.endedAtWorldTime>value.asOfWorldTime))return false;
  if(entries.length+value.history.filter(row=>row.entry.expiresAtWorldTime>value.asOfWorldTime).length>SPELL_MAXIMUM_HP_LIMITS.entries)return false;
@@ -42,24 +47,26 @@ function validLedger(value){
  try{return value.appliedMaximum===spellMaximumHpTotal(value.baseMaximum,entries);}catch{return false;}
 }
 
-export function readSpellMaximumHp(state={}, {ownerKey}={}){
+export function readSpellMaximumHp(state={}, {ownerKey,bodyKey}={}){
  if(!plain(state))return {needsReview:true,reason:'Set known current and maximum HP before applying a maximum-HP effect.'};
  const currentHp=number(state.currentHp),maximum=number(state.maxHp),value=state.spellMaximumHp;
  const review=reason=>({needsReview:true,reason});
  if(!plain(state)||maximum===null||maximum<1||currentHp===null||currentHp>maximum)return review('Set known current and maximum HP before applying a maximum-HP effect.');
  if(ownerKey!==undefined&&!owner(ownerKey))return review('Identify the current HP pool before changing its maximum.');
+ if(ownerKey?.startsWith('tokens:')&&!body(bodyKey))return review('Identify the creature occupying this physical HP pool.');
  if(value===undefined)return {needsReview:false,currentHp,maximum,ledger:null};
  if(!validLedger(value))return review('The saved maximum-HP adjustment state needs DM review; it was preserved.');
+ if(value.version===2&&(!body(bodyKey)||value.bodyKey!==bodyKey))return review('This physical HP pool was relinked to another creature. Review its saved maximum-HP effects.');
  if(ownerKey!==undefined&&ownerKey!==value.ownerKey)return review('This maximum-HP state belongs to another creature or body. Review the actual HP pool.');
  if(maximum!==value.appliedMaximum)return review('The HP maximum changed outside its saved adjustments. Review the base maximum before continuing.');
  return {needsReview:false,currentHp,maximum,ledger:copy(value)};
 }
 
-function working(state,{ownerKey,worldTime}={}){
+function working(state,{ownerKey,bodyKey,worldTime}={}){
  if(!owner(ownerKey)||!clock(worldTime))throw Error('Use the actual HP pool and current campaign time for maximum-HP changes.');
- const current=readSpellMaximumHp(state,{ownerKey});if(current.needsReview)throw Error(current.reason);
+ const current=readSpellMaximumHp(state,{ownerKey,bodyKey});if(current.needsReview)throw Error(current.reason);
  if(current.ledger&&worldTime<current.ledger.asOfWorldTime)throw Error('Campaign time is before the last maximum-HP change. Ask the DM to review the timeline.');
- const ledger=current.ledger||{version:1,ownerKey,baseMaximum:current.maximum,appliedMaximum:current.maximum,asOfWorldTime:worldTime,revision:0,entries:[],history:[]};
+ const ledger=current.ledger||{version:ownerKey.startsWith('tokens:')?2:1,ownerKey,...(ownerKey.startsWith('tokens:')?{bodyKey}:{}),baseMaximum:current.maximum,appliedMaximum:current.maximum,asOfWorldTime:worldTime,revision:0,entries:[],history:[]};
  return {current,ledger,worldTime,changed:false,expiredIds:[]};
 }
 function endEntries(work,predicate,reason){

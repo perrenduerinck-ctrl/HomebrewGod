@@ -14,10 +14,13 @@
     import { createEffectRuntime } from "../../effects/effectRuntime.js";
     import { createEffectPanel } from "../../effects/effectPanel.js";
     import { calculateEffectModifiers } from "../../effects/effectModifiers.js";
+    import { createEffectPersistence } from "../../effects/effectPersistence.js";
+    import { prepareConditionMutation } from "../../effects/conditionPersistence.js";
+    import { readCombatEffectContext } from "../../effects/combatEffects.js";
 
     const tokens = [
-      { id: "caster", name: "Aria" },
-      { id: "target", name: "Ogre", armorClass: 12, movementSpeed: 40 }
+      { id: "caster", name: "Aria", linkedCharacterId: "aria", visibility: "shared" },
+      { id: "target", name: "Ogre", linkedMonsterId: "ogre", visibility: "shared", armorClass: 12, movementSpeed: 40 }
     ];
     let isDm = true;
     const registry = createEffectRegistry();
@@ -31,18 +34,42 @@
         initiativeOrder: tokens.map((token) => ({ tokenId: token.id }))
       }
     };
+    // The form commits through the same target mutation and authoritative reads
+    // as the app; this fixture supplies only a local transaction transport.
+    const db={},doc=(_, ...path)=>path.join('/');
+    const store=new Map([
+      ['rooms/PLAY-1',{dmUid:'dm-1',worldTime:600}],
+      ['rooms/PLAY-1/characters/aria',{revision:1,combat:{}}],
+      ['rooms/PLAY-1/monsters/ogre',{revision:1,spellcasting:{}}],
+      ...tokens.map(token=>['rooms/PLAY-1/tokens/'+token.id,structuredClone(token)])
+    ]);
+    const runTransaction=async(_,operation)=>{
+      const writes=[],tx={get:async ref=>({exists:()=>store.has(ref),data:()=>structuredClone(store.get(ref))}),set:(ref,value)=>writes.push(()=>store.set(ref,structuredClone(value))),update:(ref,value)=>writes.push(()=>store.set(ref,{...store.get(ref),...structuredClone(value)})),delete:ref=>writes.push(()=>store.delete(ref))};
+      const result=await operation(tx);for(const write of writes)write();return result;
+    };
+    const serverTimestamp=()=>({fixtureTimestamp:true});
+    const persistence=createEffectPersistence({db,doc,runTransaction,serverTimestamp,getRoomId:()=>"PLAY-1",getUserId:()=>"dm-1",getIsDm:()=>isDm,
+      prepareTargetMutation:(tx,record,remove,captureActorRevision)=>prepareConditionMutation(tx,{db,doc,roomCode:"PLAY-1",userUid:"dm-1",record,remove,captureActorRevision,serverTimestamp})});
     const panel = createEffectPanel({
       root: document.getElementById("effects"), registry, runtime,
       getTokens: () => tokens, getIsDm: () => isDm,
       getRoomCode: () => "PLAY-1", getUserId: () => "dm-1", getContext: () => context,
-      onApply: async (input) => runtime.applyEffect(input, context),
-      onRemove: async (record) => runtime.removeEffect(record.id, "manual")
+      onApply: async (input) => {
+        const draft=createEffectRuntime({registry}).applyEffect(input,context),saved=await persistence.save(draft);
+        runtime.hydrate([...runtime.getSnapshot().filter(row=>row.id!==saved.id),saved]);return saved;
+      },
+      onRemove: async (record) => {await persistence.remove(record);return runtime.removeEffect(record.id,"manual");}
     });
     window.effectTest = {
       runtime,
       panel,
       setTokens(value) { tokens.splice(0,tokens.length,...value); panel.refreshTargets(); },
       setDm(value) { isDm = value; panel.refresh(); },
+      async authoritativeTarget() {
+        const token=store.get('rooms/PLAY-1/tokens/target');
+        const active=await runTransaction(db,tx=>readCombatEffectContext(tx,{db,doc,roomCode:'PLAY-1',token,context}));
+        return calculateEffectModifiers({base:{ac:12,speed:40},effects:active.effects});
+      },
       effectiveTarget() {
         return calculateEffectModifiers({
           base: { ac: 12, speed: 40 },

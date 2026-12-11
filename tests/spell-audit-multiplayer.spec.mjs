@@ -1,5 +1,46 @@
 import { test, expect } from "@playwright/test";
 const firebase = "https://www.gstatic.com/firebasejs/10.12.5/";
+test('manual buffs: the actual form changes only its monster copy’s saved attacks and survives player reload',async({page,browser})=>{
+ test.setTimeout(180000);
+ const context=await createEffectCaster(page,{primary:'wizard'});
+ await chooseEffectSpell(page,'Fire Bolt','wizard',{known:true});
+ const saved=await saveEffectCaster(page,context),room=['rooms',saved.roomCode];
+ await record(page,[...room,'monsters','buff-ogre'],{roomCode:saved.roomCode,ownerUid:saved.uid,revision:1,name:'Buff ogre',armorClass:14,visibility:'shared',spellcasting:{}});
+ for(const [id,x] of [['buff-first',60],['buff-second',70]])await record(page,[...room,'tokens',id],{id,name:id,linkedMonsterId:'buff-ogre',ownerUid:saved.uid,type:'enemy',sourceType:'monster',visibility:'shared',mapMode:'single',x,y:50,currentHp:100,maxHp:100,armorClass:14});
+ const observerContext=await browser.newContext({viewport:{width:1400,height:950}}),observer=await observerContext.newPage();
+ try{
+  await observer.route('https://example.test/effects-map.svg',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000"><rect width="1600" height="1000" fill="#334455"/></svg>'}));
+  await signIn(observer,'Buff Observer');await observer.locator('#joinRoomCodeInput').fill(saved.roomCode);await observer.locator('#joinRoomButton').click();await expect(observer.locator('#roomDashboardScreen')).toBeVisible();
+  await page.evaluate(()=>window.__HOMEBREW_GOD_RELEASE_TEST__.openScreen('battle'));
+  await page.locator('[data-sidebar-target="effects"]').click();const drawer=page.locator('.hg-tool-drawer');
+  await drawer.locator('[data-effect-field="definitionId"]').selectOption('__custom__');
+  await drawer.locator('[data-effect-field="name"]').fill('Physical armor bonus');await drawer.locator('[data-effect-field="type"]').selectOption('buff');
+  await drawer.locator('[data-effect-field="targetTokenId"]').selectOption('buff-first');await drawer.locator('[data-effect-field="sourceId"]').selectOption('effect-caster');
+  await drawer.locator('[data-effect-field="durationMode"]').selectOption('until-removed');await drawer.getByText('Custom modifiers and animation IDs',{exact:true}).click();
+  await drawer.locator('[data-effect-modifier="kind"]').selectOption('ac');await drawer.locator('[data-effect-modifier="mode"]').selectOption('bonus');await drawer.locator('[data-effect-modifier="value"]').fill('3');
+  await drawer.getByRole('button',{name:'Add modifier',exact:true}).click();await drawer.getByRole('button',{name:'Apply Effect',exact:true}).click();await expect(drawer.locator('[data-effect-status]')).toContainText('applied.');
+  const ids=Object.keys((await record(observer,[...room,'monsters','buff-ogre'])).spellcasting.effectConditions);expect(ids).toHaveLength(1);
+  const effect=await record(observer,[...room,'effects',ids[0]]);expect(effect.timing.conditionBinding).toMatchObject({targetActorKey:'monsters:buff-ogre',targetTokenId:'buff-first'});
+  expect((await record(observer,[...room,'tokens','buff-second'])).effectConditions).toBeUndefined();await drawer.locator('[data-tool-drawer-close]').click();
+  await observer.reload();await expect(observer.locator('#roomCodeText')).toHaveText(saved.roomCode,{timeout:60000});await observer.locator('[data-sidebar-target="effects"]').click();
+  const observerCard=observer.locator('.hg-gameplay-effect-card').filter({hasText:'Physical armor bonus'});await expect(observerCard).toBeVisible();await expect(observerCard.getByRole('button',{name:'Remove',exact:true})).toBeDisabled();
+  for(const [tokenId,ac,outcome] of [['buff-first',17,'miss'],['buff-second',14,'hit']]){
+   await startEffectCast(page,saved,'fire-bolt',{caster:'wizard',level:0,kind:'cantrip',targetId:tokenId});await page.locator('#confirmSpellCastButton').click();await awaitCastConfirmed(page,saved,'fire-bolt');
+   let panel=await openResultPanel(page);await panel.locator('[data-attack-roll-options] > summary').click();await panel.locator('[data-attack-roll-context="nearbyThreat"]').selectOption('false');
+   await page.evaluate(()=>{window.__buffRandom=Math.random;Math.random=()=>.35;});
+   try{await panel.locator('[data-record-attack-roll]').click();await expect.poll(async()=>Boolean((await record(observer,[...room,'characters',saved.id])).combat.spellOutcomes.find(row=>row.status==='pending')?.attackRolls?.[tokenId])).toBe(true);}
+   finally{await page.evaluate(()=>{Math.random=window.__buffRandom;delete window.__buffRandom;});}
+   const request=(await record(observer,[...room,'characters',saved.id])).combat.spellOutcomes.find(row=>row.status==='pending'),roll=request.attackRolls[tokenId];
+   expect(roll.armorClass).toBe(ac);expect(roll.outcome).toBe(outcome);expect(request.targetScopeVersion).toBe(1);
+   await page.locator('#cancelSpellCastButton').click();await page.reload();await expect(page.locator('#roomCodeText')).toHaveText(saved.roomCode,{timeout:60000});
+   panel=await openResultPanel(page);await expect(panel).toContainText('Recorded attack roll');await panel.locator('[data-spell-outcome-apply]').click();
+   await expect.poll(async()=>(await record(observer,[...room,'tokens',tokenId])).currentHp).toBe(100-(outcome==='miss'?0:request.damage[0].total));
+   expect((await record(observer,[...room,'characters',saved.id])).combat.spellOutcomes.find(row=>row.id===request.id).attackRolls[tokenId]).toEqual(roll);
+  }
+  await page.locator('[data-sidebar-target="effects"]').click();await drawer.locator('.hg-gameplay-effect-card').filter({hasText:'Physical armor bonus'}).getByRole('button',{name:'Remove',exact:true}).click();
+  await expect(observerCard).toHaveCount(0);await expect.poll(async()=>Object.keys((await record(observer,[...room,'monsters','buff-ogre'])).spellcasting.effectConditions||{}).length).toBe(0);
+ }finally{await observerContext.close();}
+});
 async function signIn(page, name) {
   await page.goto("?firebaseEmulator=1&smokeTest=1");
   await expect(page.locator("#homebrewGodSmokeResult")).toContainText("SMOKE TEST PASS", { timeout: 60000 });

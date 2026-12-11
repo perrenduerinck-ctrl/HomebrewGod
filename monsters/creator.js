@@ -1412,7 +1412,7 @@ export function createMonsterCreator(config) {
         "function"
       ) {
         try {
-          await config.syncLinkedMonsterTokens({
+          const synced=await config.syncLinkedMonsterTokens({
             ...monsterData,
             id: selectedMonsterId,
             docId: selectedMonsterId,
@@ -1423,6 +1423,7 @@ export function createMonsterCreator(config) {
               monsterData.ownerUid ||
               getMutationIdentity().roomDmUid
           });
+          if(synced?.preservedInstanceHp&&synced.updatedCount>0)saveStatus+=" Existing tokens kept their current and maximum HP.";
         } catch (tokenSyncError) {
           console.warn(
             "Could not refresh monster-linked tokens:",

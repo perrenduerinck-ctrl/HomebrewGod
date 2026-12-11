@@ -16,6 +16,8 @@ const reasons={
  'combat-transition-at-world-tick':'Combat began at a time that already received a healing tick. Review whether another is due.',
  'unknown-campaign-time':'The campaign clock needs review.',
  'campaign-time-moved-backward':'The campaign clock moved backward. Repair it before resolving healing.',
+ 'legacy-monster-turns':'This older effect uses shared monster turn counters. The DM can end it and recreate it to track this creature separately; handle intervening healing with the DM.',
+ 'physical-turn-history-restarted':'This creature’s turn history was replaced. Review intervening healing with the DM before recreating this effect.',
  'unknown-target-turn':'This creature needs a known initiative turn before automatic healing.',
  'target-turn-moved-backward':'The creature’s turn history moved backward. Review initiative before resolving healing.',
  'invalid-target-turn-gap':'The turn history needs DM review.',
@@ -27,7 +29,7 @@ export function createPeriodicHealingPanel({root,eventRoot=root,getRoomData,getT
  const drafts=new Map(),notices=new Map(),working=new Set();
  const identity=()=>{const d=getDependencies();return JSON.stringify([d.roomCode||'',d.userUid||'',getIsDm()]);};
  const targetFor=row=>getTokens().find(token=>token.id===row.targetTokenId&&token.visibility!=='dm'&&periodicHealingActorKey(token)===row.targetActorKey);
- const aliasesFor=row=>getTokens().filter(token=>token.visibility!=='dm'&&periodicHealingActorKey(token)===row.targetActorKey);
+ const aliasesFor=row=>getTokens().filter(token=>token.visibility!=='dm'&&periodicHealingActorKey(token)===row.targetActorKey&&(!row.targetActorKey.startsWith('monsters:')||token.id===row.targetTokenId));
  function stop(){generation++;scope='';signature='';processSignature='';drafts.clear();notices.clear();working.clear();entries.clear();root.replaceChildren();root.hidden=true;}
  function connect(){const next=identity();if(next===scope)return;stop();scope=next;refresh();}
  function refresh(){
@@ -53,7 +55,7 @@ export function createPeriodicHealingPanel({root,eventRoot=root,getRoomData,getT
   let html='<article data-periodic-healing="'+escape(row.id)+'"><h4>'+escape(row.spellName)+' · '+escape(token?.name||'Affected creature')+'</h4><p>'+row.profile.amount+' HP at the start of each target turn; outside combat, every six campaign seconds. '+remaining+'</p><p>'+escape(notice?.reason||reasons[event.reason]||'Review this saved healing effect with the DM.')+'</p>'+(suppressed?'<p>A stronger or newer copy supplies normal healing while these spell durations overlap.</p>':'');
   if(!getIsDm())return html+'<p>The DM handles automatic healing and any missed intervals.</p></article>';
   if(review&&event.nextCursor)html+='<p>'+event.ticks+' possible tick(s) require review. Count only ticks that were eligible and were not already supplied by another copy.</p>';
-  if(review||life||!token){
+  if(canResolve&&(review||life||!token)){
    if(event.kind==='review'&&event.nextCursor)html+='<label>Eligible missed ticks (0–'+event.ticks+')<input type="number" min="0" max="'+event.ticks+'" step="1" data-periodic-healing-field="reviewedTicks" value="'+escape(draft.reviewedTicks??'')+'" '+disabled+'></label>';
    if(life)html+='<label>Current creature at 0 HP<select data-periodic-healing-field="targetLiving" '+disabled+'><option value="">Needs review</option><option value="living" '+(draft.targetLiving==='living'?'selected':'')+'>Living at 0 HP</option><option value="dead" '+(draft.targetLiving==='dead'?'selected':'')+'>Dead or destroyed</option></select></label>';
    html+='<label><input type="checkbox" data-periodic-healing-field="reviewedRules" '+(draft.reviewedRules&&draft.reviewEvent===eventIdentity?'checked':'')+' '+disabled+'> I checked the current creature, healing restrictions and any already resolved intervals.</label>';
