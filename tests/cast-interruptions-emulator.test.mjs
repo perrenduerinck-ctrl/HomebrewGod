@@ -1,3 +1,4 @@
+import {reactionSdkValues,assertReactionSdkValues} from './fixtures/spell-reaction-sdk-values.mjs';
 import test, { before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -199,4 +200,18 @@ test('released result integrity: a changed valid declaration cannot record a sav
 
 test('released result integrity: pre-upgrade extended signatures are held for DM review and remain dismissible',async()=>{
  await seed('destructive-wave',5);const db=client(),request=(await read(['characters','mage'])).combat.spellOutcomes[0];await openCastInterruption(deps(db));await continueCastInterruption(deps(db,{frameId:'cast-window'}));const {castInterruptionSignature}=await import('../combat/castInterruptions.js'),old={...request};delete old.damageChoices;delete old.capabilities;const room=await read([]),stacks=structuredClone(room.castInterruptions);stacks[0].signature=castInterruptionSignature(old);await updateDoc(doc(db,'rooms',roomCode),{castInterruptions:stacks});await assert.rejects(apply({decisions:{$spell:{damageChoice1:'necrotic'},target:{outcome:'failed-save'}}}),/spell changed/);assert.equal((await read(['characters','victim'])).combat.currentHp,100);await apply({dismiss:true});assert.equal((await read(['characters','mage'])).combat.spellOutcomes[0].status,'dismissed');assert.equal((await read(['characters','mage'])).magic.slotUsage.normal[5],1);assert.equal((await read([])).castInterruptions[0].archived,true);
+});
+
+async function seedReactionSdk(path=[]){await environment.withSecurityRulesDisabled(async context=>{const db=context.firestore(),values=reactionSdkValues(db,roomCode);await updateDoc(doc(db,'rooms',roomCode,...path),path.length?Object.fromEntries(Object.entries(values).map(([k,v])=>['combat.'+k,v])):values);});}
+for(const rich of ['source','room'])test('SDK reaction: opening and releasing a cast pause preserves '+rich+' opaque values',async()=>{
+ await seed();const db=client(),path=rich==='room'?[]:['characters','mage'],values=reactionSdkValues(db,roomCode);await seedReactionSdk(path);
+ await openCastInterruption(deps(db));await continueCastInterruption(deps(db,{frameId:'cast-window'}));const saved=await read(path);assertReactionSdkValues(rich==='room'?saved:saved.combat,roomCode);assert.equal((await read(['characters','mage'])).combat.spellOutcomes[0].interruption.status,'released');assert.equal((await read(['characters','mage'])).magic.slotUsage.normal[3],1);
+});
+test('SDK reaction: Counterspell preserves the reacting creature and pays once',async()=>{
+ const command=await seedReactor(),db=client(),values=reactionSdkValues(db,roomCode),{castCounterspell}=await import('../combat/counterspellPersistence.js');await seedReactionSdk(['characters','reactor']);
+ await castCounterspell(deps(db,command));await continueCastInterruption(deps(db,{frameId:'counter-paid'}));assert.equal((await castCounterspell(deps(db,command))).alreadyCast,true);const saved=await read(['characters','reactor']);assertReactionSdkValues(saved.combat,roomCode);assert.equal(saved.magic.slotUsage.normal[3],1);assert.equal((await read(['combatTurns','reactor'])).reactionAvailable,false);assert.equal((await read(['characters','mage'])).combat.spellOutcomes[0].interruption.status,'countered');
+});
+test('SDK reaction: passing a counterspell owner response preserves unrelated saved values',async()=>{
+ const command=await seedReactor(),db=client(),{submitCounterspellChoice}=await import('../combat/counterspellRequests.js');await submitCounterspellChoice(ownerChoice(command,{decision:'pass'}));await seedReactionSdk(['characters','reactor']);
+ await continueCastInterruption(deps(db,{frameId:'cast-window'}));const saved=await read(['characters','reactor']);assertReactionSdkValues(saved.combat,roomCode);assert.equal(saved.combat.counterspellChoices[0].status,'resolved');assert.equal(saved.magic.slotUsage,undefined);assert.equal((await read(['characters','mage'])).combat.spellOutcomes[0].interruption.status,'released');
 });

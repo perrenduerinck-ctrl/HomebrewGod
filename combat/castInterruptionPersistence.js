@@ -1,3 +1,4 @@
+import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {settleInitialRepeatAttack,nextRepeatAttackRoomRevision} from '../spells/spellRepeatAttackResults.js';
 import {stopGuidedSpellCast,decideGuidedSpellCast} from '../spells/guidedSpellCasts.js';
 import {prepareCounterspellResponses} from './counterspellResponses.js';
@@ -8,7 +9,7 @@ import { isSpellOutcomeRequest } from '../spells/spellOutcomes.js';
 import { createCastInterruption, validCastInterruption, castInterruptionSignature, castInterruptionRows,
   activeCastFrame, createCounterspellCheck, resolveCastFrame, dismissCastInterruption, adjudicateCastInterruption } from './castInterruptions.js';
 const state = (actor, kind) => kind === 'characters' ? (actor.combat ||= {}) : (actor.spellcasting ||= {});
-const copy = value => structuredClone(value);
+const copy = cloneFirestoreData;
 const scope = d => {
   const current = d.getCurrentScope?.() || d;
   if (current.roomCode !== d.roomCode || current.userUid !== d.userUid) throw new Error('The room or account changed.');

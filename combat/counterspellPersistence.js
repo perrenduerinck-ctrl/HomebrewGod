@@ -1,3 +1,4 @@
+import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {getCounterspellCheckContext} from './counterspellChecks.js';
 import {counterspellChoices,validCounterspellChoice} from './counterspellChoices.js';
 import {collectInterruptionParticipants} from './castInterruptionParticipants.js';
@@ -35,7 +36,7 @@ export async function castCounterspell(d) {
     const reactorRef = same ? event.sourceRef : d.doc(d.db, 'rooms', d.roomCode, d.reactorKind, d.reactorActorId);
     const reactorSnap = same ? event.sourceSnap : await tx.get(reactorRef);
     if (!reactorSnap.exists()) throw new Error('The reacting creature no longer exists.');
-    const reactor = same ? event.actor : structuredClone(reactorSnap.data());
+    const reactor = same ? event.actor : cloneFirestoreData(reactorSnap.data());
     const reactorTokenRef = d.doc(d.db, 'rooms', d.roomCode, 'tokens', d.reactorTokenId);
     const reactorTokenSnap = await tx.get(reactorTokenRef), parentTokenSnap = await tx.get(d.doc(d.db, 'rooms', d.roomCode, 'tokens', parent.tokenId));
     const reactorToken = { ...reactorTokenSnap.data(), id: d.reactorTokenId }, parentToken = parentTokenSnap.data();

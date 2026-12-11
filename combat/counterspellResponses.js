@@ -1,3 +1,4 @@
+import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {counterspellChoices,validCounterspellChoice} from './counterspellChoices.js';
 const reason=value=>typeof value==='string'&&value.trim().length>0&&value.length<=500;
 export async function prepareCounterspellResponses(tx,d,event,frame){
@@ -7,7 +8,7 @@ export async function prepareCounterspellResponses(tx,d,event,frame){
   if(participant.kind!=='characters'||!participant.ownerUid){responses.push({actorKey,status:'dm-controlled'});continue;}
   const same=actorKey===d.sourceKind+':'+d.sourceActorId,ref=same?event.sourceRef:d.doc(d.db,'rooms',d.roomCode,'characters',participant.id);
   const snap=same?event.sourceSnap:await tx.get(ref),tokenSnap=await tx.get(d.doc(d.db,'rooms',d.roomCode,'tokens',participant.tokenId));
-  const actor=same?event.actor:snap.exists()?structuredClone(snap.data()):null,token=tokenSnap.data();
+  const actor=same?event.actor:snap.exists()?cloneFirestoreData(snap.data()):null,token=tokenSnap.data();
   const ownershipCurrent=actor&&tokenSnap.exists()&&actor.ownerUid===participant.ownerUid&&token.ownerUid===participant.ownerUid&&token.linkedCharacterId===participant.id&&token.visibility!=='dm';
   const choices=actor?counterspellChoices(actor):[];
   const matching=choices.filter(choice=>validCounterspellChoice(choice)&&choice.stackId===event.stack.id&&choice.frameId===frame.id&&choice.reactorActorId===participant.id&&choice.reactorTokenId===participant.tokenId&&choice.requesterUid===participant.ownerUid&&choice.sourceKind===d.sourceKind&&choice.sourceActorId===d.sourceActorId&&choice.requestId===d.requestId);
