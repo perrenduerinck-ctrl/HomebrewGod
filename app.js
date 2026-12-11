@@ -1,3 +1,7 @@
+import {prepareTokenHpChange,tokenHpOwner} from './tokens/tokenHp.js';
+import {cloneFirestoreData} from './shared/firestoreData.js';
+import {mutateActorDocument} from './combat/actorDocumentMutation.js';
+import {prepareMaximumHpDamageCastingGuard} from './spells/spellMaximumHpDamageCapture.js';
 import {renderSpellWeaponMarkers} from './battleMap/spellWeaponMarkers.js';
 import {repeatAttackPlacementPoint,repeatAttackPlacementCandidates} from './spells/spellRepeatAttackTargeting.js';
 import {prepareRepeatAttackCastingGuard} from './spells/spellRepeatAttackCapture.js';
@@ -7,7 +11,7 @@ import {getTerrainMovementRules,prepareSpellTerrainCastingGuard,readSpellTerrain
 import {prepareLinkedTargetCastingGuard} from './spells/spellLinkedTargets.js';
 import {previewConditionMovement,prepareConditionMovementGuard} from './combat/conditionMovementGuard.js';
 import {prepareConditionActionGuard} from './combat/conditionActionGuard.js';
-import {conditionActorKey} from './effects/conditionSourceRules.js';
+import {conditionActorKey,findConditionTargetToken,conditionEffectMatchesToken} from './effects/conditionSourceRules.js';
 import {openSpellGuidedAlternativeChoice,openGuidedSpellDeclaration} from './spells/guidedSpellDeclaration.js';
 import {getPresetSpellDuration} from './spells/spellBehaviorPresets.js';
 import {isPublicGuidedSpellContext,canDeclareGuidedSpell,createGuidedSpellCast} from './spells/guidedSpellCasts.js';
@@ -2069,9 +2073,10 @@ async function commitCombatActionBarMutation({
       if (!characterSnapshot?.exists()) throw new Error("The linked character no longer exists.");
       const remote = characterSnapshot.data() || {};
       if (!isDm && String(remote.ownerUid || "") !== userUid) throw new Error("You cannot change another player's character.");
-      nextCharacter = characterMutator ? characterMutator(structuredClone(remote), { initiative, token: latestToken, room: latestRoom, roomCode }) : structuredClone(remote);
+      nextCharacter = characterMutator ? mutateActorDocument(remote, { actorId: characterId, mutate: characterMutator, context: { initiative, token: latestToken, room: latestRoom, roomCode } }) : structuredClone(remote);
       await prepareRepeatAttackCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextCharacter,sourceActorId:characterId,token:latestToken,room:latestRoom});
       await preparePeriodicHealingCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextCharacter,sourceActorId:characterId,token:latestToken,room:latestRoom});
+      await prepareMaximumHpDamageCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextCharacter,actorKind:'characters',sourceActorId:characterId,token:latestToken,room:latestRoom});
       refreshTargetFollowUpAnchor(remote,nextCharacter,{worldTime:latestRoom.worldTime});
       prepareSpellTerrainCastingGuard(remote,nextCharacter,{sourceActorId:characterId,token:latestToken,room:latestRoom});
       await prepareLinkedTargetCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextCharacter,sourceActorId:characterId,sourceTokenId:latestToken.id,room:latestRoom});
@@ -2081,9 +2086,10 @@ async function commitCombatActionBarMutation({
       if (!isDm) throw new Error("Only the room DM can change monster spell resources.");
       if (!monsterSnapshot?.exists()) throw new Error("The linked monster no longer exists.");
       const remote = monsterSnapshot.data() || {};
-      nextMonster = monsterMutator ? monsterMutator(structuredClone(remote), { initiative, token: latestToken, room: latestRoom, roomCode }) : structuredClone(remote);
+      nextMonster = monsterMutator ? mutateActorDocument(remote, { actorId: monsterId, mutate: monsterMutator, context: { initiative, token: latestToken, room: latestRoom, roomCode } }) : structuredClone(remote);
       await prepareRepeatAttackCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextMonster,actorKind:'monsters',sourceActorId:monsterId,token:latestToken,room:latestRoom});
       await preparePeriodicHealingCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextMonster,actorKind:'monsters',sourceActorId:monsterId,token:latestToken,room:latestRoom});
+      await prepareMaximumHpDamageCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextMonster,actorKind:'monsters',sourceActorId:monsterId,token:latestToken,room:latestRoom});
       refreshTargetFollowUpAnchor(remote,nextMonster,{actorKind:'monsters',worldTime:latestRoom.worldTime});
       prepareSpellTerrainCastingGuard(remote,nextMonster,{actorKind:'monsters',sourceActorId:monsterId,token:latestToken,room:latestRoom});
       await prepareLinkedTargetCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextMonster,actorKind:'monsters',sourceActorId:monsterId,sourceTokenId:latestToken.id,room:latestRoom});
@@ -7598,7 +7604,7 @@ function ensureSpellOutcomePanel() {
     getContext:gameplayEffectContext,getRoomData:()=>currentRoomData||{},getTokens:()=>tokenSystem?.getRoomTokens?.()||[],onOpenConditionSaves:targetId=>{openNavigationTool("effects");gameplayEffectPanelSystem?.focusToken?.(targetId,{edit:false});},
     getAreaScope:()=>({mapId:currentMapId,sceneId:floorSystem?.getState?.().sceneId||'',floorId:floorSystem?.getState?.().floorId||''}),
     getMovementObjects:()=>mapObjectSystem?.getObjects?.()||[],onMovementPreview:previewSpellForcedMovement,
-    getEffects:getGameplayEffectsForToken,getBodyEffects:token=>gameplayEffectRuntime.getForActor(token.linkedCharacterId?'characters:'+token.linkedCharacterId:(token.linkedMonsterId||token.linkedMonster?.id)?'monsters:'+(token.linkedMonsterId||token.linkedMonster.id):''),getAllEffects:()=>gameplayEffectRuntime.getSnapshot(),getAreaMovePoint:chooseSpellAreaMovePoint,getWeaponMapPoint:chooseSpellWeaponPoint,getWeaponTargets:getVisibleSpellWeaponTargets,onActorsChanged:()=>{void ensureStandingController().reconcile();reconcileGameplayEffects();movementSystem?.sync?.(currentRoomData||{});combatActionBarSystem?.refresh?.();},
+    getEffects:getGameplayEffectsForToken,getBodyEffects:token=>gameplayEffectRuntime.getForActor(token.linkedCharacterId?'characters:'+token.linkedCharacterId:(token.linkedMonsterId||token.linkedMonster?.id)?'monsters:'+(token.linkedMonsterId||token.linkedMonster.id):'').filter(effect=>conditionEffectMatchesToken(effect,{...token,spellForm:null})),getAllEffects:()=>gameplayEffectRuntime.getSnapshot(),getAreaMovePoint:chooseSpellAreaMovePoint,getWeaponMapPoint:chooseSpellWeaponPoint,getWeaponTargets:getVisibleSpellWeaponTargets,onActorsChanged:()=>{void ensureStandingController().reconcile();reconcileGameplayEffects();movementSystem?.sync?.(currentRoomData||{});combatActionBarSystem?.refresh?.();},
     onCommitted:async(result,roomCode)=>{
       if(currentRoomCode!==roomCode)return;
       const userUid=currentUser?.uid;
@@ -7708,7 +7714,7 @@ function clearGameplayEffectsForRoomExit() {
 function getGameplayEffectsForToken(tokenId, token = null) {
   const target=token || tokenSystem?.getRoomTokens?.().find(t=>t.id===tokenId);
   const actorKey=conditionActorKey(target);
-  return [...new Map([...conditionEffects(spellOutcomePanelSystem?.getActorForToken(target)||{},target||{}),...gameplayEffectRuntime.getForToken(tokenId),...gameplayEffectRuntime.getForActor(actorKey),...spellAuraEffects((spellOutcomePanelSystem?.getAreas()||[]).map(e=>e.zone),target)].map(e=>[e.id,e])).values()];
+  return [...new Map([...conditionEffects(spellOutcomePanelSystem?.getActorForToken(target)||{},target||{}),...gameplayEffectRuntime.getForToken(tokenId).filter(effect=>conditionEffectMatchesToken(effect,target)),...gameplayEffectRuntime.getForActor(actorKey).filter(effect=>conditionEffectMatchesToken(effect,target)),...spellAuraEffects((spellOutcomePanelSystem?.getAreas()||[]).map(e=>e.zone),target)].map(e=>[e.id,e])).values()];
 }
 
 function getEffectiveTokenStats(token = {}) {
@@ -7741,7 +7747,7 @@ async function applyGameplayEffect(input, context = gameplayEffectContext()) {
 
 async function resolveSpellDamageSave(record,event){
  if(currentIsDM!==true||record.roomCode!==currentRoomCode)throw Error('Only the current room DM can resolve this save.');
- const roomCode=currentRoomCode,userUid=currentUser?.uid||'';const {resolveConditionDamageSave}=await import('./effects/conditionSavingThrowPersistence.js');if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw Error('The room or account changed.');const targetActorKey=record.spell.targetActorKey,token=(tokenSystem?.getRoomTokens()||[]).find(token=>token.visibility!=='dm'&&conditionActorKey(token)===targetActorKey),deps={db,doc,runTransaction,serverTimestamp,roomCode,userUid,targetActorKey,effectId:record.id,damageEventId:event.id,targetTokenId:token?.id,getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''})};
+ const roomCode=currentRoomCode,userUid=currentUser?.uid||'';const {resolveConditionDamageSave}=await import('./effects/conditionSavingThrowPersistence.js');if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw Error('The room or account changed.');const targetActorKey=record.spell.targetActorKey,token=findConditionTargetToken(record,tokenSystem?.getRoomTokens()||[]),deps={db,doc,runTransaction,serverTimestamp,roomCode,userUid,targetActorKey,effectId:record.id,damageEventId:event.id,targetTokenId:token?.id,getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''})};
  let result;try{result=await resolveConditionDamageSave(deps);}catch(error){if(error.code!=='condition-save-bonus-required')throw error;const answer=globalThis.prompt(error.message+' Enter the saving throw bonus; the app will roll the save.');if(answer===null)return null;if(String(answer).trim()===''||!Number.isInteger(Number(answer))||Math.abs(Number(answer))>100)throw Error('Enter a whole-number saving throw bonus from -100 to 100.');result=await resolveConditionDamageSave({...deps,bonus:Number(answer)});}
  if(currentRoomCode===roomCode&&currentUser?.uid===userUid&&result.passed)gameplayEffectRuntime.removeEffect(record.id,'saving-throw');return result;
 }
@@ -7749,11 +7755,11 @@ async function resolveSpellDamageSave(record,event){
 async function resolveSpellConditionSave(record) {
  if(currentIsDM!==true||record.roomCode!==currentRoomCode)throw Error('Only the current room DM can resolve this save.');
  if(record.spell.escapeCheck){const answer=globalThis.prompt('Spend an action. '+record.spell.escapeCheck.toUpperCase()+' ability check total (DC '+record.spell.saveDc+')');if(answer===null)return null;if(String(answer).trim()===''||!Number.isFinite(Number(answer)))throw Error('Enter the ability check total.');if(Number(answer)<record.spell.saveDc)return false;await removeGameplayEffect(record);return true;}
- const roomCode=currentRoomCode,userUid=currentUser?.uid||'',[{conditionRepeatOpportunity},{resolveConditionRepeatSave}]=await Promise.all([import('./effects/conditionRepeatSaves.js'),import('./effects/conditionRepeatSavePersistence.js')]);if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw Error('The room or account changed.');
+ const roomCode=currentRoomCode,userUid=currentUser?.uid||'',[{conditionRepeatOpportunity,describeConditionRepeatReview},{resolveConditionRepeatSave}]=await Promise.all([import('./effects/conditionRepeatSaves.js'),import('./effects/conditionRepeatSavePersistence.js')]);if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw Error('The room or account changed.');
  const opportunity=conditionRepeatOpportunity(record,gameplayEffectContext());if(!opportunity)throw Error('Wait until the affected creature has ended its turn.');
- if(opportunity.needsReview&&!globalThis.confirm(opportunity.missed?'This turn save was missed. Resolve that opportunity using current statistics and effects?':'The original turn cannot be verified. Confirm that the DM is granting this repeat saving throw now.'))return null;
+ if(opportunity.needsReview&&!globalThis.confirm(describeConditionRepeatReview(opportunity)+' Grant one eligible repeat save now using current statistics and effects?'))return null;
  if(opportunity.outOfSightRequired&&!globalThis.confirm('Confirm that the target ended its turn out of the caster line of sight.'))return null;
- const targetActorKey=record.spell.targetActorKey,token=(tokenSystem?.getRoomTokens()||[]).find(token=>token.visibility!=='dm'&&conditionActorKey(token)===targetActorKey),deps={db,doc,runTransaction,serverTimestamp,roomCode,userUid,effectId:record.id,targetActorKey,opportunityId:opportunity.id,targetTokenId:token?.id,reviewedOpportunity:opportunity.needsReview,outOfCasterSight:opportunity.outOfSightRequired,getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''})};
+ const targetActorKey=record.spell.targetActorKey,token=findConditionTargetToken(record,tokenSystem?.getRoomTokens()||[]),deps={db,doc,runTransaction,serverTimestamp,roomCode,userUid,effectId:record.id,targetActorKey,opportunityId:opportunity.id,targetTokenId:token?.id,reviewedOpportunity:opportunity.needsReview,outOfCasterSight:opportunity.outOfSightRequired,getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''})};
  let result;try{result=await resolveConditionRepeatSave(deps);}catch(error){if(error.code!=='condition-save-bonus-required')throw error;const answer=globalThis.prompt(error.message+' Enter the saving throw bonus; the app will roll the save.');if(answer===null)return null;if(String(answer).trim()===''||!Number.isInteger(Number(answer))||Math.abs(Number(answer))>100)throw Error('Enter a whole-number saving throw bonus from -100 to 100.');result=await resolveConditionRepeatSave({...deps,bonus:Number(answer)});}
  if(currentRoomCode===roomCode&&currentUser?.uid===userUid&&result.passed)gameplayEffectRuntime.removeEffect(record.id,'saving-throw');return result.passed;
 }
@@ -11509,7 +11515,7 @@ async function adjustTokenHpFromContext(token) {
   const operationActorName = currentUser?.displayName || "DM";
   const current = Number(token.currentHp) || 0;
   const maximum = Math.max(0, Number(token.maxHp) || current);
-  const answer = globalThis.prompt(`Set ${token.name || "token"} HP (0-${maximum || "any"})`, String(current));
+  const answer = globalThis.prompt(`Set ${token.name || "token"} HP (current maximum ${maximum || "unspecified"}; checked again when saved)`, String(current));
   if (answer === null) return false;
   const parsed = Number(answer);
   if (!Number.isFinite(parsed)) throw new Error("Enter a valid HP value.");
@@ -11529,7 +11535,7 @@ async function adjustTokenHpFromContext(token) {
         previousHp = Math.max(0, Number(remote.combat?.currentHp ?? remote.currentHp) || 0);
         const remoteMaximum = Math.max(0, Number(remote.combat?.maxHp ?? remote.maxHp) || 0);
         nextHp = remoteMaximum > 0 ? Math.min(remoteMaximum, requested) : requested;
-        const next = structuredClone(remote);
+        const next = cloneFirestoreData(remote);
         applyGameplayAction(next, { type: "set-current-hp", amount: requested, context: {worldTime: room.worldTime, characterId: latestToken.linkedCharacterId} });
         nextHp = next.combat.currentHp;
         next.currentHp = nextHp;
@@ -11568,19 +11574,19 @@ async function adjustTokenHpFromContext(token) {
       const form=latest.spellForm;
       const originalRef=form?doc(db,'rooms',operationRoomCode,form.originalActorKind,form.originalActorId):null;
       const originalSnap=originalRef?await transaction.get(originalRef):null;
-      previousHp = Math.max(0, Number(latest.currentHp ?? latest.hp?.current) || 0);
-      const remoteMaximum = Math.max(0, Number(latest.maxHp ?? latest.hp?.maximum) || 0);
-      nextHp = remoteMaximum > 0 ? Math.min(remoteMaximum, requested) : requested;
+      const hpEditContext={version:1,ownerKey:tokenHpOwner(token),formId:token.spellForm?.id||'',editCurrent:true,editMaximum:false};
+      const preparedHp=prepareTokenHpChange(latest,{tokenId:token.id,worldTime:roomSnapshot.data().worldTime,currentHp:requested,hpEditContext});
+      previousHp=preparedHp.previousHp;nextHp=preparedHp.nextHp;
+      if(currentRoomCode!==operationRoomCode||currentUser?.uid!==operationUserUid)throw Error('The active room or account changed. HP was not updated.');
       targetName = latest.name || targetName;
-      if(form&&originalSnap?.exists()&&nextHp<previousHp){const original={kind:form.originalActorKind,value:structuredClone(originalSnap.data())};const key=original.kind==='characters'?'combat':'spellcasting';if(original.value[key]?.activeSpellForm?.id!==form.id)throw new Error('The target transformation changed.');applySpellFormDamage(original,previousHp-nextHp,0);transaction.update(originalRef,{[key]:original.value[key],revision:(Number(originalSnap.data().revision)||0)+1,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});}
+      if(form&&originalSnap?.exists()&&nextHp<previousHp){const original={kind:form.originalActorKind,value:cloneFirestoreData(originalSnap.data())};const key=original.kind==='characters'?'combat':'spellcasting';if(original.value[key]?.activeSpellForm?.id!==form.id)throw new Error('The target transformation changed.');applySpellFormDamage(original,previousHp-nextHp,0);transaction.update(originalRef,{[key]:original.value[key],revision:(Number(originalSnap.data().revision)||0)+1,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});}
       if (monsterSnapshot?.exists() && nextHp !== previousHp) {
         const updated = applyMonsterConcentrationEvent(monsterSnapshot.data(), { type: nextHp < previousHp ? "damage" : "hp", amount: Math.max(0,previousHp - nextHp), currentHp: nextHp });
         concentrationMonster = { id: monsterId, monster: updated };
         transaction.update(monsterRef, { spellcasting: updated.spellcasting, revision: Math.max(0, Number(monsterSnapshot.data().revision) || 0) + 1, updatedAtMillis: Date.now(), updatedAt: serverTimestamp() });
       }
       transaction.update(tokenRef, {
-        currentHp: nextHp,
-        "hp.current": nextHp,
+        ...preparedHp.patch,
         updatedAtMillis: Date.now(),
         updatedAt: serverTimestamp()
       });

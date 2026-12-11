@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Recurring healing turn controls</title>
+<link rel="stylesheet" href="../../spells/spellOutcomePanel.css">
+<style>body{margin:16px;background:#101828;color:#eff4ff;font:16px system-ui}main{max-width:680px;margin:auto}article{border:1px solid #53678e;border-radius:10px;padding:12px;margin:12px 0}label{display:grid;gap:4px;margin:8px 0}button,textarea,select{box-sizing:border-box;font:inherit;max-width:100%}button{padding:8px}textarea{width:100%}#status{overflow-wrap:anywhere}</style>
+</head><body data-test-status="loading"><main><div id="effects"></div><p id="status" role="status"></p></main>
+<script type="module">
+import {normalizeEffectInstance,serializeEffectInstance} from '../../effects/effectModel.js';
+import {summarizeHealingBlock} from '../../effects/healingRules.js';
+import {createPeriodicHealingPanel} from '../../spells/periodicHealingPanel.js';
+import {createPeriodicHealingSchedule} from '../../spells/periodicHealing.js';
+import {advanceSpellTurns} from '../../combat/spellTurnClock.js';
+const records=new Map(),writes=[];
+const hero={id:'hero',linkedCharacterId:'healer',visibility:'shared'},first={id:'first',name:'First ogre',linkedMonsterId:'ogre',visibility:'shared',currentHp:10,maxHp:60},second={...first,id:'second',name:'Second ogre',currentHp:20};
+const participants={hero:'characters:healer',first:'monsters:ogre',second:'monsters:ogre'},order=['hero','first','second'].map(tokenId=>({tokenId}));
+const profile={version:1,amount:1,intervalSeconds:6,trigger:'target-start',stacking:'same-spell-highest'};
+const path=(...parts)=>['rooms','ROOM',...parts].join('/');
+const room=()=>records.get(path());
+const dependencies=()=>({db:{},doc:(_,...parts)=>parts.join('/'),roomCode:'ROOM',userUid:'dm',serverTimestamp:()=>({seconds:0}),getCurrentScope:()=>({roomCode:'ROOM',userUid:'dm'}),runTransaction:async(_,operation)=>{
+ const pending=[],tx={get:async ref=>({exists:()=>records.has(ref),data:()=>structuredClone(records.get(ref))}),update:(ref,patch)=>pending.push([ref,structuredClone(patch)])};
+ const result=await operation(tx);for(const [ref,patch]of pending){const value=structuredClone(records.get(ref));for(const [field,next]of Object.entries(patch)){const keys=field.split('.');let target=value;for(const key of keys.slice(0,-1))target=target[key]??={};target[keys.at(-1)]=next;}records.set(ref,value);writes.push(ref);}return result;
+}});
+const panel=createPeriodicHealingPanel({root:document.getElementById('effects'),getRoomData:room,getTokens:()=>['hero','first','second'].map(id=>records.get(path('tokens',id))),getActors:()=>[{kind:'monsters',id:'ogre',value:records.get(path('monsters','ogre'))}],getIsDm:()=>true,getDependencies:dependencies,onNotice:message=>document.getElementById('status').textContent=message});
+function seed(mode='ready'){
+ panel.stop();records.clear();writes.length=0;
+ const initiativeState={combatActive:true,currentCombatantId:'hero',turnCounter:0,initiativeOrder:order},spellTurns=advanceSpellTurns(undefined,{combatActive:false},initiativeState,{toToken:hero,participants});
+ const value={dmUid:'dm',worldTime:100,initiativeState,spellTurns};
+ value.spellHealingSchedules=[first,second].map(token=>createPeriodicHealingSchedule({id:'healing-'+token.id,castId:'cast-'+token.id,spellId:'regenerate',spellName:'Regenerate',sourceActorKey:'characters:healer',targetActorKey:'monsters:ogre',targetTokenId:token.id,profile,worldTime:100,durationSeconds:3600,createdAtMillis:1,room:value}));
+ if(mode==='legacy')for(const row of value.spellHealingSchedules){row.version=1;delete row.cursor.physicalGeneration;}
+ if(mode==='replaced')value.spellTurns.physicalTurns.generation++;
+ records.set(path(),value);for(const token of [hero,first,second])records.set(path('tokens',token.id),structuredClone(token));records.set(path('monsters','ogre'),{revision:1,visibility:'shared',creatureType:'humanoid',spellcasting:{}});
+ document.getElementById('status').textContent='';panel.connect();
+}
+let savedBlock=null;
+function addBlock(unknown=false){
+ const block=normalizeEffectInstance({id:'second-copy-block',roomCode:'ROOM',definitionId:'spell-rider',type:'debuff',name:'Chill Touch',sourceId:'hero',targetTokenId:'second',createdByUid:'dm',createdAtMillis:1,updatedAtMillis:1,duration:{mode:'world-time',expiresAtWorldTime:112},modifiers:[{kind:'healing-restriction',mode:'restricted'}],spell:{id:'chill-touch',castId:'block-cast',targetActorKey:'monsters:ogre'}}),summary=summarizeHealingBlock(block);delete summary.targetTokenId;
+ savedBlock=serializeEffectInstance(block);if(!unknown)records.set(path('effects',block.id),savedBlock);const actor=records.get(path('monsters','ogre'));actor.spellcasting.effectConditions={[block.id]:'spell-rider'};actor.spellcasting.spellHealingBlocks={[block.id]:summary};actor.revision++;records.get(path('tokens','second')).effectConditions={[block.id]:'spell-rider'};panel.refresh();
+}
+window.__PHYSICAL_TURN_HEALING__={seed,addBlock,restoreBlock(){records.set(path('effects','second-copy-block'),savedBlock);records.get(path('monsters','ogre')).revision++;panel.refresh();},turn(id){const value=room(),previous=value.initiativeState,next={...previous,currentCombatantId:id,turnCounter:previous.turnCounter+1},tokens=[hero,first,second];value.spellTurns=advanceSpellTurns(value.spellTurns,previous,next,{fromToken:tokens.find(token=>token.id===previous.currentCombatantId),toToken:tokens.find(token=>token.id===id),participants});value.initiativeState=next;panel.refresh();},data:()=>({room:structuredClone(room()),first:records.get(path('tokens','first')).currentHp,second:records.get(path('tokens','second')).currentHp,writes:[...writes]})};
+seed();document.body.dataset.testStatus='passed';
+</script></body></html>

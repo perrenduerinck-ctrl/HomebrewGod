@@ -1,3 +1,4 @@
+import {tokenHpOwner} from './tokenHp.js';
 import { normalizeElevation } from "../battleMap/elevation.js";
 import { normalizeTokenVisibility } from "./tokenPrivacy.js?v=secure-token-privacy-20261021";
 
@@ -13,7 +14,7 @@ function number(value, label, { min = 0, max = Number.MAX_SAFE_INTEGER } = {}) {
   return Math.round(parsed);
 }
 
-export function validateTokenEditorDraft(value = {}) {
+export function validateTokenEditorDraft(value = {}, {deferCurrentHpClamp=false} = {}) {
   const name = text(value.name);
   const imageUrl = text(value.imageUrl);
   const type = text(value.type).toLowerCase();
@@ -24,7 +25,8 @@ export function validateTokenEditorDraft(value = {}) {
   if (!TYPES.includes(type)) throw new Error("Choose a valid token type.");
   if (!SIZES.includes(sizeCategory)) throw new Error("Choose a valid token size.");
   const maxHp = number(value.maxHp, "Maximum HP", { min: 0, max: 1000000 });
-  const currentHp = Math.min(maxHp || Number.MAX_SAFE_INTEGER, number(value.currentHp, "Current HP", { min: 0, max: 1000000 }));
+  const requestedHp = number(value.currentHp, "Current HP", { min: 0, max: 1000000 });
+  const currentHp = deferCurrentHpClamp ? requestedHp : Math.min(maxHp || Number.MAX_SAFE_INTEGER, requestedHp);
   const armorClass = number(value.armorClass, "Armor Class", { min: 0, max: 1000 });
   const movementSpeed = number(value.movementSpeed, "Movement speed", { min: 0, max: 1000 });
   const elevation = normalizeElevation(number(value.elevation, "Elevation", { min: -1000, max: 1000 }));
@@ -81,7 +83,7 @@ export function createTokenEditor({ mount = document.body } = {}) {
         <label><span>Type</span><select name="type">${TYPES.map((value) => `<option value="${value}">${value}</option>`).join("")}</select></label>
         <label><span>Size</span><select name="sizeCategory">${SIZES.map((value) => `<option value="${value}">${value}</option>`).join("")}</select></label>
         <label><span>Current HP</span><input name="currentHp" type="number" min="0" max="1000000" required></label>
-        <label><span>Maximum HP</span><input name="maxHp" type="number" min="0" max="1000000" required></label>
+        <label><span>Maximum HP</span><input name="maxHp" type="number" min="0" max="1000000" required><small data-token-maximum-explanation hidden></small></label>
         <label><span>Armor Class</span><input name="armorClass" type="number" min="0" max="1000" required></label>
         <label><span>Movement speed (ft)</span><input name="movementSpeed" type="number" min="0" max="1000" required></label>
         <label><span>Elevation (ft)</span><input name="elevation" type="number" min="-1000" max="1000" required></label>
@@ -111,6 +113,7 @@ export function createTokenEditor({ mount = document.body } = {}) {
   const form = root.querySelector("[data-token-editor-form]");
   const status = root.querySelector("[data-token-editor-status]");
   let resolveSession = null;
+  let openedHp=null;
 
   const set = (name, value) => {
     const control = form.elements.namedItem(name);
@@ -137,7 +140,7 @@ export function createTokenEditor({ mount = document.body } = {}) {
     event.preventDefault();
     const data = new FormData(form);
     try {
-      finish(validateTokenEditorDraft({
+      const draft=validateTokenEditorDraft({
         name: data.get("name"), imageUrl: data.get("imageUrl"), type: data.get("type"), sizeCategory: data.get("sizeCategory"),
         currentHp: data.get("currentHp"), maxHp: data.get("maxHp"), armorClass: data.get("armorClass"),
         movementSpeed: data.get("movementSpeed"), elevation: data.get("elevation"),
@@ -149,7 +152,8 @@ export function createTokenEditor({ mount = document.body } = {}) {
           hpText: data.get("displayHpText") === "on", ac: data.get("displayAc") === "on",
           conditions: data.get("displayConditions") === "on", initiative: data.get("displayInitiative") === "on"
         }
-      }));
+      },{deferCurrentHpClamp:true});
+      finish(Object.freeze({...draft,hpEditContext:Object.freeze({version:1,ownerKey:openedHp.ownerKey,formId:openedHp.formId,editCurrent:draft.currentHp!==openedHp.currentHp,editMaximum:draft.maxHp!==openedHp.maxHp})}));
     } catch (error) {
       status.textContent = error?.message || "Check the token fields and try again.";
     }
@@ -165,6 +169,11 @@ export function createTokenEditor({ mount = document.body } = {}) {
       set("sizeCategory", SIZES.includes(token.sizeCategory) ? token.sizeCategory : "medium");
       set("currentHp", token.currentHp ?? token.hp?.current ?? 0);
       set("maxHp", token.maxHp ?? token.hp?.maximum ?? 0);
+      openedHp={ownerKey:tokenHpOwner(token),formId:token.spellForm?.id||'',currentHp:Number(token.currentHp??token.hp?.current??0),maxHp:Number(token.maxHp??token.hp?.maximum??0)};
+      const controlled=Boolean(token.linkedCharacterId)||token.spellMaximumHp!==undefined&&(!Array.isArray(token.spellMaximumHp?.entries)||token.spellMaximumHp.entries.length>0);
+      form.elements.namedItem('maxHp').readOnly=controlled;
+      const explanation=root.querySelector('[data-token-maximum-explanation]');explanation.hidden=!controlled;
+      explanation.textContent=token.linkedCharacterId?'This maximum comes from the character sheet. Edit base HP in the character creator.':'This maximum includes spell effects. Their duration and recovery are managed in Spell results.';
       set("armorClass", token.armorClass ?? token.ac ?? 0);
       set("movementSpeed", token.movementSpeed ?? token.baseSpeed ?? 30);
       set("elevation", token.elevation ?? token.elevationFeet ?? 0);

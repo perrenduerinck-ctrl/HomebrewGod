@@ -1,3 +1,4 @@
+import { SUPPORTED_BASE_CLASS_EFFECT_TYPES } from "../data/defaultClassFeatureCatalog.js";
 import {
   readFile
 } from "node:fs/promises";
@@ -31,26 +32,7 @@ const root = path.resolve(
 );
 const errors = [];
 const allowedEffects = {
-  classFeature: new Set([
-    "armorClassFormula",
-    "divineSmite",
-    "eldritchInvocations",
-    "expertise",
-    "extraAttack",
-    "favoredEnemy",
-    "infusions",
-    "magicalSecrets",
-    "martialArts",
-    "metamagic",
-    "naturalExplorer",
-    "rage",
-    "resourcePool",
-    "sneakAttack",
-    "speedBonus",
-    "speedBonusByLevel",
-    "spellcasting",
-    "wildShape"
-  ]),
+  classFeature: new Set(SUPPORTED_BASE_CLASS_EFFECT_TYPES),
   subclassFeature: new Set([
     "extraAttack",
     "magicalSecrets",

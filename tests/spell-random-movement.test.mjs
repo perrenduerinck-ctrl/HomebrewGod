@@ -1,3 +1,4 @@
+import {spellEffectCacheVersion} from './fixtures/spell-effect-release-cache.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {validForcedMovementProfile,proposeSpellForcedMovement} from '../spells/spellForcedMovement.js';
@@ -147,7 +148,7 @@ test('temporary HP absorbs damage before checking whether the creature can still
 test('random-movement modules and the later app entry retain their checked cache versions and legacy aliases',async()=>{
  const {readFile}=await import('node:fs/promises'),html=await readFile(new URL('../index.html',import.meta.url),'utf8'),imports=JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
  const paths=['app.js','combat/characterCombatCommands.js','combat/monsterSpellcasting.js','data/spellExecutionRecipes.js','monsters/spellcastingEditor.js','spells/spellBehaviorPresets.js','spells/spellCastingRules.js','spells/spellCreator.js','spells/spellForcedMovement.js','spells/spellForcedMovementPanel.js','spells/spellOutcomePanel.js','spells/spellOutcomePersistence.js','spells/spellOutcomeProtocol.js','spells/spellOutcomes.js','spells/spellPresetInventory.js','spells/spellRandomMovement.js','spells/spellRandomMovementPersistence.js'];
- for(const path of paths){const key='./'+path;assert.equal(imports[key],key+'?v='+(["app.js","tokens/index.js","characterSheet/gameplayState.js","spells/periodicHealingPersistence.js","spells/spellEntities.js","spells/spellOutcomePanel.js","spells/spellOutcomePersistence.js","spells/spellTargetHealing.js"].includes(path)?'maximum-hp-core-20261209':'random-movement-20261209'));for(const value of Object.values(imports).filter(value=>value.split('?')[0]===key))assert.equal(value,imports[key]);}
+ for(const path of paths){const key='./'+path;assert.equal(imports[key],key+'?v='+spellEffectCacheVersion(path,(["app.js","tokens/index.js","characterSheet/gameplayState.js","spells/periodicHealingPersistence.js","spells/spellEntities.js","spells/spellOutcomePanel.js","spells/spellOutcomePersistence.js","spells/spellTargetHealing.js"].includes(path)?'maximum-hp-core-20261209':'random-movement-20261209')));for(const value of Object.values(imports).filter(value=>value.split('?')[0]===key))assert.equal(value,imports[key]);}
  assert.equal(html.match(/src="(\.\/app\.js\?v=[^"]+)"/)[1],imports['./app.js']);
 });
 

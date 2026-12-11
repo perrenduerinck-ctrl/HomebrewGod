@@ -42,7 +42,7 @@ export async function prepareConditionMovementGuard(transaction,{db,doc,roomCode
   if(snap.exists()&&snap.data().visibility!=='dm')tokens.set(id,{...snap.data(),id});
  }
  for(const row of conditions)await read(row.sourceId);
- const missing=conditions.filter(row=>row.sourceActorKey&&conditionActorKey(tokens.get(row.sourceId))!==row.sourceActorKey);
+ const missing=conditions.filter(row=>row.sourceActorKey?.startsWith('characters:')&&conditionActorKey(tokens.get(row.sourceId))!==row.sourceActorKey);
  if(missing.length){
   if(!Array.isArray(sourceTokenIds)||sourceTokenIds.length>100)throw Error('Too many possible fear-source tokens. Ask the DM to review the source.');
   for(const id of sourceTokenIds)await read(id);

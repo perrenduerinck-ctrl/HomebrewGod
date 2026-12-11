@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maximum-HP effect controls</title><link rel="stylesheet" href="../../spells/spellOutcomePanel.css">
+<style>body{margin:16px;background:#101828;color:#f0f4ff;font:16px system-ui}main{max-width:700px;margin:auto}button,select{font:inherit;max-width:100%}button{padding:8px}article{border:1px solid #53678e;border-radius:10px;padding:12px;margin:12px 0}label{display:grid;gap:4px}#status{overflow-wrap:anywhere}</style>
+</head><body data-test-status="loading"><main><div id="effects" data-maximum-hp-list></div><p id="status" role="status"></p></main>
+<script type="module">
+import {createMaximumHpPanel} from '../../spells/spellMaximumHpPanel.js';
+import {grantSpellMaximumHp} from '../../spells/spellMaximumHp.js';
+import {rememberMaximumHpSpell} from '../../spells/spellMaximumHpDisplay.js';
+const records=new Map(),writes=[];let roomCode='FIRST',isDm=true,uid='dm',gate=null,releaseGate=null;
+const entry={id:'harm-effect',castId:'harm-cast',spellId:'harm',sourceActorKey:'characters:cleric',kind:'reduction',amount:56,startsAtWorldTime:100,expiresAtWorldTime:3700,removalTags:['disease-removal','maximum-hp-restoration']};
+function seed(room){
+  const actor={name:'Test hero',ownerUid:'player',revision:1,combat:{currentHp:20,maxHp:100,temporaryHp:9}};
+  grantSpellMaximumHp(actor.combat,entry,{ownerKey:'characters:hero',worldTime:100});rememberMaximumHpSpell(actor.combat,entry,'Harm');
+  records.set('rooms/'+room,{dmUid:'dm',worldTime:100});records.set('rooms/'+room+'/characters/hero',actor);
+  records.set('rooms/'+room+'/tokens/body',{id:'body',name:'Hero token',visibility:'shared',linkedCharacterId:'hero',currentHp:20,maxHp:44,hp:{current:20,maximum:44}});
+}
+seed(roomCode);seed('SECOND');
+const dependencies=()=>({
+  db:{},doc:(_db,...path)=>path.join('/'),serverTimestamp:()=>({seconds:0}),roomCode,userUid:uid,
+  getCurrentScope:()=>({roomCode,userUid:uid}),
+  runTransaction:async(_db,operation)=>{
+    const pending=[];const tx={get:async path=>{if(gate)await gate;return {exists:()=>records.has(path),data:()=>structuredClone(records.get(path))};},update:(path,value)=>pending.push([path,structuredClone(value)])};
+    const result=await operation(tx);for(const [path,value] of pending){records.set(path,{...records.get(path),...value});writes.push(path);}return result;
+  }
+});
+const panel=createMaximumHpPanel({root:document.getElementById('effects'),
+  getActors:()=>[{kind:'characters',id:'hero',value:records.get('rooms/'+roomCode+'/characters/hero')}],
+  getTokens:()=>[records.get('rooms/'+roomCode+'/tokens/body')],getRoomData:()=>records.get('rooms/'+roomCode),
+  getIsDm:()=>isDm,getUserUid:()=>uid,getDependencies:dependencies,
+  onNotice:message=>document.getElementById('status').textContent=message,onChange:()=>queueMicrotask(()=>panel.refresh())
+});
+window.__MAXIMUM_HP_TEST__={
+  actor:(room=roomCode)=>structuredClone(records.get('rooms/'+room+'/characters/hero')),
+  writes:()=>[...writes],advance:time=>{records.get('rooms/'+roomCode).worldTime=time;panel.refresh();},
+  role:dm=>{isDm=dm;uid=dm?'dm':'player';panel.refresh();},
+  changeEffect:()=>{const actor=records.get('rooms/'+roomCode+'/characters/hero');actor.combat.spellMaximumHp.entries[0].amount=28;actor.combat.spellMaximumHp.appliedMaximum=72;actor.combat.maxHp=72;actor.revision++;},
+  hold:()=>{gate=new Promise(resolve=>releaseGate=resolve);},
+  switchRoom:room=>{roomCode=room;records.get('rooms/'+room).worldTime=3700;panel.refresh();},
+  release:()=>{const release=releaseGate;gate=null;releaseGate=null;release();},refresh:()=>panel.refresh()
+};
+panel.refresh();document.body.dataset.testStatus='ready';
+</script></body></html>

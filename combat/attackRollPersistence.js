@@ -1,3 +1,4 @@
+import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {repeatAttackSourceKey,readRepeatAttackCreature,readRepeatAttackEffects,repeatAttackProximity,repeatAttackRollNote} from '../spells/spellRepeatAttackSource.js';
 import {assertRepeatAttackUseReceipt,saveRepeatAttackRollReceipt} from '../spells/spellRepeatAttackMarkers.js';
 import {assertCharmedHarmAllowed} from '../effects/conditionSourceRules.js';
@@ -23,7 +24,7 @@ export async function recordAttackRoll({db,doc,runTransaction,serverTimestamp,ro
   const scope=()=>{const s=getCurrentScope();if(s.roomCode!==roomCode||s.userUid!==userUid)throw new Error('The room or account changed.');};scope();
   const room=await tx.get(doc(db,'rooms',roomCode));if(!room.exists()||room.data().dmUid!==userUid)throw new Error('Only the current room DM can record attack rolls.');
   const actors=new Map();
-  async function readActor(key){if(!key)return null;if(actors.has(key))return actors.get(key);const split=key.indexOf(':'),kind=key.slice(0,split),id=key.slice(split+1);if(!['characters','monsters'].includes(kind)||!id)throw new Error('Invalid attack actor.');const ref=doc(db,'rooms',roomCode,kind,id),snap=await tx.get(ref);if(!snap.exists())throw new Error('An attack actor no longer exists.');if(snap.data().visibility==='dm')throw Error('Private attack actors require private DM resolution.');capture(snap,{sourceKind:kind,sourceActorId:id});const entry={ref,value:structuredClone(snap.data()),kind,revision:Number(snap.data().revision)||0};actors.set(key,entry);return entry;}
+  async function readActor(key){if(!key)return null;if(actors.has(key))return actors.get(key);const split=key.indexOf(':'),kind=key.slice(0,split),id=key.slice(split+1);if(!['characters','monsters'].includes(kind)||!id)throw new Error('Invalid attack actor.');const ref=doc(db,'rooms',roomCode,kind,id),snap=await tx.get(ref);if(!snap.exists())throw new Error('An attack actor no longer exists.');if(snap.data().visibility==='dm')throw Error('Private attack actors require private DM resolution.');capture(snap,{sourceKind:kind,sourceActorId:id});const entry={ref,value:cloneFirestoreData(snap.data()),kind,revision:Number(snap.data().revision)||0};actors.set(key,entry);return entry;}
   const source=await readActor(sourceKind+':'+sourceActorId),request=stateFor(source.value,sourceKind).spellOutcomes?.find(r=>r.id===requestId);
   if(!request||request.status!=='pending'||!isSpellOutcomeRequest(request)||!request.attack)throw new Error('This attack is no longer awaiting a roll.');
   await assertRepeatAttackUseReceipt(room.data(),request,{sourceActorKey:sourceKind+':'+sourceActorId});
@@ -33,7 +34,7 @@ export async function recordAttackRoll({db,doc,runTransaction,serverTimestamp,ro
   const unit=request.units.length?request.units.find(u=>u.id===unitId):request.targets.some(t=>t.tokenId===unitId)?{id:unitId,targetId:unitId}:null;
   const captured=unit&&request.targets.find(t=>t.tokenId===unit.targetId);if(!captured||captured.collection!=='tokens'||request.sourceCollection!=='tokens')throw new Error('Private attacks require a private DM workflow.');
   const tokens=new Map(),touchedTokens=new Set([request.sourceTokenId,captured.tokenId]);
-  async function readToken(id){if(tokens.has(id))return tokens.get(id);const ref=doc(db,'rooms',roomCode,'tokens',id),snap=await tx.get(ref);if(!snap.exists())return null;const entry={ref,value:{...structuredClone(snap.data()),id}};tokens.set(id,entry);return entry;}
+  async function readToken(id){if(tokens.has(id))return tokens.get(id);const ref=doc(db,'rooms',roomCode,'tokens',id),snap=await tx.get(ref);if(!snap.exists())return null;const entry={ref,value:{...cloneFirestoreData(snap.data()),id}};tokens.set(id,entry);return entry;}
   const from=await readToken(request.sourceTokenId),to=await readToken(captured.tokenId);if(!from||!to||repeatAttackSourceKey(request,from.value)!==sourceKind+':'+sourceActorId||linkKey(to.value)!==(captured.characterId?'characters:'+captured.characterId:captured.monsterId?'monsters:'+captured.monsterId:''))throw new Error('An attack token was removed or relinked.');
   if([from.value,to.value].some(token=>token.visibility==='dm'))throw Error('Private attacks require private DM resolution.');
   if((request.repeatAction?[to.value]:[from.value,to.value]).some(t=>String(t.sceneId||'')!==request.sceneId||String(t.floorId||'')!==request.floorId))throw new Error('An attack token changed map or floor.');

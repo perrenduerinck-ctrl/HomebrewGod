@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Token HP editor test</title>
+<link rel="stylesheet" href="../../assets/styles/app.css"><link rel="stylesheet" href="../../tokens/tokenContextMenu.css"><style>body{background:#101828;color:#eff4ff;padding:16px}.hidden{display:none!important}#result{overflow-wrap:anywhere}</style>
+</head><body data-test-status="loading"><p id="result" role="status"></p>
+<script type="module">
+import {createTokenEditor} from '../../tokens/tokenEditor.js';
+import {grantSpellMaximumHp} from '../../spells/spellMaximumHp.js';
+import {prepareTokenHpChange} from '../../tokens/tokenHp.js';
+const editor=createTokenEditor();let token,worldTime=100,result=null;
+function make(managed=true,character=false){
+ const value={id:'body',name:'Test creature',type:'enemy',sizeCategory:'medium',linkedMonsterId:'ogre',currentHp:100,maxHp:100,armorClass:12,movementSpeed:30,elevation:0,visibility:'shared'};
+ if(managed)grantSpellMaximumHp(value,{id:'effect',castId:'cast',spellId:'harm',sourceActorKey:'characters:cleric',kind:'reduction',amount:56,startsAtWorldTime:100,expiresAtWorldTime:106,removalTags:['disease-removal']},{ownerKey:'tokens:body',bodyKey:'monsters:ogre',worldTime:100});
+ if(character){delete value.linkedMonsterId;value.linkedCharacterId='hero';delete value.spellMaximumHp;}
+ value.hp={current:value.currentHp,maximum:value.maxHp};return value;
+}
+window.__TOKEN_HP_EDITOR__={
+ open(managed=true,character=false){
+  token=make(managed,character);worldTime=100;result=null;document.getElementById('result').textContent='';
+  void editor.open(structuredClone(token)).then(draft=>{
+   if(!draft)return;
+   try{const prepared=prepareTokenHpChange(token,{tokenId:'body',worldTime,currentHp:draft.currentHp,maxHp:draft.maxHp,hpEditContext:draft.hpEditContext});Object.assign(token,prepared.patch);result={draft,prepared};document.getElementById('result').textContent='Saved';}
+   catch(error){document.getElementById('result').textContent=error.message;}
+  });
+ },
+ advance(time){worldTime=time;},setCurrent(value){token.currentHp=value;token.hp.current=value;},
+ data:()=>({token:structuredClone(token),result:structuredClone(result)}),cancel:()=>editor.cancel()
+};
+document.body.dataset.testStatus='ready';
+</script></body></html>

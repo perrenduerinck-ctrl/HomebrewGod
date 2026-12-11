@@ -24,7 +24,7 @@ test('a standalone legacy condition definition requires review and cannot invent
  const rows=collectConditionSources({effects:[core('charmed')]});assert.equal(rows.length,1);assert.equal(rows[0].sourceId,'');assert(reviewCharmedHarm({conditions:rows,target:stranger}).needsReview);
 });
 test('multiple independent charm sources remain distinct, including two effects with the same condition',()=>{
- const second={...charm,id:'another-effect',sourceId:'another-charmer',spell:{sourceActorKey:'monsters:second'}};const rows=collectConditionSources({effects:[charm,second]});assert.equal(rows.length,2);assert(reviewCharmedHarm({conditions:rows,target:{id:'second-alias',linkedMonsterId:'second'}}).blocked);assert(reviewCharmedHarm({conditions:rows,target:alias}).blocked);
+ const second={...charm,id:'another-effect',sourceId:'another-charmer',spell:{sourceActorKey:'monsters:second'}};const rows=collectConditionSources({effects:[charm,second]});assert.equal(rows.length,2);assert(reviewCharmedHarm({conditions:rows,target:{id:'another-charmer',linkedMonsterId:'second'}}).blocked);assert(reviewCharmedHarm({conditions:rows,target:alias}).blocked);
 });
 test('harmful targeting follows the charmer actor across token aliases without blocking help or other creatures',()=>{
  const before=JSON.stringify(charm);assert(reviewCharmedHarm({conditions:[charm],target:alias}).blocked);assert.equal(reviewCharmedHarm({conditions:[charm],target:stranger}).blocked,false);assert.equal(reviewCharmedHarm({conditions:[charm],target:alias,harmful:false}).blocked,false);assert.equal(JSON.stringify(charm),before);
@@ -94,4 +94,26 @@ test('general ability-check statistics distinguish visible fear, unseen fear and
  const poisoned=CORE_CONDITION_DEFINITIONS.find(row=>row.id==='poisoned');assert.equal(getAbilityCheckEffectContext({effects:[...effects,poisoned],fearSourceVisible:false}).rollMode,'disadvantage');
  const advantage={id:'check-buff',modifiers:[{kind:'ability-check',mode:'advantage'}]};assert.equal(getAbilityCheckEffectContext({effects:[...effects,advantage],fearSourceVisible:true}).rollMode,'normal');assert.equal(getAbilityCheckEffectContext({effects:[...effects,advantage],fearSourceVisible:false}).rollMode,'advantage');
  assert.throws(()=>getAbilityCheckEffectContext({effects,fearSourceVisible:'yes'}),/Confirm whether/);
+});
+
+test('a monster charmer binds to its physical source rather than every copy of its template',()=>{
+ const original={id:'monster-origin',linkedMonsterId:'ogre',position:{x:0,y:0,z:0}},copy={...original,id:'monster-copy'},condition={definitionId:'charmed',sourceId:original.id,spell:{sourceActorKey:'monsters:ogre'}};
+ assert(reviewCharmedHarm({conditions:[condition],target:original,tokens:[original,copy]}).blocked);
+ assert.deepEqual(reviewCharmedHarm({conditions:[condition],target:copy,tokens:[original,copy]}),{blocked:false,needsReview:false,sourceIds:[]});
+ assert(reviewCharmedHarm({conditions:[condition],target:copy,tokens:[copy]}).needsReview);
+ const form={...original,linkedMonsterId:'wolf',spellForm:{id:'wolf',originalActorKind:'monsters',originalActorId:'ogre'}};assert(reviewCharmedHarm({conditions:[condition],target:form,tokens:[form,copy]}).blocked);
+});
+
+test('a missing monster fear source cannot borrow another template copy’s position',()=>{
+ const condition={definitionId:'frightened',sourceId:'monster-origin',spell:{sourceActorKey:'monsters:ogre'}},copy={id:'monster-copy',linkedMonsterId:'ogre',position:{x:0,y:0,z:0}},path=[{x:10,y:0,z:0},{x:20,y:0,z:0}];
+ assert.deepEqual(reviewFearMovement({conditions:[condition],tokens:[copy],path}),{blocked:false,needsReview:true,sourceIds:[]});
+ const original={...copy,id:'monster-origin',position:{x:30,y:0,z:0}};assert(reviewFearMovement({conditions:[condition],tokens:[original,copy],path}).blocked);
+});
+
+test('monster fear visibility needs a fact for the exact source, retaining character alias facts',()=>{
+ const condition={definitionId:'frightened',sourceId:'monster-origin',spell:{sourceActorKey:'monsters:ogre'}};
+ assert.deepEqual(reviewFearVisibility({conditions:[condition],visibility:{'monster-origin':true}}),{mode:'disadvantage',needsReview:false});
+ assert.deepEqual(reviewFearVisibility({conditions:[condition],visibility:{'monster-origin':false}}),{mode:'normal',needsReview:false});
+ assert.deepEqual(reviewFearVisibility({conditions:[condition],visibility:{'monsters:ogre':true}}),{mode:'normal',needsReview:true});
+ const unverified={definitionId:'frightened',sourceId:'monster-origin',sourceBindingVersion:1,sourceVerified:false};assert(reviewFearVisibility({conditions:[unverified],visibility:{'monster-origin':false}}).needsReview);
 });

@@ -1,3 +1,8 @@
+import {getSpellBehaviorSpec,getSpellBehavior} from '../spells/spellBehaviorPresets.js';
+import {advanceSpellTurns,prepareSpellTurnTransition} from '../combat/spellTurnClock.js';
+import {readCombatEffectContext} from '../effects/combatEffects.js';
+import {getSavingThrowContext} from '../combat/savingThrows.js';
+import {Timestamp} from 'firebase/firestore';
 import test,{before,after,beforeEach} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -175,7 +180,7 @@ test('a damage-save success authorizes late alias cleanup through the DM room re
 
 for(const passed of [false,true])test('one-save damage effects: '+(passed?'success':'failure')+' consumes the penalty, retains unrelated conditions and clears both aliases once',async()=>{
  const {event,effect}=await queuedLaughter();await persistence().save({id:'next-save-penalty',definitionId:'spell-buff',name:'Next saving throw penalty',type:'debuff',roomCode:ROOM,sourceId:'origin',targetTokenId:'affected',duration:{mode:'until-removed'},modifiers:[{kind:'saving-throw-die',mode:'penalty',value:4}],spell:{id:'custom-next-save',castId:'one-use',targetActorKey:'characters:affected',consumeOn:'saving-throw-made',saveConsumptionVersion:1}});const actor=await read('characters','affected');await setDoc(doc(client(),'rooms',ROOM,'tokens','one-save-alias'),{linkedCharacterId:'affected',visibility:'shared',effectConditions:actor.combat.effectConditions});
- const results=await Promise.all([saveDamage(effect,event,{targetTokenId:'one-save-alias',random:()=>passed?.99:0}),saveDamage(effect,event,{targetTokenId:'one-save-alias',random:()=>passed?.99:0})]);assert.equal(results.filter(row=>!row.alreadyResolved).length,1);assert.deepEqual(results[0].roll,results[1].roll);assert.equal(results[0].passed,passed);assert.deepEqual(results[0].roll.consumedEffectIds,['next-save-penalty']);assert.equal((await conditionEffects()).some(row=>row.id==='next-save-penalty'),false);assert.equal((await read('characters','affected')).combat.effectConditions['next-save-penalty'],undefined);for(const token of ['affected','one-save-alias'])assert.equal((await read('tokens',token)).effectConditions['next-save-penalty'],undefined);assert((await conditionEffects()).some(row=>row.definitionId==='prone'));assert.equal((await conditionEffects()).some(row=>row.id===effect.id),!passed);assert.equal((await read()).conditionSavingThrowReceipts.length,1);
+ const results=await Promise.all([saveDamage(effect,event,{targetTokenId:'one-save-alias',random:()=>passed?.99:0}),saveDamage(effect,event,{targetTokenId:'one-save-alias',random:()=>passed?.99:0})]);assert.equal(results.filter(row=>!row.alreadyResolved).length,1);assert.deepEqual(results[0].roll,results[1].roll);assert.equal(results[0].passed,passed);assert.deepEqual(results[0].roll.consumedEffectIds,['next-save-penalty']);assert.equal((await conditionEffects()).some(row=>row.id==='next-save-penalty'),false);assert.equal((await read('characters','affected')).combat.effectConditions['next-save-penalty'],undefined);for(const token of ['affected','one-save-alias'])assert.equal((await read('tokens',token)).effectConditions['next-save-penalty'],undefined);assert((await conditionEffects()).some(row=>row.definitionId==='prone'));assert.equal((await conditionEffects()).some(row=>row.id===effect.id),!passed);assert.equal((await read()).conditionSavingThrowReceipts.length,1);assert.equal((await read()).conditionSavingThrowReceipts[0].targetTokenId,'one-save-alias');
 });
 
 
@@ -307,4 +312,155 @@ test('canonical Mind Sliver: successful Intelligence save leaves both HP and the
 });
 test('canonical Mind Sliver: psychic immunity preserves its failed-save rider and exact caster expiry stops later consumption',async()=>{
  const {request,room}=await queueNextSavePreset({canonical:true});await environment.withSecurityRulesDisabled(async context=>updateDoc(doc(context.firestore(),'rooms',ROOM,'characters','affected'),{damageImmunities:['psychic']}));await applyConditionSpell(request);assert.equal((await read('characters','affected')).combat.currentHp,20);const effect=(await conditionEffects())[0];assert.equal(effect.spell.id,'mind-sliver');await updateDoc(doc(client(),'rooms',ROOM),{spellTurns:{...room.spellTurns,tokens:{...room.spellTurns.tokens,'characters:charmer':{starts:2,ends:2}}}});const queued=await concentrationAfterNextSave(),result=await concentrationSave(queued);assert.equal(result.roll.total,22);assert.deepEqual(result.roll.consumedEffectIds,[]);assert(await read('effects',effect.id));
+});
+
+const monsterCopies=['monster-first','monster-second'];
+async function seedMonsterRepeatConditions({spellId='hold-monster',singleTarget=false,reverseConditions=false,applyCast=true}={}){
+ const tokens=monsterCopies.map(id=>({id,name:id,ownerUid:'condition-player',linkedMonsterId:'ogre',visibility:'shared',currentHp:20,maxHp:20}));
+ const initiativeState={combatActive:true,currentCombatantId:'origin',turnCounter:0,initiativeOrder:['origin',...monsterCopies].map(tokenId=>({tokenId}))},participants={origin:'characters:charmer',...Object.fromEntries(monsterCopies.map(id=>[id,'monsters:ogre']))},clock=advanceSpellTurns(undefined,{combatActive:false},initiativeState,{toToken:source,participants});
+ const selected=singleTarget?tokens.slice(0,1):tokens,spell=structuredClone(getDefaultSpellById(spellId));if(reverseConditions){spell.id='reordered-'+spell.id;spell.behavior=structuredClone(getSpellBehaviorSpec(getDefaultSpellById(spellId)));spell.behavior.params.conditions.reverse();}
+ const request=createSpellOutcomeRequest({id:'condition-physical-monsters-'+spellId,spell,slot:{level:spellId==='hold-monster'?6:spell.level,spellSaveDc:15},casterToken:source,tokens,target:{affectedTokens:selected},castingContext:{worldTime:100,initiative:initiativeState,spellTurns:clock},random:()=>0});request.concentrationStartedAtMillis=1;assert.equal(request.targets.length,selected.length);
+ await environment.withSecurityRulesDisabled(async context=>{
+  const db=context.firestore(),casterRef=doc(db,'rooms',ROOM,'characters','charmer'),caster=(await getDoc(casterRef)).data();
+  await updateDoc(doc(db,'rooms',ROOM),{initiativeState,spellTurns:clock});
+  await setDoc(doc(db,'rooms',ROOM,'monsters','ogre'),{roomCode:ROOM,ownerUid:'condition-dm',revision:1,visibility:'shared',creatureType:'giant',abilities:{wis:10,dex:10,int:10},spellcasting:{legacySavedAt:Timestamp.fromMillis(123000),legacyReference:doc(db,'rooms',ROOM,'monsters','ogre')}});
+  for(const token of tokens)await setDoc(doc(db,'rooms',ROOM,'tokens',token.id),token);
+  await updateDoc(casterRef,{combat:{...caster.combat,concentration:{spellId:spell.id,startedAtMillis:1},spellOutcomes:[request]},revision:caster.revision+1});
+ });
+ if(!applyCast)return [];
+ await applyConditionSpell(request,Object.fromEntries(selected.map(token=>[token.id,{outcome:'failed-save'}])));
+ const effects=(await conditionEffects()).filter(row=>row.spell?.castId===request.id);assert.equal(effects.length,getSpellBehavior(spell).conditions.length*selected.length);assert(effects.filter(row=>row.spell.repeatSave).every(row=>row.spell.repeatSaveTiming.version===2));return effects;
+}
+async function moveMonsterRepeatTurn(tokenId){
+ const db=client();return runTransaction(db,async tx=>{const ref=doc(db,'rooms',ROOM),old=(await tx.get(ref)).data(),previous=old.initiativeState,next={...previous,currentCombatantId:tokenId,turnCounter:previous.turnCounter+1},clock=await prepareSpellTurnTransition(tx,{db,doc,roomCode:ROOM,clock:old.spellTurns,previous,next});tx.update(ref,{initiativeState:next,spellTurns:clock});return clock;});
+}
+async function physicalRepeatArgs(effect,extra={}){const opportunity=conditionRepeatOpportunity(effect,await read());return {db:client(),doc,runTransaction,serverTimestamp,roomCode:ROOM,userUid:'condition-dm',targetActorKey:'monsters:ogre',effectId:effect.id,targetTokenId:effect.targetTokenId,opportunityId:opportunity?.id||'not-due',random:()=>.99,...extra};}
+
+test('physical repeat saves: two copies from one actual cast wait for their own end and concurrent DMs remove only the saved condition',async()=>{
+ const effects=await seedMonsterRepeatConditions(),one=effects.find(row=>row.targetTokenId===monsterCopies[0]),two=effects.find(row=>row.targetTokenId===monsterCopies[1]);
+ await moveMonsterRepeatTurn(monsterCopies[0]);assert.equal(conditionRepeatOpportunity(one,await read()),null);await moveMonsterRepeatTurn(monsterCopies[1]);
+ let dice=0;await assert.rejects(resolveConditionRepeatSave(await physicalRepeatArgs(two,{random:()=>{dice++;return .99;}})),/turn has not ended/);assert.equal(dice,0);
+ await assert.rejects(resolveConditionRepeatSave(await physicalRepeatArgs(one,{targetTokenId:monsterCopies[1],random:()=>{dice++;return .99;}})),/physical monster token/);assert.equal(dice,0);
+ const args=await physicalRepeatArgs(one),results=await Promise.all([resolveConditionRepeatSave(args),resolveConditionRepeatSave({...args,db:client()})]);assert.equal(results.filter(row=>!row.alreadyResolved).length,1);assert(results[0].passed);assert.deepEqual(results[0].roll,results[1].roll);
+ assert.equal(await read('effects',one.id),undefined);assert(await read('effects',two.id));assert.deepEqual((await read('tokens',monsterCopies[0])).effectConditions,{});assert.equal((await read('tokens',monsterCopies[1])).effectConditions[two.id],'paralyzed');
+ const actor=await read('monsters','ogre');assert.equal(actor.spellcasting.effectConditions[one.id],undefined);assert.equal(actor.spellcasting.effectConditions[two.id],'paralyzed');assert.equal(actor.spellcasting.legacySavedAt.toMillis(),123000);assert.equal(actor.spellcasting.legacyReference.path,'rooms/'+ROOM+'/monsters/ogre');assert.equal((await read()).conditionRepeatSaveReceipts.length,1);
+ const db=client(),context=await runTransaction(db,async tx=>readCombatEffectContext(tx,{db,doc,roomCode:ROOM,token:await read('tokens',monsterCopies[0]),context:{worldTime:100}}));assert.deepEqual(context.effects,[]);assert.equal(getSavingThrowContext({ability:'dex',actor,token:await read('tokens',monsterCopies[0]),effects:context.effects,bonus:0}).automaticFailure,false);
+ await moveMonsterRepeatTurn('origin');assert.equal(conditionRepeatOpportunity(two,await read()).needsReview,false);
+});
+
+test('physical repeat saves: another copy’s one-save penalty is not used or consumed',async()=>{
+ const effects=await seedMonsterRepeatConditions(),one=effects.find(row=>row.targetTokenId===monsterCopies[0]),two=effects.find(row=>row.targetTokenId===monsterCopies[1]);
+ await persistence().save({id:'other-copy-penalty',definitionId:'spell-buff',name:'Second creature penalty',type:'debuff',roomCode:ROOM,sourceId:'origin',targetTokenId:monsterCopies[1],duration:{mode:'until-removed'},modifiers:[{kind:'saving-throw-die',mode:'penalty',value:4}],spell:{id:'custom-next-save',castId:'other-copy-penalty',targetActorKey:'monsters:ogre',consumeOn:'saving-throw-made',saveConsumptionVersion:1}});
+ await moveMonsterRepeatTurn(monsterCopies[0]);await moveMonsterRepeatTurn(monsterCopies[1]);const first=await resolveConditionRepeatSave(await physicalRepeatArgs(one,{random:()=>0}));assert.equal(first.passed,false);assert.deepEqual(first.roll.consumedEffectIds,[]);assert(await read('effects','other-copy-penalty'));
+ const updated=(await conditionEffects()).find(row=>row.id===one.id);assert.equal(conditionRepeatOpportunity(updated,await read()),null);
+ await moveMonsterRepeatTurn('origin');const second=await resolveConditionRepeatSave(await physicalRepeatArgs(two,{random:()=>.99}));assert.equal(second.passed,true);assert.deepEqual(second.roll.consumedEffectIds,['other-copy-penalty']);assert.equal(await read('effects','other-copy-penalty'),undefined);assert(await read('effects',one.id));
+ assert.equal((await read('monsters','ogre')).spellcasting.legacySavedAt.toMillis(),123000);
+});
+
+test('physical repeat saves: legacy counters require recorded review before adopting a physical baseline',async()=>{
+ const effects=await seedMonsterRepeatConditions(),one=effects.find(row=>row.targetTokenId===monsterCopies[0]),old=await read('effects',one.id);await updateDoc(doc(client(),'rooms',ROOM,'effects',one.id),{'timing.spell.repeatSaveTiming':{version:1,mode:'combat',sequence:0,combatSerial:(await read()).spellTurns.combatSerial,endCount:0}});
+ await moveMonsterRepeatTurn(monsterCopies[0]);await moveMonsterRepeatTurn(monsterCopies[1]);const legacy=normalizeEffectInstance({...one,spell:{...one.spell,repeatSaveTiming:{version:1,mode:'combat',sequence:0,combatSerial:(await read()).spellTurns.combatSerial,endCount:0}}});
+ let dice=0;const args=await physicalRepeatArgs(legacy,{random:()=>{dice++;return 0;}});await assert.rejects(resolveConditionRepeatSave(args),error=>error.code==='repeat-save-opportunity-review-required');assert.equal(dice,0);
+ const result=await resolveConditionRepeatSave({...args,reviewedOpportunity:true});assert.equal(result.passed,false);const saved=(await conditionEffects()).find(row=>row.id===one.id);assert.equal(saved.spell.repeatSaveTiming.version,2);assert.equal(saved.spell.repeatSaveTiming.tokenId,monsterCopies[0]);assert.equal(conditionRepeatOpportunity(saved,await read()),null);
+ const clock=(await read()).spellTurns;await updateDoc(doc(client(),'rooms',ROOM),{'spellTurns.physicalTurns':{...clock.physicalTurns,generation:clock.physicalTurns.generation+1}});const reset=await physicalRepeatArgs(saved,{random:()=>{throw Error('unreviewed reset must not draw dice');}});await assert.rejects(resolveConditionRepeatSave(reset),error=>error.code==='repeat-save-opportunity-review-required');assert.equal((await read()).conditionRepeatSaveReceipts.length,1);
+});
+
+test('physical repeat saves: players controlling a token cannot resolve or forge the DM receipt',async()=>{
+ const one=(await seedMonsterRepeatConditions()).find(row=>row.targetTokenId===monsterCopies[0]);await moveMonsterRepeatTurn(monsterCopies[0]);await moveMonsterRepeatTurn(monsterCopies[1]);const args=await physicalRepeatArgs(one);
+ await assert.rejects(resolveConditionRepeatSave({...args,db:client('condition-player'),userUid:'condition-player'}),/Only the current room DM/);await assert.rejects(resolveConditionRepeatSave({...args,db:client('condition-player')}),/permission.denied|PERMISSION_DENIED/i);await assertFails(updateDoc(doc(client('condition-player'),'rooms',ROOM),{conditionRepeatSaveReceipts:[{id:args.opportunityId}]}));assert(await read('effects',one.id));assert.equal((await read()).conditionRepeatSaveReceipts,undefined);
+});
+
+test('physical condition damage saves retain saved monster metadata and reject another copy before rolling',async()=>{
+ const one=(await seedMonsterRepeatConditions()).find(row=>row.targetTokenId===monsterCopies[0]),event={id:'hit-first-monster',createdAtMillis:2,damage:3};
+ await persistence().save({...one,spell:{...one.spell,damageSave:{ability:'wis',rollMode:'advantage'},pendingDamageSaves:[event]}});
+ const args={db:client(),doc,runTransaction,serverTimestamp,roomCode:ROOM,userUid:'condition-dm',targetActorKey:'monsters:ogre',effectId:one.id,damageEventId:event.id,targetTokenId:monsterCopies[0],random:()=>0};
+ let dice=0;await assert.rejects(resolveConditionDamageSave({...args,targetTokenId:monsterCopies[1],random:()=>{dice++;return .99;}}),/physical monster token/);assert.equal(dice,0);
+ const result=await resolveConditionDamageSave(args);assert.equal(result.passed,false);const actor=await read('monsters','ogre');assert.equal(actor.spellcasting.legacySavedAt.toMillis(),123000);assert.equal(actor.spellcasting.legacyReference.path,'rooms/'+ROOM+'/monsters/ogre');assert(await read('effects',one.id));assert.equal((await read()).conditionSavingThrowReceipts.length,1);assert.equal((await read()).conditionSavingThrowReceipts[0].targetTokenId,monsterCopies[0]);
+});
+
+for(const reverseConditions of [false,true])test('multi-condition monster lifecycle '+(reverseConditions?'reordered homebrew':'canonical')+' keeps both actor mirrors and ends incapacitation without removing prone',async()=>{
+ const effects=await seedMonsterRepeatConditions({spellId:'hideous-laughter',singleTarget:true,reverseConditions}),incapacitated=effects.find(row=>row.definitionId==='incapacitated'),prone=effects.find(row=>row.definitionId==='prone');assert(incapacitated);assert(prone);
+ const actor=await read('monsters','ogre'),token=await read('tokens',monsterCopies[0]);assert.equal(actor.spellcasting.effectConditions[incapacitated.id],'incapacitated');assert.equal(actor.spellcasting.effectConditions[prone.id],'prone');assert.equal(token.effectConditions[incapacitated.id],'incapacitated');assert.equal(token.effectConditions[prone.id],'prone');assert.equal(actor.spellcasting.legacySavedAt.toMillis(),123000);
+ await moveMonsterRepeatTurn(monsterCopies[0]);await moveMonsterRepeatTurn(monsterCopies[1]);const result=await resolveConditionRepeatSave(await physicalRepeatArgs(incapacitated));assert.equal(result.passed,true);
+ const after=await read('monsters','ogre'),body=await read('tokens',monsterCopies[0]);assert.equal(after.spellcasting.effectConditions[incapacitated.id],undefined);assert.equal(after.spellcasting.effectConditions[prone.id],'prone');assert.equal(body.effectConditions[incapacitated.id],undefined);assert.equal(body.effectConditions[prone.id],'prone');assert.equal(await read('effects',incapacitated.id),undefined);assert(await read('effects',prone.id));assert.equal((await read('tokens',monsterCopies[1])).effectConditions,undefined);assert.equal(after.spellcasting.legacySavedAt.toMillis(),123000);
+});
+
+async function seedPhysicalConditionSource(definitionId){
+ const original={...source,linkedCharacterId:'',linkedMonsterId:'source-ogre'},copy={...original,id:'origin-copy',x:20};
+ await setDoc(doc(client(),'rooms',ROOM,'monsters','source-ogre'),{roomCode:ROOM,ownerUid:'condition-dm',revision:1,spellcasting:{}});
+ await setDoc(doc(client(),'rooms',ROOM,'tokens','origin'),original);await setDoc(doc(client(),'rooms',ROOM,'tokens','origin-copy'),copy);await persistence().save(raw(definitionId));return {original,copy};
+}
+async function commitHarmAgainstMonsterSource(tokenId){
+ const db=client('condition-player'),ref=doc(db,'rooms',ROOM,'characters','affected');return runTransaction(db,async tx=>{const before=(await tx.get(ref)).data(),after=structuredClone(before);after.combat.slotsRemaining--;after.combat.spellOutcomes=[{id:'physical-target-attempt',sourceTokenId:'affected',sourceCollection:'tokens',attack:{type:'melee'},targets:[{tokenId,collection:'tokens',monsterId:'source-ogre',sceneId:'',floorId:''}]}];await prepareConditionActionGuard(tx,{db,doc,roomCode:ROOM,token:target,before,after,context:{worldTime:100}});tx.update(ref,{combat:after.combat,revision:before.revision+1});});
+}
+
+test('physical charm source: an owner action cannot attack its charmer but can target a distinct template copy',async()=>{
+ await seedPhysicalConditionSource('charmed');await assert.rejects(commitHarmAgainstMonsterSource('origin'),/cannot attack/);assert.equal((await read('characters','affected')).combat.slotsRemaining,2);
+ await commitHarmAgainstMonsterSource('origin-copy');assert.equal((await read('characters','affected')).combat.slotsRemaining,1);assert.equal((await read('characters','affected')).combat.spellOutcomes[0].targets[0].tokenId,'origin-copy');
+});
+
+test('physical charm source: deleting the original source cannot use a template copy to bypass source review',async()=>{
+ await seedPhysicalConditionSource('charmed');await deleteDoc(doc(client(),'rooms',ROOM,'tokens','origin'));await assert.rejects(commitHarmAgainstMonsterSource('origin-copy'),/charm source is unknown/);assert.equal((await read('characters','affected')).combat.slotsRemaining,2);
+});
+
+test('physical fear source: a missing source is not replaced by another template copy’s movement origin',async()=>{
+ await seedPhysicalConditionSource('frightened');await deleteDoc(doc(client(),'rooms',ROOM,'tokens','origin'));
+ const db=client('condition-player');await assert.rejects(runTransaction(db,async tx=>{await prepareConditionMovementGuard(tx,{db,doc,roomCode:ROOM,token:target,context:{worldTime:100},sourceTokenIds:['origin-copy'],command:{startPosition:{x:40,y:50},endPosition:{x:50,y:50},measurement:{viewportWidth:1000,viewportHeight:500,pixelsPerSquare:50,feetPerSquare:5}}});tx.update(doc(db,'rooms',ROOM,'tokens','affected'),{x:50});}),/fear source or its position is unknown/);assert.equal((await read('tokens','affected')).x,40);
+});
+
+async function queuePhysicalFollowup(spellId,tokenId,suffix=''){
+ const spell=getDefaultSpellById(spellId),token={...await read('tokens',tokenId),id:tokenId},current=await read(),request=createSpellOutcomeRequest({id:'followup-'+spellId+'-'+tokenId+suffix,spell,slot:{level:spell.level,spellSaveDc:15,spellAttackBonus:7,spellcastingModifier:0},casterToken:source,tokens:[token],target:{affectedTokens:[token]},castingContext:{worldTime:current.worldTime,initiative:current.initiativeState,spellTurns:current.spellTurns},random:()=>0});
+ assert(request,'The followup fixture needs a supported complete spell declaration');
+ Object.assign(request,captureSpellTurnAnchor(request,current,'characters:charmer'));
+ const caster=await read('characters','charmer');await updateDoc(doc(client(),'rooms',ROOM,'characters','charmer'),{combat:{...caster.combat,spellOutcomes:[...caster.combat.spellOutcomes,request]},revision:caster.revision+1});return request;
+}
+async function omitTokenPayloadIds(){for(const id of monsterCopies){const value=await read('tokens',id);delete value.id;await setDoc(doc(client(),'rooms',ROOM,'tokens',id),value);}}
+
+for(const own of [false,true])test('physical outcome scope '+(own?'keeps own paralysis without a payload ID':'does not borrow another copy’s paralysis'),async()=>{
+ const [condition]=await seedMonsterRepeatConditions({singleTarget:true});await omitTokenPayloadIds();const id=monsterCopies[own?0:1],request=await queuePhysicalFollowup('sacred-flame',id);
+ if(own){await assert.rejects(applyConditionSpell(request,{[id]:{outcome:'saved'}}),/automatically fails/);assert.equal((await read('tokens',id)).currentHp,20);}
+ await applyConditionSpell(request,{[id]:{outcome:own?'failed-save':'saved'}});assert.equal((await read('tokens',id)).currentHp,own?19:20);assert(await read('effects',condition.id));assert.equal((await read('tokens',id)).id,undefined);
+});
+
+test('physical outcome scope restoration on another copy cannot remove the original condition',async()=>{
+ const [condition]=await seedMonsterRepeatConditions({singleTarget:true});await omitTokenPayloadIds();const other=await queuePhysicalFollowup('lesser-restoration',monsterCopies[1]);await applyConditionSpell(other,{[monsterCopies[1]]:{removeCondition:'paralyzed'}});
+ assert(await read('effects',condition.id));assert.equal((await read('tokens',monsterCopies[0])).effectConditions[condition.id],'paralyzed');assert.equal((await read('monsters','ogre')).spellcasting.effectConditions[condition.id],'paralyzed');
+ const own=await queuePhysicalFollowup('lesser-restoration',monsterCopies[0]);await applyConditionSpell(own,{[monsterCopies[0]]:{removeCondition:'paralyzed'}});assert.equal(await read('effects',condition.id),undefined);assert.equal((await read('monsters','ogre')).spellcasting.effectConditions[condition.id],undefined);assert.equal((await read('tokens',monsterCopies[0])).id,undefined);
+});
+
+test('physical outcome scope damage on another copy does not end an existing damage-ending condition',async()=>{
+ const conditions=await seedMonsterRepeatConditions({spellId:'hypnotic-pattern',singleTarget:true});await omitTokenPayloadIds();const request=await queuePhysicalFollowup('fire-bolt',monsterCopies[1]);await applyConditionSpell(request,{[monsterCopies[1]]:{outcome:'hit'}});
+ for(const condition of conditions){assert(await read('effects',condition.id));assert.equal((await read('tokens',monsterCopies[0])).effectConditions[condition.id],condition.definitionId);}assert.equal((await read('tokens',monsterCopies[1])).currentHp,19);
+});
+
+for(const legacy of ['new','legacy','legacy-without-indexes'])test('physical healing scope '+legacy+' blocks only its affected monster',async()=>{
+ await seedMonsterRepeatConditions({singleTarget:true,applyCast:false});await omitTokenPayloadIds();
+ const touch=await queuePhysicalFollowup('chill-touch',monsterCopies[0]);await applyConditionSpell(touch,{[monsterCopies[0]]:{outcome:'hit'}});
+ const [block]=await conditionEffects();assert(block.modifiers.some(row=>row.kind==='healing-restriction'));let value=await read('monsters','ogre');const summary={...value.spellcasting.spellHealingBlocks[block.id]};assert.equal(summary.targetTokenId,monsterCopies[0]);
+ if(legacy!=='new'){delete summary.targetTokenId;const state={...value.spellcasting,spellHealingBlocks:{[block.id]:summary}};if(legacy==='legacy-without-indexes'){state.effectConditions={};await updateDoc(doc(client(),'rooms',ROOM,'tokens',monsterCopies[0]),{effectConditions:{}});}await updateDoc(doc(client(),'rooms',ROOM,'monsters','ogre'),{spellcasting:state,revision:value.revision+1});}
+ await updateDoc(doc(client(),'rooms',ROOM,'tokens',monsterCopies[1]),{currentHp:5,hp:{current:5,maximum:20},effectConditions:{[block.id]:'spell-rider'}});
+ const other=await queuePhysicalFollowup('cure-wounds',monsterCopies[1]);await applyConditionSpell(other,{});assert.equal((await read('tokens',monsterCopies[1])).currentHp,6);assert.equal((await read('tokens',monsterCopies[0])).currentHp,19);assert(await read('effects',block.id));
+ const own=await queuePhysicalFollowup('cure-wounds',monsterCopies[0]);await applyConditionSpell(own,{});assert.equal((await read('tokens',monsterCopies[0])).currentHp,19);assert.equal((await read('tokens',monsterCopies[0])).id,undefined);assert.equal((await read('monsters','ogre')).spellcasting.legacySavedAt.toMillis(),123000);
+});
+
+test('physical healing scope an orphaned legacy restriction requires review without completing the paid cast',async()=>{
+ await seedMonsterRepeatConditions({singleTarget:true,applyCast:false});await omitTokenPayloadIds();const touch=await queuePhysicalFollowup('chill-touch',monsterCopies[0]);await applyConditionSpell(touch,{[monsterCopies[0]]:{outcome:'hit'}});
+ const [block]=await conditionEffects(),value=await read('monsters','ogre'),summary={...value.spellcasting.spellHealingBlocks[block.id]};delete summary.targetTokenId;await updateDoc(doc(client(),'rooms',ROOM,'monsters','ogre'),{'spellcasting.spellHealingBlocks':{[block.id]:summary},revision:value.revision+1});await deleteDoc(doc(client(),'rooms',ROOM,'effects',block.id));
+ await updateDoc(doc(client(),'rooms',ROOM,'tokens',monsterCopies[1]),{currentHp:5,hp:{current:5,maximum:20}});const request=await queuePhysicalFollowup('cure-wounds',monsterCopies[1]),before=await read('characters','charmer');await assert.rejects(applyConditionSpell(request,{}),/healing restriction.*review/);assert.equal((await read('tokens',monsterCopies[1])).currentHp,5);assert.deepEqual(await read('characters','charmer'),before);
+});
+
+async function moveBlockToLegacyCombat(recordId){
+ const value=await read('monsters','ogre'),state={...value.spellcasting},combat={...(value.combat||{}),effectConditions:{...state.effectConditions},spellHealingBlocks:{...state.spellHealingBlocks},legacySavedAt:Timestamp.fromMillis(456000),legacyReference:doc(client(),'rooms',ROOM,'monsters','ogre')};state.effectConditions={};delete state.spellHealingBlocks;await updateDoc(doc(client(),'rooms',ROOM,'monsters','ogre'),{spellcasting:state,combat,revision:value.revision+1});assert(combat.spellHealingBlocks[recordId]);
+}
+
+test('physical healing scope ending a legacy combat-state block clears its mirrors and preserves SDK data',async()=>{
+ await seedMonsterRepeatConditions({singleTarget:true,applyCast:false});await omitTokenPayloadIds();const touch=await queuePhysicalFollowup('chill-touch',monsterCopies[0]);await applyConditionSpell(touch,{[monsterCopies[0]]:{outcome:'hit'}});const [block]=await conditionEffects();await moveBlockToLegacyCombat(block.id);
+ const before=await queuePhysicalFollowup('cure-wounds',monsterCopies[0]);await applyConditionSpell(before,{});assert.equal((await read('tokens',monsterCopies[0])).currentHp,19);
+ await persistence().remove(block);const actor=await read('monsters','ogre');assert.deepEqual(actor.combat.spellHealingBlocks,{});assert.equal(actor.combat.effectConditions[block.id],undefined);assert.equal(actor.combat.legacySavedAt.toMillis(),456000);assert.equal(actor.combat.legacyReference.path,'rooms/'+ROOM+'/monsters/ogre');assert.equal(actor.spellcasting.legacySavedAt.toMillis(),123000);
+ const after=await queuePhysicalFollowup('cure-wounds',monsterCopies[0],'-after-end');await applyConditionSpell(after,{});assert.equal((await read('tokens',monsterCopies[0])).currentHp,20);
+});
+
+test('physical healing scope restoration atomically clears a legacy condition and its healing cache',async()=>{
+ await seedMonsterRepeatConditions({singleTarget:true,applyCast:false});await omitTokenPayloadIds();const id='legacy-poison-restriction',record=await persistence().save({id,definitionId:'poisoned',type:'condition',name:'Poisoned healing restriction',roomCode:ROOM,sourceId:'origin',targetTokenId:monsterCopies[0],duration:{mode:'until-removed'},modifiers:[{kind:'healing-restriction',mode:'restricted'}],spell:{id:'custom-poison',castId:id,targetActorKey:'monsters:ogre'}});await moveBlockToLegacyCombat(record.id);
+ const request=await queuePhysicalFollowup('lesser-restoration',monsterCopies[0]);await applyConditionSpell(request,{[monsterCopies[0]]:{removeCondition:'poisoned'}});const actor=await read('monsters','ogre');assert.equal(await read('effects',id),undefined);assert.equal(actor.combat.spellHealingBlocks[id],undefined);assert.equal(actor.combat.effectConditions[id],undefined);assert.equal((await read('tokens',monsterCopies[0])).effectConditions[id],undefined);assert.equal(actor.combat.legacySavedAt.toMillis(),456000);
 });

@@ -15,8 +15,10 @@ test("DM applies, inspects, and removes a built-in gameplay condition", async ({
   await expect(page.locator(".hg-gameplay-effect-card")).toContainText("Ogre · 2 rounds");
   expect(await page.evaluate(() => window.effectTest.runtime.getSnapshot()[0].duration.expiresAtTurnCounter)).toBe(12);
   expect((await page.evaluate(() => window.effectTest.effectiveTarget())).attackRoll).toBe("disadvantage");
+  expect((await page.evaluate(() => window.effectTest.authoritativeTarget())).attackRoll).toBe("disadvantage");
   await page.getByRole("button", { name: "Remove" }).click();
   await expect(page.locator("[data-gameplay-effect-list]")).toContainText("No active gameplay effects");
+  expect((await page.evaluate(() => window.effectTest.authoritativeTarget())).attackRoll).toBe("normal");
   expect(pageErrors).toEqual([]);
 });
 
@@ -33,11 +35,15 @@ test("custom modifiers work, members are read-only, and mobile does not overflow
   await page.getByRole("button", { name: "Add modifier" }).click();
   await page.getByRole("button", { name: "Apply Effect" }).click();
   expect((await page.evaluate(() => window.effectTest.effectiveTarget())).ac).toBe(15);
+  expect((await page.evaluate(() => window.effectTest.authoritativeTarget())).ac).toBe(15);
   await page.evaluate(() => window.effectTest.setDm(false));
   await expect(page.getByRole("button", { name: "Apply Effect" })).toBeDisabled();
   await expect(page.getByRole("button", { name: "Remove" })).toBeDisabled();
   await expect(page.locator("[data-effect-status]")).toContainText("Only the DM");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+  await page.evaluate(() => window.effectTest.setDm(true));
+  await page.getByRole("button", {name:"Remove",exact:true}).click();
+  expect((await page.evaluate(() => window.effectTest.authoritativeTarget())).ac).toBe(12);
 });
 
 test('effect targets populate after loading without losing drafts or silently replacing removed creatures',async({page})=>{

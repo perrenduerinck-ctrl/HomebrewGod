@@ -58,3 +58,9 @@
 #spellOutcomesPanel [data-periodic-healing] input[type=checkbox] { width:auto; margin:0 6px 0 0; }
 #spellOutcomesPanel [data-periodic-healing] button { min-height:36px; margin:4px 4px 4px 0; }
 #spellOutcomesPanel [data-periodic-healing-manage] > summary { cursor:pointer; font-weight:600; }
+
+[data-maximum-hp-list] article,[data-maximum-hp-effect]{min-width:0;overflow-wrap:anywhere}
+[data-maximum-hp-effect]{display:grid;gap:.5rem;margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border-color,#344466)}
+[data-maximum-hp-effect] label{display:grid;gap:.25rem}
+[data-maximum-hp-effect] select{max-width:100%;width:100%}
+[data-maximum-hp-effect] button{justify-self:start;max-width:100%}
