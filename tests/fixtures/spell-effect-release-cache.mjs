@@ -1,4 +1,4 @@
-export const SPELL_EFFECT_CACHE_VERSION="spell-effect-scope-20261211";
+export const SPELL_EFFECT_CACHE_VERSION="healing-eligibility-20261211";
 export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
   "app.js",
   "characterSheet/gameplayState.js",
@@ -14,6 +14,7 @@ export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
   "data/defaultClassFeatureCatalog.js",
   "data/defaultClassFeatureRules.js",
   "data/defaultClasses.js",
+  "data/spellExecutionRecipes.js",
   "effects/combatEffects.js",
   "effects/combatRules.js",
   "effects/conditionPersistence.js",
