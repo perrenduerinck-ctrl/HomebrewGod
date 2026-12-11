@@ -1,3 +1,4 @@
+import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {readConcentrationChecks,resolveConcentrationCheck} from './concentrationChecks.js';
 import {runActorTransaction} from './actorTransaction.js';
 import {readSavingThrowActor} from './savingThrowActors.js';
@@ -37,14 +38,14 @@ export async function resolveConcentrationSave(deps){
   const room=roomSnap.data(),history=receipts(room),previous=history.find(row=>row.id===id);
   if(previous){if(signature(previous.expected)!==signature(expected))throw Error('The recorded concentration check changed. Review its original result.');return {alreadyResolved:true,passed:previous.passed,roll:previous.roll,receipt:previous};}
   const actorRef=doc(db,'rooms',roomCode,sourceKind,sourceActorId),actorSnap=await tx.get(actorRef);if(!actorSnap.exists())throw Error('The concentrating creature no longer exists.');capture(actorSnap);
-  const actor=structuredClone(actorSnap.data()),state=actor[stateKey]||{},current=concentrationSaveSnapshot(state);
+  const actor=cloneFirestoreData(actorSnap.data()),state=actor[stateKey]||{},current=concentrationSaveSnapshot(state);
   const checks=readConcentrationChecks(state);if(checks.length>128||new Set(checks.map(check=>check.id)).size!==checks.length)throw Error('The pending concentration queue needs DM review.');
   if(!current||signature(current)!==signature(expected))throw Error('The concentration spell or first pending check changed. Refresh it before rolling.');
   if(actor.visibility==='dm')throw Error('Private concentration saves require a private DM workflow.');
   const needsReview=sourceKind==='characters'&&actor.ownerUid!==userUid||expected.check.id.startsWith('legacy-')||expected.startedAtMillis===0;
   if(needsReview&&reviewedDamage!==true)throw Object.assign(Error('Confirm this recorded damage and concentration check before rolling.'),{code:'concentration-damage-review-required'});
   const tokenRef=doc(db,'rooms',roomCode,'tokens',targetTokenId),tokenSnap=await tx.get(tokenRef);if(!tokenSnap.exists()||tokenSnap.data().visibility==='dm'||conditionActorKey(tokenSnap.data())!==key)throw Error('Choose a public token still linked to the concentrating creature.');
-  const token={...structuredClone(tokenSnap.data()),id:targetTokenId},context={worldTime:Number(room.worldTime)||0,initiative:room.initiativeState||{},spellTurns:room.spellTurns},effects=await readCombatEffects(tx,{db,doc,roomCode,token,context});
+  const token={...cloneFirestoreData(tokenSnap.data()),id:targetTokenId},context={worldTime:Number(room.worldTime)||0,initiative:room.initiativeState||{},spellTurns:room.spellTurns},effects=await readCombatEffects(tx,{db,doc,roomCode,token,context});
   if(effects.some(effect=>effect.type==='condition'&&['incapacitated','paralyzed','petrified','stunned','unconscious','dead'].includes(effect.definitionId||effect.id)))throw Error('This creature cannot maintain concentration. End concentration before resolving another check.');
   const savingActor=await readSavingThrowActor(tx,{db,doc,roomCode,actor,kind:sourceKind,actorKey:key,token}),derived=getActorSavingThrowBonus(savingActor.actor,savingActor.kind,'con'),known=Number.isInteger(derived)&&Math.abs(derived)<=100?derived:null;
   if(savingActor.actor.visibility==='dm')throw Error('Private concentration saves require a private DM workflow.');
