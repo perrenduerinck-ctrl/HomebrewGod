@@ -1,3 +1,4 @@
+import {previewSpellTargetRecovery} from '../spells/spellRecoveryResolution.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DEFAULT_SPELLS,getDefaultSpellById as spell} from '../data/defaultSpells.js';
@@ -9,7 +10,7 @@ import {createIndependentSpellCopy,mergeSpellCreatorDraft} from '../spells/spell
 import {createSpellOutcomeRequest,getSpellTargetAmounts} from '../spells/spellOutcomes.js';
 import {spellAreaTrigger,spellAreaEventKey} from '../spells/spellAreas.js';
 const spec=(...presets)=>({version:1,presets,params:{}});
-const cast=(s,extra={})=>createSpellOutcomeRequest({id:'test-cast',spell:s,slot:{level:Math.max(1,s.level),spellSaveDc:15,spellAttackBonus:7,spellcastingModifier:4},target:{affectedTokens:[{id:'target'}],linkedPrimaryTargetId:'target'},areaMetrics:{width:1000,height:1000,pixelsPerSquare:50,feetPerSquare:5},casterToken:{id:'caster',linkedCharacterId:'source',x:40,y:50},tokens:[{id:'target',linkedCharacterId:'victim',x:50,y:50}],random:()=>.5,...extra});
+const cast=(s,extra={})=>createSpellOutcomeRequest({id:'test-cast',spell:s,slot:{level:Math.max(1,s.level),spellSaveDc:15,spellAttackBonus:7,spellcastingModifier:4},target:{affectedTokens:[{id:'target'}],linkedPrimaryTargetId:'target'},areaMetrics:{width:1000,height:1000,pixelsPerSquare:50,feetPerSquare:5},casterToken:{id:'caster',linkedCharacterId:'source',x:40,y:50},tokens:[{id:'target',linkedCharacterId:'victim',x:50,y:50}],castingContext:{worldTime:100},random:()=>.5,...extra});
 
 test('every catalog spell belongs to exactly one of 20 primary families; manual is distinct from supported results',()=>{
  const ids=Object.values(SPELL_BEHAVIOR_FAMILIES).flatMap(f=>f.spells.split(/\s+/));assert.equal(ids.length,new Set(ids).size);assert.equal(ids.length,368);assert.deepEqual([...ids].sort(),DEFAULT_SPELLS.map(s=>s.id).sort());
@@ -42,7 +43,7 @@ test('projectile recipes control count and shared rolls without matching spell n
 
 test('custom conditions and restoration follow their preset trigger and selection rules',()=>{
  const s=normalizeHomebrewSpell({id:'custom-snare',name:'Snare',duration:'1 minute',range:'60 feet',saveAbility:'wis',saveSuccess:'none',effects:[{type:'condition',condition:'restrained'}],behavior:spec('condition-on-save')});assert.deepEqual(validateHomebrewSpell(s),[]);const r=cast(s);assert.deepEqual(getSpellTargetAmounts(r,'target',{target:{outcome:'failed-save'}}).conditions,['restrained']);assert.deepEqual(getSpellTargetAmounts(r,'target',{target:{outcome:'saved'}}).conditions,[]);
- const rest={...spell('lesser-restoration'),id:'custom-cleanse',behavior:getSpellBehaviorSpec(spell('lesser-restoration'))};assert.deepEqual(getSpellTargetAmounts(cast(rest),'target',{target:{removeCondition:'poisoned'}}).removesConditions,['poisoned']);
+ const rest={...spell('lesser-restoration'),id:'custom-cleanse',behavior:getSpellBehaviorSpec(spell('lesser-restoration'))};assert.deepEqual(getSpellTargetAmounts(cast(rest),'target',{target:{removeCondition:'poisoned'}},{},{id:'target',linkedCharacterId:'victim'},{context:{worldTime:100}}).removesConditions,['poisoned']);
 });
 
 test('area recipes carry slot scaling, separate phases, and receipt rules to independent copies',()=>{
@@ -164,7 +165,7 @@ test('temporary HP recipes retain renamed library and character scaling and rema
 
 test('shared healing pools retain their budget and restoration rule through independent character copies',async()=>{
  const {isSpellOutcomeRequest}=await import('../spells/spellOutcomes.js'),original=spell('mass-heal'),renamed=createIndependentSpellCopy(original);renamed.id='shared-recovery';renamed.name='Shared Recovery';const copy=homebrewSpellToCharacterCopy(normalizeHomebrewSpell(renamed));assert.deepEqual(validateHomebrewSpell(copy),[]);assert.equal(getSpellBehavior(copy).supported,true);assert.deepEqual(copy.behavior.params.healingPool,{version:1,allocation:'per-target',restoration:'healed-targets'});
- const r=cast(copy);assert.equal(isSpellOutcomeRequest(r),true);const {createCastInterruption,validCastInterruption}=await import('../combat/castInterruptions.js');assert.equal(validCastInterruption(createCastInterruption({id:'shared-healing-interruption',sourceKind:'characters',sourceActorId:'hero',sourceToken:{id:'caster',linkedCharacterId:'hero'},request:r})),true);assert.equal(r.schemaVersion,3);assert.equal(r.healing[0].total,700);const amount=getSpellTargetAmounts(r,'target',{target:{healingAllocation:250}},{creatureType:'humanoid',combat:{currentHp:0,maxHp:1000}},{linkedCharacterId:'victim'});assert.equal(amount.healing,250);assert.deepEqual(amount.removesConditions,['blinded','deafened']);assert.throws(()=>getSpellTargetAmounts(r,'target',{target:{healingAllocation:701}},{creatureType:'humanoid',combat:{currentHp:0,maxHp:1000}},{linkedCharacterId:'victim'}),/exceeds/);
+ const r=cast(copy);assert.equal(isSpellOutcomeRequest(r),true);const {createCastInterruption,validCastInterruption}=await import('../combat/castInterruptions.js');assert.equal(validCastInterruption(createCastInterruption({id:'shared-healing-interruption',sourceKind:'characters',sourceActorId:'hero',sourceToken:{id:'caster',linkedCharacterId:'hero'},request:r})),true);assert.equal(r.schemaVersion,4);assert(r.capabilities.includes('disease-recovery-v1'));assert.deepEqual(r.recovery.profile,copy.behavior.params.recovery);assert.equal(r.healing[0].total,700);const actor={creatureType:'humanoid',combat:{currentHp:0,maxHp:1000}},token={id:'target',linkedCharacterId:'victim'},context={worldTime:100},recoveryExpected=previewSpellTargetRecovery(r,'target',actor,token,context).expected;const amount=getSpellTargetAmounts(r,'target',{target:{healingAllocation:250,recoveryExpected}},actor,token,{context});assert.equal(amount.healing,250);assert.deepEqual(amount.removesConditions,['blinded','deafened']);assert.throws(()=>getSpellTargetAmounts(r,'target',{target:{healingAllocation:701}},{creatureType:'humanoid',combat:{currentHp:0,maxHp:1000}},{linkedCharacterId:'victim'}),/exceeds/);
  const manual={...copy,behavior:{version:1,presets:['manual'],params:{manualRules:['Resolve with DM.']}}};assert.equal(getSpellBehavior(manual).supported,false);
 });
 

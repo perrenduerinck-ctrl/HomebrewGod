@@ -1,10 +1,12 @@
+import {homebrewSpellToCharacterCopy} from '../spells/spellModel.js';
+import {collectCharacterSpells} from '../characterSheet/index.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {getDefaultSpellById} from '../data/defaultSpells.js';
 import {getSpellBehavior,validateSpellBehavior} from '../spells/spellBehaviorPresets.js';
 import {validSpellRecoveryProfile,validSpellRecoveryDefinition,spellRecoverySelected} from '../spells/spellRecovery.js';
 import {validSpellRecoveryRequest,prepareSpellRecoveryCastingGuard} from '../spells/spellRecoveryCapture.js';
-import {createSpellOutcomeRequest,isSpellOutcomeRequest} from '../spells/spellOutcomes.js';
+import {createSpellOutcomeRequest,isSpellOutcomeRequest,getSpellTargetAmounts} from '../spells/spellOutcomes.js';
 import {getCharacterSpellSlotOptions,applyConfirmedSpellCast} from '../combat/characterCombatCommands.js';
 import {applyConfirmedMonsterSpellCast,getMonsterSpellAvailability} from '../combat/monsterSpellcasting.js';
 import {mutateActorDocument} from '../combat/actorDocumentMutation.js';
@@ -25,7 +27,7 @@ function fixture(id='heal',monsterTarget=false){
 }
 
 for(const id of ['lesser-restoration','heal','mass-heal'])test(id+' declares one versioned recovery meaning and preserves independent copies',()=>{
- const {spell,request}=fixture(id);assert.deepEqual(validateSpellBehavior(spell),[]);assert.equal(getSpellBehavior(spell).supported,true);assert.equal(isSpellOutcomeRequest(request),true);assert.equal(validSpellRecoveryRequest(request),true);assert.equal(oldProtocol(request),false);
+ const {spell,request}=fixture(id);assert.deepEqual(validateSpellBehavior(spell),[]);assert.equal(getSpellBehavior(spell).supported,true);assert.deepEqual(getSpellBehavior(getDefaultSpellById(id)).recovery,spell.behavior.params.recovery);assert.equal(getSpellBehavior(getDefaultSpellById(id)).maxTargets,id==='mass-heal'?24:1);assert.equal(isSpellOutcomeRequest(request),true);assert.equal(validSpellRecoveryRequest(request),true);assert.equal(oldProtocol(request),false);
  assert.deepEqual(request.recovery.profile,spell.behavior.params.recovery);assert.equal(request.recovery.startedAtWorldTime,100);assert.equal(request.sourceActorKey,'characters:cleric');assert.equal(request.maxTargets,id==='mass-heal'?24:1);
  const independent=createIndependentSpellCopy(spell);independent.name='Custom Recovery';assert.deepEqual(independent.behavior,spell.behavior);assert.equal(getSpellBehavior(independent).supported,true);
  const paid=mutateActorDocument(fixture(id).actor,{actorId:'cleric',mutate:remote=>applyConfirmedSpellCast(remote,spell,{...fixture(id).selection,outcomeRequest:request})});assert.equal(paid.magic.slotUsage.normal[spell.level],1);assert.equal(paid.combat.spellOutcomes.length,1);
@@ -118,4 +120,40 @@ test('mixed, malformed, private-collection and object caster links cannot declar
  for(const mutate of [token=>token.linkedMonsterId='other',token=>token.linkedCharacterId=42,token=>token.collection='dmTokens',token=>token.type='object']){
   const value=fixture();mutate(value.casterToken);assert.throws(()=>createSpellOutcomeRequest({id:'cast',spell:value.spell,slot:value.selection,casterToken:value.casterToken,tokens:[value.token],target:{affectedTokens:[value.token]},castingContext:{worldTime:100}}));
  }
+});
+
+test('a unique legacy casting source can retain the existing omitted-source command shape',()=>{
+ const value=fixture(),selection={...value.selection};delete selection.castingSourceId;
+ const paid=mutateActorDocument(value.actor,{actorId:'cleric',mutate:remote=>applyConfirmedSpellCast(remote,value.spell,{...selection,outcomeRequest:value.request})});assert.equal(paid.magic.slotUsage.normal[6],1);assert.equal(paid.combat.spellOutcomes.length,1);
+ const before=copy(value.actor);assert.throws(()=>mutateActorDocument(value.actor,{actorId:'cleric',mutate:remote=>applyConfirmedSpellCast(remote,value.spell,{...selection,castingSourceId:'class:foreign',outcomeRequest:value.request})}),/source/i);assert.deepEqual(value.actor,before);
+});
+
+for(const id of ['lesser-restoration','heal','mass-heal'])test('saved '+id+' catalog references resolve current recovery without overwriting independent copies',()=>{
+ const spell=getDefaultSpellById(id),legacy=copy(spell),choose=id==='lesser-restoration',pool=id==='mass-heal';legacy.behavior={version:1,presets:choose?['restoration']:pool?['healing-pool','restoration']:['healing','restoration'],params:{removesConditions:choose?['blinded','deafened','paralyzed','poisoned']:['blinded','deafened'],...(choose?{chooseRemoval:true}:{healingExcludedCreatureTypes:['undead','construct']}),...(pool?{maxTargets:24,healingPool:{version:1,allocation:'per-target',restoration:'healed-targets'}}:{})}};
+ const independent=homebrewSpellToCharacterCopy({...copy(legacy),name:'Independent '+id},{idFactory:()=> 'independent-'+id});assert.equal(independent.sourceLibrarySpellId,id);
+ const character={magic:{knownSpellIds:[legacy],preparedSpellIds:[id],customSpells:[independent]}},before=copy(character),entries=collectCharacterSpells(character),catalog=entries.find(row=>row.id===id),custom=entries.find(row=>row.id===independent.id);
+ assert(catalog);assert(custom);assert.deepEqual(getSpellBehavior(catalog).recovery,getSpellBehavior(spell).recovery);assert.equal(getSpellBehavior(custom).recovery,null);assert.deepEqual(custom.behavior,independent.behavior);assert.deepEqual(character,before);
+});
+
+test('an already-saved legacy Mass Heal packet keeps its original allocation and restoration meaning',()=>{
+ const value=fixture('mass-heal'),legacy=copy(value.spell);delete legacy.behavior.params.recovery;
+ const request=createSpellOutcomeRequest({id:'older-paid-cast',spell:legacy,slot:value.selection,casterToken:value.casterToken,tokens:[value.token],target:{affectedTokens:[value.token]},castingContext:{worldTime:100}});
+ assert.equal(request.schemaVersion,3);assert.equal(request.recovery,undefined);assert.equal(isSpellOutcomeRequest(request),true);const actor={creatureType:'humanoid',combat:{currentHp:40,maxHp:70}},amounts=getSpellTargetAmounts(request,'target',{target:{healingAllocation:70}},actor,value.token,{context:{worldTime:100}});assert.equal(amounts.healing,30);assert.equal(amounts.recovery,undefined);assert.deepEqual(actor.combat,{currentHp:40,maxHp:70});
+});
+
+for(const id of ['lesser-restoration','heal','mass-heal'])test('private '+id+' can pay through existing manual controls without a shared result',()=>{
+ const value=fixture(id),actor={...value.actor,visibility:'dm'},before=copy(actor),paid=mutateActorDocument(actor,{actorId:'cleric',mutate:remote=>applyConfirmedSpellCast(remote,value.spell,value.selection)});
+ assert.equal(paid.magic.slotUsage.normal[value.spell.level],1);assert.equal(paid.combat.spellOutcomes,undefined);assert.deepEqual(actor,before);
+ assert.throws(()=>mutateActorDocument(actor,{actorId:'cleric',mutate:remote=>applyConfirmedSpellCast(remote,value.spell,{...value.selection,outcomeRequest:value.request})}));assert.deepEqual(actor,before);
+});
+
+for(const usage of ['slot','daily','atWill','innate'])test('private monster '+usage+' recovery spends its resource without queuing public targets',()=>{
+ const spell=getDefaultSpellById('heal'),actor={visibility:'dm',spellcasting:{enabled:true,spells:[{id:'reference',sourceId:'heal',name:'Heal',level:6,usage,slots:1,uses:1}]}},before=copy(actor);
+ const paid=mutateActorDocument(actor,{actorId:'priest',mutate:remote=>applyConfirmedMonsterSpellCast(remote,{id:'reference',sourceId:'heal'},spell,{level:6})});assert.equal(paid.spellcasting.spellOutcomes,undefined);assert.equal(getMonsterSpellAvailability(paid,{id:'reference'}).remaining,usage==='atWill'?Infinity:0);assert.deepEqual(actor,before);
+});
+
+test('a private target retains manual resource payment without recording its name or existence in shared results',()=>{
+ const value=fixture(),hidden={...value.token,id:'secret-target',name:'Secret target',visibility:'dm'},request=createSpellOutcomeRequest({id:'private-target-cast',spell:value.spell,slot:value.selection,casterToken:value.casterToken,tokens:[hidden],target:{affectedTokens:[hidden]},castingContext:{worldTime:100}});assert.equal(request,null);
+ const paid=mutateActorDocument(value.actor,{actorId:'cleric',mutate:remote=>applyConfirmedSpellCast(remote,value.spell,{...value.selection,outcomeRequest:request})});assert.equal(paid.magic.slotUsage.normal[6],1);assert.equal(paid.combat.spellOutcomes,undefined);assert(!JSON.stringify(paid).includes('secret-target'));assert(!JSON.stringify(paid).includes('Secret target'));
+ for(const outcomeRequest of [false,0,'',[]])assert.throws(()=>mutateActorDocument(value.actor,{actorId:'cleric',mutate:remote=>applyConfirmedSpellCast(remote,value.spell,{...value.selection,outcomeRequest})}));
 });

@@ -1,3 +1,5 @@
+import {previewSpellTargetRecovery} from '../spells/spellRecoveryResolution.js';
+import {mutateActorDocument} from '../combat/actorDocumentMutation.js';
 import {reactionSdkValues,assertReactionSdkValues} from './fixtures/spell-reaction-sdk-values.mjs';
 import {prepareSpellTerrainCastingGuard,getTerrainMovementRules,readSpellTerrainContext} from '../spells/spellTerrain.js';
 import {endSpellTerrain} from '../spells/spellTerrainPersistence.js';
@@ -26,10 +28,10 @@ after(async()=>{await environment?.cleanup();});beforeEach(async()=>{await envir
 const client=(uid='outcome-dm')=>environment.authenticatedContext(uid).firestore();
 const read=async(path,db=client())=>(await getDoc(doc(db,'rooms',ROOM,...path))).data();
 async function seed(id='fireball',extra={}){
- const request=createSpellOutcomeRequest({id:'outcome-test',spell:spell(id),slot:{level:Math.max(1,spell(id).level),spellcastingModifier:4,spellSaveDc:15,spellAttackBonus:7},target:{affectedTokens:[{id:'target'}]},casterToken:{id:'caster'},tokens:[{id:'target',name:'Target',linkedCharacterId:'victim'}],castingContext:{worldTime:100},random:()=>.5,...extra});
+ const request=createSpellOutcomeRequest({id:'outcome-test',spell:spell(id),slot:{level:Math.max(1,spell(id).level),spellcastingModifier:4,spellSaveDc:15,spellAttackBonus:7},target:{affectedTokens:[{id:'target'}]},casterToken:{id:'caster',linkedCharacterId:'source'},tokens:[{id:'target',name:'Target',linkedCharacterId:'victim'}],castingContext:{worldTime:100},random:()=>.5,...extra});
  request.concentrationStartedAtMillis=request.concentration?1:0;
  await environment.withSecurityRulesDisabled(async context=>{const db=context.firestore();for(const [path,value] of [
-  [[],{roomCode:ROOM,dmUid:'outcome-dm'}],
+  [[],{roomCode:ROOM,dmUid:'outcome-dm',...(request.recovery?{worldTime:100}:{})}],
   [['players','outcome-player'],{uid:'outcome-player',role:'player'}],
   [['characters','source'],{roomCode:ROOM,ownerUid:'outcome-player',revision:1,magic:{knownSpellIds:[id],slots:{3:1}},combat:{currentHp:40,maxHp:40,spellOutcomes:[request],concentration:request.concentration?{spellId:id,startedAtMillis:1}:null}}],
   [['characters','victim'],{creatureType:'humanoid',roomCode:ROOM,ownerUid:'other-owner',revision:1,combat:{currentHp:40,maxHp:40,temporaryHp:5,concentration:{spellId:'bless',spellName:'Bless',startedAtMillis:2}}}],
@@ -38,7 +40,12 @@ async function seed(id='fireball',extra={}){
  ])await setDoc(doc(db,'rooms',ROOM,...path),value);});
  return request;
 }
-const apply=(db=client(),overrides={})=>applySpellOutcome({db,doc,runTransaction,serverTimestamp,roomCode:ROOM,userUid:'outcome-dm',sourceKind:'characters',sourceActorId:'source',requestId:'outcome-test',decisions:{target:{outcome:'failed-save'}},context:{worldTime:100},...overrides});
+const apply=async(db=client(),overrides={})=>{
+ const options={db,doc,runTransaction,serverTimestamp,roomCode:ROOM,userUid:'outcome-dm',sourceKind:'characters',sourceActorId:'source',requestId:'outcome-test',decisions:{target:{outcome:'failed-save'}},context:{worldTime:100},...overrides};
+ const source=await read([options.sourceKind,options.sourceActorId],db),request=(source?.[options.sourceKind==='characters'?'combat':'spellcasting']?.spellOutcomes||[]).find(row=>row.id===options.requestId);
+ if(request?.recovery&&request.status==='pending'&&!options.dismiss){const room=await read([],db);options.decisions=structuredClone(options.decisions);for(const target of request.targets){const decision=(options.decisions[target.tokenId]??={});if(decision.recoveryExpected!==undefined)continue;const token=await read(['tokens',target.tokenId],db),actor=target.characterId?await read(['characters',target.characterId],db):target.monsterId?await read(['monsters',target.monsterId],db):{};decision.recoveryExpected=previewSpellTargetRecovery(request,target.tokenId,actor,token,{worldTime:room.worldTime},decision).expected;}}
+ return applySpellOutcome(options);
+};
 
 async function timedMaximumFixture(id='cure-wounds',{self=false}={}){
  await seed(id,self?{target:{affectedTokens:[{id:'caster'}]},tokens:[{id:'caster',name:'Caster',linkedCharacterId:'source'}]}:{});
@@ -456,7 +463,7 @@ test('healing pools: missing or oversized allocation cannot partially edit HP an
 });
 
 test('healing pools: a real player pays one slot for the saved protocol and DM allocation never charges another',async()=>{
- const request=await seed('mass-heal');await environment.withSecurityRulesDisabled(async context=>{await updateDoc(doc(context.firestore(),'rooms',ROOM,'characters','source'),{magic:{knownSpellIds:['mass-heal'],slots:{9:1}},'combat.spellOutcomes':[]});});const db=client('outcome-player'),ref=doc(db,'rooms',ROOM,'characters','source');await runTransaction(db,async tx=>{const actor=(await tx.get(ref)).data(),next=applyConfirmedSpellCast(actor,spell('mass-heal'),{kind:'normal',level:9,outcomeRequest:request});tx.update(ref,{magic:next.magic,combat:next.combat,revision:actor.revision+1});});assert.equal((await read(['characters','source'])).magic.slotUsage.normal[9],1);assert.equal((await read(['characters','source'])).combat.spellOutcomes[0].schemaVersion,3);await apply(client(),{decisions:{target:{healingAllocation:20}}});assert.equal((await read(['characters','source'])).magic.slotUsage.normal[9],1);
+ const request=await seed('mass-heal');await environment.withSecurityRulesDisabled(async context=>{await updateDoc(doc(context.firestore(),'rooms',ROOM,'characters','source'),{magic:{knownSpellIds:['mass-heal'],slots:{9:1}},'combat.spellOutcomes':[]});});const db=client('outcome-player'),ref=doc(db,'rooms',ROOM,'characters','source');await runTransaction(db,async tx=>{const actor=(await tx.get(ref)).data(),next=mutateActorDocument(actor,{actorId:'source',mutate:remote=>applyConfirmedSpellCast(remote,spell('mass-heal'),{kind:'normal',level:9,outcomeRequest:request})});tx.update(ref,{magic:next.magic,combat:next.combat,revision:actor.revision+1});});assert.equal((await read(['characters','source'])).magic.slotUsage.normal[9],1);assert.equal((await read(['characters','source'])).combat.spellOutcomes[0].schemaVersion,4);assert((await read(['characters','source'])).combat.spellOutcomes[0].capabilities.includes('disease-recovery-v1'));await apply(client(),{decisions:{target:{healingAllocation:20}}});assert.equal((await read(['characters','source'])).magic.slotUsage.normal[9],1);
 });
 
 for(const id of ['cure-wounds','mass-heal'])test('ordinary healing: '+id+' records a living monster decision without overriding known death',async()=>{

@@ -4146,7 +4146,7 @@
         "restoration"
       ],
       "coverage": "supported-results",
-      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
+      "remaining": "Supported listed results. Private casters and targets use manual DM resolution without a shared automated result. Choose one condition or disease removal. Disease removal ends eligible tracked HP-maximum reductions without healing wounds; untracked diseases require a DM decision.",
       "warnings": []
     },
     {
@@ -9145,7 +9145,7 @@
         "restoration"
       ],
       "coverage": "supported-results",
-      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
+      "remaining": "Supported listed results. Private casters and targets use manual DM resolution without a shared automated result. Disease-removing magic ends tracked eligible HP-maximum reductions without healing wounds by itself. Untracked diseases and causes require a DM decision.",
       "warnings": []
     },
     {

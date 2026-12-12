@@ -1,3 +1,4 @@
+import {previewSpellTargetRecovery} from '../spells/spellRecoveryResolution.js';
 import {temporaryHpPoolFacts} from '../spells/spellTemporaryHp.js';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {DEFAULT_SPELLS,getDefaultSpellById as spell} from '../data/defaultSpells.js';
@@ -33,7 +34,7 @@ test('spell dice accept bounded formulas, preserve rolls, and reject unsupported
 test('all supported built-in spells build valid persisted outcomes across slot levels and cantrip tiers',()=>{
  const supported=DEFAULT_SPELLS.filter(s=>getSpellOutcomeSupport(s).supported&&!getSpellOutcomeSupport(s).interruption&&!getSpellOutcomeSupport(s).reactionDefense&&!getSpellOutcomeSupport(s).area&&!getSpellOutcomeSupport(s).entity);assert.equal(supported.length,70);
  for(const s of supported)for(const level of [Math.max(1,s.level),9])for(const characterLevel of [1,5,11,17]){
-  const r=makeRequest(s.id,{slot:{level,spellcastingAbility:s.id==='spiritual-weapon'?'wis':'int',spellcastingModifier:-1,spellSaveDc:12,spellAttackBonus:4},characterLevel});assert.ok(r,s.id);assert.doesNotThrow(()=>getSpellTargetAmounts(r,'target',{target:{outcome:r.attack?'hit':r.save?'failed-save':'automatic',...(r.healingPool?{healingAllocation:10}:{}),...(r.targetTypeEffects?{acknowledgeTargetTypeSave:true}:{})},...(r.damagePool?{$spell:{damageType:r.damagePool.choices[0]}}:r.damageChoices?{$spell:Object.fromEntries(r.damageChoices.components.map(row=>['damageChoice'+row.index,row.types[0]]))}:{})},{creatureType:'humanoid',abilities:{scores:{int:10}},combat:{currentHp:20,maxHp:20}}),s.id);
+  const r=makeRequest(s.id,{slot:{level,spellcastingAbility:s.id==='spiritual-weapon'?'wis':'int',spellcastingModifier:-1,spellSaveDc:12,spellAttackBonus:4},characterLevel});assert.ok(r,s.id);const actor={creatureType:'humanoid',abilities:{scores:{int:10}},combat:{currentHp:20,maxHp:20}},token={id:'target',linkedCharacterId:'victim',x:50,y:50},context={worldTime:100};const decisions={target:{outcome:r.attack?'hit':r.save?'failed-save':'automatic',...(r.healingPool?{healingAllocation:10}:{}),...(r.targetTypeEffects?{acknowledgeTargetTypeSave:true}:{}),...(r.recovery?{recoveryExpected:previewSpellTargetRecovery(r,'target',actor,token,context).expected}:{})},...(r.damagePool?{$spell:{damageType:r.damagePool.choices[0]}}:r.damageChoices?{$spell:Object.fromEntries(r.damageChoices.components.map(row=>['damageChoice'+row.index,row.types[0]]))}:{})};assert.doesNotThrow(()=>getSpellTargetAmounts(r,'target',decisions,actor,token,{context}),s.id);
  }
  assert.equal(Boolean(getSpellOutcomeSupport(spell('hunger-of-hadar')).area),true);assert.equal(getSpellOutcomeSupport(spell('mass-heal')).supported,true);
 });

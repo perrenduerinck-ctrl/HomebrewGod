@@ -56,6 +56,8 @@ function assertTarget(token,captured){
   String(token.sceneId||'')!==captured.sceneId||String(token.floorId||'')!==captured.floorId)throw Error('The recovery target’s creature, public body, scene or floor changed. Preview the current target before spending.');
 }
 export function assertSpellRecoveryPayment(request,spell,selection,{visibility,sourceActorKey}={}){
+ // Resource-only casts retain the existing manual DM workflow; supplied result packets are validated below.
+ if(request==null)return;
  const support=getSpellBehavior(spell),spec=getSpellBehaviorSpec(spell),profile=support.recovery;
  if(visibility==='dm'||!actorKey(sourceActorKey)||!whole(selection?.level,1,9)||!support.supported||!profile||
   !validSpellRecoveryDefinition(spell,profile,spec.params,spec.presets)||!validSpellRecoveryRequest(request)||request.status!=='pending'||

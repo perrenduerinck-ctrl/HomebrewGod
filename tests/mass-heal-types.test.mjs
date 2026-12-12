@@ -1,3 +1,4 @@
+import {previewSpellTargetRecovery} from '../spells/spellRecoveryResolution.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {getDefaultSpellById} from '../data/defaultSpells.js';
@@ -6,7 +7,7 @@ import {createSpellOutcomeRequest,getSpellTargetAmounts} from '../spells/spellOu
 import {createIndependentSpellCopy} from '../spells/spellCreator.js';
 const token={id:'target',linkedMonsterId:'patient',currentHp:5,maxHp:20};
 const make=(spell=getDefaultSpellById('mass-heal'))=>{const request=createSpellOutcomeRequest({id:'mass-heal-types',spell,slot:{level:9,spellcastingModifier:4},casterToken:{id:'caster',linkedCharacterId:'cleric'},tokens:[token],target:{affectedTokens:[token]},castingContext:{worldTime:100},random:()=>.5});assert(request,JSON.stringify(getSpellBehavior(spell).errors));return request;};
-const amounts=(request,actor,choice={})=>getSpellTargetAmounts(request,'target',{target:{healingAllocation:10,...choice}},actor,token);
+const amounts=(request,actor,choice={})=>{const context={worldTime:100},decision={healingAllocation:10,...choice,...(request.recovery?{recoveryExpected:previewSpellTargetRecovery(request,'target',actor,token,context,choice).expected}:{})};return getSpellTargetAmounts(request,'target',{target:decision},actor,token,{context});};
 
 test('canonical healing spells carry the creature exclusions stated in their descriptions',()=>{
  for(const id of ['cure-wounds','healing-word','prayer-of-healing','mass-healing-word','mass-cure-wounds','heal','mass-heal'])assert.deepEqual(getSpellBehavior(getDefaultSpellById(id)).rules.healingExcludedCreatureTypes,['undead','construct'],id);

@@ -1,6 +1,11 @@
-export const SPELL_EFFECT_CACHE_VERSION="spell-delayed-damage-20261212";
+export const SPELL_EFFECT_CACHE_VERSION="spell-disease-recovery-20261212";
 export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
   "app.js",
+  "spells/spellMaximumHpRecovery.js",
+  "spells/spellMaximumHpRecoveryTarget.js",
+  "spells/spellRecovery.js",
+  "spells/spellRecoveryCapture.js",
+  "spells/spellRecoveryResolution.js",
   "spells/spellPresetInventory.js",
   "spells/spellDelayedDamagePanel.js",
   "spells/spellDelayedDamagePersistence.js",
