@@ -15,7 +15,7 @@ function checkToken(token,tokenId,expected){
   token.visibility==='dm'||token.collection==='dmTokens'||token.spellForm||
   token.type==='object'||token.sourceType==='object'||token.linkedObjectId||token.hp!=null&&!record(token.hp))throw Error('Review the current public creature and physical HP pool before recovery.');
 }
-function prepare({target,actor=null,actorKey='',token,tokenId,worldTime,aliases=[]}={}){
+function prepare({target,actor=null,actorKey='',token,tokenId,worldTime,aliases=[]}={},readHp=true){
  if(!record(target)||target.tokenId!==tokenId||[target.characterId,target.monsterId].some(value=>value!==undefined&&value!==null&&value!==''&&!id(value))||target.characterId&&target.monsterId)throw Error('Review this recovery’s captured target.');
  const expected=target.characterId?'characters:'+target.characterId:target.monsterId?'monsters:'+target.monsterId:'';
  checkToken(token,tokenId,expected);
@@ -34,6 +34,7 @@ function prepare({target,actor=null,actorKey='',token,tokenId,worldTime,aliases=
   if(mirrors.some(row=>row.token.spellMaximumHp!==undefined))throw Error('Review the physical maximum-HP state before mirroring a character’s HP pool.');
  }
  const context=character?{ownerKey:expected,worldTime}:maximumHpTokenContext(token,{tokenId,worldTime});
+ if(!readHp)return {context,tracked:(character?actor.combat:token)?.spellMaximumHp!==undefined};
  const state=character?actor.combat:readMaximumHpToken(token,context);
  const saved=readSpellMaximumHp(state,context);if(saved.needsReview)throw Error(saved.reason);
  const projected={currentHp:saved.currentHp,maxHp:saved.maximum,...(saved.ledger?{spellMaximumHp:saved.ledger}:{})};
@@ -43,6 +44,10 @@ function prepare({target,actor=null,actorKey='',token,tokenId,worldTime,aliases=
 // The transaction caller verifies room access, reads every mirror, applies
 // spell-specific eligibility and records the cast result once. This helper
 // neither authorizes a DM decision nor spends a spell resource.
+export function maximumHpRecoveryTargetBinding(options){
+ const {context,tracked}=prepare(options,false);
+ return {ownerKey:context.ownerKey,bodyKey:context.bodyKey??null,tracked};
+}
 export function previewMaximumHpRecoveryTarget(options){
  const prepared=prepare(options);
  return previewSpellMaximumHpRecovery(prepared.projected,options.profile,prepared.context);
