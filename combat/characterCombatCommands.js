@@ -1,3 +1,4 @@
+import {assertDelayedDamagePayment} from '../spells/spellDelayedDamageCapture.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {assertMaximumHpDamagePayment} from '../spells/spellMaximumHpDamageCapture.js';
 import {assertRandomMovementPayment} from '../spells/spellRandomMovement.js';
@@ -339,6 +340,7 @@ export function applyConfirmedSpellCast(character = {}, spell = {}, selection = 
   }
   if(getSpellBehaviorSpec(spell).params?.repeatAttack||selection.outcomeRequest?.repeatAttack){const actual=getCharacterSpellSlotOptions(next,spell).find(option=>option.kind===selection.kind&&option.level===Number(selection.level)&&text(option.sourceId)===text(selection.sourceId)&&text(option.castingSourceId)===castingSourceId);assertRepeatAttackPayment(selection.outcomeRequest,spell,actual,{visibility:next.visibility,sourceActorKey:next.id?'characters:'+next.id:''});}
   if(getSpellBehaviorSpec(spell).params?.maximumHpDamage||selection.outcomeRequest?.maximumHpDamage){const actual=getCharacterSpellSlotOptions(next,spell).find(option=>option.kind===selection.kind&&option.level===Number(selection.level)&&text(option.sourceId)===text(selection.sourceId)&&text(option.castingSourceId)===castingSourceId);assertMaximumHpDamagePayment(selection.outcomeRequest,spell,getSpellBehaviorSpec(spell).params?.maximumHpDamage,actual,{visibility:next.visibility,sourceActorKey:next.id?'characters:'+next.id:''});}
+  if(getSpellBehaviorSpec(spell).params?.delayedDamage||selection.outcomeRequest?.delayedDamage){const actual=getCharacterSpellSlotOptions(next,spell).find(option=>option.kind===selection.kind&&option.level===Number(selection.level)&&text(option.sourceId)===text(selection.sourceId)&&text(option.castingSourceId)===castingSourceId);assertDelayedDamagePayment(selection.outcomeRequest,spell,actual,{visibility:next.visibility,sourceActorKey:next.id?'characters:'+next.id:''});}
   assertRandomMovementPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.forcedMovement,{level:Number(selection.level??spell.level)||0,visibility:next.visibility});
   assertMovementDamagePayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.movementDamage,getSpellBehaviorSpec(spell).params?.forcedMovement,{level:Number(selection.level??spell.level)||0,visibility:next.visibility});
   assertPeriodicHealingPayment(selection.outcomeRequest,spell,selection,{visibility:next.visibility});

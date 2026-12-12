@@ -64,3 +64,10 @@
 [data-maximum-hp-effect] label{display:grid;gap:.25rem}
 [data-maximum-hp-effect] select{max-width:100%;width:100%}
 [data-maximum-hp-effect] button{justify-self:start;max-width:100%}
+
+#spellOutcomesPanel [data-delayed-damage] label { display:block; margin:8px 0; }
+#spellOutcomesPanel [data-delayed-damage] select, #spellOutcomesPanel [data-delayed-damage] textarea { display:block; width:100%; max-width:100%; min-width:0; box-sizing:border-box; background:#1c2338; color:#edf0ff; border:1px solid #58617e; border-radius:7px; padding:8px; }
+#spellOutcomesPanel [data-delayed-damage] textarea { min-height:64px; }
+#spellOutcomesPanel [data-delayed-damage] input[type=checkbox] { width:auto; margin:0 6px 0 0; }
+#spellOutcomesPanel [data-delayed-damage] button { min-height:36px; }
+#spellOutcomesPanel [data-delayed-damage-manage] > summary { cursor:pointer; font-weight:600; }

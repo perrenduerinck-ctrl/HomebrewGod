@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 81,
-  "manual": 287,
+  "supportedResults": 82,
+  "manual": 286,
   "groups": [
     {
       "id": "direct-damage",
@@ -26,7 +26,7 @@
       "id": "recurring-action",
       "label": "Repeated actions and delayed damage",
       "total": 15,
-      "supported": 2
+      "supported": 3
     },
     {
       "id": "healing-restoration",
@@ -3199,9 +3199,11 @@
       "familyLabel": "Repeated actions and delayed damage",
       "shape": "creature",
       "triggers": [
-        "later action / delayed event"
+        "cast / attack",
+        "target next turn end (hit only)"
       ],
       "outcomes": [
+        "initial attack damage; miss splash; saved later roll; reviewed target-end damage",
         "damage"
       ],
       "duration": "Instantaneous",
@@ -3213,10 +3215,10 @@
         "wizard"
       ],
       "presets": [
-        "manual"
+        "attack-damage"
       ],
-      "coverage": "manual",
-      "remaining": "Initial hit, miss damage, and delayed acid damage are separate triggers.",
+      "coverage": "supported-results",
+      "remaining": "Initial hit/critical damage, half initial damage on a miss, slot-scaled saved later acid damage and target-next-end timing are supported. Separate hits retain separate later damage. The DM confirms current defenses and any missed/out-of-combat timing; one guarded receipt applies HP, temporary HP and concentration without another slot/action. Private, unlinked and changed-form targets require DM resolution.",
       "warnings": []
     },
     {
