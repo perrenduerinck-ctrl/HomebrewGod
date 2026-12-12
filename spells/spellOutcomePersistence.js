@@ -1,3 +1,5 @@
+import {activateDelayedDamage} from './spellDelayedDamageCapture.js';
+import {readDelayedDamageSchedules} from './spellDelayedDamage.js';
 import {conditionEffectMatchesToken,clearEndedEffectReferences} from '../effects/conditionSourceRules.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {settleTokenMaximumHpTarget} from './spellMaximumHpToken.js';
@@ -146,6 +148,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
    }];
    if(!spellAreaActive(sourceState.spellAreas.at(-1),sourceState,{...context,worldTime:roomSnap.data().worldTime??context.worldTime,initiative}))throw new Error('This spell area expired before activation. Dismiss its saved placement.');
   }
+  const delayedSchedules=request.delayedDamage?readDelayedDamageSchedules(roomSnap.data()):null;
   const periodicSchedules=request.periodicHealing?readPeriodicHealingSchedules(roomSnap.data()).filter(row=>row.status==='active'):null;let activatedHealing=null;
   if(periodicSchedules?.some(row=>row.id==='healing-'+request.id))throw Error('This recurring-healing cast is already registered. Review its saved result before applying it again.');
   const repeatReview=request.repeatAttack?reviewInitialRepeatAttack(request,decisions.$spell,tokenEntries.map(entry=>({...entry.token,id:entry.id}))):null;
@@ -259,6 +262,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   if(request.terrain)completedRequest.terrainResult={status:terrain?'active':'expired-before-resolution',groundElevation:decisions.$spell.terrainElevation,reviewedByUid:userUid};
   if(request.repeatAttack)completedRequest.repeatAttackResult=settleInitialRepeatAttack(stateFor(actors.get(sourceKind+':'+sourceActorId).value,sourceKind),completedRequest,{status:'applied',worldTime:roomSnap.data().worldTime,review:repeatReview,byUid:userUid});
   let repeatMarkerRows,repeatEndingHistory;if(request.repeatAttack&&completedRequest.repeatAttackResult.status==='active'){const weapon=stateFor(actors.get(sourceKind+':'+sourceActorId).value,sourceKind).spellRepeatAttacks.find(row=>row.id===request.repeatAttack.state.id);repeatMarkerRows=await addRepeatAttackMarker(roomSnap.data(),weapon);repeatEndingHistory=settleRepeatAttackReplacementHistory(roomSnap.data(),repeatMarkerRows,stateFor(actors.get(sourceKind+':'+sourceActorId).value,sourceKind),userUid);}
+  let activatedDelayedDamage=null;if(request.delayedDamage){activatedDelayedDamage=activateDelayedDamage(request,results[0]?.results?.[0]?.outcome,roomSnap.data());if(activatedDelayedDamage&&(delayedSchedules.length>=64||delayedSchedules.some(row=>row.id===activatedDelayedDamage.id)||new TextEncoder().encode(JSON.stringify([...delayedSchedules,activatedDelayedDamage])).length>200000))throw Error('Resolve existing delayed-damage events before adding this cast.');completedRequest.delayedDamageResult={status:activatedDelayedDamage?'pending':'not-applied',scheduleId:activatedDelayedDamage?.id||''};if(results[0])results[0].notes=[results[0].notes,activatedDelayedDamage?'Saved '+activatedDelayedDamage.capture.roll.total+' later '+activatedDelayedDamage.capture.profile.damageType+' damage for the end of the target’s next turn.':'No later hit was created by this attack result.'].filter(Boolean).join(' ');}
   completedRequest.status='applied';completedRequest.resolvedAtMillis=Date.now();completedRequest.results=results;
   if(request.areaPlacement&&request.areaInitialDamage){
    const sourceActor=actors.get(sourceKind+':'+sourceActorId).value,zone=stateFor(sourceActor,sourceKind).spellAreas.find(z=>z.id===request.id),seen=new Set(),captured=[];
@@ -270,6 +274,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   if(results.some(row=>row.forcedMovement)&&request.forcedMovement?.profile?.version===2)transaction.update(roomRef,{spellRandomMovementRevision:nextRandomMovementRevision(roomSnap.data()),updatedAt:serverTimestamp()});
   if(repeatRollMarkers)transaction.update(roomRef,{spellRepeatAttackMarkers:repeatRollMarkers});
   if(request.repeatAttack)transaction.update(roomRef,{spellRepeatAttackRevision:nextRepeatAttackRoomRevision(roomSnap.data()),...(repeatMarkerRows?{spellRepeatAttackMarkers:repeatMarkerRows}:{}),...(repeatEndingHistory?{spellRepeatAttackHistory:repeatEndingHistory}:{}),updatedAt:serverTimestamp()});
+  if(activatedDelayedDamage)transaction.update(roomRef,{spellDelayedDamageSchedules:[...delayedSchedules,activatedDelayedDamage],updatedAt:serverTimestamp()});
   if(activatedHealing)transaction.update(roomRef,{spellHealingSchedules:[...periodicSchedules,activatedHealing],updatedAt:serverTimestamp()});
   if(terrain)transaction.update(roomRef,{spellTerrains:[...priorTerrains,terrain],updatedAt:serverTimestamp()});
   const appliedSaveEvents=settleSavingThrowEvents(manualSaves.room,{sourceKind,sourceActorId,requestId});if(appliedSaveEvents)transaction.update(roomRef,{savingThrowEvents:appliedSaveEvents,updatedAt:serverTimestamp()});

@@ -38,7 +38,7 @@ export function castInterruptionSignature(request) {
   ];
   // Keep the historical automatic-cast fingerprint byte-for-byte unchanged.
   if(request.kind==='guided')fields.push(['guided-cast',request.guided]);
-  const extensions=Object.fromEntries(['targetScopeVersion','maximumHpDamage','conditionalDamage','temporaryHpPool','temporaryHpRoll','healingPool','damageChoices','declaredDamageChoices','targetTypeEffects','stabilization','capabilities','followUps','movementDamage','terrain','linkedTargets','periodicHealing','repeatAttack'].filter(key=>request[key]!==undefined).map(key=>[key,request[key]]));
+  const extensions=Object.fromEntries(['delayedDamage','targetScopeVersion','maximumHpDamage','conditionalDamage','temporaryHpPool','temporaryHpRoll','healingPool','damageChoices','declaredDamageChoices','targetTypeEffects','stabilization','capabilities','followUps','movementDamage','terrain','linkedTargets','periodicHealing','repeatAttack'].filter(key=>request[key]!==undefined).map(key=>[key,request[key]]));
   if(Object.keys(extensions).length)fields.push(['spell-result-extensions',{schemaVersion:request.schemaVersion,...extensions}]);
   return canonical(fields);
 }

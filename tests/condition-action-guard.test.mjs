@@ -1,3 +1,4 @@
+import {prepareDelayedDamageCastingGuard} from '../spells/spellDelayedDamageCapture.js';
 import {mutateActorDocument} from '../combat/actorDocumentMutation.js';
 import {prepareMaximumHpDamageCastingGuard} from '../spells/spellMaximumHpDamageCapture.js';
 import {prepareRepeatAttackCastingGuard} from '../spells/spellRepeatAttackCapture.js';
@@ -40,7 +41,7 @@ function fixture({unknown=false,expired=false,retry=null,kind='characters'}={}){
  };
  const deps={db:{},doc:(_, ...parts)=>parts.join('/'),currentRoomCode:'ROOM',currentUser:{uid:'dm'},currentRoomData:{},currentIsDM:true,
   tokenCollectionForRecord:()=> 'tokens',runActorTransaction:(_,fn)=>run(fn),runTransaction:(_,fn)=>run(fn),serverTimestamp:()=>0,
-  mutateActorDocument,prepareMaximumHpDamageCastingGuard,canControlToken,normalizeInitiativeState,readCombatEffects,getCombatActionBlockReason,getSpellcasterBlockReason,prepareConditionActionGuard,prepareLinkedTargetCastingGuard,prepareSpellTerrainCastingGuard,prepareRepeatAttackCastingGuard,preparePeriodicHealingCastingGuard,refreshTargetFollowUpAnchor,
+  mutateActorDocument,prepareDelayedDamageCastingGuard,prepareMaximumHpDamageCastingGuard,canControlToken,normalizeInitiativeState,readCombatEffects,getCombatActionBlockReason,getSpellcasterBlockReason,prepareConditionActionGuard,prepareLinkedTargetCastingGuard,prepareSpellTerrainCastingGuard,prepareRepeatAttackCastingGuard,preparePeriodicHealingCastingGuard,refreshTargetFollowUpAnchor,
   synchronizeActionEconomy,synchronizeReactionEconomy,hydrateActorSpellTurnState,applyActionEconomyCommand,toCombatTurnDocument,toActorSpellTurnState,captureSpellTurnAnchor,
   spellOutcomePanelSystem:null};
  const commit=Function(...Object.keys(deps),functionSource+'\nreturn commitCombatActionBarMutation;')(...Object.values(deps));

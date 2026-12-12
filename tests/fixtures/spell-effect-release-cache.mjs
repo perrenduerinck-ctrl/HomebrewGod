@@ -1,6 +1,11 @@
-export const SPELL_EFFECT_CACHE_VERSION="healing-eligibility-20261211";
+export const SPELL_EFFECT_CACHE_VERSION="spell-delayed-damage-20261212";
 export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
   "app.js",
+  "spells/spellPresetInventory.js",
+  "spells/spellDelayedDamagePanel.js",
+  "spells/spellDelayedDamagePersistence.js",
+  "spells/spellDelayedDamageCapture.js",
+  "spells/spellDelayedDamage.js",
   "characterSheet/gameplayState.js",
   "combat/actorDocumentMutation.js",
   "combat/attackRollPersistence.js",
