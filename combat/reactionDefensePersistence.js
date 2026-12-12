@@ -1,3 +1,4 @@
+import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {saveRepeatAttackRollReceipt} from '../spells/spellRepeatAttackMarkers.js';
 import {getSpellRequestWardTag} from '../spells/spellBehaviorPresets.js';
 import {runActorTransaction} from './actorTransaction.js';
@@ -19,14 +20,14 @@ export async function resolveReactionDefense(d) {
  return runActorTransaction({...d},async(tx,capture)=>{
   scope();const roomRef=doc(db,'rooms',roomCode),roomSnap=await tx.get(roomRef);
   if(!roomSnap.exists()||roomSnap.data().dmUid!==userUid)throw new Error('Only the current room DM can resolve a defensive spell.');
-  const room=structuredClone(roomSnap.data()),window=reactionWindows(room).find(w=>w?.id===windowId);
+  const room=cloneFirestoreData(roomSnap.data()),window=reactionWindows(room).find(w=>w?.id===windowId);
   if(!validReactionWindow(window)||window.sourceKind!==sourceKind||window.sourceActorId!==sourceActorId)throw new Error('This reaction window is unavailable.');
   if(window.status!=='open')return {alreadyResolved:true,window};
   const event=await readReactionEvent(tx,d,room,window);capture(event.snap);if(event.changed)throw new Error('The turn, map, creature or recorded hit changed. Review the reaction without spending a spell.');
   const p=split(window.targetActorKey);if(!['characters','monsters'].includes(p.kind)||!p.id)throw new Error('A linked reacting creature is required.');
   const same=window.targetActorKey===sourceKind+':'+sourceActorId,reactorRef=same?event.ref:doc(db,'rooms',roomCode,p.kind,p.id),reactorSnap=same?event.snap:await tx.get(reactorRef);
   if(!reactorSnap.exists())throw new Error('The reacting creature is unavailable.');
-  const reactor=same?event.actor:structuredClone(reactorSnap.data()),oldState=state(reactor,p.kind);
+  const reactor=same?event.actor:cloneFirestoreData(reactorSnap.data()),oldState=state(reactor,p.kind);
   let choice=null;
   if(choiceId){choice=(Array.isArray(oldState.reactionChoices)?oldState.reactionChoices:[]).find(c=>c?.id===choiceId);if(!choice||choice.status!=='pending')throw new Error('This reaction request was cancelled or already resolved.');if(!validReactionChoice(choice)||choice.decision!=='cast-defense'||choice.optionKey!==optionKey||choice.windowId!==window.id||choice.targetActorKey!==window.targetActorKey||choice.targetTokenId!==window.targetTokenId||choice.requesterUid!==reactor.ownerUid||choice.requesterUid!==event.to.ownerUid)throw new Error('The defensive reaction requester or selected resource changed.');}
   const initiative=room.initiativeState||{};if(!initiative.combatActive)throw new Error('Start initiative to track this defensive reaction and its duration.');

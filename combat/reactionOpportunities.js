@@ -1,3 +1,4 @@
+import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {assertRepeatAttackUseReceipt} from '../spells/spellRepeatAttackMarkers.js';
 import {repeatAttackSourceKey,readRepeatAttackActors} from '../spells/spellRepeatAttackSource.js';
 import {assertCastInterruptionReleased,castInterruptionRows} from './castInterruptions.js';
@@ -16,7 +17,7 @@ export async function offerAvailableDefenseWindows(d){
  return runActorTransaction(d,async(tx,capture)=>{
   const scope=()=>{const s=d.getCurrentScope?.()||{roomCode,userUid};if(s.roomCode!==roomCode||s.userUid!==userUid)throw new Error('The room or account changed.');};scope();
   const roomRef=doc(db,'rooms',roomCode),roomSnap=await tx.get(roomRef);if(!roomSnap.exists()||roomSnap.data().dmUid!==userUid)throw new Error('Only the current room DM can offer defensive reactions.');
-  const room=structuredClone(roomSnap.data()),initiative=room.initiativeState||{};if(!initiative.combatActive)return {opened:0};
+  const room=cloneFirestoreData(roomSnap.data()),initiative=room.initiativeState||{};if(!initiative.combatActive)return {opened:0};
   const sourceSnap=await tx.get(doc(db,'rooms',roomCode,sourceKind,sourceActorId));capture(sourceSnap);const request=sourceSnap.exists()?state(sourceSnap.data(),sourceKind)?.spellOutcomes?.find(r=>r.id===requestId):null;
   if(sourceSnap.data()?.visibility==='dm'||!request||request.status!=='pending'||!isSpellOutcomeRequest(request)||!request.attack&&!getSpellRequestWardTag(request)||request.sourceCollection!=='tokens')return {opened:0};
   await assertRepeatAttackUseReceipt(room,request,{sourceActorKey:sourceKind+':'+sourceActorId});
