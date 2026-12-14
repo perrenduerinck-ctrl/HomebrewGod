@@ -128,6 +128,17 @@ export function mergeSpellCreatorDraft(base = {}, editable = {}, baseline = {}) 
   if(merged.behavior?.params?.reactionDefense&&["defenseAcBonus","defenseWard"].some(k=>changed(editable,baseline,k)))merged.behavior.params.reactionDefense={version:1,trigger:"hit-or-ward",armorClassBonus:Number(editable.defenseAcBonus),duration:"until-start-source-turn",...(editable.defenseWard?{wardTag:"force-darts"}:{})};
   for(const k of ["defenseAcBonus","defenseWard","buffKind","buffMode","buffValue"])delete merged[k];
   merged.damage = mergeStructuredDamage(preserved.damage, editable, baseline);
+  if(editable.maximumHpDamageEditor&&(changed(editable,baseline,'maximumHpDamageEditor')||editable.maximumHpDamageEditor.enabled&&(changed(editable,baseline,'behavior')||changed(editable,baseline,'damageType')))){
+    const settings=editable.maximumHpDamageEditor;merged.behavior=getSpellBehaviorSpec(merged);merged.behavior.params??={};
+    if(settings.enabled){
+      const previous=getSpellBehaviorSpec(preserved).params?.maximumHpDamage;
+      merged.behavior.params.maxTargets=1;
+      merged.behavior.params.maximumHpDamage={...(previous?cloneData(previous):{version:1,kind:'reduction',amountSource:'damage-taken',when:'failed-save',minimumCurrentHp:1,minimumMaximumHp:1}),
+        damageType:String(merged.damage?.[0]?.damageType||editable.damageType||'').toLowerCase(),durationSeconds:Number(settings.durationSeconds),diseaseImmunity:settings.diseaseImmunity,
+        removalTags:[...(settings.diseaseRemoval?['disease-removal']:[]),...(settings.maximumRestoration?['maximum-hp-restoration']:[])]};
+    }else delete merged.behavior.params.maximumHpDamage;
+  }
+  delete merged.maximumHpDamageEditor;
   if (changed(editable, baseline, "healingDice")) {
     merged.healing = cloneData(preserved.healing || []);
     if (editable.healingDice) merged.healing[0] = { ...(merged.healing[0] || {}), dice: editable.healingDice };
@@ -187,6 +198,16 @@ export function mergeSpellCreatorDraft(base = {}, editable = {}, baseline = {}) 
   delete merged.damageChoiceTypes;
   if(changed(editable,baseline,'targetTypeRules')||changed(editable,baseline,'behavior')&&merged.behavior?.presets?.includes('save-damage')){merged.behavior=getSpellBehaviorSpec(merged);merged.behavior.params??={};if(editable.targetTypeRules?.length)merged.behavior.params.targetTypeEffects={version:1,rules:cloneData(editable.targetTypeRules)};else delete merged.behavior.params.targetTypeEffects;}
   delete merged.targetTypeRules;
+  if(merged.behavior?.params?.maximumHpDamage&&['maximumHpDamageEditor','damageType','damageDice','slotScaling','characterScaling','extraDamage','saveAbility','saveSuccess'].some(key=>changed(editable,baseline,key))){
+    const primary=merged.damage?.[0];
+    if(primary){
+      primary.damageType=String(primary.damageType||'').toLowerCase();
+      merged.behavior.params.maximumHpDamage.damageType=primary.damageType;
+      if(changed(editable,baseline,'damageDice')&&!changed(editable,baseline,'slotScaling')&&primary.atSlotLevel&&Object.hasOwn(primary.atSlotLevel,String(merged.level)))primary.atSlotLevel[String(merged.level)]=editable.damageDice;
+      if(changed(editable,baseline,'slotScaling'))merged.damageDice=primary.atSlotLevel?.[merged.level]||primary.dice||'';
+      if(Array.isArray(merged.effects))merged.effects=merged.effects.map(effect=>effect.type==='damage'?{...effect,...cloneData(primary),type:'damage'}:effect.type==='saving-throw'&&merged.targeting?.save?{...effect,ability:merged.targeting.save.ability,success:merged.targeting.save.success}:effect);
+    }
+  }
   return merged;
 }
 
@@ -243,6 +264,14 @@ export function createSpellCreator({
             <h3>Spell Identity</h3>
             <label>Spell behavior<select data-spell-field="behaviorPreset"><option value="keep">Keep saved recipe</option>${CREATOR_BEHAVIOR_PRESETS.map(id=>`<option value="${id}">${escapeHtml(SPELL_BEHAVIOR_PRESETS[id].label)}</option>`).join("")}</select></label><p class="spell-creator-help" data-spell-behavior-help>Choose how this spell resolves. Target shape, amounts, and scaling stay in the fields below.</p>
             <details><summary>Defensive reaction rules</summary><label>Armor class bonus<input type="number" min="1" max="20" data-spell-field="defenseAcBonus" value="5"></label><label><input type="checkbox" data-spell-field="defenseWard" checked> Protect against force darts such as Magic Missile</label><p>Uses a reaction after a saved hit or matching projectile. Lasts until the reacting creature’s next turn. Requires Self range, one round duration and a reaction casting time.</p></details>
+            <details data-spell-maximum-hp-editor hidden><summary>Maximum HP reduction</summary>
+              <label><input type="checkbox" data-spell-field="maximumHpDamageEnabled"> Damage also reduces the target’s maximum HP on a failed save</label>
+              <p>One creature, one damage type, an instantaneous spell and a saving throw. This preset keeps current and maximum HP from falling below 1 and never raises a creature from 0 HP. Ending the reduction restores the maximum without healing wounds.</p>
+              <label>Reduction duration in seconds<input type="number" min="1" max="86400" step="1" value="3600" data-spell-field="maximumHpDamageSeconds"></label>
+              <label>Disease immunity<select data-spell-field="maximumHpDamageDisease"><option value="prevents-spell">Prevents this spell</option><option value="not-applicable">Does not prevent this spell</option></select></label>
+              <label><input type="checkbox" data-spell-field="maximumHpDamageDiseaseRemoval" checked> Disease-removing magic can end the reduction</label>
+              <label><input type="checkbox" data-spell-field="maximumHpDamageRestoration" checked> Maximum-HP restoration can end the reduction</label>
+            </details>
             <label>Name<input required maxlength="120" data-spell-field="name" placeholder="Cinder Lance"></label>
             <div class="spell-creator-row">
               <label>Level<select data-spell-field="level">${levelOptions()}</select></label>
@@ -401,6 +430,7 @@ export function createSpellCreator({
       range: field("range").value,
       duration: field("duration").value,
       durationProfile:durationEditor.read(),
+      maximumHpDamageEditor:{enabled:field('maximumHpDamageEnabled').checked,durationSeconds:Number(field('maximumHpDamageSeconds').value),diseaseImmunity:field('maximumHpDamageDisease').value,diseaseRemoval:field('maximumHpDamageDiseaseRemoval').checked,maximumRestoration:field('maximumHpDamageRestoration').checked},
       components: field("components").value,
       material: field("material").value,
       concentration: field("concentration").checked,
@@ -467,11 +497,13 @@ export function createSpellCreator({
     if(behavior.conditions.length)previewRoot.querySelector('article').insertAdjacentHTML('beforeend','<p><strong>Condition timing:</strong> '+escapeHtml(behavior.conditions.filter(condition=>condition&&typeof condition==='object').map(condition=>condition.id+': '+describeSpellConditionTiming(condition,{spellDuration:spell.duration})).join(' · '))+'</p>');
     if(behavior.forcedMovement?.version===2)previewRoot.querySelector('article').insertAdjacentHTML('beforeend','<p><strong>Random movement:</strong> review all four routes, then roll once when results are applied. Blocked routes leave the creature in place; usable speed is checked. No turn movement is spent and no opportunity attack is provoked.</p>');
     if(validMovementDamageProfile(behavior.movementDamage)&&behavior.forcedMovement)previewRoot.querySelector('article').insertAdjacentHTML('beforeend','<p><strong>Movement before damage:</strong> choose up to '+escapeHtml(behavior.forcedMovement.distanceFeet)+' feet; damage only within '+escapeHtml(behavior.movementDamage.withinFeet)+' feet after movement. The caster must remain in its saved position.</p>');
+    if(behavior.maximumHpDamage){const rule=behavior.maximumHpDamage,seconds=rule.durationSeconds,duration=seconds%60===0?(seconds/60)+' minutes':seconds+' seconds';previewRoot.querySelector('article').insertAdjacentHTML('beforeend','<p data-spell-maximum-hp-preview><strong>Maximum-HP reduction:</strong> failed-save damage lowers one creature’s maximum for '+duration+'. '+(rule.diseaseImmunity==='prevents-spell'?'Disease immunity prevents this spell. ':'Disease immunity does not prevent this spell. ')+'Ending the reduction does not heal wounds.</p>');}
     if(validSpellFollowUps(behavior.followUps))previewRoot.querySelector('article').insertAdjacentHTML('beforeend','<p><strong>Secondary effects:</strong> '+escapeHtml(behavior.followUps.tasks.map(task=>task.label+': '+task.instructions).join(' · '))+'</p>');
     const choiceIndices=new Set((Array.isArray(behavior.damageChoices?.components)?behavior.damageChoices.components:[]).map(row=>row?.index));
     field('damageType').closest('label').hidden=choiceIndices.has(0);
     for(const card of screen.querySelectorAll('[data-spell-component^="damage:"]'))card.querySelector('select').closest('label').hidden=choiceIndices.has(Number(card.dataset.spellComponent.split(':')[1])+1);
     screen.querySelector('[data-spell-target-type-editor]').hidden=!behavior.presets.includes('save-damage');
+    screen.querySelector('[data-spell-maximum-hp-editor]').hidden=!behavior.presets.includes('save-damage')&&!field('maximumHpDamageEnabled').checked;
     if(validSpellTargetTypeEffects(behavior.targetTypeEffects))previewRoot.querySelector('article').insertAdjacentHTML('beforeend','<p><strong>Creature-type adjustments:</strong> '+escapeHtml(behavior.targetTypeEffects.rules.map(row=>row.creatureTypes.join(', ')+': '+[row.saveMode,row.maximizeDamage?'maximum damage before save and defenses':''].filter(Boolean).join('; ')).join(' · '))+'</p>');
     screen.querySelector('[data-spell-damage-choice-editor]').hidden=!Array.isArray(behavior.damageChoices?.components)||!behavior.damageChoices.components.length;
     screen.querySelector('[data-spell-healing-pool-editor]').hidden=!behavior.healingPool;
@@ -481,7 +513,7 @@ export function createSpellCreator({
     if(validSpellDamageChoices(behavior.damageChoices))previewRoot.querySelector('article').insertAdjacentHTML('beforeend','<p><strong>Damage choices:</strong> '+escapeHtml(behavior.damageChoices.components.map(row=>row.label+': '+row.types.join(' / ')).join(' · '))+'</p>');
     if(behavior.temporaryHp){const table=getTemporaryHpAmountTable(spell,behavior.temporaryHpProfile);if(table)previewRoot.querySelector('article').insertAdjacentHTML('beforeend','<p><strong>Temporary HP by slot:</strong> '+escapeHtml(Object.entries(table).map(([level,formula])=>level+': '+formula).join(' · '))+'</p>');}
 
-    screen.querySelector('[data-spell-behavior-help]').textContent=behavior.errors.length?behavior.errors.join(' '):behavior.repeatAttack?'Floating-weapon placement and later action controls are supported. Keep saved recipe preserves its movement, reach, sight and replacement rules. The DM reviews attacks and unknown context; no new spell slot is spent for a later activation.':behavior.healingPool?'Distributes one total healing pool across selected recipients. The result panel checks the shared budget before any HP changes. Condition removal applies only when HP is actually restored; untracked diseases and causes require DM resolution.':behavior.temporaryHp?'Grants one saved temporary-HP pool. The DM keeps or replaces existing HP; expiry and exhaustion end only the pool owned by this cast. Private/unlinked targets and new grants to active forms require DM resolution.':behavior.stabilization?'Stabilizes one living creature at zero HP, excluding undead and constructs. Does not heal or remove unconsciousness; monsters require DM confirmation. The DM tracks ordinary death saves and natural recovery.':behavior.interruption?'Resolves through a saved spell casting window. Spell uses, reactions, Counterspell chains and ability checks are recorded; private and exploration casting still need DM resolution.':behavior.reactionDefense?'Resolves through the saved incoming-event reaction. The selected spell use and reaction are spent together after DM approval.':behavior.supported?'Uses '+behavior.presets.map(id=>SPELL_BEHAVIOR_PRESETS[id].label).join(' + ')+'. HP and listed conditions can use Spell results; other special rules remain manual.':'Manual rules: no automated HP or conditions will be applied.';
+    screen.querySelector('[data-spell-behavior-help]').textContent=behavior.errors.length?behavior.errors.join(' '):behavior.maximumHpDamage?'Failed-save damage can reduce one creature’s maximum HP. The saved damage, 1-HP floor, original duration and selected recovery rules are shared with the result controls. Unknown immunity and physical-body facts require DM review.':behavior.repeatAttack?'Floating-weapon placement and later action controls are supported. Keep saved recipe preserves its movement, reach, sight and replacement rules. The DM reviews attacks and unknown context; no new spell slot is spent for a later activation.':behavior.healingPool?'Distributes one total healing pool across selected recipients. The result panel checks the shared budget before any HP changes. Condition removal applies only when HP is actually restored; untracked diseases and causes require DM resolution.':behavior.temporaryHp?'Grants one saved temporary-HP pool. The DM keeps or replaces existing HP; expiry and exhaustion end only the pool owned by this cast. Private/unlinked targets and new grants to active forms require DM resolution.':behavior.stabilization?'Stabilizes one living creature at zero HP, excluding undead and constructs. Does not heal or remove unconsciousness; monsters require DM confirmation. The DM tracks ordinary death saves and natural recovery.':behavior.interruption?'Resolves through a saved spell casting window. Spell uses, reactions, Counterspell chains and ability checks are recorded; private and exploration casting still need DM resolution.':behavior.reactionDefense?'Resolves through the saved incoming-event reaction. The selected spell use and reaction are spent together after DM approval.':behavior.supported?'Uses '+behavior.presets.map(id=>SPELL_BEHAVIOR_PRESETS[id].label).join(' + ')+'. HP and listed conditions can use Spell results; other special rules remain manual.':'Manual rules: no automated HP or conditions will be applied.';
     animationSummaryRoot.textContent = spellAnimationSummary(spell.animations);
   }
 
@@ -503,6 +535,7 @@ export function createSpellCreator({
     field("range").value = spell.range;
     field("duration").value = spell.duration;
     durationEditor.write(getSpellBehaviorSpec(spell)?.params?.duration);
+    {const profile=getSpellBehaviorSpec(spell).params?.maximumHpDamage;field('maximumHpDamageEnabled').checked=Boolean(profile);field('maximumHpDamageSeconds').value=String(profile?.durationSeconds??3600);field('maximumHpDamageDisease').value=profile?.diseaseImmunity||'prevents-spell';field('maximumHpDamageDiseaseRemoval').checked=profile?profile.removalTags?.includes('disease-removal')===true:true;field('maximumHpDamageRestoration').checked=profile?profile.removalTags?.includes('maximum-hp-restoration')===true:true;}
     field("components").value = spell.components;
     field("material").value = spell.material;
     field("concentration").checked = spell.concentration;

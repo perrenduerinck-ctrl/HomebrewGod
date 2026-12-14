@@ -5,6 +5,7 @@ import {changeSpellMaximumHp} from './spellMaximumHpPersistence.js';
 
 const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const labels={manual:'DM ending or correction','disease-removal':'Confirm disease-removing magic','maximum-hp-restoration':'Confirm maximum-HP restoration','spell-ending':'Confirm the spell ended'};
+const characterAlias=(token,id)=>token.visibility!=='dm'&&token.collection!=='dmTokens'&&!token.spellForm&&!token.linkedMonsterId&&!token.linkedMonster?.id&&token.type!=='object'&&token.sourceType!=='object'&&!token.linkedObjectId&&token.linkedCharacterId===id;
 const clock=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=1000000000000;
 const remainingTime=seconds=>seconds>=3600?Math.ceil(seconds/3600)+' h':seconds>=60?Math.ceil(seconds/60)+' min':seconds+' sec';
 
@@ -12,7 +13,7 @@ export function createMaximumHpPanel({root,getActors,getTokens,getRoomData,getIs
   let scope='',generation=0,signature='',processSignature='',busy=false,again=false,rows=new Map();
   const notices=new Map(),drafts=new Map(),working=new Set();
   const identity=()=>{const d=getDependencies();return JSON.stringify([d.roomCode||'',d.userUid||'',getIsDm()]);};
-  const aliases=ownerKey=>ownerKey.startsWith('characters:')?getTokens().filter(token=>token.visibility!=='dm'&&!token.spellForm&&token.linkedCharacterId===ownerKey.slice(11)).map(token=>token.id):[];
+  const aliases=ownerKey=>ownerKey.startsWith('characters:')?getTokens().filter(token=>characterAlias(token,ownerKey.slice(11))).map(token=>token.id):[];
   function collect(){
     const sources=getActors(),result=[],now=getRoomData().worldTime;
     for(const source of sources){
@@ -21,7 +22,9 @@ export function createMaximumHpPanel({root,getActors,getTokens,getRoomData,getIs
       try{
         if(state.activeSpellForm)throw Error('Review the original HP pool while this creature is transformed.');
         const current=readCharacterMaximumHp(source.value,{characterId:source.id});if(current.needsReview)throw Error(current.reason);
-        result.push({ownerKey,name:source.value.name||source.value.identity?.name||'Character',state,names:readMaximumHpSpellNames(state),ledger:current.ledger});
+        const aliasState=getTokens().filter(token=>characterAlias(token,source.id)).map(token=>[token.id,token.currentHp,token.maxHp,token.hp?.current,token.hp?.maximum]);
+        const needsSync=aliasState.some(([,hp,max,nestedHp,nestedMax])=>hp!==state.currentHp||max!==state.maxHp||nestedHp!==state.currentHp||nestedMax!==state.maxHp);
+        result.push({ownerKey,name:source.value.name||source.value.identity?.name||'Character',state,names:readMaximumHpSpellNames(state),ledger:current.ledger,aliasState,needsSync});
       }catch(error){result.push({ownerKey,name:source.value.name||source.value.identity?.name||'Character',reason:error.message});}
     }
     if(getIsDm())for(const token of getTokens()){
@@ -35,16 +38,16 @@ export function createMaximumHpPanel({root,getActors,getTokens,getRoomData,getIs
       }catch(error){result.push({ownerKey,name:token.name||'Creature',reason:error.message});}
     }
     for(const row of result)if(row.ledger&&(!clock(now)||now<row.ledger.asOfWorldTime))row.reason='Review the campaign clock before processing maximum-HP effects.';
-    return result.filter(row=>row.reason||row.ledger?.entries.length);
+    return result.filter(row=>row.reason||row.ledger?.entries.length||row.needsSync);
   }
   function render(){
-    const next=JSON.stringify([scope,[...rows.values()].map(row=>[row.ownerKey,row.name,row.reason,row.ledger,row.names,row.state?.maxHp]),getRoomData().worldTime,[...notices],[...working],[...drafts]]);if(next===signature)return;signature=next;
+    const next=JSON.stringify([scope,[...rows.values()].map(row=>[row.ownerKey,row.name,row.reason,row.ledger,row.names,row.state?.maxHp,row.state?.currentHp,row.aliasState]),getRoomData().worldTime,[...notices],[...working],[...drafts]]);if(next===signature)return;signature=next;
     root.hidden=rows.size===0;if(root.hidden){root.replaceChildren();return;}
     const now=getRoomData().worldTime;
     root.innerHTML='<h3>Maximum-HP effects</h3>'+[...rows.values()].map(row=>{
       const key=escape(row.ownerKey),message=notices.get(row.ownerKey)||row.reason;
       if(row.reason)return '<article data-maximum-hp-owner="'+key+'"><strong>'+escape(row.name)+'</strong><p role="alert">'+escape(message)+'</p><button type="button" data-maximum-hp-retry>Review again</button></article>';
-      return '<article data-maximum-hp-owner="'+key+'"><strong>'+escape(row.name)+'</strong><p>Maximum '+row.state.maxHp+' · base '+row.ledger.baseMaximum+'. Ending a reduction does not heal lost HP.</p>'+row.ledger.entries.map(entry=>{
+      return '<article data-maximum-hp-owner="'+key+'"><strong>'+escape(row.name)+'</strong><p>Maximum '+row.state.maxHp+' · base '+row.ledger.baseMaximum+'. Ending a reduction does not heal lost HP.</p>'+(row.needsSync?'<p>Linked HP displays need synchronization. A connected DM repairs them using this creature’s current HP.</p>':'')+row.ledger.entries.map(entry=>{
         const entryKey=row.ownerKey+'/'+entry.id,reason=drafts.get(entryKey)||'manual',remaining=Math.max(0,Math.ceil(entry.expiresAtWorldTime-now)),name=row.names[entry.id]?.name||'Spell';
         const options=['manual',...entry.removalTags];
         const stronger=row.ledger.entries.some(other=>other.kind===entry.kind&&other.spellId===entry.spellId&&other.amount>entry.amount);
@@ -54,12 +57,12 @@ export function createMaximumHpPanel({root,getActors,getTokens,getRoomData,getIs
   }
   async function process(){
     if(!getIsDm()||!getDependencies().roomCode)return;if(busy){again=true;return;}
-    const now=getRoomData().worldTime,next=JSON.stringify([scope,now,[...rows.values()].map(row=>[row.ownerKey,row.reason,row.ledger?.revision])]);
+    const now=getRoomData().worldTime,next=JSON.stringify([scope,now,[...rows.values()].map(row=>[row.ownerKey,row.reason,row.ledger?.revision,row.state?.currentHp,row.state?.maxHp,row.aliasState])]);
     if(next===processSignature)return;processSignature=next;busy=true;const version=generation;
     try{
       for(const row of rows.values()){
         if(version!==generation||!getIsDm())return;
-        if(row.reason||!row.ledger?.entries.some(entry=>entry.expiresAtWorldTime<=now)||working.has(row.ownerKey))continue;
+        if(row.reason||!row.needsSync&&!row.ledger?.entries.some(entry=>entry.expiresAtWorldTime<=now)||working.has(row.ownerKey))continue;
         try{await changeSpellMaximumHp({...getDependencies(),ownerKey:row.ownerKey,action:'expire',aliasTokenIds:aliases(row.ownerKey)});if(version===generation){notices.delete(row.ownerKey);onChange();}}
         catch(error){if(version===generation){notices.set(row.ownerKey,error.message);onNotice(error.message);}}
       }

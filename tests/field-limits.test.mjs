@@ -1,3 +1,5 @@
+import {initializeApp,deleteApp} from 'firebase/app';
+import {getFirestore,doc,Timestamp,GeoPoint,Bytes} from 'firebase/firestore';
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -128,3 +130,11 @@ test(
     );
   }
 );
+
+
+test('text limits preserve native database values without walking reference internals',async()=>{
+ const app=initializeApp({projectId:'demo-field-limits'},'field-limit-native-values');
+ try{const reference=doc(getFirestore(app),'characters','hero'),timestamp=Timestamp.fromMillis(123456),point=new GeoPoint(12,34),bytes=Bytes.fromUint8Array(new Uint8Array([1,2,3])),character={identity:{name:'N'.repeat(150)},combat:{reference,timestamp,point,bytes,metadata:[reference,timestamp]}};
+  normalizeCharacterTextFields(character);assert.equal(character.identity.name.length,100);assert.equal(character.combat.reference,reference);assert.equal(character.combat.timestamp,timestamp);assert.equal(timestamp.toMillis(),123456);assert.equal(character.combat.point,point);assert.equal(character.combat.bytes,bytes);assert.equal(character.combat.metadata[0],reference);
+ }finally{await deleteApp(app);}
+});

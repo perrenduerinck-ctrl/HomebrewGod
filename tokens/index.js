@@ -1,3 +1,4 @@
+import {synchronizeLinkedCharacterToken} from './linkedCharacterSync.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {prepareTokenHpChange,assertTokenHpEditContext,validateTokenHpEditContext} from './tokenHp.js';
 import {expireCharacterMaximumHp} from '../spells/spellMaximumHpCharacter.js';
@@ -24,6 +25,7 @@ import {
 import { getTokenDepthSortValue } from "../vfx/effectLayers.js";
 import { calculateAbilityModifier } from "../shared/abilityMath.js";
 import {
+  canControlToken,
   measureMovementDistance,
   normalizeBaseMovementSpeed,
   readTokenBaseSpeed
@@ -1557,11 +1559,8 @@ export function createTokenSystem(options) {
           ? token.movementSpeeds
           : {})
       },
-      ownerUid:
-        token.ownerUid ??
-        token.linkedCharacter?.ownerUid ??
-        token.linkedMonster?.ownerUid ??
-        null,
+      // Copied actor metadata is not canonical token write authority.
+      ownerUid: token.ownerUid ?? null,
       elevation,
       elevationFeet: elevation,
       linkedCharacterId: getTokenCharacterLink(token),
@@ -1687,7 +1686,7 @@ export function createTokenSystem(options) {
 
   function getCharacterLinkedToken(
     characterOrId,
-    { currentViewOnly = true } = {}
+    { currentViewOnly = true, requireControl = false } = {}
   ) {
     const characterId = typeof characterOrId === "string"
       ? String(characterOrId).trim()
@@ -1700,23 +1699,25 @@ export function createTokenSystem(options) {
       return null;
     }
 
-    return getRoomTokens().find((token) => (
+    const candidates=getRoomTokens().filter((token) => (
       String(token.linkedCharacterId || "").trim() ===
         characterId &&
+      (!requireControl||canControlToken(token,{isDm:deps.getCurrentIsDM?.()===true,userUid:deps.getCurrentUserUid?.()})) &&
       (
         currentViewOnly !== true ||
         tokenMatchesCurrentView(token, room)
       )
-    )) || null;
+    ));
+    return (requireControl?candidates.find(token=>token.id===selectedTokenId):null)||candidates[0]||null;
   }
 
   async function loadCharacterLinkedToken(
     characterOrId,
-    { currentViewOnly = true } = {}
+    { currentViewOnly = true, requireControl = false } = {}
   ) {
     const cached = getCharacterLinkedToken(
       characterOrId,
-      { currentViewOnly }
+      { currentViewOnly, requireControl }
     );
 
     if (cached) return cached;
@@ -1733,12 +1734,14 @@ export function createTokenSystem(options) {
       return null;
     }
 
-    const collectionNames = deps.getCurrentIsDM?.() === true
+    const lookupUser=deps.getCurrentUserUid?.(),lookupIsDm=deps.getCurrentIsDM?.()===true;
+    const collectionNames = lookupIsDm
       ? ["tokens", "dmTokens"]
       : ["tokens"];
     const snapshots = await Promise.all(collectionNames.map((collectionName) => (
       deps.getDocs(deps.collection(deps.db, "rooms", roomCode, collectionName))
     )));
+    if(deps.getCurrentRoomCode?.()!==roomCode||deps.getCurrentUserUid?.()!==lookupUser||(deps.getCurrentIsDM?.()===true)!==lookupIsDm)throw new Error('The room or account changed while finding the caster.');
     tokenCache = snapshots.flatMap((snapshot, index) => snapshot.docs.map(
       (tokenDoc) => normalizeToken(normalizeTokenPrivacy({
         ...tokenDoc.data(),
@@ -1746,10 +1749,9 @@ export function createTokenSystem(options) {
       }, collectionNames[index]))
     ));
 
-    return getCharacterLinkedToken(
-      characterOrId,
-      { currentViewOnly }
-    );
+    const current=getCharacterLinkedToken(characterOrId,{currentViewOnly,requireControl});
+    if(!current&&requireControl&&getCharacterLinkedToken(characterOrId,{currentViewOnly}))throw new Error('This character’s mapped tokens are controlled by another account. Ask the DM to grant token control or place a token you own.');
+    return current;
   }
 
   function stopTokenListener() {
@@ -3084,81 +3086,16 @@ export function createTokenSystem(options) {
         ? deps.getCurrentUserUid()
         : ""
     ).trim();
-    const isDm = deps.getCurrentIsDM
-      ? deps.getCurrentIsDM() === true
-      : false;
-    const writableTokenDocuments = linkedTokenDocuments.filter(
-      ({ tokenDocument }) => {
-        if (isDm) return true;
-        const tokenData = typeof tokenDocument?.data === "function"
-          ? tokenDocument.data()
-          : tokenDocument?.data || {};
-        return Boolean(actorUid) &&
-          String(tokenData?.ownerUid || "").trim() === actorUid;
-      }
-    );
-
-    const updatedAtMillis = Date.now();
-
-    const updatePatch = {
-      ...buildCharacterLinkedTokenPatch(
-        character,
-        roomData || {}
-      ),
-      updatedAtMillis,
-      updatedAt: deps.serverTimestamp()
-    };
-
-    await Promise.all(
-      writableTokenDocuments.map(({ tokenDocument, collectionName }) => {
-        return deps.updateDoc(
-          tokenDocument.ref ||
-          deps.doc(
-            deps.db,
-            "rooms",
-            roomCode,
-            collectionName,
-            tokenDocument.id
-          ),
-          updatePatch
-        );
-      })
-    );
-
-    const writableTokenIds = new Set(
-      writableTokenDocuments.map(({ tokenDocument }) => String(tokenDocument.id || ""))
-    );
-
-    tokenCache = tokenCache.map((token) => {
-      if(token.spellForm||token.linkedMonsterId||token.linkedMonster?.id)return token;
-      if (!isDm && !writableTokenIds.has(String(token?.id || ""))) {
-        return token;
-      }
-      if (
-        String(
-          token?.linkedCharacterId ||
-          token?.linkedCharacter?.id ||
-          token?.sheetId ||
-          ""
-        ).trim() !==
-        characterId
-      ) {
-        return token;
-      }
-
-      return normalizeToken({
-        ...token,
-        ...updatePatch
-      });
+    const synchronized=await Promise.all(linkedTokenDocuments.map(({tokenDocument,collectionName})=>
+      synchronizeLinkedCharacterToken({db:deps.db,doc:deps.doc,runTransaction:deps.runTransaction,serverTimestamp:deps.serverTimestamp,
+        roomCode,userUid:actorUid,characterId,tokenId:tokenDocument.id,collectionName,
+        getCurrentScope:()=>({roomCode:deps.getCurrentRoomCode?.(),userUid:deps.getCurrentUserUid?.()}),buildPatch:buildCharacterLinkedTokenPatch})));
+    const changed=synchronized.filter(row=>row.updated);
+    if(deps.getCurrentRoomCode?.()===roomCode&&deps.getCurrentUserUid?.()===actorUid)tokenCache=tokenCache.map(token=>{
+      const row=changed.find(row=>row.token.id===token.id&&(token.collection||'tokens')===row.collectionName);
+      return row?normalizeToken({...row.token,...row.patch}):token;
     });
-
-    return {
-      characterId,
-      updatedCount:
-        writableTokenDocuments.length,
-      skippedCount:
-        linkedTokenDocuments.length - writableTokenDocuments.length
-    };
+    return {characterId,updatedCount:changed.length,skippedCount:linkedTokenDocuments.length-changed.length};
   }
 
   async function syncLinkedMonsterTokens(monster) {

@@ -19,14 +19,7 @@ before(async()=>{
 after(async()=>environment?.cleanup());beforeEach(async()=>environment.clearFirestore());
 const client=(uid=DM)=>environment.authenticatedContext(uid).firestore();
 const read=async(path,db=client())=>(await getDoc(doc(db,'rooms',ROOM,...path))).data();
-const definition=()=>({
-  ...getDefaultSpellById('harm'),
-  behavior:{version:1,presets:['save-damage'],params:{maxTargets:1,maximumHpDamage:{
-    version:1,kind:'reduction',amountSource:'damage-taken',when:'failed-save',damageType:'necrotic',
-    durationSeconds:3600,minimumCurrentHp:1,minimumMaximumHp:1,diseaseImmunity:'prevents-spell',
-    removalTags:['disease-removal','maximum-hp-restoration']
-  }}}
-});
+const definition=()=>getDefaultSpellById('harm');
 async function seed({monster=false,unlinked=false,self=false,temporaryHp=0,currentHp=30,payment=false,immune=false}={}){
   const source={roomCode:ROOM,ownerUid:PLAYER,revision:1,level:11,magic:{knownSpellIds:['harm'],preparedSpellIds:['harm'],slots:{6:1}},combat:{currentHp,maxHp:100,temporaryHp,concentration:{spellId:'bless',spellName:'Bless',startedAtMillis:1}}};
   const targetId=self?'caster':'target',token={id:targetId,ownerUid:'other-owner',visibility:'shared',currentHp,maxHp:100,temporaryHp,...(self?{ownerUid:PLAYER,linkedCharacterId:'source'}:monster?{linkedMonsterId:'ogre'}:unlinked?{}:{linkedCharacterId:'victim'})};
@@ -182,3 +175,7 @@ test('damage and recovery preserve unrelated saved timestamps, references, bytes
   await apply();const target=await read(['characters','victim']);check(target);
   await changeMaximum({action:'end',expectedEntry:target.combat.spellMaximumHp.entries[0],reason:'disease-removal'});check(await read(['characters','victim']));
 });
+
+
+test('Harm commits known character aliases with the HP result before any later client refresh',async()=>{await seed({temporaryHp:80});await environment.withSecurityRulesDisabled(async c=>{const db=c.firestore(),target=(await getDoc(doc(db,'rooms',ROOM,'tokens','target'))).data();await setDoc(doc(db,'rooms',ROOM,'tokens','alias'),{...target,id:'alias'});});const result=await apply({decisions:{target:{outcome:'failed-save',diseaseImmunity:'susceptible',recoveryAliasTokenIds:['alias']}}});const alias=await read(['tokens','alias']);assert.equal(alias.currentHp,30);assert.equal(alias.maxHp,44);assert.equal(alias.hp.maximum,44);assert.equal(alias.temporaryHp,24);assert.equal(result.alreadyApplied,false);assert.equal((await apply()).alreadyApplied,true);});
+for(const patch of [{linkedCharacterId:'different'},{linkedMonsterId:'different'},{spellForm:{id:'form'}},{sourceType:'object',linkedObjectId:'object'}])test('Harm preserves a changed alias body '+JSON.stringify(patch),async()=>{await seed();await environment.withSecurityRulesDisabled(async c=>{const db=c.firestore(),target=(await getDoc(doc(db,'rooms',ROOM,'tokens','target'))).data();await setDoc(doc(db,'rooms',ROOM,'tokens','alias'),{...target,id:'alias',...patch});});const before=await read(['tokens','alias']);await apply({decisions:{target:{outcome:'failed-save',diseaseImmunity:'susceptible',recoveryAliasTokenIds:['alias']}}});assert.deepEqual(await read(['tokens','alias']),before);});

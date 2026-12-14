@@ -5,6 +5,7 @@
 </head><body data-test-status="loading"><main><div id="effects" data-maximum-hp-list></div><p id="status" role="status"></p></main>
 <script type="module">
 import {createMaximumHpPanel} from '../../spells/spellMaximumHpPanel.js';
+import {expireSpellMaximumHp} from '../../spells/spellMaximumHp.js';
 import {grantSpellMaximumHp} from '../../spells/spellMaximumHp.js';
 import {rememberMaximumHpSpell} from '../../spells/spellMaximumHpDisplay.js';
 const records=new Map(),writes=[];let roomCode='FIRST',isDm=true,uid='dm',gate=null,releaseGate=null;
@@ -31,6 +32,10 @@ const panel=createMaximumHpPanel({root:document.getElementById('effects'),
   onNotice:message=>document.getElementById('status').textContent=message,onChange:()=>queueMicrotask(()=>panel.refresh())
 });
 window.__MAXIMUM_HP_TEST__={
+  body:()=>structuredClone(records.get('rooms/'+roomCode+'/tokens/body')),
+  settleCaster:()=>{const actor=records.get('rooms/'+roomCode+'/characters/hero');records.get('rooms/'+roomCode).worldTime=3700;expireSpellMaximumHp(actor.combat,{ownerKey:'characters:hero',worldTime:3700});actor.currentHp=actor.combat.currentHp;actor.maxHp=actor.combat.maxHp;panel.refresh();},
+  woundCaster:()=>{records.get('rooms/'+roomCode+'/characters/hero').combat.currentHp=19;records.get('rooms/'+roomCode+'/characters/hero').currentHp=19;panel.refresh();},
+  staleBody:()=>{records.get('rooms/'+roomCode+'/tokens/body').maxHp=44;panel.refresh();},
   actor:(room=roomCode)=>structuredClone(records.get('rooms/'+room+'/characters/hero')),
   writes:()=>[...writes],advance:time=>{records.get('rooms/'+roomCode).worldTime=time;panel.refresh();},
   role:dm=>{isDm=dm;uid=dm?'dm':'player';panel.refresh();},

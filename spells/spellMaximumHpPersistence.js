@@ -40,7 +40,7 @@ export async function changeSpellMaximumHp({db,doc,runTransaction,serverTimestam
     const aliases=[];
     if(kind==='characters')for(const tokenId of aliasTokenIds){
       const ref=doc(db,'rooms',roomCode,'tokens',tokenId),token=await transaction.get(ref);
-      if(token.exists()&&token.data().visibility!=='dm'&&token.data().linkedCharacterId===targetId&&!token.data().spellForm)aliases.push({ref,value:token.data()});
+      if(token.exists()&&token.data().visibility!=='dm'&&token.data().linkedCharacterId===targetId&&!token.data().spellForm&&!token.data().linkedMonsterId&&!token.data().linkedMonster?.id&&token.data().type!=='object'&&token.data().sourceType!=='object'&&!token.data().linkedObjectId&&(token.data().id===undefined||token.data().id===tokenId)&&token.data().collection!=='dmTokens')aliases.push({ref,value:token.data()});
     }
     const changed=action==='end'?endSpellMaximumHp(state,{effectId:expectedEntry.id,castId:expectedEntry.castId,reason},context):expireSpellMaximumHp(state,context);
     const mirrorChanged=kind==='characters'&&(value.maxHp!==state.maxHp||value.currentHp!==state.currentHp)||kind==='tokens'&&(value.maxHp!==state.maxHp||value.currentHp!==state.currentHp||value.hp?.maximum!==state.maxHp||value.hp?.current!==state.currentHp);

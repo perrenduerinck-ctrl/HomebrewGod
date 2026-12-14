@@ -1,3 +1,4 @@
+import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {readConcentrationChecks} from '../combat/concentrationChecks.js';
 import {getHealingBlockReason} from '../effects/healingRules.js';
 import { COMPACT_SHEET_STYLES } from "./compactStyles.js";
@@ -338,31 +339,7 @@ function normalizeKey(value) {
 }
 
 function cloneSnapshot(value) {
-  if (!value || typeof value !== "object") {
-    return {};
-  }
-
-  if (typeof structuredClone === "function") {
-    try {
-      return structuredClone(value);
-    } catch (error) {
-      console.warn(
-        "Character sheet could not use structuredClone; using a JSON snapshot instead.",
-        error
-      );
-    }
-  }
-
-  try {
-    return JSON.parse(JSON.stringify(value));
-  } catch (error) {
-    console.warn(
-      "Character sheet could not clone the supplied character. Rendering a protected empty sheet.",
-      error
-    );
-
-    return {};
-  }
+  return value && typeof value==='object' ? cloneFirestoreData(value) : {};
 }
 
 function safeImageUrl(value) {

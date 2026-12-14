@@ -1,3 +1,5 @@
+import {collectCharacterSpells} from '../characterSheet/index.js';
+import {homebrewSpellToCharacterCopy} from '../spells/spellModel.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {getDefaultSpellById} from '../data/defaultSpells.js';
@@ -20,12 +22,12 @@ function fixture(){
   return {spell,actor,selection,request,casterToken,token};
 }
 
-test('the actual factory saves a complete versioned profile without enabling canonical Harm',()=>{
+test('the actual factory saves a complete versioned profile with the canonical Harm recipe',()=>{
   const value=fixture();assert.deepEqual(validateSpellBehavior(value.spell),[]);assert.equal(getSpellBehavior(value.spell).supported,true);
   assert.equal(isSpellOutcomeRequest(value.request),true);assert.equal(oldProtocol(value.request),false);
   assert.equal(value.request.maximumHpDamage.expiresAtWorldTime,3700);assert.equal(value.request.sourceActorKey,'characters:cleric');
   assert.equal(value.request.save.dc,null);assert.equal(value.request.damage[0].formula,'14d6');
-  assert.equal(getSpellBehavior(getDefaultSpellById('harm')).supported,false);
+  assert.equal(getSpellBehavior(getDefaultSpellById('harm')).supported,true);
 });
 
 test('independent renamed copies preserve the entire explicit preset and reject incompatible settings',()=>{
@@ -98,4 +100,10 @@ test('fresh transaction reads bind the actual room time, caster and public targe
   for(const change of [v=>v.options.room.worldTime=99,v=>v.options.room.worldTime='100',v=>v.options.room.worldTime=null,v=>v.options.sourceActorId='other',v=>v.options.token.linkedCharacterId='other',v=>v.options.token.spellForm={id:'wolf'},v=>v.records.delete('rooms/room/tokens/target'),v=>v.records.get('rooms/room/tokens/target').linkedCharacterId='other',v=>v.records.get('rooms/room/tokens/target').floorId='new',v=>v.records.get('rooms/room/characters/hero').visibility='dm',v=>v.records.get('rooms/room/characters/hero').combat.activeSpellForm={id:'wolf'}]){
     const value=guardFixture();change(value);await assert.rejects(prepareMaximumHpDamageCastingGuard(value.tx,value.options));
   }
+});
+
+
+test('saved Harm catalog references adopt current rules without rewriting independent old homebrew',()=>{
+ const legacy=structuredClone(getDefaultSpellById('harm'));legacy.behavior={version:1,presets:['manual'],params:{}};const independent=homebrewSpellToCharacterCopy({...legacy,name:'Independent old drain'},{idFactory:()=> 'old-homebrew-harm'}),actor={magic:{knownSpellIds:[legacy],preparedSpellIds:['harm'],customSpells:[independent]}},before=structuredClone(actor),entries=collectCharacterSpells(actor);
+ assert.equal(getSpellBehavior(entries.find(row=>row.id==='harm')).supported,true);assert(getSpellBehavior(entries.find(row=>row.id==='harm')).maximumHpDamage);assert.equal(independent.sourceLibrarySpellId,'harm');assert.equal(getSpellBehavior(entries.find(row=>row.id===independent.id)).supported,false);assert.deepEqual(actor,before);
 });

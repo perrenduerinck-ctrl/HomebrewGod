@@ -78,11 +78,11 @@ test('unknown save DC stays unknown and renamed independent copies keep the same
   assert.throws(()=>assertMaximumHpDamagePayment(packet,manual,undefined,selection,{sourceActorKey:'characters:cleric',worldTime:100}));
 });
 
-test('the shared 1-HP-floor reduction profile fits the existing legacy Harm data without enabling its recipe',()=>{
+test('the shared 1-HP-floor reduction profile fits the existing legacy Harm data with the canonical Harm recipe',()=>{
   const harm=getDefaultSpellById('harm');
   assert.equal(harm.level,6);assert.equal(harm.damage[0].atSlotLevel[6],'14d6');assert.equal(harm.damage[0].damageType,'necrotic');
   assert.equal(harm.targeting.save.success,'half');assert.equal(validMaximumHpDamageProfile(profile()),true);
-  assert.equal(getSpellBehavior(harm).supported,false);
+  assert.equal(getSpellBehavior(harm).supported,true);
   assert.equal(validMaximumHpDamageDefinition(harm,profile()),true);
 });
 
