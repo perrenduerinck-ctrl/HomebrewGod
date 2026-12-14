@@ -358,7 +358,7 @@ test("player character saves refresh only canonically owned linked tokens", asyn
         { id: "legacy-alias", ref: "legacy-alias", data: () => ({ ownerId: "owner" }) }
       ]
     }),
-    updateDoc: async (reference, patch) => updates.push({ reference, patch }),
+    runTransaction:async(_db,operation)=>operation({get:async reference=>({exists:()=>true,data:()=>reference.includes('characters')?{id:'sheet',roomCode:'ROOM',ownerUid:'owner',revision:4,identity:{name:'Hero',size:'medium'},abilities:{scores:{dex:14}},combat:{currentHp:12,maxHp:20,armorClass:15,baseSpeed:{walk:30}}}:reference.includes('tokens')?(reference.at(-1)==='legacy-alias'?{ownerId:'owner'}:{ownerUid:'owner',sourceType:'character',linkedCharacterId:'sheet'}):{dmUid:'dm',tokenMediumSize:64}}),update:(reference,patch)=>updates.push({reference,patch})}),
     serverTimestamp: () => "server-time",
     getCurrentRoomCode: () => "ROOM",
     getCurrentRoomData: () => ({ tokenMediumSize: 64 }),
@@ -381,7 +381,7 @@ test("player character saves refresh only canonically owned linked tokens", asyn
   });
   assert.equal(result.updatedCount, 1);
   assert.equal(result.skippedCount, 1);
-  assert.equal(updates[0].reference, "mine");
+  assert.equal(updates[0].reference.at(-1), "mine");
   assert.equal(updates[0].patch.linkedCharacterRevision, 4);
   assert.equal(updates[0].patch.ownerUid, "owner");
 });
@@ -453,4 +453,27 @@ test('standing requests preserve movement history, reject stale context and rema
  const available=getStandingAvailability({actor,token,room});assert.equal(available.available,true);assert.equal(available.cost,15);assert.equal(available.movement.movementSpent,25);assert.equal(available.movement.movementRemaining,5);
  const request=createStandingRequest({id:'standing',token,room,userUid:'owner'});assert.equal(standingContextChanged(request,token,room),false);assert.equal(standingContextChanged(request,token,{...room,spellTurns:{combatSerial:2}}),true);assert.equal(standingContextChanged(request,{...token,linkedCharacterId:'other'},room),true);assert.equal(queueStandingRequest(actor,request).id,'standing');assert.equal(queueStandingRequest(actor,{...request,id:'duplicate'}).id,'standing');assert.equal(actor.combat.standRequests.length,1);
  assert.equal(getStandingAvailability({actor:{conditions:['grappled']},token,room}).available,false);assert.equal(getStandingAvailability({token,room:{...room,movementState:{...fresh(),movementSpent:20,movementRemaining:10}}}).available,false);assert.equal(getStandingAvailability({token,room:{}}).cost,null);
+});
+
+
+test('spell caster lookup chooses a controlled alias and never derives authority from copied actor ownership',async()=>{
+ const tokens=createTokenSystem({autoInit:false,db:{},collection:(_db,...parts)=>parts,doc:(_db,...parts)=>parts,getDocs:async()=>({docs:[
+  {id:'other',data:()=>({ownerUid:'dm',linkedCharacterId:'hero',type:'player',mapMode:'single'})},
+  {id:'copied-owner',data:()=>({linkedCharacterId:'hero',linkedCharacter:{id:'hero',ownerUid:'player'},type:'player',mapMode:'single'})},
+  {id:'mine',data:()=>({ownerUid:'player',linkedCharacterId:'hero',type:'player',mapMode:'single'})}
+ ]}),getCurrentRoomCode:()=> 'ROOM',getCurrentRoomData:()=>({}),buildMapFromRoomFields:()=>({url:'https://example.test/map.svg'}),getCurrentIsDM:()=>false,getCurrentUserUid:()=> 'player'});
+ assert.equal((await tokens.loadCharacterLinkedToken('hero',{requireControl:true})).id,'mine');
+ assert.equal(canControlToken(tokens.getRoomTokens().find(token=>token.id==='copied-owner'),{userUid:'player'}),false);
+ assert.equal(tokens.getCharacterLinkedToken('hero').id,'other');
+});
+
+
+test('a delayed caster lookup cannot replace the next room token cache',async()=>{
+ let room='FIRST';const tokens=createTokenSystem({autoInit:false,db:{},collection:(_db,...parts)=>parts,getDocs:async()=>{room='SECOND';return {docs:[{id:'old',data:()=>({ownerUid:'player',linkedCharacterId:'hero',type:'player',mapMode:'single'})}]};},getCurrentRoomCode:()=>room,getCurrentUserUid:()=> 'player',getCurrentIsDM:()=>false,getCurrentRoomData:()=>({}),buildMapFromRoomFields:()=>({url:'https://example.test/map.svg'})});
+ await assert.rejects(tokens.loadCharacterLinkedToken('hero',{requireControl:true}),/room or account changed/);assert.deepEqual(tokens.getRoomTokens(),[]);
+});
+
+
+test('a player with only another account’s mapped token receives actionable casting guidance',async()=>{
+ const tokens=createTokenSystem({autoInit:false,db:{},collection:(_db,...parts)=>parts,getDocs:async()=>({docs:[{id:'other',data:()=>({ownerUid:'dm',linkedCharacterId:'hero',type:'player',mapMode:'single'})}]}),getCurrentRoomCode:()=> 'ROOM',getCurrentUserUid:()=> 'player',getCurrentIsDM:()=>false,getCurrentRoomData:()=>({}),buildMapFromRoomFields:()=>({url:'https://example.test/map.svg'})});await assert.rejects(tokens.loadCharacterLinkedToken('hero',{requireControl:true}),/Ask the DM to grant token control/);assert.equal(tokens.getCharacterLinkedToken('hero').id,'other');
 });

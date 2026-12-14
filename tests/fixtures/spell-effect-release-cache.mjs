@@ -1,6 +1,12 @@
-export const SPELL_EFFECT_CACHE_VERSION="spell-disease-recovery-20261212";
+export const SPELL_EFFECT_CACHE_VERSION="spell-harm-casting-20261213";
 export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
   "app.js",
+  "spells/spellCastingMaximumHp.js",
+  "tokens/linkedCharacterSync.js",
+  "characterCreator/fieldLimits.js",
+  "characterCreator/index.js",
+  "characterSheet/index.js",
+  "spells/spellCreator.js",
   "spells/spellMaximumHpRecovery.js",
   "spells/spellMaximumHpRecoveryTarget.js",
   "spells/spellRecovery.js",

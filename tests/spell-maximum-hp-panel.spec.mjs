@@ -34,6 +34,19 @@ for(const viewport of [{name:'desktop',width:1400,height:900},{name:'phone',widt
     await page.evaluate(()=>window.__MAXIMUM_HP_TEST__.role(true));
     await expect.poll(()=>page.evaluate(()=>window.__MAXIMUM_HP_TEST__.actor().combat.maxHp)).toBe(100);
   });
+  test('a reconnect repairs cleared-effect aliases and later wounds without another ending',async({page})=>{
+    await page.evaluate(()=>{window.__MAXIMUM_HP_TEST__.role(false);window.__MAXIMUM_HP_TEST__.settleCaster();});
+    await expect(page.locator('[data-maximum-hp-owner]')).toContainText('HP displays need synchronization');
+    expect((await page.evaluate(()=>window.__MAXIMUM_HP_TEST__.body())).maxHp).toBe(44);
+    await page.evaluate(()=>window.__MAXIMUM_HP_TEST__.role(true));
+    await expect.poll(()=>page.evaluate(()=>window.__MAXIMUM_HP_TEST__.body().maxHp)).toBe(100);
+    await expect(page.locator('[data-maximum-hp-owner]')).toHaveCount(0);
+    await page.evaluate(()=>window.__MAXIMUM_HP_TEST__.woundCaster());
+    await expect.poll(()=>page.evaluate(()=>window.__MAXIMUM_HP_TEST__.body().currentHp)).toBe(19);
+    await page.evaluate(()=>window.__MAXIMUM_HP_TEST__.staleBody());
+    await expect.poll(()=>page.evaluate(()=>window.__MAXIMUM_HP_TEST__.body().maxHp)).toBe(100);
+    expect((await page.evaluate(()=>window.__MAXIMUM_HP_TEST__.actor())).combat.spellMaximumHp.history).toHaveLength(1);
+  });
   test(`an old expiry read cannot change rooms and cannot stall the new room on ${viewport.name}`,async({page})=>{
     await page.evaluate(()=>{window.__MAXIMUM_HP_TEST__.hold();window.__MAXIMUM_HP_TEST__.advance(3700);});
     await page.evaluate(()=>window.__MAXIMUM_HP_TEST__.switchRoom('SECOND'));

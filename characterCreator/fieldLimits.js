@@ -229,7 +229,8 @@ export function normalizeCharacterTextFields(
 
   if (
     !value ||
-    typeof value !== "object"
+    typeof value !== "object" ||
+    ![Object.prototype, null].includes(Object.getPrototypeOf(value))
   ) {
     return value;
   }

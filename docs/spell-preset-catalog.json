@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 82,
-  "manual": 286,
+  "supportedResults": 83,
+  "manual": 285,
   "groups": [
     {
       "id": "direct-damage",
       "label": "Immediate damage",
       "total": 49,
-      "supported": 41
+      "supported": 42
     },
     {
       "id": "weapon-rider",
@@ -9097,7 +9097,7 @@
       "familyLabel": "Immediate damage",
       "shape": "creature",
       "triggers": [
-        "saving throw"
+        "save"
       ],
       "outcomes": [
         "damage"
@@ -9111,10 +9111,10 @@
         "cleric"
       ],
       "presets": [
-        "manual"
+        "save-damage"
       ],
-      "coverage": "manual",
-      "remaining": "Damage recipe needs a review of special targets, mixed damage, and secondary effects.",
+      "coverage": "supported-results",
+      "remaining": "Supported listed results. One public original-body creature makes a Constitution save. Saved necrotic damage respects current defenses and the 1-HP floor; only a failed save reduces its maximum for one campaign hour. Temporary HP does not remove the recorded damage used by this reduction. Known disease immunity prevents the spell; unknown immunity requires the DM decision shown in results. Tracked disease-removing recovery can end the reduction without healing wounds. Higher slots keep the same 14d6 damage. The DM confirms sight and any untracked facts. Private creatures, transformations and ambiguous shared monster-library resources need DM review. A connected DM handles idle expiration and missed display synchronization.",
       "warnings": []
     },
     {

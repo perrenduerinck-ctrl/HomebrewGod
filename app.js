@@ -3,6 +3,7 @@ import {prepareTokenHpChange,tokenHpOwner} from './tokens/tokenHp.js';
 import {cloneFirestoreData} from './shared/firestoreData.js';
 import {mutateActorDocument} from './combat/actorDocumentMutation.js';
 import {prepareSpellRecoveryCastingGuard} from './spells/spellRecoveryCapture.js';
+import {settleSpellcastingMaximumHp} from './spells/spellCastingMaximumHp.js';
 import {prepareMaximumHpDamageCastingGuard} from './spells/spellMaximumHpDamageCapture.js';
 import {renderSpellWeaponMarkers} from './battleMap/spellWeaponMarkers.js';
 import {repeatAttackPlacementPoint,repeatAttackPlacementCandidates} from './spells/spellRepeatAttackTargeting.js';
@@ -2070,12 +2071,13 @@ async function commitCombatActionBarMutation({
     }
 
     // Prepare actor mutations and every condition read before any write.
-    let nextCharacter = null, nextMonster = null;
+    let nextCharacter = null, nextMonster = null, castingHpTokenPatch = null;
     if (characterMutator || (trackSpellTurn && characterRef)) {
       if (!characterSnapshot?.exists()) throw new Error("The linked character no longer exists.");
       const remote = characterSnapshot.data() || {};
       if (!isDm && String(remote.ownerUid || "") !== userUid) throw new Error("You cannot change another player's character.");
-      nextCharacter = characterMutator ? mutateActorDocument(remote, { actorId: characterId, mutate: characterMutator, context: { initiative, token: latestToken, room: latestRoom, roomCode } }) : structuredClone(remote);
+      nextCharacter = mutateActorDocument(remote, { actorId: characterId, mutate: characterMutator || (value=>value), context: { initiative, token: latestToken, room: latestRoom, roomCode } });
+      if(['spell','long-cast-complete'].includes(economyCommand?.type))settleSpellcastingMaximumHp(nextCharacter,latestToken,{actorKind:'characters',actorId:characterId,worldTime:latestRoom.worldTime});
       await prepareRepeatAttackCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextCharacter,sourceActorId:characterId,token:latestToken,room:latestRoom});
       await preparePeriodicHealingCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextCharacter,sourceActorId:characterId,token:latestToken,room:latestRoom});
       await prepareMaximumHpDamageCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextCharacter,actorKind:'characters',sourceActorId:characterId,token:latestToken,room:latestRoom});
@@ -2090,7 +2092,8 @@ async function commitCombatActionBarMutation({
       if (!isDm) throw new Error("Only the room DM can change monster spell resources.");
       if (!monsterSnapshot?.exists()) throw new Error("The linked monster no longer exists.");
       const remote = monsterSnapshot.data() || {};
-      nextMonster = monsterMutator ? mutateActorDocument(remote, { actorId: monsterId, mutate: monsterMutator, context: { initiative, token: latestToken, room: latestRoom, roomCode } }) : structuredClone(remote);
+      nextMonster = mutateActorDocument(remote, { actorId: monsterId, mutate: monsterMutator || (value=>value), context: { initiative, token: latestToken, room: latestRoom, roomCode } });
+      if(['spell','long-cast-complete'].includes(economyCommand?.type))castingHpTokenPatch=settleSpellcastingMaximumHp(nextMonster,latestToken,{actorKind:'monsters',actorId:monsterId,worldTime:latestRoom.worldTime}).tokenPatch;
       await prepareRepeatAttackCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextMonster,actorKind:'monsters',sourceActorId:monsterId,token:latestToken,room:latestRoom});
       await preparePeriodicHealingCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextMonster,actorKind:'monsters',sourceActorId:monsterId,token:latestToken,room:latestRoom});
       await prepareMaximumHpDamageCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextMonster,actorKind:'monsters',sourceActorId:monsterId,token:latestToken,room:latestRoom});
@@ -2103,6 +2106,7 @@ async function commitCombatActionBarMutation({
     }
 
     if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw new Error('The room or account changed.');
+    if(castingHpTokenPatch)transaction.update(tokenRef,{...castingHpTokenPatch,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
     if (activeCombatTurn && economyCommand) {
       let latestEconomy = offTurnReaction
         ? synchronizeReactionEconomy(
@@ -2189,6 +2193,11 @@ async function commitCombatActionBarMutation({
     }
   });
 
+  let mirrorSyncPending=false;
+  if(currentRoomCode===roomCode&&currentUser?.uid===userUid&&committedCharacter?.combat?.spellMaximumHp&&['spell','long-cast-complete'].includes(economyCommand?.type)){
+    try{await tokenSystem?.syncLinkedCharacterTokens?.({...committedCharacter,id:characterId});const refreshed=tokenSystem?.getRoomTokens?.().find(row=>row.id===tokenId&&(row.collection||'tokens')===(tokenCollectionForRecord(token)));if(currentRoomCode===roomCode&&currentUser?.uid===userUid&&refreshed)committedToken=refreshed;}
+    catch(error){mirrorSyncPending=true;console.warn('The cast was paid, but linked HP displays need synchronization:',error);if(currentRoomCode===roomCode&&currentUser?.uid===userUid)text(E.templateStatus,'Cast confirmed. Some HP displays still need synchronization; ask the DM to refresh them.');}
+  }
   if (currentRoomCode === roomCode && committedMovement) {
     currentRoomData = {
       ...(currentRoomData || {}),
@@ -2200,6 +2209,7 @@ async function commitCombatActionBarMutation({
     economy: committedEconomy,
     movement: committedMovement,
     character: committedCharacter,
+    mirrorSyncPending,
     monster: committedMonster,
     token: committedToken
   };
@@ -8369,7 +8379,7 @@ async function beginCharacterSpellTargeting({
             ) || null
         : await tokenSystem
             ?.loadCharacterLinkedToken?.(
-              characterId
+              characterId, {requireControl:true}
             )
     );
 

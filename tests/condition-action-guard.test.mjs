@@ -1,3 +1,8 @@
+import {cloneFirestoreData} from '../shared/firestoreData.js';
+import {initializeApp,deleteApp} from 'firebase/app';
+import {getFirestore,doc,Timestamp} from 'firebase/firestore';
+import {grantSpellMaximumHp} from '../spells/spellMaximumHp.js';
+import {settleSpellcastingMaximumHp} from '../spells/spellCastingMaximumHp.js';
 import {prepareSpellRecoveryCastingGuard} from '../spells/spellRecoveryCapture.js';
 import {prepareDelayedDamageCastingGuard} from '../spells/spellDelayedDamageCapture.js';
 import {mutateActorDocument} from '../combat/actorDocumentMutation.js';
@@ -19,14 +24,14 @@ import {getSpellcasterBlockReason} from '../spells/spellCastingRules.js';
 import {canControlToken} from '../combat/movementSystem.js';
 import {prepareLinkedTargetCastingGuard} from '../spells/spellLinkedTargets.js';
 
-const copy=structuredClone;
+const copy=cloneFirestoreData;
 const app=await readFile(new URL('../app.js',import.meta.url),'utf8');
 const functionSource=app.slice(app.indexOf('async function commitCombatActionBarMutation('),app.indexOf('\nasync function requestCombatTurnAdvance('));
 const token={id:'caster',linkedCharacterId:'source',ownerUid:'player'};
 const target={id:'target',linkedCharacterId:'charmer'};
 const request=()=>({id:'new-attack',status:'pending',sourceTokenId:'caster',sourceCollection:'tokens',targets:[{tokenId:'target',collection:'tokens',characterId:'charmer',sceneId:'',floorId:''}],attack:{type:'melee',bonus:5},damage:[],conditions:[],units:[],concentration:false});
 
-function fixture({unknown=false,expired=false,retry=null,kind='characters'}={}){
+function fixture({unknown=false,expired=false,retry=null,kind='characters',mirrorFailure=false}={}){
  const sourceToken=kind==='monsters'?{id:'caster',linkedMonsterId:'source'}:copy(token),stateKey=kind==='monsters'?'spellcasting':'combat';
  const store=new Map([
   ['rooms/ROOM',{dmUid:'dm',worldTime:100,initiativeState:{combatActive:true,currentCombatantId:'caster',turnCounter:1,roundNumber:1,initiativeOrder:[{tokenId:'caster'}]}}],
@@ -42,7 +47,7 @@ function fixture({unknown=false,expired=false,retry=null,kind='characters'}={}){
  };
  const deps={db:{},doc:(_, ...parts)=>parts.join('/'),currentRoomCode:'ROOM',currentUser:{uid:'dm'},currentRoomData:{},currentIsDM:true,
   tokenCollectionForRecord:()=> 'tokens',runActorTransaction:(_,fn)=>run(fn),runTransaction:(_,fn)=>run(fn),serverTimestamp:()=>0,
-  mutateActorDocument,prepareSpellRecoveryCastingGuard,prepareDelayedDamageCastingGuard,prepareMaximumHpDamageCastingGuard,canControlToken,normalizeInitiativeState,readCombatEffects,getCombatActionBlockReason,getSpellcasterBlockReason,prepareConditionActionGuard,prepareLinkedTargetCastingGuard,prepareSpellTerrainCastingGuard,prepareRepeatAttackCastingGuard,preparePeriodicHealingCastingGuard,refreshTargetFollowUpAnchor,
+  settleSpellcastingMaximumHp,tokenSystem:mirrorFailure?{syncLinkedCharacterTokens:async()=>{throw Error('display offline');}}:null,E:{templateStatus:{}},text:()=>{},mutateActorDocument,prepareSpellRecoveryCastingGuard,prepareDelayedDamageCastingGuard,prepareMaximumHpDamageCastingGuard,canControlToken,normalizeInitiativeState,readCombatEffects,getCombatActionBlockReason,getSpellcasterBlockReason,prepareConditionActionGuard,prepareLinkedTargetCastingGuard,prepareSpellTerrainCastingGuard,prepareRepeatAttackCastingGuard,preparePeriodicHealingCastingGuard,refreshTargetFollowUpAnchor,
   synchronizeActionEconomy,synchronizeReactionEconomy,hydrateActorSpellTurnState,applyActionEconomyCommand,toCombatTurnDocument,toActorSpellTurnState,captureSpellTurnAnchor,
   spellOutcomePanelSystem:null};
  const commit=Function(...Object.keys(deps),functionSource+'\nreturn commitCombatActionBarMutation;')(...Object.values(deps));
@@ -110,4 +115,20 @@ test('harmful alternatives with no mapped targets require review while charmed i
 test('an expired charm permits a declared harmful alternative and source scene/floor checks remain authoritative',async()=>{
  const f=fixture({expired:true}),event=await alternativeAction(f);await f.cast({characterMutator:remote=>{const next=copy(remote);next.combat.spellOutcomes=[event];next.combat.slotsRemaining--;return next;}});assert.equal(f.store.get('rooms/ROOM/characters/source').combat.slotsRemaining,1);
  const g=fixture(),other={id:'other',sceneId:'scene',floorId:'ground'};g.store.set('rooms/ROOM/tokens/other',other);const changed=await alternativeAction(g,[other]);g.store.get('rooms/ROOM/tokens/other').floorId='upper';await assert.rejects(g.cast({characterMutator:remote=>{const next=copy(remote);next.combat.spellOutcomes=[changed];return next;}}),/moved or relinked/);assert.equal(g.counts().writes,0);
+});
+
+
+function adjustedCaster(f,kind='characters'){
+ const actor=f.store.get('rooms/ROOM/'+kind+'/source'),state=kind==='characters'?actor.combat:f.store.get('rooms/ROOM/tokens/caster');state.currentHp=100;state.maxHp=100;
+ grantSpellMaximumHp(state,{id:'bonus',castId:'grant',spellId:'adjustment',sourceActorKey:'characters:other',kind:'increase',amount:20,startsAtWorldTime:100,expiresAtWorldTime:200,removalTags:[]},{ownerKey:kind==='characters'?'characters:source':'tokens:caster',...(kind==='monsters'?{bodyKey:'monsters:source'}:{}),worldTime:100});state.currentHp=115;if(kind==='monsters')state.hp={current:115,maximum:120};f.store.get('rooms/ROOM').worldTime=200;
+}
+test('the actual casting transaction settles HP with payment without creating damage events',async()=>{const f=fixture({expired:true});adjustedCaster(f);const result=await f.cast();assert.equal(result.character.combat.currentHp,100);assert.equal(result.character.combat.maxHp,100);assert.equal(f.store.get('rooms/ROOM/characters/source').combat.slotsRemaining,1);assert.equal(result.character.combat.pendingConcentrationCheck,undefined);});
+test('a failed display refresh cannot undo or retry an already paid cast',async()=>{const f=fixture({expired:true,mirrorFailure:true});adjustedCaster(f);const result=await f.cast();assert.equal(result.mirrorSyncPending,true);assert.equal(f.store.get('rooms/ROOM/characters/source').combat.slotsRemaining,1);await assert.rejects(f.cast());assert.equal(f.store.get('rooms/ROOM/characters/source').combat.slotsRemaining,1);});
+test('the actual monster casting transaction settles only its physical token pool',async()=>{const f=fixture({kind:'monsters',expired:true});f.store.get('rooms/ROOM/monsters/source').spellcasting.currentHp=999;adjustedCaster(f,'monsters');const result=await f.cast();assert.equal(result.token.currentHp,100);assert.equal(f.store.get('rooms/ROOM/tokens/caster').maxHp,100);assert.equal(f.store.get('rooms/ROOM/monsters/source').spellcasting.currentHp,999);assert.equal(f.store.get('rooms/ROOM/monsters/source').spellcasting.slotsRemaining,1);});
+
+
+test('spell-turn tracking without a resource mutator retains native database metadata',async()=>{
+ const app=initializeApp({projectId:'demo-payment-metadata'},'payment-metadata');
+ try{const f=fixture({expired:true}),state=f.store.get('rooms/ROOM/characters/source').combat,reference=doc(getFirestore(app),'characters','reference');state.savedReference=reference;state.savedAt=Timestamp.fromMillis(123456);const result=await f.cast({characterMutator:null});assert.equal(result.character.combat.savedReference,reference);assert.equal(result.character.combat.savedAt.toMillis(),123456);assert(result.character.combat.spellTurnState);assert.equal(result.character.combat.slotsRemaining,2);assert.equal(f.store.get('rooms/ROOM/characters/source').combat.savedReference,reference);
+ }finally{await deleteApp(app);}
 });

@@ -1,3 +1,4 @@
+import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {readCharacterMaximumHp,expireCharacterMaximumHp} from '../spells/spellMaximumHpCharacter.js';
 import { captureCreatorViewPosition } from "./viewPosition.js?v=bard-cleric-choices-20261122";
 import { getSpellbookProgress, chooseSpellbookAcquisition } from "./spellbookProgression.js";
@@ -630,11 +631,7 @@ export function createCharacterCreator(options = {}) {
   }
 
   function cloneData(value) {
-    if (value === undefined) {
-      return undefined;
-    }
-
-    return JSON.parse(JSON.stringify(value));
+    return cloneFirestoreData(value);
   }
 
   function safeNumber(value, fallback = 0) {

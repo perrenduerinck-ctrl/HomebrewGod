@@ -1,3 +1,4 @@
+import {SPELL_EFFECT_CACHE_VERSION} from './fixtures/spell-effect-release-cache.mjs';
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -196,11 +197,10 @@ test("characterCreator/index.js remains the browser-facing coordinator", () => {
     app,
     /import\(\s*"\.\/characterCreator\/index\.js(?:\?[^"']+)?"\s*\)/
   );
-  assert.match(
-    index,
-    /"\.\/characterCreator\/index\.js": "\.\/characterCreator\/index\.js\?v=maximum-hp-core-20261209"/
-  );
   const imports = JSON.parse(index.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
+  assert.equal(imports['./characterCreator/index.js'],'./characterCreator/index.js?v='+SPELL_EFFECT_CACHE_VERSION);
+  assert.equal(imports['./characterCreator/index.js?v=maximum-hp-core-20261209'],imports['./characterCreator/index.js']);
+  assert.equal(imports['./characterCreator/fieldLimits.js?v=creator-fix-pass-20260730'],imports['./characterCreator/fieldLimits.js']);
   for (const [bare, legacy] of [
     ["./characterCreator/steps/reviewStep.js", "./characterCreator/steps/reviewStep.js?v=dm-preview-class-state-20260829"],
     ["./characterCreator/spellSources.js", "./characterCreator/spellSources.js?v=canonical-spell-sources-20260802"],
