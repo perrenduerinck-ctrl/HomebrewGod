@@ -1092,7 +1092,7 @@ export function createCharacterPersistence(context) {
         );
       }
 
-      const firestorePayload = {
+      let firestorePayload = {
         ...characterPayload,
         roomCode,
         ownerUid:
@@ -1241,6 +1241,10 @@ export function createCharacterPersistence(context) {
         firestorePayload.revision =
           savedCharacterPayload.revision;
       } else {
+        if(saveAsNew && creatorState.currentCharacterId && typeof deps.prepareCharacterDraftCopy === "function") {
+          firestorePayload = await deps.prepareCharacterDraftCopy({sourceCharacterId:creatorState.currentCharacterId, character:firestorePayload, roomCode, userUid:mutationIdentity.actorUid});
+          savedCharacterPayload = firestorePayload;
+        }
         const createdDocument =
           await deps.addDoc(
             getSection18CharacterCollection(),

@@ -2,7 +2,7 @@ import test,{before,after,beforeEach} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {initializeTestEnvironment,assertFails} from '@firebase/rules-unit-testing';
-import {doc,getDoc,setDoc,updateDoc,runTransaction,serverTimestamp} from 'firebase/firestore';
+import {doc,getDoc,setDoc,updateDoc,runTransaction,serverTimestamp,Timestamp,GeoPoint,Bytes} from 'firebase/firestore';
 import {getDefaultSpellById} from '../data/defaultSpells.js';
 import {createGuidedSpellCast,isGuidedSpellCast} from '../spells/guidedSpellCasts.js';
 import {recordGuidedSpellDecision} from '../spells/guidedSpellPersistence.js';
@@ -114,4 +114,11 @@ test('guided alternative: an owner pays the original class slot once and a stale
 
 test('guided alternative: Counterspell pause binds the object-mode checklist and cancellation retains its original resource',async()=>{
  await seed({spellId:'blight',slotLevel:4,alternativeId:'plant-object'});await openCastInterruption(deps());await assert.rejects(recordGuidedSpellDecision(deps(client(),{outcome:'resolved',summary:'The plant withers.'})),/paused/);await continueCastInterruption(deps(client(),{frameId:'guided-window'}));const request=await saved();request.guided.alternative.instructions='Different object rules';const actor=await caster();await updateDoc(doc(client(),'rooms',roomCode,'characters','mage'),{'combat.spellOutcomes':[request],revision:actor.revision+1});await assert.rejects(recordGuidedSpellDecision(deps(client(),{outcome:'resolved',summary:'The plant withers.'})),/spell changed/);await recordGuidedSpellDecision(deps(client(),{outcome:'cancelled',summary:'DM resolves the changed declaration manually; its slot remains spent.'}));assert.equal((await saved()).guided.status,'cancelled');assert.equal((await caster()).magic.slotUsage.normal[4],1);assert.equal((await read(['characters','victim'])).combat.currentHp,50);
+});
+
+
+test('a real guided decision, replay and expiration retain native actor metadata and the paid resource',async()=>{
+ await seed();await environment.withSecurityRulesDisabled(async context=>{const db=context.firestore();await updateDoc(doc(db,'rooms',roomCode,'characters','mage'),{'combat.savedAt':Timestamp.fromMillis(123456),'combat.savedPoint':new GeoPoint(12,34),'combat.savedReference':doc(db,'rooms',roomCode,'characters','metadata-source'),'combat.savedBytes':Bytes.fromUint8Array(Uint8Array.from([1,2,3]))});});
+ const check=async()=>{const actor=await caster(),state=actor.combat;assert.equal(state.savedAt.toMillis(),123456);assert.equal(state.savedReference.path,'rooms/'+roomCode+'/characters/metadata-source');assert.deepEqual([state.savedPoint.latitude,state.savedPoint.longitude],[12,34]);assert.equal(state.savedBytes.toBase64(),'AQID');assert.equal(actor.magic.slotUsage.normal[3],1);assert.equal(state.currentHp,40);};
+ await recordGuidedSpellDecision(deps());await check();const replay=await recordGuidedSpellDecision(deps());assert.equal(replay.changed,false);await check();await updateDoc(doc(client(),'rooms',roomCode),{worldTime:700});await recordGuidedSpellDecision(deps(client(),{sync:true,commandId:'expiry'}));await check();assert.equal((await saved()).guided.status,'expired');assert.equal((await saved()).guided.decisions.length,2);
 });

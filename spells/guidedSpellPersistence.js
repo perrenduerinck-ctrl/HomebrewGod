@@ -1,8 +1,9 @@
+import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {runActorTransaction} from '../combat/actorTransaction.js';
 import {assertCastInterruptionReleased,castInterruptionRows,finishCastInterruption} from '../combat/castInterruptions.js';
 import {clearConcentrationForSpell} from '../combat/concentrationChecks.js';
 import {isGuidedSpellCast,decideGuidedSpellCast,stopGuidedSpellCast,guidedSpellCastEnding} from './guidedSpellCasts.js';
-const copy=value=>structuredClone(value);
+const copy=cloneFirestoreData;
 const note=value=>typeof value==='string'&&value.trim().length>0&&value.length<=500;
 const stateFor=(actor,kind)=>kind==='characters'?(actor.combat ||= {}):(actor.spellcasting ||= {});
 const tokenKey=token=>token.linkedCharacterId?'characters:'+token.linkedCharacterId:token.linkedMonsterId||token.linkedMonster?.id?'monsters:'+(token.linkedMonsterId||token.linkedMonster.id):'';

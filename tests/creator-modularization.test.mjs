@@ -1,4 +1,4 @@
-import {SPELL_EFFECT_CACHE_VERSION} from './fixtures/spell-effect-release-cache.mjs';
+import {SPELL_EFFECT_CACHE_VERSION,spellEffectCacheVersion} from './fixtures/spell-effect-release-cache.mjs';
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -213,6 +213,7 @@ test("characterCreator/index.js remains the browser-facing coordinator", () => {
     ["./characterCreator/steps/finishStep.js", "./characterCreator/steps/finishStep.js?v=dm-preview-class-state-20260829"]
   ]) {
     assert.equal(imports[bare], imports[legacy], bare + " must load one coordinated release module");
-    assert.ok(imports[bare].endsWith(bare.endsWith("spellSources.js") ? "?v=spell-targets-and-grants-20261124" : bare.endsWith("persistence.base.js") ? "?v=maximum-hp-core-20261209" : bare.endsWith("spellsStep.js") ? "?v=compact-spell-sheet-20261121" : bare.endsWith("/classStep.js") ? "?v=creator-choice-audit-20261122" : bare.endsWith("multiclassStep.js") ? "?v=bard-cleric-choices-20261122" : "?v=spell-readiness-20261121"));
+    const legacySuffix = bare.endsWith("spellSources.js") ? "?v=spell-targets-and-grants-20261124" : bare.endsWith("persistence.base.js") ? "?v=maximum-hp-core-20261209" : bare.endsWith("spellsStep.js") ? "?v=compact-spell-sheet-20261121" : bare.endsWith("/classStep.js") ? "?v=creator-choice-audit-20261122" : bare.endsWith("multiclassStep.js") ? "?v=bard-cleric-choices-20261122" : "?v=spell-readiness-20261121";
+    assert.equal(imports[bare], bare+"?v="+spellEffectCacheVersion(bare,legacySuffix.slice(3)));
   }
 });
