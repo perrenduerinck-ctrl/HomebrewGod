@@ -31,8 +31,12 @@ function isPlainRecord(value) {
 
 function mergePreservingUnknownFields(
   remoteValue,
-  nextValue
+  nextValue,
+  preserveOmittedFields = true
 ) {
+  // A browser JSON draft cannot express an opaque database value. Restore
+  // that value from the current saved source instead of persisting its projection.
+  if (remoteValue && typeof remoteValue === "object" && !Array.isArray(remoteValue) && !isPlainRecord(remoteValue) && isPlainRecord(nextValue)) return remoteValue;
   if (Array.isArray(nextValue)) {
     const remoteItems =
       Array.isArray(remoteValue)
@@ -93,7 +97,8 @@ function mergePreservingUnknownFields(
 
         return mergePreservingUnknownFields(
           matchingRemoteItem,
-          nextItem
+          nextItem,
+          preserveOmittedFields
         );
       }
     );
@@ -104,7 +109,7 @@ function mergePreservingUnknownFields(
   }
 
   const merged = {
-    ...(isPlainRecord(remoteValue)
+    ...(preserveOmittedFields && isPlainRecord(remoteValue)
       ? remoteValue
       : {})
   };
@@ -121,14 +126,20 @@ function mergePreservingUnknownFields(
           Array.isArray(value)
         )
           ? mergePreservingUnknownFields(
-              merged[key],
-              value
+              remoteValue?.[key],
+              value,
+              preserveOmittedFields
             )
           : value;
     }
   );
 
   return merged;
+}
+
+export function restoreOpaqueCharacterValues(remoteRecord, nextRecord) {
+  if (!isPlainRecord(remoteRecord) || !isPlainRecord(nextRecord)) throw new Error("Reload the saved character before copying this draft.");
+  return mergePreservingUnknownFields(remoteRecord, nextRecord, false);
 }
 
 export function mergeCharacterRecordPreservingUnknownFields(

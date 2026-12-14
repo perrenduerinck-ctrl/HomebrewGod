@@ -1,3 +1,4 @@
+import {prepareCharacterDraftCopy} from './draftValues.js';
 import {
   mergeCharacterRecordPreservingUnknownFields
 } from "../characterSheet/persistence.js?v=persistence-20260729";
@@ -85,6 +86,7 @@ export function createCharacterPersistence(
 
   const guardedDependencies = {
     ...dependencies,
+    prepareCharacterDraftCopy: request => prepareCharacterDraftCopy({...request, db:dependencies.db, doc:dependencies.doc, getDoc, getCurrentScope:()=>({roomCode:dependencies.getCurrentRoomCode?.(),userUid:dependencies.getCurrentUserUid?.()})}),
     prepareExistingCharacterUpdate:
       (remoteRecord, nextRecord) => {
         context?.validateAnimationReferences?.(nextRecord);

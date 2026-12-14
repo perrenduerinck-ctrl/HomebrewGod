@@ -945,6 +945,7 @@ const startupRoomCode = String(startupParams.get("room") || "").trim().toUpperCa
 const battleGameFeelTestMode = startupParams.has("battleGameFeelTest");
 let battleGameFeelTestRoomCode = "";
 const startupView = startupParams.get("view");
+const startupCharacterStep = startupParams.get("step");
 let alreadyUsedStartupLink = false;
 
 // =====================================================
@@ -13626,6 +13627,8 @@ async function openStartupViewIfNeeded() {
   }
 
   if (startupView === "characterCreator") {
+    // Room startup may clear the route before the creator is initialized.
+    if(startupCharacterStep){const route=new URL(window.location.href);route.searchParams.set("step",startupCharacterStep);window.history.replaceState(window.history.state,"",route);}
     navigateMainScreen("characterCreator");
     await initCharacterCreatorSystem();
     return;

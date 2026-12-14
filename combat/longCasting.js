@@ -1,3 +1,4 @@
+import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {canDeclareGuidedSpell} from '../spells/guidedSpellCasts.js';
 import { clearConcentrationChecks } from "./concentrationChecks.js";
 import { getSpellcasterBlockReason, getSpellActionKind } from "../spells/spellCastingRules.js";
@@ -76,7 +77,7 @@ function validateResource(actor, kind, spell, selection, reference, allowRitual 
 // Action economy is spent by the caller in that same transaction; slots are spent only on complete.
 export function applyLongCastingCommand(actor = {}, command = {}, context = {}) {
   const kind = command.actorKind === "monster" ? "monster" : "character";
-  let next = copy(actor);
+  let next = cloneFirestoreData(actor);
   let state = stateOn(next, kind);
   const previous = state.longCasting;
   const current = getLongCastingStatus(next, kind, context);
