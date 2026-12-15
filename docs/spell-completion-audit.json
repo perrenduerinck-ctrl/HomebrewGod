@@ -136,7 +136,9 @@
             "Necrotic ranged-hit damage, healing prevention and the undead attacker/source restriction are already configured with saved timed riders.",
             "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application."
           ],
-          "missingMechanics": [],
+          "missingMechanics": [
+            "Use the casting physical monster token's turn for caster-anchored riders; another caster using the same library template can currently advance the shared counter and end this effect early."
+          ],
           "limitations": [
             "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
             "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract."
@@ -157,7 +159,9 @@
             "spells/spellTargetLimits.js",
             "spells/spellOutcomeProtocol.js",
             "combat/characterCombatCommands.js",
-            "combat/monsterSpellcasting.js"
+            "combat/monsterSpellcasting.js",
+            "combat/spellTurnClock.js",
+            "effects/effectDuration.js"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Chill Touch",
@@ -427,7 +431,9 @@
             "Cold save damage and a consumed weapon-attack-only disadvantage rider are present; attack consumption checks the qualifying category.",
             "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application."
           ],
-          "missingMechanics": [],
+          "missingMechanics": [
+            "Use the affected physical monster token's turn for timed rider expiration; another monster using the same library template can currently advance the shared counter and end this effect early."
+          ],
           "limitations": [
             "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
             "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract."
@@ -448,7 +454,9 @@
             "spells/spellTargetLimits.js",
             "spells/spellOutcomeProtocol.js",
             "combat/characterCombatCommands.js",
-            "combat/monsterSpellcasting.js"
+            "combat/monsterSpellcasting.js",
+            "combat/spellTurnClock.js",
+            "effects/effectDuration.js"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Frostbite",
@@ -783,7 +791,9 @@
             "Psychic save damage and a next-saving-throw d4 penalty share saved, one-use consumption and duration rules.",
             "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application."
           ],
-          "missingMechanics": [],
+          "missingMechanics": [
+            "Use the casting physical monster token's turn for caster-anchored riders; another caster using the same library template can currently advance the shared counter and end this effect early."
+          ],
           "limitations": [
             "A failed Intelligence save applies psychic damage and a 1d4 penalty on the next saving throw together. The first actual save consumes the penalty; it ends after the caster’s next turn, or after six campaign seconds outside combat. Recorded saves, repeat and damage saves, and concentration saves share consumption rules. The DM confirms sight and unmodeled circumstances; private targets require DM resolution.",
             "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
@@ -805,7 +815,9 @@
             "spells/spellTargetLimits.js",
             "spells/spellOutcomeProtocol.js",
             "combat/characterCombatCommands.js",
-            "combat/monsterSpellcasting.js"
+            "combat/monsterSpellcasting.js",
+            "combat/spellTurnClock.js",
+            "effects/effectDuration.js"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Mind Sliver",
@@ -1016,7 +1028,9 @@
             "Cold ranged-hit damage and the ten-foot speed penalty use a saved rider ending at the caster’s turn.",
             "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application."
           ],
-          "missingMechanics": [],
+          "missingMechanics": [
+            "Use the casting physical monster token's turn for caster-anchored riders; another caster using the same library template can currently advance the shared counter and end this effect early."
+          ],
           "limitations": [
             "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
             "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract."
@@ -1037,7 +1051,9 @@
             "spells/spellTargetLimits.js",
             "spells/spellOutcomeProtocol.js",
             "combat/characterCombatCommands.js",
-            "combat/monsterSpellcasting.js"
+            "combat/monsterSpellcasting.js",
+            "combat/spellTurnClock.js",
+            "effects/effectDuration.js"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Ray of Frost",
@@ -1222,7 +1238,8 @@
           ],
           "missingMechanics": [
             "Resolve the catalog/recipe timing mismatch: the catalog ends reaction denial at the target’s next turn, while the rider uses the caster’s next turn. Make any house-rule choice visible.",
-            "Check known metal armor or obtain an explicit DM ruling for the attack advantage; current guidance leaves this manual."
+            "Check known metal armor or obtain an explicit DM ruling for the attack advantage; current guidance leaves this manual.",
+            "Use the casting physical monster token's turn for caster-anchored riders; another caster using the same library template can currently advance the shared counter and end this effect early."
           ],
           "limitations": [
             "Advantage against metal armor remains DM adjudication.",
@@ -1245,7 +1262,9 @@
             "spells/spellTargetLimits.js",
             "spells/spellOutcomeProtocol.js",
             "combat/characterCombatCommands.js",
-            "combat/monsterSpellcasting.js"
+            "combat/monsterSpellcasting.js",
+            "combat/spellTurnClock.js",
+            "effects/effectDuration.js"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Shocking Grasp",
@@ -1464,7 +1483,8 @@
             "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application."
           ],
           "missingMechanics": [
-            "Require that the target can hear the caster, with an explicit decision for unknown hearing/silence facts; the current recipe has no hearing-eligibility contract."
+            "Require that the target can hear the caster, with an explicit decision for unknown hearing/silence facts; the current recipe has no hearing-eligibility contract.",
+            "Use the affected physical monster token's turn for timed rider expiration; another monster using the same library template can currently advance the shared counter and end this effect early."
           ],
           "limitations": [
             "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
@@ -1486,7 +1506,9 @@
             "spells/spellTargetLimits.js",
             "spells/spellOutcomeProtocol.js",
             "combat/characterCombatCommands.js",
-            "combat/monsterSpellcasting.js"
+            "combat/monsterSpellcasting.js",
+            "combat/spellTurnClock.js",
+            "effects/effectDuration.js"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Vicious Mockery",
