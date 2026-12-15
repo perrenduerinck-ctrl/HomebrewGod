@@ -1,3 +1,4 @@
+import {getSpellBehaviorSpec} from '../spells/spellBehaviorPresets.js';
 import {clearEndedEffectReferences} from '../effects/conditionSourceRules.js';
 import {getDefaultSpellById} from '../data/defaultSpells.js';
 import {createSpellOutcomeRequest,isSpellOutcomeRequest} from '../spells/spellOutcomes.js';
@@ -69,8 +70,9 @@ test('character-owned blocks follow their original creature into a new physical 
  assert.equal(getHealingBlockState(value,{token:form,context:{worldTime:100}}).blocked,true);
 });
 
-for(const [spellId,schema]of [['cure-wounds',1],['false-life',2],['mass-heal',3],['mind-sliver',4]])test('physical scope negotiates '+(spellId==='mass-heal'?'legacy '+spellId:spellId)+' without changing its existing result shape',()=>{
- const original=getDefaultSpellById(spellId),spell=spellId==='mass-heal'?{...original,behavior:{version:1,presets:['healing-pool','restoration'],params:{maxTargets:24,healingPool:{version:1,allocation:'per-target',restoration:'healed-targets'},removesConditions:['blinded','deafened'],healingExcludedCreatureTypes:['undead','construct']}}}:original,caster=spellId==='false-life'?first:{id:'caster',linkedCharacterId:'healer'},request=createSpellOutcomeRequest({id:'scope-'+spellId,spell,slot:{level:spell.level,spellcastingModifier:0,spellSaveDc:15},casterToken:caster,tokens:[first],target:{affectedTokens:[first]},castingContext:{worldTime:100},random:()=>0});
+for(const [spellId,schema]of [['cure-wounds',1],['false-life',2],['mass-heal',3],['mind-sliver',4]])test('physical scope negotiates '+(['mass-heal','mind-sliver'].includes(spellId)?'legacy '+spellId:spellId)+' without changing its existing result shape',()=>{
+ const original=getDefaultSpellById(spellId),previous=spellId==='mind-sliver'?{...original,behavior:getSpellBehaviorSpec(original)}:original;if(previous!==original)delete previous.behavior.params.targetLimit;
+ const spell=spellId==='mass-heal'?{...original,behavior:{version:1,presets:['healing-pool','restoration'],params:{maxTargets:24,healingPool:{version:1,allocation:'per-target',restoration:'healed-targets'},removesConditions:['blinded','deafened'],healingExcludedCreatureTypes:['undead','construct']}}}:previous,caster=spellId==='false-life'?first:{id:'caster',linkedCharacterId:'healer'},request=createSpellOutcomeRequest({id:'scope-'+spellId,spell,slot:{level:spell.level,spellcastingModifier:0,spellSaveDc:15},casterToken:caster,tokens:[first],target:{affectedTokens:[first]},castingContext:{worldTime:100},random:()=>0});
  assert(request);assert.equal(request.schemaVersion,schema);assert.equal(request.targetScopeVersion,1);assert(request.capabilities.includes('physical-target-scope-v1'));assert(isSpellOutcomeRequest(request));assert(validSpellOutcomeProtocol(request));assert.equal(publishedProtocol(request),false);
  const legacy=structuredClone(request);delete legacy.targetScopeVersion;legacy.capabilities=legacy.capabilities.filter(cap=>cap!=='physical-target-scope-v1');if(!legacy.capabilities.length)delete legacy.capabilities;assert(publishedProtocol(legacy));assert(validSpellOutcomeProtocol(legacy));assert(isSpellOutcomeRequest(legacy));assert.notEqual(castInterruptionSignature(request),castInterruptionSignature(legacy));
  for(const change of [row=>row.targetScopeVersion=99,row=>row.capabilities=row.capabilities.filter(cap=>cap!=='physical-target-scope-v1'),row=>delete row.targetScopeVersion]){const invalid=structuredClone(request);change(invalid);assert.equal(validSpellOutcomeProtocol(invalid),false);}
@@ -94,4 +96,8 @@ test('ending one effect clears its references in both states and preserves unrel
 test('canonical Mass Heal negotiates both physical scope and complete disease recovery',()=>{
  const request=createSpellOutcomeRequest({id:'new-recovery-scope',spell:getDefaultSpellById('mass-heal'),slot:{level:9},casterToken:{id:'caster',linkedCharacterId:'healer'},tokens:[first],target:{affectedTokens:[first]},castingContext:{worldTime:100}});
  assert.equal(request.schemaVersion,4);assert(request.capabilities.includes('physical-target-scope-v1'));assert(request.capabilities.includes('disease-recovery-v1'));assert(isSpellOutcomeRequest(request));assert.equal(publishedProtocol(request),false);const withoutScope=structuredClone(request);delete withoutScope.targetScopeVersion;withoutScope.capabilities=withoutScope.capabilities.filter(cap=>cap!=='physical-target-scope-v1');assert(isSpellOutcomeRequest(withoutScope));assert.equal(publishedProtocol(withoutScope),false);
+});
+
+test('new target-count contracts are rejected by the published protocol even without physical-scope extensions',()=>{
+ const target={id:'patient',linkedCharacterId:'patient'},request=createSpellOutcomeRequest({id:'count-protocol',spell:getDefaultSpellById('fire-bolt'),slot:{kind:'cantrip',level:0,spellAttackBonus:5},casterToken:{id:'caster',linkedCharacterId:'healer'},tokens:[target],target:{affectedTokens:[target]},random:()=>0});assert.deepEqual(request.capabilities,['target-limit-v1']);assert.equal(request.targetScopeVersion,undefined);assert(isSpellOutcomeRequest(request));assert(validSpellOutcomeProtocol(request));assert.equal(publishedProtocol(request),false);
 });

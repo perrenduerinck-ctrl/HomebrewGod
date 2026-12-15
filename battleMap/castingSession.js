@@ -388,6 +388,7 @@ export function createSpellCastingSession({
       return getState();
     }
 
+    const previousTarget = target;
     target = Object.freeze({
       locked: locked === true,
       validRange: validRange !== false,
@@ -423,7 +424,9 @@ export function createSpellCastingSession({
     phase = locked === true && validRange !== false && validTarget !== false
       ? "target-selected"
       : "previewing";
-    confirmationError = "";
+    // Room/token subscriptions can refresh an unchanged selection after a rejected cast.
+    // Retain its explanation until the target changes or the player tries again.
+    if (JSON.stringify(previousTarget) !== JSON.stringify(target)) confirmationError = "";
     refreshLinkedTargetPhase(locked);
     return getState();
   }

@@ -929,7 +929,7 @@ test('full or malformed active terrain refuses the entire result before damage w
 
 
 test('canonical Mind Sliver scales with total character level while keeping its Intelligence save and one-use rider',()=>{
- for(const [level,dice] of [[1,1],[5,2],[11,3],[17,4],[20,4]]){const request=makeRequest('mind-sliver',{characterLevel:level,slot:{kind:'cantrip',level:0,spellSaveDc:18}});assert.equal(request.damage[0].formula,dice+'d6');assert.equal(request.damage[0].damageType,'psychic');assert.equal(request.save.ability,'int');assert.equal(request.save.dc,18);assert.equal(request.maxTargets,1);assert.equal(request.riders[0].consumeOn,'saving-throw-made');assert.equal(request.riders[0].modifiers[0].value,4);assert.deepEqual(request.capabilities,['rider-save-consumption-v1']);assert.equal(getSpellTargetAmounts(request,'target',{target:{outcome:'saved'}}).damage,0);}
+ for(const [level,dice] of [[1,1],[5,2],[11,3],[17,4],[20,4]]){const request=makeRequest('mind-sliver',{characterLevel:level,slot:{kind:'cantrip',level:0,spellSaveDc:18}});assert.equal(request.damage[0].formula,dice+'d6');assert.equal(request.damage[0].damageType,'psychic');assert.equal(request.save.ability,'int');assert.equal(request.save.dc,18);assert.equal(request.maxTargets,1);assert.equal(request.riders[0].consumeOn,'saving-throw-made');assert.equal(request.riders[0].modifiers[0].value,4);assert.deepEqual(request.capabilities,['rider-save-consumption-v1','target-limit-v1']);assert.deepEqual(request.targetLimit,{version:1,maximum:1});assert.equal(getSpellTargetAmounts(request,'target',{target:{outcome:'saved'}}).damage,0);}
 });
 
 test('canonical Mind Sliver commits damage and its secondary effect together, with immunity and a successful save handled separately',async()=>{

@@ -1,3 +1,4 @@
+import {assertSpellTargetLimitPayment} from '../spells/spellTargetLimits.js';
 import {assertDelayedDamagePayment} from '../spells/spellDelayedDamageCapture.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {assertSpellRecoveryPayment} from '../spells/spellRecoveryCapture.js';
@@ -8,7 +9,7 @@ import {assertPeriodicHealingPayment} from '../spells/periodicHealingCapture.js'
 import {captureSpellConditionDurations} from '../spells/spellConditionDuration.js';
 import {assertSpellTerrainPayment} from '../spells/spellTerrain.js';
 import {assertLinkedTargetPayment} from '../spells/spellLinkedTargets.js';
-import {getPresetTargetCount} from '../spells/spellBehaviorPresets.js';
+import {getPresetTargetCount,getPresetTargetLimit} from '../spells/spellBehaviorPresets.js';
 import {assertSavingThrowRiderPayment} from '../spells/spellRiders.js';
 import {assertMovementDamagePayment} from '../spells/spellMovementDamage.js';
 import {assertSpellFollowUpPayment} from '../spells/spellFollowUps.js';
@@ -106,6 +107,7 @@ export function applyConfirmedMonsterSpellCast(monster = {}, reference = {}, spe
   assertSpellTerrainPayment(selection.outcomeRequest,spellDefinition.id,terrainProfile,{slotLevel:Number(selection.level??spellDefinition.level),visibility:next.visibility,duration:terrainProfile?.version===2?getPresetSpellDuration(spellDefinition,Number(selection.level??spellDefinition.level)):null,conditions:terrainProfile?.version===2?captureSpellConditionDurations(getSpellBehavior(spellDefinition).conditions,spellDefinition):[]});
   assertLinkedTargetPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.linkedTargets,{maxTargets:getPresetTargetCount(spellDefinition,Number(selection.level??spellDefinition.level)),slotLevel:Number(selection.level??spellDefinition.level),visibility:next.visibility});
   assertSavingThrowRiderPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.riders,next.visibility);
+  assertSpellTargetLimitPayment(selection.outcomeRequest,spellDefinition.id,getPresetTargetLimit(spellDefinition,Number(selection.level??spellDefinition.level)),{slotLevel:Number(selection.level??spellDefinition.level),visibility:next.visibility,declared:getSpellBehaviorSpec(spellDefinition).params?.targetLimit!==undefined});
   assertSpellFollowUpPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.followUps,next.visibility);
   if(selection.outcomeRequest?.kind==='guided'){
     const stats=resolveMonsterSpellcastingStats(next),option={kind:spell.usage==='slot'?'slot':'special',level:spell.usage==='slot'?availability.level:Number(spellDefinition.level)||0,sourceId:spell.id,castingSourceId:''};
