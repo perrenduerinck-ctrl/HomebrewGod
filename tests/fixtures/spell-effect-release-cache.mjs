@@ -1,6 +1,7 @@
 export const SPELL_EFFECT_CACHE_VERSION="cantrip-targets-20261215";
 export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
   "app.js",
+  "battleMap/castingSession.js",
   "spells/spellLinkedTargets.js",
   "spells/spellTargetLimits.js",
   "combat/longCasting.js",

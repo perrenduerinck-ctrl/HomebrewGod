@@ -629,7 +629,8 @@ test('unknown imported spell statistics remain unknown through slot normalizatio
 test('older casting-session imports resolve to the same current module as new imports',async()=>{
  const {readFile}=await import('node:fs/promises'),html=await readFile(new URL('../index.html',import.meta.url),'utf8'),imports=JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
  assert.equal(imports['./battleMap/castingSession.js?v=map-single-target-20260829'],imports['./battleMap/castingSession.js']);
- assert.match(imports['./battleMap/castingSession.js'],/repeat-attacks-20261209/);
+ assert.equal(imports['./battleMap/castingSession.js'],'./battleMap/castingSession.js?v='+spellEffectCacheVersion('battleMap/castingSession.js','repeat-attacks-20261209'));
+ assert.equal(imports['./battleMap/castingSession.js?v=repeat-attacks-20261209'],imports['./battleMap/castingSession.js']);
 });
 
 
@@ -637,4 +638,31 @@ test('the startup script and special-casting modules use the current import-map 
  const {readFile}=await import('node:fs/promises'),html=await readFile(new URL('../index.html',import.meta.url),'utf8'),imports=JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
  assert.equal(html.match(/src="(\.\/app\.js\?v=[^"]+)"/)[1],imports['./app.js']);
  for(const [path,version]of Object.entries({'combat/longCasting.js':'guided-special-20261203','spells/guidedSpellDeclaration.js':'guided-alternatives-20261206','spells/guidedSpellCasts.js':'guided-alternatives-20261206','spells/spellGuidedAlternatives.js':'guided-alternatives-20261206'}))assert.equal(imports['./'+path],'./'+path+'?v='+spellEffectCacheVersion(path,version));
+});
+
+
+test("unchanged target refreshes retain a rejected casting explanation without another payment", async () => {
+  let attempts = 0;
+  const session = createSpellCastingSession({ onConfirm: async () => { attempts++; throw Error("The caster is incapacitated."); } });
+  session.begin({ spell: getDefaultSpellById("fire-bolt"), slotOptions: [{ kind: "cantrip", level: 0, remaining: Infinity }] });
+  const target = { locked: true, validRange: true, validTarget: true, affectedTokens: [{ id: "target", name: "Target", center: { x: 10, y: 10 } }] };
+  session.updateTarget(target);
+  assert.equal((await session.confirm({ kind: "cantrip", level: 0 })).ok, false);
+  for (let i = 0; i < 3; i++) session.updateTarget(structuredClone(target));
+  assert.match(session.getState().confirmationError, /incapacitated/);
+  assert.equal(session.getState().phase, "target-selected");
+  assert.equal(attempts, 1);
+});
+
+test("a changed casting target clears its previous rejection and an explicit retry can succeed", async () => {
+  let attempts = 0;
+  const session = createSpellCastingSession({ onConfirm: async () => { if (++attempts === 1) throw Error("Review the original target."); return { saved: true }; } });
+  session.begin({ spell: getDefaultSpellById("fire-bolt"), slotOptions: [{ kind: "cantrip", level: 0, remaining: Infinity }] });
+  session.updateTarget({ locked: true, affectedTokens: [{ id: "first" }] });
+  assert.equal((await session.confirm({ kind: "cantrip", level: 0 })).ok, false);
+  session.updateTarget({ locked: true, affectedTokens: [{ id: "second" }] });
+  assert.equal(session.getState().confirmationError, "");
+  assert.equal((await session.confirm({ kind: "cantrip", level: 0 })).ok, true);
+  assert.equal(attempts, 2);
+  assert.equal(session.getState().phase, "confirmed");
 });
