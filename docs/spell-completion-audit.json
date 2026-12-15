@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-12-14",
-  "reviewBasis": "Actual 368-spell catalog and current execution/guided profiles at live 827c1d4; individual cantrip rules reviewed. Higher-level end-to-end acceptance is queued in level order. All sixteen original requirements remain in scope.",
+  "reviewedAt": "2026-12-15",
+  "reviewBasis": "Actual 368-spell catalog and current execution/guided profiles; individual cantrip rules reviewed, including the 2026-12-15 saved target contracts. Higher-level end-to-end acceptance is queued in level order. All sixteen original requirements remain in scope.",
   "currentLevel": 0,
   "total": 368,
   "counts": {
@@ -29,17 +29,19 @@
           "level": 0,
           "status": "partial",
           "group": "direct-damage",
-          "catalogFingerprint": "d0d5376afaf150536c6cd71d696df6d5cf9c7825cdb68bafc1327cb4cf1685ea",
+          "catalogFingerprint": "54644cd08150dcde6d89715e492f42f611f97fdb3a7a48096725af7211faa874",
           "reviewDepth": "individual-rule-and-profile",
           "implemented": [
             "An executable save-damage result recipe is present in the shared public casting/result engine.",
-            "Dexterity-save acid damage and character-level damage scaling are already configured."
+            "Dexterity-save acid damage and character-level damage scaling are already configured.",
+            "An explicit saved two-creature contract checks both mapped target centers within 60 feet and within five feet of each other, without adding a sight requirement. Preview, payment, fresh geometry reads and saved results share the rules; separate monster bodies can share a template."
           ],
           "missingMechanics": [
-            "Declare one or two targets, enforce the five-foot separation of the second target, and validate the same contract on saved results; the recipe currently has a default cap of 24 and no linked-target rule."
+            "Finish occupied-space range and adjacency for large or unusual footprints, with a recorded DM geometry workflow when mapped centers do not express the actual targets."
           ],
           "limitations": [
-            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim."
+            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
+            "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract."
           ],
           "sharedBlockers": [
             "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
@@ -50,7 +52,13 @@
             "data/spellExecutionRecipes.js",
             "spells/spellBehaviorPresets.js",
             "spells/spellOutcomes.js",
-            "spells/spellOutcomePersistence.js"
+            "spells/spellOutcomePersistence.js",
+            "spells/spellTargetLimits.js",
+            "spells/spellOutcomeProtocol.js",
+            "combat/characterCombatCommands.js",
+            "combat/monsterSpellcasting.js",
+            "spells/spellLinkedTargets.js",
+            "battleMap/castingSession.js"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Acid Splash",
@@ -121,17 +129,17 @@
           "level": 0,
           "status": "partial",
           "group": "direct-damage",
-          "catalogFingerprint": "4a0a4d0dcb8645d5c4e5559e599fbe4352d9582604d7ed7c5fbb6decca142a52",
+          "catalogFingerprint": "df05394a1bce33378be076d1c42a9ad74f7a92fd95f2ec39575d9c320474c64a",
           "reviewDepth": "individual-rule-and-profile",
           "implemented": [
             "An executable attack-damage result recipe is present in the shared public casting/result engine.",
-            "Necrotic ranged-hit damage, healing prevention and the undead attacker/source restriction are already configured with saved timed riders."
+            "Necrotic ranged-hit damage, healing prevention and the undead attacker/source restriction are already configured with saved timed riders.",
+            "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application."
           ],
-          "missingMechanics": [
-            "Make the one-creature limit explicit and authoritative; the current recipe retains the generic maximum of 24."
-          ],
+          "missingMechanics": [],
           "limitations": [
-            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim."
+            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
+            "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract."
           ],
           "sharedBlockers": [
             "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
@@ -145,7 +153,11 @@
             "spells/spellOutcomes.js",
             "spells/spellOutcomePersistence.js",
             "combat/attackRolls.js",
-            "combat/savingThrowConsumption.js"
+            "combat/savingThrowConsumption.js",
+            "spells/spellTargetLimits.js",
+            "spells/spellOutcomeProtocol.js",
+            "combat/characterCombatCommands.js",
+            "combat/monsterSpellcasting.js"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Chill Touch",
@@ -341,18 +353,18 @@
           "level": 0,
           "status": "partial",
           "group": "direct-damage",
-          "catalogFingerprint": "5e6c1353edbe884946f84149a5f0345c548647b28700b6b71c8bd2f44c5fdf72",
+          "catalogFingerprint": "98f067078150ced40d55bbcd37fa0a5b233d59e6d7794ed07dbe2252c6ce7a55",
           "reviewDepth": "individual-rule-and-profile",
           "implemented": [
             "An executable attack-damage result recipe is present in the shared public casting/result engine.",
-            "Ranged-hit fire damage and character-level scaling are present; object ignition remains an explicit DM limit."
+            "Ranged-hit fire damage and character-level scaling are present; object ignition remains an explicit DM limit.",
+            "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application."
           ],
-          "missingMechanics": [
-            "Make the one-creature limit explicit and authoritative; the current recipe retains the generic maximum of 24."
-          ],
+          "missingMechanics": [],
           "limitations": [
             "Ignition and object-specific effects remain DM adjudication.",
-            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim."
+            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
+            "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract."
           ],
           "sharedBlockers": [
             "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
@@ -363,7 +375,11 @@
             "data/spellExecutionRecipes.js",
             "spells/spellBehaviorPresets.js",
             "spells/spellOutcomes.js",
-            "spells/spellOutcomePersistence.js"
+            "spells/spellOutcomePersistence.js",
+            "spells/spellTargetLimits.js",
+            "spells/spellOutcomeProtocol.js",
+            "combat/characterCombatCommands.js",
+            "combat/monsterSpellcasting.js"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Fire Bolt",
@@ -404,17 +420,17 @@
           "level": 0,
           "status": "partial",
           "group": "direct-damage",
-          "catalogFingerprint": "15b021099ae6b396f087eef59cf35d70e24dbb6124420d55e68148741c4cf0b7",
+          "catalogFingerprint": "e029b91a2c2210559a54a2e0ff49a53ef818e03ec3aed1172f38947a563cd0a2",
           "reviewDepth": "individual-rule-and-profile",
           "implemented": [
             "An executable save-damage result recipe is present in the shared public casting/result engine.",
-            "Cold save damage and a consumed weapon-attack-only disadvantage rider are present; attack consumption checks the qualifying category."
+            "Cold save damage and a consumed weapon-attack-only disadvantage rider are present; attack consumption checks the qualifying category.",
+            "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application."
           ],
-          "missingMechanics": [
-            "Make the one-creature limit explicit and authoritative; the current recipe retains the generic maximum of 24."
-          ],
+          "missingMechanics": [],
           "limitations": [
-            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim."
+            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
+            "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract."
           ],
           "sharedBlockers": [
             "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
@@ -428,7 +444,11 @@
             "spells/spellOutcomes.js",
             "spells/spellOutcomePersistence.js",
             "combat/attackRolls.js",
-            "combat/savingThrowConsumption.js"
+            "combat/savingThrowConsumption.js",
+            "spells/spellTargetLimits.js",
+            "spells/spellOutcomeProtocol.js",
+            "combat/characterCombatCommands.js",
+            "combat/monsterSpellcasting.js"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Frostbite",
@@ -529,17 +549,19 @@
           "level": 0,
           "status": "partial",
           "group": "direct-damage",
-          "catalogFingerprint": "16b87b825ebfd99e6be260b44a58ffbba2f81b298a60284082eef4d406b0b7e3",
+          "catalogFingerprint": "bb9ea595fe1c7154559ecfc6a7004a9cd995812d1c1a74c0c4b380c4381188c8",
           "reviewDepth": "individual-rule-and-profile",
           "implemented": [
             "An executable save-damage result recipe is present in the shared public casting/result engine.",
-            "A failed save combines poison damage with one saved cardinal-direction roll and a checked five-foot route without spending turn movement."
+            "A failed save combines poison damage with one saved cardinal-direction roll and a checked five-foot route without spending turn movement.",
+            "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application."
           ],
           "missingMechanics": [],
           "limitations": [
             "After a failed Constitution save, poison damage and a single random 5-foot move resolve together. The DM previews all four routes, then the committed result rolls one d4: north (map top), south, east or west. A blocked route means no movement; it never chooses a different direction or a shorter step.",
             "Current speed and movement restrictions are checked, including the original creature’s conditions during a transformation. Turn movement is not spent and no opportunity attack is provoked. The DM confirms sight, map north, occupants, support, elevation and unmarked terrain. Other movement modes, a depleted form, unknown context and private creatures need a recorded DM resolution.",
-            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim."
+            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
+            "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract."
           ],
           "sharedBlockers": [
             "Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
@@ -550,7 +572,11 @@
             "data/spellExecutionRecipes.js",
             "spells/spellBehaviorPresets.js",
             "spells/spellOutcomes.js",
-            "spells/spellOutcomePersistence.js"
+            "spells/spellOutcomePersistence.js",
+            "spells/spellTargetLimits.js",
+            "spells/spellOutcomeProtocol.js",
+            "combat/characterCombatCommands.js",
+            "combat/monsterSpellcasting.js"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Infestation",
@@ -591,16 +617,18 @@
           "level": 0,
           "status": "partial",
           "group": "direct-damage",
-          "catalogFingerprint": "125476ac5c0282536fb3e9ef85fbc03c7bd8ab0201cb21af6c8127730c636681",
+          "catalogFingerprint": "0f94ef528cd88edfbd78483463c1815f95da9723d15a5dc915395bc61f1fd736",
           "reviewDepth": "individual-rule-and-profile",
           "implemented": [
             "An executable save-damage result recipe is present in the shared public casting/result engine.",
-            "A failed save uses a checked pull up to ten feet and deals damage only at the verified ending distance within five feet."
+            "A failed save uses a checked pull up to ten feet and deals damage only at the verified ending distance within five feet.",
+            "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application."
           ],
           "missingMechanics": [],
           "limitations": [
             "Choose a pull distance up to 10 feet. A failed save deals damage only if the target ends within 5 feet of the unchanged caster. Mapped elevation and checked barriers affect movement. The DM confirms sight, support, other occupants, unmarked terrain and any falling; private targets still use DM resolution.",
-            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim."
+            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
+            "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract."
           ],
           "sharedBlockers": [
             "Typed verbal component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
@@ -611,7 +639,11 @@
             "data/spellExecutionRecipes.js",
             "spells/spellBehaviorPresets.js",
             "spells/spellOutcomes.js",
-            "spells/spellOutcomePersistence.js"
+            "spells/spellOutcomePersistence.js",
+            "spells/spellTargetLimits.js",
+            "spells/spellOutcomeProtocol.js",
+            "combat/characterCombatCommands.js",
+            "combat/monsterSpellcasting.js"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Lightning Lure",
@@ -744,16 +776,18 @@
           "level": 0,
           "status": "partial",
           "group": "direct-damage",
-          "catalogFingerprint": "57b5ac4e4f1ecf3617eb74fc1200d54c92f1f68047da01f10dec5907f21841e1",
+          "catalogFingerprint": "b0b99e9f298153300a9285135117637b0952a580110119eccb5f67364f99c334",
           "reviewDepth": "individual-rule-and-profile",
           "implemented": [
             "An executable save-damage result recipe is present in the shared public casting/result engine.",
-            "Psychic save damage and a next-saving-throw d4 penalty share saved, one-use consumption and duration rules."
+            "Psychic save damage and a next-saving-throw d4 penalty share saved, one-use consumption and duration rules.",
+            "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application."
           ],
           "missingMechanics": [],
           "limitations": [
             "A failed Intelligence save applies psychic damage and a 1d4 penalty on the next saving throw together. The first actual save consumes the penalty; it ends after the caster’s next turn, or after six campaign seconds outside combat. Recorded saves, repeat and damage saves, and concentration saves share consumption rules. The DM confirms sight and unmodeled circumstances; private targets require DM resolution.",
-            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim."
+            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
+            "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract."
           ],
           "sharedBlockers": [
             "Typed verbal component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
@@ -767,7 +801,11 @@
             "spells/spellOutcomes.js",
             "spells/spellOutcomePersistence.js",
             "combat/attackRolls.js",
-            "combat/savingThrowConsumption.js"
+            "combat/savingThrowConsumption.js",
+            "spells/spellTargetLimits.js",
+            "spells/spellOutcomeProtocol.js",
+            "combat/characterCombatCommands.js",
+            "combat/monsterSpellcasting.js"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Mind Sliver",
@@ -838,17 +876,17 @@
           "level": 0,
           "status": "partial",
           "group": "direct-damage",
-          "catalogFingerprint": "53ca160498037573e462d943e3760038b9291776cb0d939a5cb0e35aad949613",
+          "catalogFingerprint": "8e8480531a49c3c63642523908e741ee7df889f4564578817459ce876ef9583b",
           "reviewDepth": "individual-rule-and-profile",
           "implemented": [
             "An executable save-damage result recipe is present in the shared public casting/result engine.",
-            "Constitution-save poison damage and character-level scaling are configured in the existing defense-aware result pipeline."
+            "Constitution-save poison damage and character-level scaling are configured in the existing defense-aware result pipeline.",
+            "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application."
           ],
-          "missingMechanics": [
-            "Make the one-creature limit explicit and authoritative; the current recipe retains the generic maximum of 24."
-          ],
+          "missingMechanics": [],
           "limitations": [
-            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim."
+            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
+            "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract."
           ],
           "sharedBlockers": [
             "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
@@ -859,7 +897,11 @@
             "data/spellExecutionRecipes.js",
             "spells/spellBehaviorPresets.js",
             "spells/spellOutcomes.js",
-            "spells/spellOutcomePersistence.js"
+            "spells/spellOutcomePersistence.js",
+            "spells/spellTargetLimits.js",
+            "spells/spellOutcomeProtocol.js",
+            "combat/characterCombatCommands.js",
+            "combat/monsterSpellcasting.js"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Poison Spray",
@@ -901,17 +943,17 @@
           "level": 0,
           "status": "partial",
           "group": "direct-damage",
-          "catalogFingerprint": "cc97b107749ae97ec40b564939a2d0f3289e3a93b292e71c46cb028f1b15e702",
+          "catalogFingerprint": "a831344460efb91d478007186ad97e685e7dfb78f094bce1daa7ebe8e1391c0f",
           "reviewDepth": "individual-rule-and-profile",
           "implemented": [
             "An executable attack-damage result recipe is present in the shared public casting/result engine.",
-            "The melee spell attack uses acid damage with character-level scaling."
+            "The melee spell attack uses acid damage with character-level scaling.",
+            "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application."
           ],
-          "missingMechanics": [
-            "Make the one-creature limit explicit and authoritative; the current recipe retains the generic maximum of 24."
-          ],
+          "missingMechanics": [],
           "limitations": [
-            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim."
+            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
+            "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract."
           ],
           "sharedBlockers": [
             "Typed somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
@@ -922,7 +964,11 @@
             "data/spellExecutionRecipes.js",
             "spells/spellBehaviorPresets.js",
             "spells/spellOutcomes.js",
-            "spells/spellOutcomePersistence.js"
+            "spells/spellOutcomePersistence.js",
+            "spells/spellTargetLimits.js",
+            "spells/spellOutcomeProtocol.js",
+            "combat/characterCombatCommands.js",
+            "combat/monsterSpellcasting.js"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Primal Savagery",
@@ -963,17 +1009,17 @@
           "level": 0,
           "status": "partial",
           "group": "direct-damage",
-          "catalogFingerprint": "b00bf446bbab18e08e2545627c6cc1fa75a822b6e0926b102828960675951dc8",
+          "catalogFingerprint": "a3c08e8a44eeccf9ce8c2d673764c78c11aa8bb7148ff1a29c149faffdfd3ae4",
           "reviewDepth": "individual-rule-and-profile",
           "implemented": [
             "An executable attack-damage result recipe is present in the shared public casting/result engine.",
-            "Cold ranged-hit damage and the ten-foot speed penalty use a saved rider ending at the caster’s turn."
+            "Cold ranged-hit damage and the ten-foot speed penalty use a saved rider ending at the caster’s turn.",
+            "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application."
           ],
-          "missingMechanics": [
-            "Make the one-creature limit explicit and authoritative; the current recipe retains the generic maximum of 24."
-          ],
+          "missingMechanics": [],
           "limitations": [
-            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim."
+            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
+            "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract."
           ],
           "sharedBlockers": [
             "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
@@ -987,7 +1033,11 @@
             "spells/spellOutcomes.js",
             "spells/spellOutcomePersistence.js",
             "combat/attackRolls.js",
-            "combat/savingThrowConsumption.js"
+            "combat/savingThrowConsumption.js",
+            "spells/spellTargetLimits.js",
+            "spells/spellOutcomeProtocol.js",
+            "combat/characterCombatCommands.js",
+            "combat/monsterSpellcasting.js"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Ray of Frost",
@@ -1028,18 +1078,19 @@
           "level": 0,
           "status": "partial",
           "group": "direct-damage",
-          "catalogFingerprint": "cf42bbe97f80e08d74da8a7f9caddc19e41ee5fa8ba2b2cf23aa3fb8db5e23f9",
+          "catalogFingerprint": "de4ea96bd0d1f1b489cd397f5a91aace771d57f894a412a9188bea5ef66c7e26",
           "reviewDepth": "individual-rule-and-profile",
           "implemented": [
             "An executable save-damage result recipe is present in the shared public casting/result engine.",
-            "Radiant Dexterity-save damage and character-level scaling are configured."
+            "Radiant Dexterity-save damage and character-level scaling are configured.",
+            "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application."
           ],
           "missingMechanics": [
-            "Declare and verify the no-cover-benefit saving-throw exception; it is not represented in the recipe.",
-            "Make the one-creature limit explicit and authoritative; the current recipe retains the generic maximum of 24."
+            "Declare and verify the no-cover-benefit saving-throw exception; it is not represented in the recipe."
           ],
           "limitations": [
-            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim."
+            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
+            "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract."
           ],
           "sharedBlockers": [
             "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
@@ -1050,7 +1101,11 @@
             "data/spellExecutionRecipes.js",
             "spells/spellBehaviorPresets.js",
             "spells/spellOutcomes.js",
-            "spells/spellOutcomePersistence.js"
+            "spells/spellOutcomePersistence.js",
+            "spells/spellTargetLimits.js",
+            "spells/spellOutcomeProtocol.js",
+            "combat/characterCombatCommands.js",
+            "combat/monsterSpellcasting.js"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Sacred Flame",
@@ -1061,17 +1116,17 @@
           "level": 0,
           "status": "partial",
           "group": "direct-damage",
-          "catalogFingerprint": "dabc84ed03c2fb1d00d5bb5039ea1f347b99bee49bebcee95b22f38e6d4b731d",
+          "catalogFingerprint": "b4759825d07171dd81f2fab20457787531789873b8f2bf4b96e3e1f10afb5dec",
           "reviewDepth": "individual-rule-and-profile",
           "implemented": [
             "An executable save-damage + condition-on-save result recipe is present in the shared public casting/result engine.",
-            "Necrotic save damage and prone on a failed save use the shared condition system."
+            "Necrotic save damage and prone on a failed save use the shared condition system.",
+            "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application."
           ],
-          "missingMechanics": [
-            "Make the one-creature limit explicit and authoritative; the current recipe retains the generic maximum of 24."
-          ],
+          "missingMechanics": [],
           "limitations": [
-            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim."
+            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
+            "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract."
           ],
           "sharedBlockers": [
             "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
@@ -1083,7 +1138,11 @@
             "data/spellExecutionRecipes.js",
             "spells/spellBehaviorPresets.js",
             "spells/spellOutcomes.js",
-            "spells/spellOutcomePersistence.js"
+            "spells/spellOutcomePersistence.js",
+            "spells/spellTargetLimits.js",
+            "spells/spellOutcomeProtocol.js",
+            "combat/characterCombatCommands.js",
+            "combat/monsterSpellcasting.js"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Sapping Sting",
@@ -1154,20 +1213,21 @@
           "level": 0,
           "status": "partial",
           "group": "direct-damage",
-          "catalogFingerprint": "32aa501fa92eb8d5265564a5fc34824fad57f7ca4d89b0f2128a0aad5b81ff50",
+          "catalogFingerprint": "d320dbf90a01dd9bf07e49820c406b260ca3ac11b07f4d61ef4341196d480247",
           "reviewDepth": "individual-rule-and-profile",
           "implemented": [
             "An executable attack-damage result recipe is present in the shared public casting/result engine.",
-            "Lightning melee-hit damage and a reaction-restriction rider exist; its timing and metal-armor rule are listed below for correction."
+            "Lightning melee-hit damage and a reaction-restriction rider exist; its timing and metal-armor rule are listed below for correction.",
+            "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application."
           ],
           "missingMechanics": [
             "Resolve the catalog/recipe timing mismatch: the catalog ends reaction denial at the target’s next turn, while the rider uses the caster’s next turn. Make any house-rule choice visible.",
-            "Check known metal armor or obtain an explicit DM ruling for the attack advantage; current guidance leaves this manual.",
-            "Make the one-creature limit explicit and authoritative; the current recipe retains the generic maximum of 24."
+            "Check known metal armor or obtain an explicit DM ruling for the attack advantage; current guidance leaves this manual."
           ],
           "limitations": [
             "Advantage against metal armor remains DM adjudication.",
-            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim."
+            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
+            "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract."
           ],
           "sharedBlockers": [
             "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
@@ -1181,7 +1241,11 @@
             "spells/spellOutcomes.js",
             "spells/spellOutcomePersistence.js",
             "combat/attackRolls.js",
-            "combat/savingThrowConsumption.js"
+            "combat/savingThrowConsumption.js",
+            "spells/spellTargetLimits.js",
+            "spells/spellOutcomeProtocol.js",
+            "combat/characterCombatCommands.js",
+            "combat/monsterSpellcasting.js"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Shocking Grasp",
@@ -1192,18 +1256,20 @@
           "level": 0,
           "status": "partial",
           "group": "healing-restoration",
-          "catalogFingerprint": "37884ce96a6005e7a92b973ab212447aadd28c327b5d34da88463d18ab003fbc",
+          "catalogFingerprint": "aa2ccd67dbd9b5bcb84d4e31b8e64e6595a4d76c3b684cdd0cf3bda54236d9c5",
           "reviewDepth": "individual-rule-and-profile",
           "implemented": [
             "An executable stabilization result recipe is present in the shared public casting/result engine.",
-            "Known eligible living zero-HP creatures stabilize without healing or removing unconsciousness; saved death-save counters reset and known exclusions are checked."
+            "Known eligible living zero-HP creatures stabilize without healing or removing unconsciousness; saved death-save counters reset and known exclusions are checked.",
+            "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application."
           ],
           "missingMechanics": [
             "Finish stable-state ordinary death-save/natural-recovery handling, including the recorded 1d4-hour recovery rule; current recipe guidance leaves those steps to the DM."
           ],
           "limitations": [
             "Stabilization does not restore HP or remove unconsciousness. The DM tracks ordinary death saves and the 1d4-hour natural recovery rule. Private/unlinked targets and active forms require DM review.",
-            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim."
+            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
+            "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract."
           ],
           "sharedBlockers": [
             "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
@@ -1214,7 +1280,11 @@
             "data/spellExecutionRecipes.js",
             "spells/spellBehaviorPresets.js",
             "spells/spellOutcomes.js",
-            "spells/spellOutcomePersistence.js"
+            "spells/spellOutcomePersistence.js",
+            "spells/spellTargetLimits.js",
+            "spells/spellOutcomeProtocol.js",
+            "combat/characterCombatCommands.js",
+            "combat/monsterSpellcasting.js"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Spare the Dying",
@@ -1320,15 +1390,17 @@
           "level": 0,
           "status": "partial",
           "group": "direct-damage",
-          "catalogFingerprint": "5c9fef8299e67526cd5847612fc01891cd5d4ce7642865fb4795b9348a117e6a",
+          "catalogFingerprint": "862c408fc7222a3261ec05f84857f3b555c0cfb005fcad8a1a7eccaf3f181ff4",
           "reviewDepth": "individual-rule-and-profile",
           "implemented": [
             "An executable save-damage result recipe is present in the shared public casting/result engine.",
-            "Fresh target HP selects between separately saved d8/d12 damage components after the Wisdom save."
+            "Fresh target HP selects between separately saved d8/d12 damage components after the Wisdom save.",
+            "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application."
           ],
           "missingMechanics": [],
           "limitations": [
-            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim."
+            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
+            "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract."
           ],
           "sharedBlockers": [
             "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
@@ -1339,7 +1411,11 @@
             "data/spellExecutionRecipes.js",
             "spells/spellBehaviorPresets.js",
             "spells/spellOutcomes.js",
-            "spells/spellOutcomePersistence.js"
+            "spells/spellOutcomePersistence.js",
+            "spells/spellTargetLimits.js",
+            "spells/spellOutcomeProtocol.js",
+            "combat/characterCombatCommands.js",
+            "combat/monsterSpellcasting.js"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Toll the Dead",
@@ -1380,18 +1456,19 @@
           "level": 0,
           "status": "partial",
           "group": "direct-damage",
-          "catalogFingerprint": "2914c2a00b1a69e0e11e527364480a0aaf97f1e50618f58bd6a395502c102a42",
+          "catalogFingerprint": "ba38cba462b309e05696399887b7747188ff49087b5ac9117cd72e49efc52140",
           "reviewDepth": "individual-rule-and-profile",
           "implemented": [
             "An executable save-damage result recipe is present in the shared public casting/result engine.",
-            "Psychic save damage and a consumed next-attack disadvantage rider are present."
+            "Psychic save damage and a consumed next-attack disadvantage rider are present.",
+            "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application."
           ],
           "missingMechanics": [
-            "Require that the target can hear the caster, with an explicit decision for unknown hearing/silence facts; the current recipe has no hearing-eligibility contract.",
-            "Make the one-creature limit explicit and authoritative; the current recipe retains the generic maximum of 24."
+            "Require that the target can hear the caster, with an explicit decision for unknown hearing/silence facts; the current recipe has no hearing-eligibility contract."
           ],
           "limitations": [
-            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim."
+            "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
+            "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract."
           ],
           "sharedBlockers": [
             "Typed verbal component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
@@ -1405,7 +1482,11 @@
             "spells/spellOutcomes.js",
             "spells/spellOutcomePersistence.js",
             "combat/attackRolls.js",
-            "combat/savingThrowConsumption.js"
+            "combat/savingThrowConsumption.js",
+            "spells/spellTargetLimits.js",
+            "spells/spellOutcomeProtocol.js",
+            "combat/characterCombatCommands.js",
+            "combat/monsterSpellcasting.js"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Vicious Mockery",

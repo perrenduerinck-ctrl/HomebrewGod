@@ -33,10 +33,10 @@ Finish cantrip target contracts, secondary effects, conditions and typed casting
 
 The cantrip rules and profiles were reviewed individually. Higher-level rows preserve the current catalog/profile baseline and inspected narrative branches; their full end-to-end acceptance review occurs when that level becomes current. No uncertain path is promoted to Complete.
 
-No cantrip is Complete in this initial strict review. Existing implemented results are recorded as Partial, rather than discarded or automatically promoted. Shared components/campaign handling and protected private casting remain explicit blockers. Duration/mode limits, unsupported geometry and disconnected processing are listed where relevant.
+Lifecycle completion is separate from result-recipe support. Existing implementations are retained and must meet their full per-spell acceptance gate before promotion. Shared components/campaign handling and protected private casting remain explicit blockers. Duration/mode limits, unsupported geometry and disconnected processing are listed where relevant.
 
 ## Secondary catalog measures
 
 0/368 spells are classified Complete. 83/368 (22.6%) have supported result recipes. These measure different things. The former rough overall roadmap estimate is historical; spell-level lifecycle counts are now the primary progress measure.
 
-Review date: 2026-12-14. Basis: Actual 368-spell catalog and current execution/guided profiles at live 827c1d4; individual cantrip rules reviewed. Higher-level end-to-end acceptance is queued in level order. All sixteen original requirements remain in scope.. Release state must be taken from the verified release report; an audit file is not deployment evidence.
+Review date: 2026-12-15. Basis: Actual 368-spell catalog and current execution/guided profiles; individual cantrip rules reviewed, including the 2026-12-15 saved target contracts. Higher-level end-to-end acceptance is queued in level order. All sixteen original requirements remain in scope.. Release state must be taken from the verified release report; an audit file is not deployment evidence.
