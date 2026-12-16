@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-12-15",
-  "reviewBasis": "Actual 368-spell catalog and current execution/guided profiles; individual cantrip rules reviewed, including saved target contracts and physical turn timing with recorded legacy review. Higher-level end-to-end acceptance remains queued in level order. All sixteen original requirements remain in scope.",
+  "reviewedAt": "2026-12-16",
+  "reviewBasis": "Actual 368-spell catalog and current execution/guided profiles; individual cantrip rules reviewed, including saved target contracts, physical turn timing, hearing/armor facts, cover saves and the partial seen-target foundation. Higher-level rows preserve the prior implementation baseline; their end-to-end acceptance remains queued in level order. All sixteen original requirements remain in scope.",
   "currentLevel": 0,
   "total": 368,
   "counts": {
@@ -644,7 +644,9 @@
             "A failed save uses a checked pull up to ten feet and deals damage only at the verified ending distance within five feet.",
             "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application."
           ],
-          "missingMechanics": [],
+          "missingMechanics": [
+            "Enforce the catalog’s seen-target requirement, including caster blindness and target invisibility/senses, with a recorded DM decision when sight is unknown. The new shared sight foundation is not yet enabled for this spell."
+          ],
           "limitations": [
             "Choose a pull distance up to 10 feet. A failed save deals damage only if the target ends within 5 feet of the unchanged caster. Mapped elevation and checked barriers affect movement. The DM confirms sight, support, other occupants, unmarked terrain and any falling; private targets still use DM resolution.",
             "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
@@ -906,17 +908,22 @@
           "level": 0,
           "status": "partial",
           "group": "direct-damage",
-          "catalogFingerprint": "8e8480531a49c3c63642523908e741ee7df889f4564578817459ce876ef9583b",
+          "catalogFingerprint": "100e902cf47395b0c3f6a66db364eaffd9ccc8008bd4231c5ab8d0bd234d2a78",
           "reviewDepth": "individual-rule-and-profile",
           "implemented": [
             "An executable save-damage result recipe is present in the shared public casting/result engine.",
             "Constitution-save poison damage and character-level scaling are configured in the existing defense-aware result pipeline.",
-            "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application."
+            "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application.",
+            "Versioned seen-target decisions inspect the current physical caster and target conditions. Ordinary sight cannot bypass blindness or invisibility; qualifying special senses require an explicit DM explanation. Unknown sight stops saves and next-save consumption; no sight records zero damage. Automatic and external save receipts retain the decision through reload and resolution."
           ],
-          "missingMechanics": [],
+          "missingMechanics": [
+            "Move the seen-target decision into the initial casting/target declaration before payment; it currently gates result resolution.",
+            "Finish the per-spell class/feat, cancellation, reload and two-client acceptance matrix, including private execution."
+          ],
           "limitations": [
             "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
-            "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract."
+            "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract.",
+            "The DM confirms light, walls, special-sense range and other environmental facts. Map vision polygons are not treated as complete visibility or automatic proof of a qualifying sense. Existing explicit saved profiles and already-paid older packets retain their semantics."
           ],
           "sharedBlockers": [
             "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
@@ -931,7 +938,12 @@
             "spells/spellTargetLimits.js",
             "spells/spellOutcomeProtocol.js",
             "combat/characterCombatCommands.js",
-            "combat/monsterSpellcasting.js"
+            "combat/monsterSpellcasting.js",
+            "spells/spellSightFacts.js",
+            "spells/spellTargetFacts.js",
+            "combat/savingThrowPersistence.js",
+            "combat/manualSavingThrowEvents.js",
+            "spells/spellOutcomePanel.js"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Poison Spray",
@@ -1531,7 +1543,8 @@
             "Actual owner/DM desktop and phone journeys pass using Bard 1 / Cleric 1 creation, cancellation, recorded fact decisions, target-only damage, native SDK caster/target data, unchanged slots, reload and physical rider cleanup. Shared actual-permission tests cover competing DMs and denied player decisions."
           ],
           "missingMechanics": [
-            "Finish the remaining class/feat, unusual-turn, private-casting and full lifecycle acceptance matrix."
+            "Finish the remaining class/feat, unusual-turn, private-casting and full lifecycle acceptance matrix.",
+            "Enforce the catalog’s seen-target requirement, including caster blindness and target invisibility/senses, with a recorded DM decision when sight is unknown. The new shared sight foundation is not yet enabled for this spell."
           ],
           "limitations": [
             "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",

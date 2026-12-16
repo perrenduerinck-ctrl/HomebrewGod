@@ -100,7 +100,7 @@ export function createSpellOutcomeRequest({id,spell,slot,target,casterToken,toke
  if(support.recovery){request.sourceActorKey=key(casterToken);const saved=captureSpellRecoveryRequest(request,support.recovery,{casterToken,tokens,worldTime:castingContext.worldTime});request.schemaVersion=4;request.capabilities=[...(request.capabilities||[]),'disease-recovery-v1'];request.recovery=saved;}
  if(targetLimit){request.maxTargets=targetLimit.maximum;request.schemaVersion=4;request.targetLimit=targetLimit;request.capabilities=[...(request.capabilities||[]),'target-limit-v1'];}
  if(support.saveRules){request.saveRules=clone(support.saveRules);request.sourceActorKey=key(casterToken);request.schemaVersion=4;request.capabilities=[...(request.capabilities||[]),'save-rules-v1'];}
- if(support.targetFacts){request.targetFacts=clone(support.targetFacts);request.sourceActorKey=key(casterToken);request.schemaVersion=4;request.capabilities=[...(request.capabilities||[]),'target-facts-v1'];}
+ if(support.targetFacts){request.targetFacts=clone(support.targetFacts);request.sourceActorKey=key(casterToken);request.schemaVersion=4;request.capabilities=[...(request.capabilities||[]),'target-facts-v'+support.targetFacts.version];}
  if(support.riders.length){request.turnTimingVersion=1;request.sourceActorKey=key(casterToken);request.schemaVersion=4;request.capabilities=[...(request.capabilities||[]),'rider-turn-timing-v1'];}
  if(request.targets.some(target=>target.monsterId)){request.targetScopeVersion=1;request.capabilities=[...(request.capabilities||[]),'physical-target-scope-v1'];}
  return request;
@@ -138,7 +138,7 @@ export function getSpellTargetAmounts(request, targetId, decisions={}, actor={},
  const skipped=units.every(unit=>decisions[unit.id]?.outcome==='skip');
  if(eligibility.needsReview&&!skipped)throw Error(eligibility.reason);
  if(eligibility.eligible===false||skipped)return {damage:0,healing:0,temporaryHp:0,notes:skipped?'Target skipped.':[eligibility.reason,eligibility.reviewNote].filter(Boolean).join(' '),riders:[],modifiers:[],conditions:[],removesConditions:[],results:units.map(unit=>({unitId:unit.id,outcome:skipped?'skip':'automatic',adjustment:'normal',conditionStatus:'normal',damage:0,...(!skipped?{targetEligibility:eligibility.reason}:{})}))};
- const targetFacts=getSpellTargetFactsState(request.targetFacts,{actor,token:currentTarget,effectContext:{...effectContext,effects:activeEffects},choices:decisions[targetId]?.targetFacts||{}});
+ const targetFacts=getSpellTargetFactsState(request.targetFacts,{actor,token:currentTarget,effectContext:{...effectContext,effects:activeEffects},choices:decisions[targetId]?.targetFacts||{},source:effectContext.source,recordedSight:request.saveRolls?.[targetId]?.targetFacts?.facts?.sight});
  if(targetFacts.needsReview)throw Error(targetFacts.reason);
  if(targetFacts.eligible===false)return {damage:0,healing:0,temporaryHp:0,notes:targetFacts.reason,riders:[],modifiers:[],conditions:[],removesConditions:[],targetFacts,results:units.map(unit=>({unitId:unit.id,outcome:'automatic',adjustment:'normal',conditionStatus:'normal',damage:0,targetEligibility:targetFacts.reason,targetFacts:targetFacts.facts}))};
  if(ward)return {damage:0,healing:0,temporaryHp:0,notes:String(ward)+' negated all projectiles aimed at this creature.',riders:[],modifiers:[],conditions:[],removesConditions:[],results:units.map(u=>({unitId:u.id,outcome:'automatic',adjustment:'immune',conditionStatus:'normal',damage:0,ward:String(ward)}))};

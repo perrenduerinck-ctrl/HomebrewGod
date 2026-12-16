@@ -957,7 +957,7 @@
         "save-damage"
       ],
       "coverage": "supported-results",
-      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
+      "remaining": "Supported listed results. The DM records whether the caster can see the target, accounting for light, barriers, blindness, invisibility and qualifying special senses. Saves retain this decision; an unseen target takes no damage and consumes no next-save effect. Map visibility geometry is not inferred. The decision currently occurs during result resolution, not before initial casting. Private targets require DM resolution.",
       "warnings": []
     },
     {
