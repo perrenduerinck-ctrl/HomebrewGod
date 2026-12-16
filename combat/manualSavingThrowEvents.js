@@ -12,6 +12,8 @@ const linkedKey=token=>token.linkedCharacterId?'characters:'+token.linkedCharact
 export async function prepareManualSavingThrowEvents(transaction,{db,doc,roomCode,userUid,room,request,decisions,sourceKind,sourceActorId,sourceToken,tokenEntries,actors,extraTokens,deletes,context}){
  if(!request.save)return {room};
  if(request.sourceCollection!=='tokens'||sourceToken.visibility==='dm'||actors.get(sourceKind+':'+sourceActorId)?.value.visibility==='dm')throw Error('Private saves require a private DM workflow.');
+ const sourceSightEffects=request.targetFacts?.requiresSight?await readCombatEffectContext(transaction,{db,doc,roomCode,token:{...sourceToken,id:request.sourceTokenId},context}):null;
+ const sightSource={actor:actors.get(sourceKind+':'+sourceActorId)?.value||{},token:{...sourceToken,id:request.sourceTokenId},effectContext:{...sourceSightEffects,context}};
  let savedRoom=room;const fingerprint=await savingThrowRequestFingerprint(request),tokens=new Map();
  for(const entry of [...tokenEntries,...extraTokens])if(!tokens.has(entry.id))tokens.set(entry.id,{ref:entry.ref,value:entry.token,touched:false});
  if(!tokens.has(request.sourceTokenId))tokens.set(request.sourceTokenId,{ref:doc(db,'rooms',roomCode,'tokens',request.sourceTokenId),value:{...cloneFirestoreData(sourceToken),id:request.sourceTokenId},touched:false});
@@ -24,7 +26,7 @@ export async function prepareManualSavingThrowEvents(transaction,{db,doc,roomCod
    if(!existing.savingThrowEventId){const info=getSavingThrowContext({ability:request.save.ability,actor,token:entry.token,effects});if(info.consumeEffectIds.length&&(!Number.isSafeInteger(existing.recordedAtMillis)||effects.some(effect=>info.consumeEffectIds.includes(effect.id)&&effect.createdAtMillis<=existing.recordedAtMillis)))throw Error('This older saving throw has no DM receipt for its next-save effects. Review the original roll and effects with the DM before applying it.');const adopted=captureSavingThrowEvent(savedRoom,{sourceKind,sourceActorId,requestId:request.id,targetId:entry.id},existing,{actorKey:linkedKey(entry.token),requestFingerprint:fingerprint,recordedByUid:userUid});savedRoom={...savedRoom,savingThrowEvents:adopted.rows};request.saveRolls={...request.saveRolls,[entry.id]:adopted.roll};}
    continue;
   }
-  const planned=getSpellTargetAmounts(request,entry.id,decisions,actor,entry.token,{...effectState,effects,context});if(planned.results.every(row=>row.outcome==='skip'||row.targetEligibility))continue;
+  const planned=getSpellTargetAmounts(request,entry.id,decisions,actor,entry.token,{...effectState,effects,context,source:sightSource});if(planned.results.every(row=>row.outcome==='skip'||row.targetEligibility))continue;
   const type=getSpellTargetTypeState(request,actor,entry.token,choice.targetCreatureType||''),info=getSavingThrowContext({ability:request.save.ability,actor,token:entry.token,effects:[...effects,...type.effects],coverBonus:choice.saveCoverBonus??0,ignoreCover:request.saveRules?.cover==='ignored'}),outcome=planned.results[0]?.outcome;
   const roll=createExternalSavingThrow({ability:request.save.ability,dc:request.save.dc??null,outcome,context:info,acknowledgeModifiers:choice.acknowledgeSaveModifiers===true,overrideAutomaticFailure:choice.overrideAutomaticFailure===true,overrideReason:choice.overrideReason,acknowledgeCoverRule:choice.acknowledgeSaveCoverRule===true});
   if(request.targetFacts){roll.targetFacts=recordSpellTargetFacts(request.targetFacts,planned.targetFacts,userUid);roll.notes.push(planned.targetFacts.reason);}

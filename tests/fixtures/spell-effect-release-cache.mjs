@@ -1,4 +1,4 @@
-export const SPELL_EFFECT_CACHE_VERSION="cantrip-cover-20261216";
+export const SPELL_EFFECT_CACHE_VERSION="cantrip-sight-20261216";
 export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
   "app.js",
   "battleMap/castingSession.js",
@@ -95,6 +95,7 @@ export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
   "spells/spellTargetFacts.js",
   "combat/savingThrows.js",
   "combat/savingThrowCover.js",
-  "spells/spellSaveRules.js"
+  "spells/spellSaveRules.js",
+  "spells/spellSightFacts.js"
 ]);
 export function spellEffectCacheVersion(path,fallback){return SPELL_EFFECT_RELEASE_MODULES.includes(path.replace(/^\.\//,''))?SPELL_EFFECT_CACHE_VERSION:fallback;}
