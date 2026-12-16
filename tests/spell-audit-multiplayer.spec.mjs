@@ -291,8 +291,12 @@ test("player and DM confirm real spells, synchronize resources and concentration
     expect((await record(dm, [...room, "characters", "hero"])).magic.slotUsage.normal[1]).toBe(0);
     await player.locator("#cancelSpellCastButton").click();
     const setRound = (round) => dm.evaluate(async ({ base, room, round }) => {
-      const { getFirestore, doc, updateDoc } = await import(base + "firebase-firestore.js");
-      await updateDoc(doc(getFirestore(), ...room), { initiativeState: { combatActive: true, roundNumber: round, turnCounter: round - 1, currentCombatantId: "hero-token", initiativeOrder: [{ tokenId: "hero-token", initiative: 18 }, { tokenId: "mage-token", initiative: 10 }] } });
+      const { getFirestore, doc, runTransaction } = await import(base + "firebase-firestore.js"),imports=JSON.parse(document.querySelector('script[type="importmap"]').textContent).imports,{prepareSpellTurnTransition}=await import(new URL(imports['./combat/spellTurnClock.js']||'./combat/spellTurnClock.js',location.href)),db=getFirestore(),ref=doc(db,...room);
+      const step=async next=>runTransaction(db,async tx=>{const current=(await tx.get(ref)).data(),spellTurns=await prepareSpellTurnTransition(tx,{db,doc,roomCode:room[1],clock:current.spellTurns,previous:current.initiativeState||{},next});tx.update(ref,{initiativeState:next,spellTurns});});
+      const order=[{tokenId:'hero-token',initiative:18},{tokenId:'mage-token',initiative:10}],state=(tokenId,roundNumber,turnCounter)=>({combatActive:true,roundNumber,turnCounter,currentCombatantId:tokenId,currentTurnIndex:tokenId==='hero-token'?0:1,initiativeOrder:order});
+      if(round===1)await step({combatActive:false,roundNumber:0,turnCounter:0,currentCombatantId:'',initiativeOrder:[]});
+      else await step(state('mage-token',round-1,2*round-3));
+      await step(state('hero-token',round,2*round-2));
     }, { base: firebase, room, round });
     await setRound(1);
     // Off-turn monster defenses now use an actual saved incoming hit. The
@@ -311,6 +315,9 @@ test("player and DM confirm real spells, synchronize resources and concentration
     await dm.locator('[data-reaction-window] [data-reaction-action="defense"]').click();
     await expect(dm.locator('[data-reaction-window]')).toHaveCount(0);
     await expect.poll(()=>record(player,[...room,'monsters','mage'])).toMatchObject({spellcasting:{slotPools:{1:{used:1}},spellTurnState:{turnKey:'1:0:hero-token',spellCastCount:1}}});
+    const shieldEffect=await dm.evaluate(async({base,room})=>{const sdk=await import(base+'firebase-firestore.js'),effects=await sdk.getDocs(sdk.collection(sdk.getFirestore(),...room,'effects'));return effects.docs.map(row=>({...row.data(),id:row.id})).find(row=>row.timing?.spell?.id==='shield'&&row.sourceId==='mage-token');},{base:firebase,room});
+    expect(shieldEffect.timing.spell.turnExpiry).toMatchObject({version:2,scope:'token',key:'monsters:mage',tokenId:'mage-token',phase:'starts'});expect(shieldEffect.duration.expiresAtTurnCounter).toBeNull();
+
     await dm.locator('[data-spell-outcome-dismiss]').click();
     if(await dm.locator('#cancelSpellCastButton').isVisible())await dm.locator('#cancelSpellCastButton').click();
 
@@ -327,6 +334,7 @@ test("player and DM confirm real spells, synchronize resources and concentration
     await expect(player.locator('[data-long-casting-panel]')).toContainText("1/10 rounds");
     for (let round = 2; round <= 10; round += 1) {
       await setRound(round);
+      if(round===2)await expect.poll(()=>record(dm,[...room,'effects',shieldEffect.id])).toBeUndefined();
       const next = player.locator('[data-long-casting-command="continue"]');
       await expect(next).toBeEnabled();
       await next.click();
