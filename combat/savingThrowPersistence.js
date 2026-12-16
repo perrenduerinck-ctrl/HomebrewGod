@@ -1,3 +1,4 @@
+import {getSpellTargetFactsState,recordSpellTargetFacts} from '../spells/spellTargetFacts.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {assertLinkedTargetReview} from '../spells/spellLinkedTargets.js';
 import {captureSavingThrowEvent,assertSavingThrowEvent,findSavingThrowEvent,savingThrowRequestFingerprint} from './savingThrowEvents.js';
@@ -8,14 +9,14 @@ import {runActorTransaction} from './actorTransaction.js';
 import {createRollDiceRecorder} from './rollDiceModifiers.js';
 import {getSavingThrowContext,resolveSavingThrow} from './savingThrows.js';
 import {getActorSavingThrowBonus} from './savingThrowBonuses.js';
-import {readCombatEffects} from '../effects/combatEffects.js';
+import {readCombatEffectContext} from '../effects/combatEffects.js';
 import {isSpellOutcomeRequest} from '../spells/spellOutcomes.js';
 const stateFor=(actor,kind)=>kind==='characters'?(actor.combat||={}):(actor.spellcasting||={});
 const link=t=>t.linkedCharacterId?'characters:'+t.linkedCharacterId:(t.linkedMonsterId||t.linkedMonster?.id)?'monsters:'+(t.linkedMonsterId||t.linkedMonster.id):'';
 export async function recordSavingThrow({db,doc,runTransaction,serverTimestamp,roomCode,userUid,sourceKind,sourceActorId,requestId,targetId,options={},getCurrentScope=()=>({roomCode,userUid}),random=Math.random}){
  if(!['characters','monsters'].includes(sourceKind))throw new Error('Choose a saved spellcaster.');
  for(const key of ['bonus','dc'])if(options[key]!=null&&(!Number.isInteger(options[key])||Math.abs(options[key])>100))throw new Error('Use a valid saving throw bonus and DC.');
- const dice=[1+Math.floor(random()*20),1+Math.floor(random()*20)];options=structuredClone(options);const recordDice=createRollDiceRecorder(random);
+ let dice=null;options=structuredClone(options);const recordDice=createRollDiceRecorder(random);
  return runActorTransaction({db,doc,runTransaction,roomCode,userUid,sourceKind,sourceActorId,getCurrentScope},async(tx,capture)=>{
   const scope=()=>{const s=getCurrentScope();if(s.roomCode!==roomCode||s.userUid!==userUid)throw new Error('The room or account changed.');};scope();
   const room=await tx.get(doc(db,'rooms',roomCode));if(!room.exists()||room.data().dmUid!==userUid)throw new Error('Only the current room DM can record saving throws.');
@@ -35,10 +36,12 @@ export async function recordSavingThrow({db,doc,runTransaction,serverTimestamp,r
   const actors=new Map([[sourceKind+':'+sourceActorId,{ref:sourceRef,value:source,kind:sourceKind,id:sourceActorId,revision:Number(sourceSnap.data().revision)||0,touched:true}]]),tokens=new Map([[request.sourceTokenId,{ref:doc(db,'rooms',roomCode,'tokens',request.sourceTokenId),value:{...cloneFirestoreData(from.data()),id:request.sourceTokenId},touched:false}],[targetId,{ref:doc(db,'rooms',roomCode,'tokens',targetId),value:{...cloneFirestoreData(to.data()),id:targetId},touched:false}]]);
   const key=link(to.data()),split=key.indexOf(':'),kind=key.slice(0,split),id=key.slice(split+1);let target=key===sourceKind+':'+sourceActorId?source:{};
   if(key&&key!==sourceKind+':'+sourceActorId){const ref=doc(db,'rooms',roomCode,kind,id),snap=await tx.get(ref);if(!snap.exists())throw new Error('The linked target no longer exists.');target=cloneFirestoreData(snap.data());actors.set(key,{ref,value:target,kind,id,revision:Number(snap.data().revision)||0,touched:false});}
-  const context={worldTime:Number(room.data().worldTime)||0,initiative:room.data().initiativeState||{},spellTurns:room.data().spellTurns},effects=await readCombatEffects(tx,{db,doc,roomCode,token:{...to.data(),id:targetId},context}),derivedBonus=getActorSavingThrowBonus(target,kind,request.save.ability),bonus=options.bonus??derivedBonus;
+  const context={worldTime:Number(room.data().worldTime)||0,initiative:room.data().initiativeState||{},spellTurns:room.data().spellTurns},effectState=await readCombatEffectContext(tx,{db,doc,roomCode,token:{...to.data(),id:targetId},context}),effects=effectState.effects,derivedBonus=getActorSavingThrowBonus(target,kind,request.save.ability),bonus=options.bonus??derivedBonus;
+  const targetFacts=getSpellTargetFactsState(request.targetFacts,{actor:target,token:{...to.data(),id:targetId},effectContext:{...effectState,context},choices:options.targetFacts||{}});if(targetFacts.needsReview||targetFacts.eligible===false)throw Error(targetFacts.reason);
   const targetType=getSpellTargetTypeState(request,target,to.data(),options.targetCreatureType||'');if(targetType.needsReview||targetType.eligible===false)throw Error(targetType.reason);
-  const savingContext=getSavingThrowContext({ability:request.save.ability,actor:target,token:to.data(),effects:[...effects,...targetType.effects],bonus});savingContext.notes.push(...[targetType.reason,targetType.reviewNote].filter(Boolean));const roll=resolveSavingThrow({dice,dc:options.dc??request.save.dc,context:savingContext,extraDice:savingContext.automaticFailure?[]:recordDice(savingContext.bonusDice),rollMode:options.rollMode||'auto'});
+  const savingContext=getSavingThrowContext({ability:request.save.ability,actor:target,token:to.data(),effects:[...effects,...targetType.effects],bonus});savingContext.notes.push(...[targetType.reason,targetType.reviewNote].filter(Boolean));const roll=resolveSavingThrow({dice:(dice||=[1+Math.floor(random()*20),1+Math.floor(random()*20)]),dc:options.dc??request.save.dc,context:savingContext,extraDice:savingContext.automaticFailure?[]:recordDice(savingContext.bonusDice),rollMode:options.rollMode||'auto'});
   if(request.linkedTargets)roll.notes.push('DM confirmed primary visibility and declared target geometry.');
+  if(request.targetFacts){roll.targetFacts=recordSpellTargetFacts(request.targetFacts,targetFacts,userUid);roll.notes.push(targetFacts.reason);}
   if(request.targetTypeEffects)roll.targetCreatureType=targetType.creatureType;
   if(options.rollMode&&options.rollMode!=='auto')roll.notes.push('DM selected '+options.rollMode+' saving throw mode.');
   if(options.bonus!=null)roll.notes.push('DM supplied the saving throw bonus'+(derivedBonus==null?'.':' (derived bonus '+derivedBonus+').'));

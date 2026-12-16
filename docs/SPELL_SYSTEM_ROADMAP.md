@@ -33,6 +33,18 @@ Report the current spell level, its total, Complete / Partial / DM-guided / Not-
 
 Overall catalog lifecycle counts and supported-result recipe coverage are secondary measures. The previous rough 30% estimate is historical and must not replace the new spell-level milestones. DM-guided entries retain explicit limitations; unresolved deterministic mechanics, shared blockers or missing level-specific verification prevent a level from clearing.
 
+## Cantrip hearing and armor — local verification
+
+Current milestone: **Cantrips — 45 total: 0 Complete / 25 Partial / 3 DM-guided / 17 Not started.** Vicious Mockery and Shocking Grasp remain Partial. Overall supported-result coverage remains a secondary **83/368 (22.6%)**; no new higher-level recipes are added.
+
+Vicious Mockery now checks the affected physical creature’s deafness before a save, damage or next-save consumption. Unknown hearing, silence or sound barriers require an explicit DM choice and a recorded reason; understanding the language is not invented as a requirement. Shocking Grasp reads explicitly equipped metal body armor and applies advantage through normal cancellation rules. Shields, carried/contained gear and original equipment on a transformed body do not establish that benefit. Unknown material requires a recorded DM choice, and external rolls require acknowledgment of the benefit and cancellation rules.
+
+The existing equipment editor has an armor-material field, and standard unambiguous armor templates declare their material. Existing ambiguous or independently saved items remain unchanged. Compact fact controls stay inside each target’s existing result card: one explicit choice supplies a clear default note, with optional detail. Decisions retain their executor and time. A full reload preserves recorded rolls/reasons but requires reconfirming unknown current facts before final application. Saved independent explicit spell profiles and already-paid packets keep their original rules; older clients reject the new contract rather than silently dropping it.
+
+Local evidence: **2,030 project checks, 58 class/source checks, 456 real-permission database cases and the Pages build pass.** Six signed-in browser journeys pass with retries disabled: existing Ray of Frost/Shocking Grasp timing plus both new owner/DM cantrips on desktop and phone. Ten further browser checks pass for the compact controls, actual equipment editor and native Firebase values. An independent read-only probe matches **99 exact served files** across a 93-module browser cohort and exercises actual canonical eligibility, advantage cancellation, resources, expiration, receipt replay and earlier spell features. No authentication or production writes are used by that probe.
+
+Release status: **local; not pushed or live yet.** The separate timing/native-data release is pushed in PR 125 and awaits its latest-head source/PR/main and live checks. Remaining blockers include private casting, components/equipment casting requirements, campaign policy, unusual-turn/class/feat acceptance checks, disconnected event recovery, full release verification, seventeen unstarted cantrips and each remaining spell-specific gap. All sixteen original requirements remain active.
+
 ## Physical cantrip turn endings — local verification
 
 Current level: **Cantrips — 45 total: 0 Complete / 25 Partial / 3 DM-guided / 17 Not started.** This batch improves Chill Touch, Frostbite, Mind Sliver, Ray of Frost, Shocking Grasp and Vicious Mockery through shared timing mechanics. None is promoted to Complete. Overall supported-result coverage remains a secondary **83/368 (22.6%)**.

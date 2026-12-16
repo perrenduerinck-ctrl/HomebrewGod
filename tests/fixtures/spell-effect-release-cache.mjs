@@ -1,4 +1,4 @@
-export const SPELL_EFFECT_CACHE_VERSION="cantrip-turns-20261215";
+export const SPELL_EFFECT_CACHE_VERSION="cantrip-facts-20261216";
 export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
   "app.js",
   "battleMap/castingSession.js",
@@ -88,6 +88,10 @@ export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
   "effects/spellTurnReviewModel.js",
   "effects/spellTurnReviewPersistence.js",
   "data/defaultSpells.js",
-  "effects/effectRuntime.js"
+  "effects/effectRuntime.js",
+  "characterCreator/catalogs.js",
+  "characterCreator/steps/equipmentStep.js",
+  "combat/savingThrowPersistence.js",
+  "spells/spellTargetFacts.js"
 ]);
 export function spellEffectCacheVersion(path,fallback){return SPELL_EFFECT_RELEASE_MODULES.includes(path.replace(/^\.\//,''))?SPELL_EFFECT_CACHE_VERSION:fallback;}

@@ -34,7 +34,7 @@ async function seed(id='fireball',extra={}){
   [[],{roomCode:ROOM,dmUid:'outcome-dm',...(request.recovery?{worldTime:100}:{})}],
   [['players','outcome-player'],{uid:'outcome-player',role:'player'}],
   [['characters','source'],{roomCode:ROOM,ownerUid:'outcome-player',revision:1,magic:{knownSpellIds:[id],slots:{3:1}},combat:{currentHp:40,maxHp:40,spellOutcomes:[request],concentration:request.concentration?{spellId:id,startedAtMillis:1}:null}}],
-  [['characters','victim'],{creatureType:'humanoid',roomCode:ROOM,ownerUid:'other-owner',revision:1,combat:{currentHp:40,maxHp:40,temporaryHp:5,concentration:{spellId:'bless',spellName:'Bless',startedAtMillis:2}}}],
+  [['characters','victim'],{equipment:{items:[]},creatureType:'humanoid',roomCode:ROOM,ownerUid:'other-owner',revision:1,combat:{currentHp:40,maxHp:40,temporaryHp:5,concentration:{spellId:'bless',spellName:'Bless',startedAtMillis:2}}}],
   [['tokens','caster'],{id:'caster',ownerUid:'outcome-player',linkedCharacterId:'source',visibility:'shared',currentHp:40,maxHp:40}],
   [['tokens','target'],{id:'target',name:'Target',ownerUid:'other-owner',linkedCharacterId:'victim',visibility:'shared',currentHp:40,maxHp:40}]
  ])await setDoc(doc(db,'rooms',ROOM,...path),value);});

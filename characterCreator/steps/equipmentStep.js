@@ -418,6 +418,13 @@ export function createEquipmentStep(
           armorCategoryChoices
         )}
 
+        ${wizardSelect(
+          "Armor Material",
+          "ccNewItemArmorMaterial",
+          "",
+          [{value:"",label:"Unknown / DM review"},{value:"metal",label:"Metal"},{value:"nonmetal",label:"Nonmetal"}]
+        )}
+
         ${wizardField(
           "Base Armor Class",
           "ccNewItemBaseArmorClass",

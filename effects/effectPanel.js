@@ -21,7 +21,7 @@ function ensureStyles(document) {
   const link = document.createElement("link");
   link.id = "gameplayEffectPanelStyles";
   link.rel = "stylesheet";
-  link.href = new URL("./effectPanel.css?v=cantrip-turns-20261215", import.meta.url).href;
+  link.href = new URL("./effectPanel.css?v=cantrip-facts-20261216", import.meta.url).href;
   document.head.append(link);
 }
 
