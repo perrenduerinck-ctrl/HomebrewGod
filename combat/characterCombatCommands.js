@@ -1,3 +1,4 @@
+import {assertSpellSaveRulesPayment} from '../spells/spellSaveRules.js';
 import {assertSpellTargetFactsPayment} from '../spells/spellTargetFacts.js';
 import {assertSpellRiderTurnPayment} from '../spells/spellRiderTurnCapture.js';
 import {assertSpellTargetLimitPayment} from '../spells/spellTargetLimits.js';
@@ -355,6 +356,7 @@ export function applyConfirmedSpellCast(character = {}, spell = {}, selection = 
   assertLinkedTargetPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.linkedTargets,{maxTargets:getPresetTargetCount(spell,Number(selection.level??spell.level)),slotLevel:Number(selection.level??spell.level),visibility:next.visibility});
   assertSavingThrowRiderPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.riders,next.visibility);
   assertSpellRiderTurnPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.riders,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility,sourceActorKey:next.id?'characters:'+next.id:''});
+  assertSpellSaveRulesPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.saveRules,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility,sourceActorKey:next.id?'characters:'+next.id:''});
   assertSpellTargetFactsPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.targetFacts,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility,sourceActorKey:next.id?'characters:'+next.id:''});
   assertSpellTargetLimitPayment(selection.outcomeRequest,spell.id,getPresetTargetLimit(spell,Number(selection.level??spell.level)),{slotLevel:Number(selection.level??spell.level),visibility:next.visibility,declared:getSpellBehaviorSpec(spell).params?.targetLimit!==undefined});
   assertSpellFollowUpPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.followUps,next.visibility);

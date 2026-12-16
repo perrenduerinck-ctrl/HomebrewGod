@@ -1134,7 +1134,7 @@
         "save-damage"
       ],
       "coverage": "supported-results",
-      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
+      "remaining": "Supported listed results. Cover gives no bonus on this Dexterity saving throw. Confirm visibility and target eligibility; the DM declares any ordinary cover bonuses separately from base saving throws.",
       "warnings": []
     },
     {

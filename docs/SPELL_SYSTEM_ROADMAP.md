@@ -33,6 +33,16 @@ Report the current spell level, its total, Complete / Partial / DM-guided / Not-
 
 Overall catalog lifecycle counts and supported-result recipe coverage are secondary measures. The previous rough 30% estimate is historical and must not replace the new spell-level milestones. DM-guided entries retain explicit limitations; unresolved deterministic mechanics, shared blockers or missing level-specific verification prevent a level from clearing.
 
+## Sacred Flame cover saves — release tracking
+
+Current milestone: **Cantrips — 45 total: 0 Complete / 25 Partial / 3 DM-guided / 17 Not started.** Sacred Flame remains Partial. Supported-result coverage remains secondary at **83/368 (22.6%)**.
+
+Shared saving throws now distinguish a DM-declared Dexterity cover bonus (+0/+2/+5) from base and effect bonuses. The standard Sacred Flame profile forces that benefit to zero while retaining other modifiers, disadvantage, automatic failures and one-use save effects. Automatic and external rolls retain the cover rule in their protected receipt. External outcomes require explicit acknowledgment that cover gave no bonus. New versioned requests bind that rule through resource payment, interruptions, rolls and final results; independent saved profiles and already-paid legacy packets retain their original semantics.
+
+The existing roll details show ordinary declared cover separately from the base saving throw. Sacred Flame instead explains its exception. A recorded roll survives reload without another acknowledgment or reroll. Map cover geometry is not inferred, and an untyped general DM bonus must exclude cover. Sight and target eligibility remain separate checks: the catalog’s seen-target requirement still needs source blindness/visibility/senses enforcement and a recorded unknown-sight decision. Components/equipment requirements, protected private execution and the remaining class/feat matrix also remain open. No spell is promoted to Complete.
+
+Local evidence includes 2,049 project checks, 58 class/source checks, the Pages build, 19 focused model/transaction checks, 462 real-permission database cases, sixteen final interface/native-SDK browser cases and two final signed-in Cleric/Bard owner/DM desktop/phone casts with automatic saves, external acknowledgment, cancellation, post-roll reload, unchanged slots, distinct monster bodies and native Firebase values. The independent read-only release probe checks 102 exact files across a 96-module cohort, actual canonical cover behavior, next-save penalties, legacy profiles, replay and all earlier spell features. Full project/build and final browser release checks are recorded with the [source branch](https://github.com/perrenduerinck-ctrl/HomebrewGod/tree/ai/cantrip-save-cover) and its matching pull request. A push or merge alone does not establish live publication; require actual main/deploy checks and the independent public probe. All sixteen original requirements remain active, with no production-rule, production-data or dependency changes.
+
 ## Cantrip hearing and armor — release tracking
 
 Current milestone: **Cantrips — 45 total: 0 Complete / 25 Partial / 3 DM-guided / 17 Not started.** Vicious Mockery and Shocking Grasp remain Partial. Overall supported-result coverage remains a secondary **83/368 (22.6%)**; no new higher-level recipes are added.

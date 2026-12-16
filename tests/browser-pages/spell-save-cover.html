@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Saving throw cover controls</title><body><details id="results" open></details><script type="module">
+import {createSpellOutcomePanel} from '../../spells/spellOutcomePanel.js';
+import {createSpellOutcomeRequest} from '../../spells/spellOutcomes.js';
+import {applySpellOutcome} from '../../spells/spellOutcomePersistence.js';
+import {getDefaultSpellById} from '../../data/defaultSpells.js';
+import {getSpellBehaviorSpec} from '../../spells/spellBehaviorPresets.js';
+import {cloneFirestoreData as clone} from '../../shared/firestoreData.js';
+const ROOM='COVER-UI',path=(...p)=>'rooms/'+ROOM+(p.length?'/'+p.join('/'):'');let panel,store,watchers=[],settings={},calls=0;const oldRandom=Math.random;
+function snapshot(ref){const parts=ref.split('/');return parts.length%2===1?{metadata:{hasPendingWrites:false},docs:[...store].filter(([key])=>key.startsWith(ref+'/')&&key.split('/').length===parts.length+1).map(([key,value])=>({id:key.split('/').at(-1),data:()=>clone(value)}))}:{exists:()=>store.has(ref),data:()=>clone(store.get(ref)),metadata:{hasPendingWrites:false}};}
+const emit=()=>watchers.slice().forEach(w=>queueMicrotask(()=>{if(watchers.includes(w))w.callback(snapshot(w.ref));}));
+function setup(next={}){
+ panel?.stop();watchers=[];settings=next;calls=0;Math.random=oldRandom;
+ const spell=clone(getDefaultSpellById('sacred-flame'));spell.behavior=getSpellBehaviorSpec(spell);if(next.ordinary){delete spell.behavior.params.saveRules;delete spell.behavior.params.manualRules;}else spell.behavior.params.saveRules={version:1,cover:'ignored'};
+ const caster={id:'caster',linkedCharacterId:'mage',visibility:'shared'},target={id:'first',name:'Target',linkedMonsterId:'ogre',visibility:'shared',currentHp:100,maxHp:100},request=createSpellOutcomeRequest({id:'cover-ui',spell,slot:{kind:'cantrip',level:0,spellSaveDc:13},casterToken:caster,tokens:[target],target:{affectedTokens:[target]},castingContext:{worldTime:100},random:()=>.5});
+ store=new Map([[path(),{dmUid:'dm',worldTime:100}],[path('characters','mage'),{roomCode:ROOM,ownerUid:'owner',revision:1,magic:{slotUsage:{normal:{1:1}}},combat:{currentHp:20,maxHp:20,spellOutcomes:[request]}}],[path('monsters','ogre'),{roomCode:ROOM,ownerUid:'dm',revision:1,name:'Target',creatureType:'giant',currentHp:999,maxHp:999,abilities:{dex:10},spellcasting:{}}],[path('tokens','caster'),caster],[path('tokens','first'),target]]);
+ const doc=(_, ...p)=>p.join('/'),runTransaction=async(_,fn)=>{let writing=false;const writes=[],tx={get:async ref=>{if(writing)throw Error('Read after write');return snapshot(ref);},update:(ref,value)=>{writing=true;writes.push(()=>store.set(ref,{...store.get(ref),...clone(value)}));},set:(ref,value)=>{writing=true;writes.push(()=>store.set(ref,clone(value)));},delete:ref=>{writing=true;writes.push(()=>store.delete(ref));}};const result=await fn(tx);writes.forEach(fn=>fn());emit();return result;},onSnapshot=(ref,...args)=>{const row={ref,callback:args.find(a=>typeof a==='function')};watchers.push(row);queueMicrotask(()=>{if(watchers.includes(row))row.callback(snapshot(ref));});return ()=>watchers=watchers.filter(w=>w!==row);};
+ panel=createSpellOutcomePanel({root:document.querySelector('#results'),db:{},doc,collection:doc,runTransaction,onSnapshot,serverTimestamp:()=>null,getRoomCode:()=>ROOM,getUserUid:()=>settings.player?'owner':'dm',getIsDm:()=>!settings.player,getRoomData:()=>store.get(path()),getContext:()=>({worldTime:100}),getTokens:()=>[caster,store.get(path('tokens','first'))]});panel.connect();panel.revealRequest(request.id);
+}
+window.saveCoverTest={setup,refresh:()=>panel.refresh(),read:()=>clone({source:store.get(path('characters','mage')),target:store.get(path('tokens','first')),room:store.get(path()),calls}),random:values=>{const sequence=[...values];Math.random=()=>{calls++;if(!sequence.length)throw Error('Unexpected random draw');return sequence.shift();};}};setup();document.body.dataset.testStatus='passed';
+</script></body></html>

@@ -418,8 +418,8 @@ async function omitTokenPayloadIds(){for(const id of monsterCopies){const value=
 
 for(const own of [false,true])test('physical outcome scope '+(own?'keeps own paralysis without a payload ID':'does not borrow another copy’s paralysis'),async()=>{
  const [condition]=await seedMonsterRepeatConditions({singleTarget:true});await omitTokenPayloadIds();const id=monsterCopies[own?0:1],request=await queuePhysicalFollowup('sacred-flame',id);
- if(own){await assert.rejects(applyConditionSpell(request,{[id]:{outcome:'saved'}}),/automatically fails/);assert.equal((await read('tokens',id)).currentHp,20);}
- await applyConditionSpell(request,{[id]:{outcome:own?'failed-save':'saved'}});assert.equal((await read('tokens',id)).currentHp,own?19:20);assert(await read('effects',condition.id));assert.equal((await read('tokens',id)).id,undefined);
+ if(own){await assert.rejects(applyConditionSpell(request,{[id]:{outcome:'saved',acknowledgeSaveCoverRule:true}}),/automatically fails/);assert.equal((await read('tokens',id)).currentHp,20);}
+ await applyConditionSpell(request,{[id]:{outcome:own?'failed-save':'saved',acknowledgeSaveCoverRule:true}});assert.equal((await read('tokens',id)).currentHp,own?19:20);assert(await read('effects',condition.id));assert.equal((await read('tokens',id)).id,undefined);
 });
 
 test('physical outcome scope restoration on another copy cannot remove the original condition',async()=>{
