@@ -1033,19 +1033,23 @@
       "level": 0,
       "status": "partial",
       "group": "direct-damage",
-      "catalogFingerprint": "de4ea96bd0d1f1b489cd397f5a91aace771d57f894a412a9188bea5ef66c7e26",
+      "catalogFingerprint": "a806a44f0c09f32e9eb71fefb3221299445f38bed431e123398395ef258de70c",
       "reviewDepth": "individual-rule-and-profile",
       "implemented": [
         "An executable save-damage result recipe is present in the shared public casting/result engine.",
         "Radiant Dexterity-save damage and character-level scaling are configured.",
-        "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application."
+        "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application.",
+        "Local shared save rules distinguish declared Dexterity cover (+0/+2/+5) from base/effect bonuses. The Sacred Flame contract forces cover benefit to zero, retains other modifiers, requires acknowledgment for external saves, and binds payment and recorded receipts.",
+        "Actual Cleric 1 / Bard 1 owner/DM desktop and phone journeys pass: cancellation, Wisdom-based DC, automatic and acknowledged external saves, reload after recording, one-time damage, unchanged slots and native browser SDK actor/token data."
       ],
       "missingMechanics": [
-        "Declare and verify the no-cover-benefit saving-throw exception; it is not represented in the recipe."
+        "Enforce the catalog’s seen-target requirement, including caster blindness and known visibility/senses, with a recorded DM decision when current sight is unknown.",
+        "Finish the remaining class/feat and private-casting acceptance matrix."
       ],
       "limitations": [
         "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
-        "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract."
+        "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract.",
+        "Cover geometry and visibility are not inferred from token centers. A general DM bonus must exclude cover; older untyped or independently saved spell profiles retain their original rules."
       ],
       "sharedBlockers": [
         "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
@@ -1060,7 +1064,11 @@
         "spells/spellTargetLimits.js",
         "spells/spellOutcomeProtocol.js",
         "combat/characterCombatCommands.js",
-        "combat/monsterSpellcasting.js"
+        "combat/monsterSpellcasting.js",
+        "combat/savingThrowCover.js",
+        "spells/spellSaveRules.js",
+        "combat/savingThrowPersistence.js",
+        "combat/manualSavingThrowEvents.js"
       ],
       "guidedJudgmentReviewed": false
     },
