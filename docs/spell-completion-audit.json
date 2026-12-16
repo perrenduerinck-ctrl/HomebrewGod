@@ -1265,7 +1265,7 @@
           ],
           "missingMechanics": [
             "Finish live verification and the remaining class/feat, unusual-turn and private-casting acceptance matrix; the real reload journey now verifies target-turn cleanup and retained reaction denial on the caster’s return.",
-            "Finish source/main/live release verification and the remaining class/feat, unusual-turn, private-casting and full lifecycle acceptance matrix."
+            "Finish the remaining class/feat, unusual-turn, private-casting and full lifecycle acceptance matrix."
           ],
           "limitations": [
             "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
@@ -1523,7 +1523,7 @@
             "Actual owner/DM desktop and phone journeys pass using Bard 1 / Cleric 1 creation, cancellation, recorded fact decisions, target-only damage, native SDK caster/target data, unchanged slots, reload and physical rider cleanup. Shared actual-permission tests cover competing DMs and denied player decisions."
           ],
           "missingMechanics": [
-            "Finish source/main/live release verification and the remaining class/feat, unusual-turn, private-casting and full lifecycle acceptance matrix."
+            "Finish the remaining class/feat, unusual-turn, private-casting and full lifecycle acceptance matrix."
           ],
           "limitations": [
             "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
