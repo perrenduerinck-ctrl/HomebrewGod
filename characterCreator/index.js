@@ -31390,6 +31390,8 @@ export function createCharacterCreator(options = {}) {
             $("ccNewItemArmorCategory")
               ?.value || "",
 
+          armorMaterial: $("ccNewItemArmorMaterial")?.value || "",
+
           baseArmorClass,
 
           dexterityCap,
@@ -31672,6 +31674,7 @@ export function createCharacterCreator(options = {}) {
         "attuned",
         "magicalBonus",
         "armorCategory",
+        "armorMaterial",
         "baseArmorClass",
         "dexterityCap",
         "isShield",
@@ -31689,6 +31692,8 @@ export function createCharacterCreator(options = {}) {
         "isContainer",
         "capacityWeight"
       ]);
+
+    if(field === "armorMaterial" && !["", "metal", "nonmetal"].includes(rawValue))return false;
 
     if (!editableFields.has(field)) {
       return false;
@@ -32397,6 +32402,13 @@ export function createCharacterCreator(options = {}) {
             "Armor Type",
             "armorCategory"
           )}
+
+          <div class="hg-character-field">
+            <label for="ccItemEdit-${index}-armorMaterial">Armor Material</label>
+            <select id="ccItemEdit-${index}-armorMaterial" data-cc-action-change="update-inventory-item" data-index="${index}" data-item-field="armorMaterial" data-value-type="string">
+              ${[["","Unknown / DM review"],["metal","Metal"],["nonmetal","Nonmetal"]].map(([value,label])=>'<option value="'+value+'" '+(item.armorMaterial===value?'selected':'')+'>'+label+'</option>').join('')}
+            </select>
+          </div>
 
           ${renderSection15ItemEditInput(
             item,

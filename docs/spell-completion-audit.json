@@ -1253,22 +1253,25 @@
           "level": 0,
           "status": "partial",
           "group": "direct-damage",
-          "catalogFingerprint": "04b9dcbbd8bc433c16d18c674f7663787cc67f8da6f18fb1449e97ec2ab13c95",
+          "catalogFingerprint": "9d94372a14be0ba9ee754c47989cb7ea6316608a8eec8bda74bc01e2fc5baaec",
           "reviewDepth": "individual-rule-and-profile",
           "implemented": [
             "An executable attack-damage result recipe is present in the shared public casting/result engine.",
             "Lightning melee-hit damage and reaction denial until the start of the affected target’s next turn match the default catalog. Saved explicit older profiles keep their declared ending.",
             "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application.",
-            "New timed-rider casts capture verified physical monster turn history before payment, retain character-alias semantics, and pause uncertain legacy or missing histories for a recorded DM decision. Automatic cleanup rechecks the current effect and protected clock inside the removal transaction."
+            "New timed-rider casts capture verified physical monster turn history before payment, retain character-alias semantics, and pause uncertain legacy or missing histories for a recorded DM decision. Automatic cleanup rechecks the current effect and protected clock inside the removal transaction.",
+            "Local shared metal-armor eligibility reads explicitly equipped body armor, applies advantage through ordinary cancellation rules, and requires an explicit recorded DM choice for unknown material. External rolls require acknowledgment.",
+            "Actual owner/DM desktop and phone journeys pass using Wizard 1 / Cleric 1 creation, cancellation, recorded fact decisions, target-only damage, native SDK caster/target data, unchanged slots, reload and physical rider cleanup. Shared actual-permission tests cover competing DMs and denied player decisions."
           ],
           "missingMechanics": [
-            "Check known metal armor or obtain an explicit DM ruling for the attack advantage; current guidance leaves this manual.",
-            "Finish live verification and the remaining class/feat, unusual-turn and private-casting acceptance matrix; the real reload journey now verifies target-turn cleanup and retained reaction denial on the caster’s return."
+            "Finish live verification and the remaining class/feat, unusual-turn and private-casting acceptance matrix; the real reload journey now verifies target-turn cleanup and retained reaction denial on the caster’s return.",
+            "Finish the remaining class/feat, unusual-turn, private-casting and full lifecycle acceptance matrix."
           ],
           "limitations": [
-            "Advantage against metal armor remains DM adjudication.",
             "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
-            "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract."
+            "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract.",
+            "Older saved explicit profiles and already-paid packets retain their original semantics; unknown facts are never inferred from an item or creature name.",
+            "A full reload retains recorded rolls and their reasons; unknown current hearing or armor facts still require a fresh DM confirmation before final result application."
           ],
           "sharedBlockers": [
             "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
@@ -1294,7 +1297,11 @@
             "effects/spellTurnReviewPersistence.js",
             "spells/spellRiderTurnCapture.js",
             "effects/conditionPersistence.js",
-            "effects/effectRuntime.js"
+            "effects/effectRuntime.js",
+            "spells/spellTargetFacts.js",
+            "combat/savingThrowPersistence.js",
+            "combat/attackRollPersistence.js",
+            "characterCreator/steps/equipmentStep.js"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Shocking Grasp",
@@ -1505,21 +1512,25 @@
           "level": 0,
           "status": "partial",
           "group": "direct-damage",
-          "catalogFingerprint": "ba38cba462b309e05696399887b7747188ff49087b5ac9117cd72e49efc52140",
+          "catalogFingerprint": "2d0e2d90fe91be2ccf7a5096d4dd6c6f53cf165f66d56966c6c2a4bec93c225f",
           "reviewDepth": "individual-rule-and-profile",
           "implemented": [
             "An executable save-damage result recipe is present in the shared public casting/result engine.",
             "Psychic save damage and a consumed next-attack disadvantage rider are present.",
             "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application.",
-            "New timed-rider casts capture verified physical monster turn history before payment, retain character-alias semantics, and pause uncertain legacy or missing histories for a recorded DM decision. Automatic cleanup rechecks the current effect and protected clock inside the removal transaction."
+            "New timed-rider casts capture verified physical monster turn history before payment, retain character-alias semantics, and pause uncertain legacy or missing histories for a recorded DM decision. Automatic cleanup rechecks the current effect and protected clock inside the removal transaction.",
+            "Local shared hearing eligibility rejects known deafened targets without rolling or consuming next-save benefits. Unknown sound barriers require an explicit recorded DM decision.",
+            "Actual owner/DM desktop and phone journeys pass using Bard 1 / Cleric 1 creation, cancellation, recorded fact decisions, target-only damage, native SDK caster/target data, unchanged slots, reload and physical rider cleanup. Shared actual-permission tests cover competing DMs and denied player decisions."
           ],
           "missingMechanics": [
-            "Require that the target can hear the caster, with an explicit decision for unknown hearing/silence facts; the current recipe has no hearing-eligibility contract."
+            "Finish the remaining class/feat, unusual-turn, private-casting and full lifecycle acceptance matrix."
           ],
           "limitations": [
             "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
             "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract.",
-            "Shared model and database timing checks cover this rider. Complete the per-spell browser, unusual-turn, private-casting and release acceptance matrix before claiming a complete lifecycle."
+            "Shared model and database timing checks cover this rider. Complete the per-spell browser, unusual-turn, private-casting and release acceptance matrix before claiming a complete lifecycle.",
+            "Older saved explicit profiles and already-paid packets retain their original semantics; unknown facts are never inferred from an item or creature name.",
+            "A full reload retains recorded rolls and their reasons; unknown current hearing or armor facts still require a fresh DM confirmation before final result application."
           ],
           "sharedBlockers": [
             "Typed verbal component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
@@ -1545,7 +1556,11 @@
             "spells/spellRiderTurnCapture.js",
             "effects/spellTurnReviewPersistence.js",
             "effects/conditionPersistence.js",
-            "effects/effectRuntime.js"
+            "effects/effectRuntime.js",
+            "spells/spellTargetFacts.js",
+            "combat/savingThrowPersistence.js",
+            "combat/attackRollPersistence.js",
+            "characterCreator/steps/equipmentStep.js"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Vicious Mockery",

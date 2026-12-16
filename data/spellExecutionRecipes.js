@@ -14,7 +14,7 @@ assign('harm',['save-damage'],{maxTargets:1,maximumHpDamage:{version:1,kind:'red
 recipes['acid-arrow']={version:1,presets:['attack-damage'],params:{maxTargets:1,delayedDamage:{version:1,when:'hit',trigger:'target-next-end',damageType:'acid',baseLevel:2,baseDice:2,die:4,dicePerSlot:1,initialMiss:'half',worldDelaySeconds:6,stacking:'independent'},manualRules:['Hits deal initial damage and retain one saved later acid roll for the end of the target’s next turn. A miss deals half the initial roll with no later hit; a critical doubles only the initial damage dice. Higher slots add one d4 to both rolls.','Separate hits retain separate later damage. The DM applies each due hit after checking current defenses; no second action or resource is spent. Outside initiative, missed turns, changed bodies, private or unlinked creatures need an explicit DM decision.']}};
 assign('chill-touch fire-bolt ray-of-frost shocking-grasp guiding-bolt inflict-wounds',['attack-damage']);
 recipes['ray-of-frost'].params={riders:[{id:'slowed',when:'hit',duration:'until-start-source-turn',modifiers:[{kind:'speed',mode:'penalty',value:10}]}]};
-recipes['shocking-grasp'].params={riders:[{id:'no-reactions',when:'hit',duration:'until-start-target-turn',modifiers:[{kind:'reaction-restriction',mode:'restricted'}]}]};
+recipes['shocking-grasp'].params={targetFacts:{version:1,metalArmorAdvantage:true},riders:[{id:'no-reactions',when:'hit',duration:'until-start-target-turn',modifiers:[{kind:'reaction-restriction',mode:'restricted'}]}]};
 recipes['chill-touch'].params={riders:[{id:'no-healing',when:'hit',duration:'until-start-source-turn',modifiers:[{kind:'healing-restriction',mode:'restricted'}]}]};
 recipes['guiding-bolt'].params={riders:[{id:'next-attack',when:'hit',duration:'until-end-source-turn',nextTurn:true,consumeOn:'attack-against-target',modifiers:[{kind:'incoming-attack-roll',mode:'advantage'}]}]};
 for(const id of ['chill-touch','guiding-bolt'])recipes[id].params={...recipes[id].params,initialDamage:true};
@@ -25,7 +25,7 @@ recipes['arms-of-hadar'].params={riders:[{id:'reaction-lock',when:'failed-save',
 recipes['destructive-wave']={version:1,presets:['save-damage','condition-on-save'],params:{damageChoices:{version:1,components:[{index:1,types:['radiant','necrotic'],label:'Secondary damage'}]},conditions:[{id:'prone',when:'failed-save',duration:'until-removed'}],maxTargets:24,targets:{baseCount:24,baseLevel:5,perSlot:0,initialSelection:'empty'},manualRules:['Choose creatures within 30 feet, including or excluding the caster. Choose radiant or necrotic secondary damage in Spell results. Groups over 24 require grouped DM resolution.']}};
 recipes['toll-the-dead'].params={conditionalDamage:{when:'target-missing-hp',alternateDie:12},maxTargets:1};
 recipes.frostbite.params={riders:[{id:'next-weapon-attack',when:'failed-save',duration:'until-end-target-turn',nextTurn:true,consumeOn:'attack-made',modifiers:[{kind:'attack-roll',mode:'disadvantage',attackCategory:'weapon'}]}]};
-recipes['vicious-mockery'].params={riders:[{id:'next-attack',when:'failed-save',duration:'until-end-target-turn',nextTurn:true,consumeOn:'attack-made',modifiers:[{kind:'attack-roll',mode:'disadvantage'}]}]};
+recipes['vicious-mockery'].params={targetFacts:{version:1,requiresHearing:true},riders:[{id:'next-attack',when:'failed-save',duration:'until-end-target-turn',nextTurn:true,consumeOn:'attack-made',modifiers:[{kind:'attack-roll',mode:'disadvantage'}]}]};
 assign('false-life',['temporary-hp'],{maxTargets:1,temporaryHp:{version:1,amountSource:'temporary-hp-or-legacy-healing',expireWithEffect:true},manualRules:['Temporary HP does not stack. The DM confirms keep or replace. New grants to active forms, private and unlinked targets require manual resolution.']});
 assign('spare-the-dying',['stabilization'],{maxTargets:1,excludedCreatureTypes:['undead','construct'],manualRules:['Stabilization does not restore HP or remove unconsciousness. The DM tracks ordinary death saves and the 1d4-hour natural recovery rule. Private/unlinked targets and active forms require DM review.']});
 assign('cure-wounds healing-word mass-cure-wounds mass-healing-word heal',['healing'],{healingExcludedCreatureTypes:['undead','construct']});
@@ -86,7 +86,7 @@ recipes['incendiary-cloud']={version:1,presets:['recurring-area'],params:{area:{
 for(const [ids,rules] of [
  ['dissonant-whispers','The reaction and required movement on a failed save remain DM adjudication.'],
  ['thunderwave','Unattended-object movement and the audible boom remain DM adjudication.'],
- ['shocking-grasp','Advantage against metal armor remains DM adjudication.'],
+ ['shocking-grasp','Known equipped metal body armor grants attack advantage; unknown material requires a recorded DM decision.'],
  ['finger-of-death','Creating and controlling an undead creature after a qualifying death remains DM adjudication.'],
  ['fire-bolt','Ignition and object-specific effects remain DM adjudication.']
 ])for(const id of words(ids))recipes[id].params={...recipes[id].params,manualRules:[rules]};
