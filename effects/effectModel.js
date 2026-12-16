@@ -1,3 +1,5 @@
+import {normalizeSpellTurnReviewHistory} from './spellTurnReviewModel.js';
+import {normalizePhysicalTurnExpiryMetadata} from '../combat/physicalTurnExpiry.js';
 import {validSavingThrowRiderTiming} from '../spells/spellRiders.js';
 import {normalizeConditionRepeatMetadata} from './conditionRepeatSaves.js';
 import {normalizeTemporaryHpEffectMetadata} from '../spells/spellTemporaryHp.js';
@@ -170,6 +172,7 @@ export function normalizeEffectInstance(value = {}) {
       ...(spell.dependsOnCondition?{dependsOnCondition:text(spell.dependsOnCondition,40)}:{}),
       ...(spell.sourceActorKey?{sourceActorKey:text(spell.sourceActorKey,240)}:{}),
       ...(spell.turnExpiry&&['starts','ends'].includes(spell.turnExpiry.phase)&&Number.isSafeInteger(spell.turnExpiry.threshold)&&spell.turnExpiry.threshold>0?{turnExpiry:{key:text(spell.turnExpiry.key,240),tokenId:text(spell.turnExpiry.tokenId,180),phase:spell.turnExpiry.phase,threshold:spell.turnExpiry.threshold,combatSerial:Math.max(0,number(spell.turnExpiry.combatSerial)),revision:Math.max(0,number(spell.turnExpiry.revision))}}:{}),
+      ...normalizePhysicalTurnExpiryMetadata(spell),
       ...(['attack-made','attack-against-target','saving-throw-made'].includes(spell.consumeOn)?{consumeOn:spell.consumeOn,...(spell.consumeOn==='saving-throw-made'?{saveConsumptionVersion:spell.saveConsumptionVersion===1?1:null,...(spell.saveConsumptionVersion!==1||spell.saveConsumptionNeedsReview||!validSavingThrowRiderTiming(spell,value.duration)?{saveConsumptionNeedsReview:true}:{})}:{})}:{}),
       ...(spell.riderId ? {riderId: identifier(spell.riderId,60),...(spell.castTurnCounter!=null?{castTurnCounter:Math.max(0,Math.round(number(spell.castTurnCounter)))}:{})} : {})
     })} : {}),
@@ -184,6 +187,7 @@ export function normalizeEffectInstance(value = {}) {
     targetCharacterId: text(value.targetCharacterId, 180),
     duration: normalizeEffectDuration(value.duration),
     timing: Object.freeze({
+      ...(normalizeSpellTurnReviewHistory(value.timing?.spellTurnReview)?{spellTurnReview:normalizeSpellTurnReviewHistory(value.timing.spellTurnReview)}:{}),
       ...(conditionBinding?{conditionBinding}:{}),
       apply: text(value.timing?.apply, 40) || "immediate",
       startOfTurn: value.timing?.startOfTurn === true,

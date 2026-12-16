@@ -1,3 +1,4 @@
+import {assertSpellRiderTurnPayment} from '../spells/spellRiderTurnCapture.js';
 import {assertSpellTargetLimitPayment} from '../spells/spellTargetLimits.js';
 import {assertDelayedDamagePayment} from '../spells/spellDelayedDamageCapture.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
@@ -352,6 +353,7 @@ export function applyConfirmedSpellCast(character = {}, spell = {}, selection = 
   assertSpellTerrainPayment(selection.outcomeRequest,spell.id,terrainProfile,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility,duration:terrainProfile?.version===2?getPresetSpellDuration(spell,Number(selection.level??spell.level)):null,conditions:terrainProfile?.version===2?captureSpellConditionDurations(getSpellBehavior(spell).conditions,spell):[]});
   assertLinkedTargetPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.linkedTargets,{maxTargets:getPresetTargetCount(spell,Number(selection.level??spell.level)),slotLevel:Number(selection.level??spell.level),visibility:next.visibility});
   assertSavingThrowRiderPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.riders,next.visibility);
+  assertSpellRiderTurnPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.riders,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility,sourceActorKey:next.id?'characters:'+next.id:''});
   assertSpellTargetLimitPayment(selection.outcomeRequest,spell.id,getPresetTargetLimit(spell,Number(selection.level??spell.level)),{slotLevel:Number(selection.level??spell.level),visibility:next.visibility,declared:getSpellBehaviorSpec(spell).params?.targetLimit!==undefined});
   assertSpellFollowUpPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.followUps,next.visibility);
   if(selection.outcomeRequest?.kind==='guided'){

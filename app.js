@@ -1,3 +1,4 @@
+import {prepareSpellRiderTurnCastingGuard} from './combat/spellRiderTurnCasting.js';
 import {prepareDelayedDamageCastingGuard} from './spells/spellDelayedDamageCapture.js';
 import {prepareTokenHpChange,tokenHpOwner} from './tokens/tokenHp.js';
 import {cloneFirestoreData} from './shared/firestoreData.js';
@@ -772,6 +773,7 @@ let standingController = null;
 let activeSpellOutcomeRequestId = "";
 let gameplayEffectPersistence = null;
 let latestGameplayEffectRecords = [];
+let latestSpellTurnHistory = [];
 let gameplayEffectPanelSystem = null;
 const gameplayEffectVisualHandles = new Map();
 const gameplayEffectExpirationRetries = new Map();
@@ -793,11 +795,12 @@ gameplayEffectPersistence = createEffectPersistence({
   getUserId: () => currentUser?.uid || "",
   getIsDm: () => currentIsDM === true,
   runTransaction,
-  prepareTargetMutation: async (transaction, record, remove, captureActorRevision) => {
+  prepareTargetMutation: async (transaction, record, remove, captureActorRevision, options = {}) => {
     const { prepareConditionMutation } = await import("./effects/conditionPersistence.js");
-    return prepareConditionMutation(transaction, { db, doc, roomCode: record.roomCode, userUid: currentUser?.uid, record, remove, serverTimestamp, captureActorRevision, tokenCollection: tokenCollectionForRecord(tokenSystem?.getRoomTokens?.().find((token) => token.id === record.targetTokenId) || {}) });
+    return prepareConditionMutation(transaction, { db, doc, roomCode: record.roomCode, userUid: currentUser?.uid, record, remove, serverTimestamp, captureActorRevision, ...options, tokenCollection: tokenCollectionForRecord(tokenSystem?.getRoomTokens?.().find((token) => token.id === record.targetTokenId) || {}) });
   },
   onTargetCommitted: (target, roomCode) => { if (currentRoomCode === roomCode && target) reconcileCombatPresentationEffects(target); },
+  onHistory: (records) => { latestSpellTurnHistory=records;gameplayEffectPanelSystem?.renderActive?.(); },
   onWarning: (message) => console.warn(message)
 });
 async function uploadAnimationSprite(file) {
@@ -2087,6 +2090,7 @@ async function commitCombatActionBarMutation({
       refreshTargetFollowUpAnchor(remote,nextCharacter,{worldTime:latestRoom.worldTime});
       prepareSpellTerrainCastingGuard(remote,nextCharacter,{sourceActorId:characterId,token:latestToken,room:latestRoom});
       await prepareLinkedTargetCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextCharacter,sourceActorId:characterId,sourceTokenId:latestToken.id,room:latestRoom});
+      await prepareSpellRiderTurnCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextCharacter,actorKind:'characters',sourceActorId:characterId,token:latestToken,room:latestRoom});
       await prepareConditionActionGuard(transaction,{db,doc,roomCode,token:latestToken,before:remote,after:nextCharacter,context:{initiative,worldTime:latestRoom.worldTime||0,spellTurns:latestRoom.spellTurns}});
     }
     if (monsterMutator || (trackSpellTurn && monsterRef)) {
@@ -2103,6 +2107,7 @@ async function commitCombatActionBarMutation({
       refreshTargetFollowUpAnchor(remote,nextMonster,{actorKind:'monsters',worldTime:latestRoom.worldTime});
       prepareSpellTerrainCastingGuard(remote,nextMonster,{actorKind:'monsters',sourceActorId:monsterId,token:latestToken,room:latestRoom});
       await prepareLinkedTargetCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextMonster,actorKind:'monsters',sourceActorId:monsterId,sourceTokenId:latestToken.id,room:latestRoom});
+      await prepareSpellRiderTurnCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextMonster,actorKind:'monsters',sourceActorId:monsterId,token:latestToken,room:latestRoom});
       await prepareConditionActionGuard(transaction,{db,doc,roomCode,token:latestToken,before:remote,after:nextMonster,actorKind:'monsters',context:{initiative,worldTime:latestRoom.worldTime||0,spellTurns:latestRoom.spellTurns}});
     }
 
@@ -7725,6 +7730,7 @@ function clearGameplayEffectsForRoomExit() {
     emitChange: false
   });
   latestGameplayEffectRecords = [];
+  latestSpellTurnHistory = [];
   gameplayEffectPanelSystem?.refresh?.();
 }
 
@@ -7781,6 +7787,15 @@ async function resolveSpellConditionSave(record) {
  if(currentRoomCode===roomCode&&currentUser?.uid===userUid&&result.passed)gameplayEffectRuntime.removeEffect(record.id,'saving-throw');return result.passed;
 }
 
+async function resolveGameplaySpellTurnReview(record,choice){
+ if(currentIsDM!==true||record.roomCode!==currentRoomCode)throw Error('Only the current room DM can record this timing decision.');
+ const roomCode=currentRoomCode,userUid=currentUser?.uid||'',{resolveSpellTurnReview}=await import('./effects/spellTurnReviewPersistence.js');
+ if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw Error('The room or account changed.');
+ const result=await resolveSpellTurnReview({db,doc,runTransaction,serverTimestamp,roomCode,userUid,effectId:record.id,...choice,getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''})});
+ if(currentRoomCode===roomCode&&currentUser?.uid===userUid){if(result.action==='end')gameplayEffectRuntime.removeEffect(record.id,'dm-timing-decision');else if(result.record)gameplayEffectRuntime.hydrate([result.record],{replace:false});}
+ return result;
+}
+
 async function removeGameplayEffect(record) {
   if (currentIsDM !== true) throw new Error("Only the room DM can remove gameplay effects.");
   await gameplayEffectPersistence.remove(record);
@@ -7816,13 +7831,22 @@ function queueGameplayEffectExpiration(record, reason) {
   const attempts = (previous?.attempts || 0) + 1;
   const retry = { record, reason, attempts, inFlight: true, timer: null };
   gameplayEffectExpirationRetries.set(record.id, retry);
-  void gameplayEffectPersistence.remove(record).then((removed) => {
+  const roomCode=currentRoomCode,userUid=currentUser?.uid||"",sameScope=()=>currentRoomCode===roomCode&&currentUser?.uid===userUid;
+  void gameplayEffectPersistence.remove(record,{automaticReason:reason}).then((removed) => {
+    if(!sameScope())return;
     if (!removed) throw new Error("The expired effect could not be removed with the current permissions.");
     gameplayEffectExpirationRetries.delete(record.id);
     latestGameplayEffectRecords = latestGameplayEffectRecords.filter((entry) => entry.id !== record.id);
     gameplayEffectRuntime.confirmExpiration(record.id, reason);
     gameplayEffectPanelSystem?.setStatus?.(`${record.name} expired and was removed.`);
   }).catch((error) => {
+    if(!sameScope())return;
+    if(error.code==='effect-expiry-changed'){
+      gameplayEffectExpirationRetries.delete(record.id);
+      gameplayEffectRuntime.cancelExpiration(record.id,error.record);
+      gameplayEffectPanelSystem?.setStatus?.(error.message);
+      return;
+    }
     const delay = Math.min(30000, 1000 * (2 ** Math.min(attempts - 1, 5)));
     console.warn("Could not remove an expired gameplay effect; retrying:", error);
     gameplayEffectPanelSystem?.setStatus?.(
@@ -12043,11 +12067,13 @@ function initializeApplicationShell() {
     getRoomCode: () => currentRoomCode || "",
     getUserId: () => currentUser?.uid || "",
     getContext: gameplayEffectContext,
+    getTimingHistory: () => latestSpellTurnHistory,
     getAnimationOptions: () => battleMapAnimations?.library?.list?.() || [],
     onApply: applyGameplayEffect,
     onRemove: removeGameplayEffect,
     onResolveSave: resolveSpellConditionSave,
-    onResolveDamageSave: resolveSpellDamageSave
+    onResolveDamageSave: resolveSpellDamageSave,
+    onReviewTurn: resolveGameplaySpellTurnReview
   });
   renderActiveEffectsPanel();
   navigationController = createSidebarNavigation({

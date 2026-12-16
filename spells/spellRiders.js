@@ -1,3 +1,4 @@
+import {validPhysicalTurnExpiry} from '../combat/physicalTurnExpiry.js';
 import {validRollDieModifier} from '../combat/rollDiceModifiers.js';
 const kinds=new Set('aberration beast celestial construct dragon elemental fey fiend giant humanoid monstrosity ooze plant undead'.split(' '));
 export function spellRiderCreatureType(actor={},token={}) {
@@ -32,5 +33,8 @@ export function validSavingThrowRiderTiming(spell={},duration={}){
  if(spell.consumeOn!=='saving-throw-made'||!spell.riderId)return true;
  if(duration.mode==='world-time')return Number.isFinite(duration.expiresAtWorldTime)&&duration.expiresAtWorldTime>0;
  const expiry=spell.turnExpiry;
+ if(spell.turnExpiryNeedsReview)return false;
+ if(expiry?.version===undefined&&expiry?.key?.startsWith('monsters:'))return false;
+ if(expiry?.version!==undefined)return duration.mode==='until-end-source-turn'&&expiry.phase==='ends'&&expiry.key===spell.sourceActorKey&&validPhysicalTurnExpiry(expiry);
  return duration.mode==='until-end-source-turn'&&Boolean(expiry&&expiry.phase==='ends'&&typeof expiry.key==='string'&&/^(characters|monsters):[^/]{1,180}$/.test(expiry.key)&&expiry.key===spell.sourceActorKey&&typeof expiry.tokenId==='string'&&expiry.tokenId.length>0&&expiry.tokenId.length<=180&&!expiry.tokenId.includes('/')&&Number.isSafeInteger(expiry.threshold)&&expiry.threshold>0&&Number.isSafeInteger(expiry.combatSerial)&&expiry.combatSerial>=0&&Number.isSafeInteger(expiry.revision)&&expiry.revision>=0);
 }

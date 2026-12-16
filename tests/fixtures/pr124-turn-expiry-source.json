@@ -1,0 +1,21 @@
+{
+  "sourceCommit": "a621696f6b7ac47a27f491a7d6cc41d6fc495f8a",
+  "files": {
+    "tests/fixtures/pr124-effects-effectModel.js.txt": {
+      "source": "effects/effectModel.js",
+      "sha256": "dd87869eacb40cf3d9fb3c49d299f8d9d0f35134058d0c3bb3517b97e5b54b6b"
+    },
+    "tests/fixtures/pr124-effects-effectDuration.js.txt": {
+      "source": "effects/effectDuration.js",
+      "sha256": "9c12e613ecf282ffc7acdbe2dced23ee90f7dd4e1a370740257da5bd67d64b56"
+    },
+    "tests/fixtures/pr124-spells-spellRiders.js.txt": {
+      "source": "spells/spellRiders.js",
+      "sha256": "7bb254eb5d145ea7c06e841c2792ab96ef1f2064f48a6be98efdf03042e5990f"
+    },
+    "tests/fixtures/pr124-combat-spellTurnClock.js.txt": {
+      "source": "combat/spellTurnClock.js",
+      "sha256": "b4c8a71afdaea806745b509abe8038f49c05d9ee6ede60728c4e2171191d917a"
+    }
+  }
+}

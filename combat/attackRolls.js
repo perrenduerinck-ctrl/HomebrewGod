@@ -1,3 +1,4 @@
+import {spellTurnReviewReason} from '../effects/spellTurnReviewModel.js';
 import {collectConditionSources,reviewCharmedHarm,assertCharmedHarmAllowed,conditionActorKey} from '../effects/conditionSourceRules.js';
 import {getRollDiceModifiers,resolveRollDice,validRecordedRollDice,recordedRollDiceTotal,describeRecordedRollDice} from './rollDiceModifiers.js';
 import {conditionEffects} from '../effects/combatRules.js';
@@ -7,9 +8,9 @@ const ids=(actor,token,effects,inactiveEffectIds=[])=>new Set([...conditionEffec
 const actorKey=conditionActorKey;
 const matches=(modifier,category,effect,target)=>
  (!modifier.attackCategory||modifier.attackCategory==='any'||modifier.attackCategory===category)&&
- (modifier.against!=='source'||effect.sourceId===target?.id||Boolean(effect.spell?.sourceActorKey&&effect.spell.sourceActorKey===actorKey(target)));
+ (modifier.against!=='source'||effect.sourceId===target?.id||Boolean(effect.spell?.sourceActorKey?.startsWith('characters:')&&effect.spell.sourceActorKey===actorKey(target)));
 
-export function getAttackRollContext({attacker={},target={},attackerToken={},targetToken={},attackerEffects=[],targetEffects=[],category='spell',withinFiveFeet=null,attackerCanSeeTarget=null,targetCanSeeAttacker=null,fearSourceVisible=null,rangedAttack=false,nearbyThreat=null,attackerInactiveEffectIds=[],targetInactiveEffectIds=[],attackerConditionSources=null,tokens=[]}={}) {
+export function getAttackRollContext({attacker={},target={},attackerToken={},targetToken={},attackerEffects=[],targetEffects=[],category='spell',withinFiveFeet=null,attackerCanSeeTarget=null,targetCanSeeAttacker=null,fearSourceVisible=null,rangedAttack=false,nearbyThreat=null,attackerInactiveEffectIds=[],targetInactiveEffectIds=[],attackerConditionSources=null,tokens=[],timingContext=null}={}) {
  const own=[...conditionEffects(attacker,attackerToken,{inactiveEffectIds:attackerInactiveEffectIds}),...attackerEffects],other=[...conditionEffects(target,targetToken,{inactiveEffectIds:targetInactiveEffectIds}),...targetEffects];
  const attackerConditions=ids(attacker,attackerToken,attackerEffects,attackerInactiveEffectIds),targetConditions=ids(target,targetToken,targetEffects,targetInactiveEffectIds);
  const charmRestriction=reviewCharmedHarm({conditions:attackerConditionSources||collectConditionSources({actor:attacker,token:attackerToken,effects:attackerEffects,inactiveEffectIds:attackerInactiveEffectIds}),target:targetToken,tokens});
@@ -30,7 +31,8 @@ export function getAttackRollContext({attacker={},target={},attackerToken={},tar
  const rollMode=modes.includes('advantage')&&modes.includes('disadvantage')?'normal':modes.includes('advantage')?'advantage':modes.includes('disadvantage')?'disadvantage':mode;
  const effectiveAc=calculateEffectModifiers({base:{ac:Number(targetToken.armorClass??target.armorClass??target.ac)||0},effects:other}).ac;
  const consume=[...own.filter(e=>e.spell?.consumeOn==='attack-made'&&(e.modifiers||[]).some(m=>m.kind==='attack-roll'&&matches(m,category,e,targetToken))),...other.filter(e=>e.spell?.consumeOn==='attack-against-target'&&(e.modifiers||[]).some(m=>m.kind==='incoming-attack-roll'&&matches(m,category,e,attackerToken)))].map(e=>e.id);
- return {charmRestriction,bonusDice:getRollDiceModifiers(own,'attack-roll-die',{category}),rollMode,notes,armorClass:effectiveAc>0?effectiveAc:null,criticalOnHit:withinFiveFeet===true&&['paralyzed','unconscious'].some(id=>targetConditions.has(id)),consumeEffectIds:[...new Set(consume)]};
+ const relevant=[...ownEffects.filter(effect=>effect.modifiers?.some(m=>['attack-roll','attack-roll-die'].includes(m.kind))),...incoming.filter(effect=>effect.modifiers?.length),...other.filter(effect=>effect.modifiers?.some(m=>m.kind==='ac'))],timingReview=timingContext?relevant.map(effect=>spellTurnReviewReason(effect,timingContext)).find(Boolean):'';
+ return {...(timingReview?{timingReview}:{}),charmRestriction,bonusDice:getRollDiceModifiers(own,'attack-roll-die',{category}),rollMode,notes,armorClass:effectiveAc>0?effectiveAc:null,criticalOnHit:withinFiveFeet===true&&['paralyzed','unconscious'].some(id=>targetConditions.has(id)),consumeEffectIds:[...new Set(consume)]};
 }
 
 export function resolveAttackRoll({dice,bonus,context,rollMode='auto',extraDice=[],conditionReview=''}) {

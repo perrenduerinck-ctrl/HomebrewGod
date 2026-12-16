@@ -1,3 +1,4 @@
+import {spellTurnReviewReason,spellTurnReviewSignature} from './spellTurnReviewModel.js';
 import {conditionRepeatOpportunity,describeConditionRepeatReview} from './conditionRepeatSaves.js';
 import {captureConditionBinding} from './conditionSourceRules.js';
 import {
@@ -20,7 +21,7 @@ function ensureStyles(document) {
   const link = document.createElement("link");
   link.id = "gameplayEffectPanelStyles";
   link.rel = "stylesheet";
-  link.href = new URL("./effectPanel.css", import.meta.url).href;
+  link.href = new URL("./effectPanel.css?v=cantrip-turns-20261215", import.meta.url).href;
   document.head.append(link);
 }
 
@@ -33,11 +34,13 @@ export function createEffectPanel({
   getRoomCode = () => "",
   getUserId = () => "",
   getContext = () => ({}),
+  getTimingHistory = () => [],
   getAnimationOptions = () => [],
   onApply = null,
   onRemove = null,
   onResolveSave = null,
-  onResolveDamageSave = null
+  onResolveDamageSave = null,
+  onReviewTurn = null
 } = {}) {
   if (!root || !registry?.list || !runtime?.getSnapshot) {
     throw new Error("Effects panel requires a root, registry, and runtime.");
@@ -179,13 +182,34 @@ export function createEffectPanel({
     root.querySelector("[data-duration-unit]").hidden = mode !== "world-time";
   }
 
+  let timingHistoryLimit=50;
+  function renderTimingHistory(){
+    let section=root.querySelector('[data-spell-turn-history]');
+    if(!section){section=document.createElement('details');section.dataset.spellTurnHistory='';const title=document.createElement('summary');title.textContent='Timing decisions';const content=document.createElement('div');content.dataset.spellTurnHistoryList='';section.append(title,content);root.append(section);}
+    const records=(getTimingHistory()||[]).filter(row=>!focusedTokenId||row.targetTokenId===focusedTokenId).sort((a,b)=>b.createdAtMillis-a.createdAtMillis),list=section.querySelector('[data-spell-turn-history-list]');
+    const signature=JSON.stringify([records.length,timingHistoryLimit,records.slice(0,timingHistoryLimit).map(record=>[record.id,record.createdAtMillis,record.name,record.timing.spellTurnReview.action,record.timing.spellTurnReview.reason])]);if(list.dataset.signature===signature)return;list.dataset.signature=signature;
+    if(!records.length){list.textContent='No recorded timing decisions.';return;}
+    list.replaceChildren(...records.slice(0,timingHistoryLimit).map(record=>{const row=document.createElement('p'),history=record.timing.spellTurnReview,action={keep:'Kept active for review',end:'Ended',reanchor:'Set a new turn ending'}[history.action];row.dataset.spellTurnHistoryId=history.id;row.textContent=record.name.replace(/^\[History\]\s*/,'')+': '+action+'. '+history.reason;return row;}));
+    if(records.length>timingHistoryLimit){const more=document.createElement('button');more.type='button';more.dataset.spellTurnHistoryMore='';more.textContent='Show earlier decisions';more.addEventListener('click',()=>{timingHistoryLimit+=50;renderTimingHistory();});list.append(more);}
+  }
+  function turnReviewControls(record,reason){
+    const box=document.createElement('details');box.dataset.spellTurnReview=record.id;box.className='hg-effect-turn-review';const title=document.createElement('summary');title.textContent='Review turn ending';const note=document.createElement('p');note.textContent=reason+' The effect remains active while awaiting the DM’s decision.';
+    const actionLabel=document.createElement('label');actionLabel.textContent='Decision';const action=document.createElement('select');action.dataset.spellTurnDecision='';for(const [value,text]of [['keep','Keep active for review'],['end','End now'],['reanchor','Set a new upcoming turn ending']]){const option=document.createElement('option');option.value=value;option.textContent=text;action.append(option);}actionLabel.append(action);
+    const reasonLabel=document.createElement('label');reasonLabel.textContent='Reason';const input=document.createElement('textarea');input.maxLength=1000;input.required=true;input.dataset.spellTurnReason='';reasonLabel.append(input);
+    const skipLabel=document.createElement('label'),skip=document.createElement('input');skip.type='checkbox';skip.dataset.spellTurnSkipCurrent='';skipLabel.className='hg-effect-turn-choice';skipLabel.append(skip,document.createTextNode('Skip the current turn’s end if the bound creature is acting now'));skipLabel.hidden=!record.duration.mode.includes('end');
+    const save=document.createElement('button');save.type='button';save.dataset.spellTurnRecord='';save.textContent='Record decision';save.disabled=getIsDm()!==true;let busy=false,pending=null;
+    const update=()=>{skip.disabled=action.value!=='reanchor';};action.addEventListener('change',update);update();
+    save.addEventListener('click',async()=>{if(busy||getIsDm()!==true)return;if(!input.value.trim()){setStatus('Record a reason for this timing decision.');input.focus();return;}const room=getRoomCode(),user=getUserId(),context=getContext(),initiative=context.initiative||context.initiativeState||{},decision={action:action.value,reason:input.value.trim(),nextTurn:skip.checked===true,...(action.value==='reanchor'?{expectedTurn:{combatSerial:context.spellTurns?.combatSerial,revision:context.spellTurns?.revision,currentCombatantId:initiative.currentCombatantId}}:{})},signature=JSON.stringify(decision);if(!pending||pending.signature!==signature)pending={signature,id:globalThis.crypto.randomUUID()};busy=true;save.disabled=true;try{await onReviewTurn(record,{reviewId:pending.id,decision,expectedSignature:spellTurnReviewSignature(record)});if(room!==getRoomCode()||user!==getUserId())return;pending=null;input.value='';box.open=false;setStatus('Timing decision recorded.');renderActive();}catch(error){if(room===getRoomCode()&&user===getUserId())setStatus(error.message||'The timing decision could not be saved.');}finally{busy=false;save.disabled=getIsDm()!==true;}});
+    box.append(title,note,actionLabel,reasonLabel,skipLabel,save);return box;
+  }
   function renderActive() {
+    renderTimingHistory();
     const list = root.querySelector("[data-gameplay-effect-list]");
     const records = runtime.getSnapshot().filter((record) => (
       !focusedTokenId || String(record.targetTokenId) === focusedTokenId
     ));
     const tokenNames=new Map((getTokens()||[]).map(token=>[String(token.id||token.tokenId),token.name]));
-    const nextSignature=JSON.stringify([getRoomCode(),getUserId(),getIsDm(),focusedTokenId,records,records.map(record=>tokenNames.get(record.targetTokenId))]);
+    const nextSignature=JSON.stringify([getRoomCode(),getUserId(),getIsDm(),focusedTokenId,records,records.map(record=>spellTurnReviewReason(record,getContext())),records.map(record=>tokenNames.get(record.targetTokenId))]);
     if(nextSignature===activeSignature){refreshRepeatSaves();return;}activeSignature=nextSignature;
     if (!records.length) {
       list.innerHTML = `<p class="small">${focusedTokenId ? "No active conditions or effects on this token." : "No active gameplay effects."}</p>`;
@@ -242,6 +266,8 @@ export function createEffectPanel({
         const save=document.createElement('button');save.type='button';save.dataset.conditionDamageSave=record.id;save.textContent='Damage: roll '+record.spell.damageSave.ability.toUpperCase()+' save ('+record.spell.damageSave.rollMode+')'+(record.spell.pendingDamageSaves.length>1?' · '+record.spell.pendingDamageSaves.length+' pending':'');save.disabled=getIsDm()!==true||record.spell.saveDc==null;save.title=record.spell.saveDc==null?'Review the missing saved spell DC before rolling.':'Includes current conditions and saving throw effects.';
         save.addEventListener('click',async()=>{const room=getRoomCode(),user=getUserId(),current=()=>room===getRoomCode()&&user===getUserId();save.disabled=true;try{const result=await onResolveDamageSave(record,damageEvent);if(result===null||!current())return;setStatus(record.name+': '+(result.roll.total==null?'automatic failure':'total '+result.roll.total+' · '+result.roll.mode+' · d20 '+result.roll.dice.join(', '))+'; '+(result.passed?'condition ended.':'condition remains active.'));renderActive();}catch(error){if(current())setStatus(error.message);}finally{save.disabled=getIsDm()!==true||record.spell.saveDc==null;}});item.append(save);
       }
+      const timingReview=spellTurnReviewReason(record,getContext());
+      if(timingReview&&onReviewTurn)item.append(turnReviewControls(record,timingReview));
       item.append(remove);
       return item;
     }));

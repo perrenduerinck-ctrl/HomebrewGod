@@ -1,3 +1,4 @@
+import {assertSpellRiderTurnPayment} from '../spells/spellRiderTurnCapture.js';
 import {assertSpellTargetLimitPayment} from '../spells/spellTargetLimits.js';
 import {assertDelayedDamagePayment} from '../spells/spellDelayedDamageCapture.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
@@ -29,7 +30,7 @@ function text(value) {
 const clone = cloneFirestoreData;
 
 function findReference(monster = {}, reference = {}) {
-  const spellcasting = normalizeMonsterSpellcasting(monster.spellcasting);
+  const spellcasting = {...clone(monster.spellcasting || {}), ...normalizeMonsterSpellcasting(monster.spellcasting)};
   const id = text(reference.id);
   const sourceId = text(reference.sourceId || reference.spellId);
   // An explicit entry ID must never fall through to another grant.
@@ -107,6 +108,7 @@ export function applyConfirmedMonsterSpellCast(monster = {}, reference = {}, spe
   assertSpellTerrainPayment(selection.outcomeRequest,spellDefinition.id,terrainProfile,{slotLevel:Number(selection.level??spellDefinition.level),visibility:next.visibility,duration:terrainProfile?.version===2?getPresetSpellDuration(spellDefinition,Number(selection.level??spellDefinition.level)):null,conditions:terrainProfile?.version===2?captureSpellConditionDurations(getSpellBehavior(spellDefinition).conditions,spellDefinition):[]});
   assertLinkedTargetPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.linkedTargets,{maxTargets:getPresetTargetCount(spellDefinition,Number(selection.level??spellDefinition.level)),slotLevel:Number(selection.level??spellDefinition.level),visibility:next.visibility});
   assertSavingThrowRiderPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.riders,next.visibility);
+  assertSpellRiderTurnPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.riders,{slotLevel:Number(selection.level??spellDefinition.level),visibility:next.visibility,sourceActorKey:next.id?'monsters:'+next.id:''});
   assertSpellTargetLimitPayment(selection.outcomeRequest,spellDefinition.id,getPresetTargetLimit(spellDefinition,Number(selection.level??spellDefinition.level)),{slotLevel:Number(selection.level??spellDefinition.level),visibility:next.visibility,declared:getSpellBehaviorSpec(spellDefinition).params?.targetLimit!==undefined});
   assertSpellFollowUpPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.followUps,next.visibility);
   if(selection.outcomeRequest?.kind==='guided'){
@@ -140,7 +142,7 @@ export function applyConfirmedMonsterSpellCast(monster = {}, reference = {}, spe
 
 export function restoreMonsterSpellResources(monster = {}, restType = "long") {
   const next = clone(monster);
-  const spellcasting = normalizeMonsterSpellcasting(next.spellcasting);
+  const spellcasting = {...clone(next.spellcasting || {}), ...normalizeMonsterSpellcasting(next.spellcasting)};
   if (restType !== "long") {
     next.spellcasting = spellcasting;
     return next;
