@@ -1,3 +1,5 @@
+import {getEffectExpirationReason} from './effectDuration.js';
+import {spellTurnReviewSignature} from './spellTurnReviewModel.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {releaseTemporaryHpPool} from '../spells/spellTemporaryHp.js';
 import {normalizeEffectInstance} from './effectModel.js';
@@ -8,11 +10,12 @@ import { applyMonsterConcentrationEvent } from "../combat/monsterSpellcasting.js
 import { getSpellcasterBlockReason } from "../spells/spellCastingRules.js";
 
 // Prepare every read before the caller writes the effect and companion records.
-export async function prepareConditionMutation(transaction, { db, doc, roomCode, userUid, record, tokenCollection = "tokens", remove = false, serverTimestamp, captureActorRevision = null }) {
+export async function prepareConditionMutation(transaction, { db, doc, roomCode, userUid, record, tokenCollection = "tokens", remove = false, serverTimestamp, captureActorRevision = null, automaticReason = "" }) {
   const storedSnapshot=await transaction.get(doc(db,'rooms',roomCode,'effects',record.id));
   const stored=storedSnapshot.exists()?normalizeEffectInstance({...storedSnapshot.data(),id:record.id}):null;
   if(storedSnapshot.exists()&&!stored)throw Error('This saved condition needs DM review before changing its origin.');
   if(!remove&&stored?.spell?.temporaryHpPool&&(record.sourceId!==stored.sourceId||record.targetTokenId!==stored.targetTokenId||record.spell?.castId!==stored.spell.castId||record.spell?.targetActorKey!==stored.spell.targetActorKey))throw Error('Create a new temporary-HP grant when changing its source or target.');
+  const queuedRecord=record;
   if(remove&&stored)record=stored;
   else if(stored)record=normalizeEffectInstance({...record,createdAtMillis:stored.createdAtMillis,createdByUid:stored.createdByUid});
   if(!remove&&stored&&(stored.timing?.conditionBinding||!record.spell&&!record.timing?.spell)&&(record.sourceId!==stored.sourceId||record.targetTokenId!==stored.targetTokenId))throw Error('Create a new '+(stored.type==='condition'?'condition':'effect')+' when changing its source or target; retain the existing history.');
@@ -23,6 +26,14 @@ export async function prepareConditionMutation(transaction, { db, doc, roomCode,
   if (!tokenSnapshot.exists() && !remove) throw new Error("The effect target moved or no longer exists. Select it again.");
   const spell = record.spell || record.timing?.spell;
   if(!remove&&spell?.temporaryHpNeedsReview===true)throw Error('Choose a known expiry for this temporary-HP effect before saving it.');
+  if(remove&&automaticReason&&stored){
+    const current=room.data(),context={worldTime:current.worldTime,initiative:current.initiativeState,spellTurns:current.spellTurns};
+    if(automaticReason==='concentration-ended'){
+      const key=spell?.concentrationActorKey||'',split=key.indexOf(':'),kind=key.slice(0,split),id=key.slice(split+1);
+      if(['characters','monsters'].includes(kind)&&id){const source=await transaction.get(doc(db,'rooms',roomCode,kind,id)),actor=source.exists()?source.data():null;context.concentrationByActor={[key]:(kind==='characters'?actor?.combat:actor?.spellcasting)?.concentration||null};}
+    }
+    if(spellTurnReviewSignature(queuedRecord)!==spellTurnReviewSignature(stored)||getEffectExpirationReason(stored,context)!==automaticReason){const error=Error('The effect ending changed or needs DM review. It has been kept active.');error.code='effect-expiry-changed';error.record=stored;throw error;}
+  }
   const token = tokenSnapshot.exists() ? tokenSnapshot.data() : {};
   const effectConditions = { ...(token.effectConditions || {}) };
   if (remove) delete effectConditions[record.id];

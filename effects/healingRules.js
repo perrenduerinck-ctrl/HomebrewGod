@@ -1,3 +1,4 @@
+import {spellTurnReviewReason} from './spellTurnReviewModel.js';
 import {isKnownDeadCreature} from '../spells/spellHealingEligibility.js';
 import {getEffectExpirationReason} from './effectDuration.js';
 import {conditionActorKey,conditionEffectMatchesToken} from './conditionSourceRules.js';
@@ -34,12 +35,14 @@ export function getHealingBlockState(actor={}, {effects=[],knownEffects=effects,
    }else if(scopes.get(summary.id)?.size===1){const proof=[...scopes.get(summary.id).values()][0],owner=(proof.spell||proof.timing?.spell)?.targetActorKey||logical;record={...summary,targetTokenId:proof.targetTokenId,spell:{...(summary.spell||summary.timing?.spell||{}),targetActorKey:owner}};if(!conditionEffectMatchesToken(record,current))continue;}
    else{review='The older healing restriction ('+(typeof summary.name==='string'?summary.name.slice(0,120):'unnamed spell')+') needs DM review to identify its affected creature before healing.';continue;}
   }
+  if(context&&spellTurnReviewReason(record,context)){review='The healing restriction’s turn ending needs DM review before healing.';continue;}
   return blocked(record);
  }
  for(const record of Array.isArray(effects)?effects:[]){
   if(!restricted(record)||expired(record)||physical&&inactive.has(record.id))continue;
   if(physical&&!id(current.id)&&binding(record)){review='The affected monster token needs DM review before healing.';continue;}
   if((logical||id(current?.id))&&binding(record)&&!conditionEffectMatchesToken(record,current))continue;
+  if(context&&spellTurnReviewReason(record,context)){review='The healing restriction’s turn ending needs DM review before healing.';continue;}
   return blocked(record);
  }
  return review?{blocked:false,needsReview:true,reason:review}:clear();

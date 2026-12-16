@@ -1,3 +1,4 @@
+import {isSpellTurnReviewHistoryRecord} from './spellTurnReviewModel.js';
 import {runActorTransaction} from '../combat/actorTransaction.js';
 import { normalizeEffectInstance, serializeEffectInstance } from "./effectModel.js";
 
@@ -15,6 +16,7 @@ export function createEffectPersistence({
   getUserId = () => "",
   getIsDm = () => false,
   onWarning = () => {},
+  onHistory = () => {},
   runTransaction = null,
   prepareTargetMutation = null,
   onTargetCommitted = null
@@ -52,7 +54,7 @@ export function createEffectPersistence({
     return committedRecord;
   }
 
-  async function remove(value) {
+  async function remove(value, {automaticReason = ""} = {}) {
     if (getIsDm() !== true) return false;
     const roomCode = text(value?.roomCode || getRoomId(), 32).toUpperCase();
     const id = text(value?.id || value, 180);
@@ -62,13 +64,16 @@ export function createEffectPersistence({
       const userUid=text(getUserId(),180),scope=()=>({roomCode:text(getRoomId(),32).toUpperCase(),userUid:text(getUserId(),180)});
       await runActorTransaction({db,doc,runTransaction,roomCode,userUid,getCurrentScope:scope}, async (transaction,captureActorRevision) => {
         if(scope().roomCode!==roomCode||scope().userUid!==userUid)throw Error('The room or account changed.');
-        target = await prepareTargetMutation(transaction, value, true,captureActorRevision);
+        target = await prepareTargetMutation(transaction, value, true,captureActorRevision,{automaticReason});
         if(scope().roomCode!==roomCode||scope().userUid!==userUid)throw Error('The room or account changed.');
         transaction.delete(path(roomCode, id));
         target?.write?.();
       });
       try { await onTargetCommitted?.(target, roomCode); } catch (error) { onWarning(error.message); }
-    } else await deleteDoc(path(roomCode, id));
+    } else {
+      if(automaticReason)throw Error("Automatic effect cleanup requires a fresh transaction check.");
+      await deleteDoc(path(roomCode, id));
+    }
     return true;
   }
 
@@ -76,6 +81,7 @@ export function createEffectPersistence({
     try { unsubscribe?.(); } catch {}
     unsubscribe = null;
     listeningRoom = "";
+    onHistory([]);
   }
 
   function listen(roomCode, onRecords) {
@@ -95,7 +101,8 @@ export function createEffectPersistence({
         const records = snapshot.docs
           .map((entry) => normalizeEffectInstance({ id: entry.id, ...entry.data() }))
           .filter(Boolean);
-        onRecords?.(records);
+        onHistory(records.filter(record=>isSpellTurnReviewHistoryRecord(record)));
+        onRecords?.(records.filter(record=>!isSpellTurnReviewHistoryRecord(record)));
       },
       (error) => onWarning(error?.message || "Gameplay effects could not be synchronized.")
     );

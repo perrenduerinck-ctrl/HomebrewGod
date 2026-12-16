@@ -31,3 +31,14 @@ test('saving throws retain the browser Firebase SDK values through concentration
  });
  expect(actual).toEqual({concentration:[{kind:'characters',passed:true,preserved:true,replayed:true,receipts:1},{kind:'monsters',passed:true,preserved:true,replayed:true,receipts:1}],save:{outcome:'saved',consumed:['sliver'],sourcePreserved:true,targetPreserved:true,aliasPreserved:true,aliasIndex:[],effectRemoved:true,replayed:true,receipts:1}});
 });
+
+test('spell movement observation accepts native browser database values without mutating tokens',async({page})=>{
+ await page.goto('/?smokeTest=1');await expect(page.locator('#homebrewGodSmokeResult')).toContainText('SMOKE TEST PASS',{timeout:60000});
+ const result=await page.evaluate(async()=>{
+  const imports=JSON.parse(document.querySelector('script[type="importmap"]').textContent).imports,imp=path=>import(new URL(imports[path]||path,location.href).href),[sdk,{createSpellOutcomePanel}]=await Promise.all([import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js'),imp('./spells/spellOutcomePanel.js')]);
+  const root=document.createElement('details');document.body.append(root);let writes=0;const token={id:'native-token',visibility:'shared',linkedCharacterId:'hero',x:10,y:20,savedAt:sdk.Timestamp.fromMillis(123456),savedReference:sdk.doc(sdk.getFirestore(),'rooms','BROWSER-SDK-MOVEMENT','characters','hero'),savedPoint:new sdk.GeoPoint(12,34),savedBytes:sdk.Bytes.fromUint8Array(Uint8Array.from([1,2,3]))};
+  const panel=createSpellOutcomePanel({root,db:{},doc:(_db,...parts)=>parts.join('/'),collection:(_db,...parts)=>parts.join('/'),onSnapshot:()=>()=>{},runTransaction:()=>{writes++;throw Error('No database writes are allowed.');},serverTimestamp:()=>null,getRoomCode:()=>'BROWSER-SDK-MOVEMENT',getUserUid:()=>'reader',getIsDm:()=>false,getRoomData:()=>({}),getContext:()=>({worldTime:100}),getTokens:()=>[token]});
+  try{panel.observeMovement([token]);panel.observeMovement([{...token,x:11}]);return {writes,x:token.x,time:token.savedAt.toMillis(),reference:token.savedReference.path,point:[token.savedPoint.latitude,token.savedPoint.longitude],bytes:token.savedBytes.toBase64()};}finally{panel.stop();root.remove();}
+ });
+ expect(result).toEqual({writes:0,x:10,time:123456,reference:'rooms/BROWSER-SDK-MOVEMENT/characters/hero',point:[12,34],bytes:'AQID'});
+});

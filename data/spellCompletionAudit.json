@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "reviewedAt": "2026-12-15",
-  "reviewBasis": "Actual 368-spell catalog and current execution/guided profiles; individual cantrip rules reviewed, including the 2026-12-15 saved target contracts. Higher-level end-to-end acceptance is queued in level order. All sixteen original requirements remain in scope.",
+  "reviewBasis": "Actual 368-spell catalog and current execution/guided profiles; individual cantrip rules reviewed, including saved target contracts and physical turn timing with recorded legacy review. Higher-level end-to-end acceptance remains queued in level order. All sixteen original requirements remain in scope.",
   "spells": [
     {
       "id": "acid-splash",
@@ -107,14 +107,14 @@
       "implemented": [
         "An executable attack-damage result recipe is present in the shared public casting/result engine.",
         "Necrotic ranged-hit damage, healing prevention and the undead attacker/source restriction are already configured with saved timed riders.",
-        "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application."
+        "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application.",
+        "New timed-rider casts capture verified physical monster turn history before payment, retain character-alias semantics, and pause uncertain legacy or missing histories for a recorded DM decision. Automatic cleanup rechecks the current effect and protected clock inside the removal transaction."
       ],
-      "missingMechanics": [
-        "Use the casting physical monster token's turn for caster-anchored riders; another caster using the same library template can currently advance the shared counter and end this effect early."
-      ],
+      "missingMechanics": [],
       "limitations": [
         "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
-        "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract."
+        "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract.",
+        "Shared model and database timing checks cover this rider. Complete the per-spell browser, unusual-turn, private-casting and release acceptance matrix before claiming a complete lifecycle."
       ],
       "sharedBlockers": [
         "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
@@ -134,7 +134,13 @@
         "combat/characterCombatCommands.js",
         "combat/monsterSpellcasting.js",
         "combat/spellTurnClock.js",
-        "effects/effectDuration.js"
+        "effects/effectDuration.js",
+        "combat/physicalTurnExpiry.js",
+        "combat/spellRiderTurnCasting.js",
+        "spells/spellRiderTurnCapture.js",
+        "effects/spellTurnReviewPersistence.js",
+        "effects/conditionPersistence.js",
+        "effects/effectRuntime.js"
       ],
       "guidedJudgmentReviewed": false
     },
@@ -384,14 +390,14 @@
       "implemented": [
         "An executable save-damage result recipe is present in the shared public casting/result engine.",
         "Cold save damage and a consumed weapon-attack-only disadvantage rider are present; attack consumption checks the qualifying category.",
-        "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application."
+        "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application.",
+        "New timed-rider casts capture verified physical monster turn history before payment, retain character-alias semantics, and pause uncertain legacy or missing histories for a recorded DM decision. Automatic cleanup rechecks the current effect and protected clock inside the removal transaction."
       ],
-      "missingMechanics": [
-        "Use the affected physical monster token's turn for timed rider expiration; another monster using the same library template can currently advance the shared counter and end this effect early."
-      ],
+      "missingMechanics": [],
       "limitations": [
         "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
-        "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract."
+        "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract.",
+        "Shared model and database timing checks cover this rider. Complete the per-spell browser, unusual-turn, private-casting and release acceptance matrix before claiming a complete lifecycle."
       ],
       "sharedBlockers": [
         "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
@@ -411,7 +417,13 @@
         "combat/characterCombatCommands.js",
         "combat/monsterSpellcasting.js",
         "combat/spellTurnClock.js",
-        "effects/effectDuration.js"
+        "effects/effectDuration.js",
+        "combat/physicalTurnExpiry.js",
+        "combat/spellRiderTurnCasting.js",
+        "spells/spellRiderTurnCapture.js",
+        "effects/spellTurnReviewPersistence.js",
+        "effects/conditionPersistence.js",
+        "effects/effectRuntime.js"
       ],
       "guidedJudgmentReviewed": false
     },
@@ -722,15 +734,15 @@
       "implemented": [
         "An executable save-damage result recipe is present in the shared public casting/result engine.",
         "Psychic save damage and a next-saving-throw d4 penalty share saved, one-use consumption and duration rules.",
-        "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application."
+        "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application.",
+        "New timed-rider casts capture verified physical monster turn history before payment, retain character-alias semantics, and pause uncertain legacy or missing histories for a recorded DM decision. Automatic cleanup rechecks the current effect and protected clock inside the removal transaction."
       ],
-      "missingMechanics": [
-        "Use the casting physical monster token's turn for caster-anchored riders; another caster using the same library template can currently advance the shared counter and end this effect early."
-      ],
+      "missingMechanics": [],
       "limitations": [
         "A failed Intelligence save applies psychic damage and a 1d4 penalty on the next saving throw together. The first actual save consumes the penalty; it ends after the caster’s next turn, or after six campaign seconds outside combat. Recorded saves, repeat and damage saves, and concentration saves share consumption rules. The DM confirms sight and unmodeled circumstances; private targets require DM resolution.",
         "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
-        "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract."
+        "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract.",
+        "Shared model and database timing checks cover this rider. Complete the per-spell browser, unusual-turn, private-casting and release acceptance matrix before claiming a complete lifecycle."
       ],
       "sharedBlockers": [
         "Typed verbal component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
@@ -750,7 +762,13 @@
         "combat/characterCombatCommands.js",
         "combat/monsterSpellcasting.js",
         "combat/spellTurnClock.js",
-        "effects/effectDuration.js"
+        "effects/effectDuration.js",
+        "combat/physicalTurnExpiry.js",
+        "combat/spellRiderTurnCasting.js",
+        "spells/spellRiderTurnCapture.js",
+        "effects/spellTurnReviewPersistence.js",
+        "effects/conditionPersistence.js",
+        "effects/effectRuntime.js"
       ],
       "guidedJudgmentReviewed": false
     },
@@ -945,14 +963,14 @@
       "implemented": [
         "An executable attack-damage result recipe is present in the shared public casting/result engine.",
         "Cold ranged-hit damage and the ten-foot speed penalty use a saved rider ending at the caster’s turn.",
-        "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application."
+        "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application.",
+        "New timed-rider casts capture verified physical monster turn history before payment, retain character-alias semantics, and pause uncertain legacy or missing histories for a recorded DM decision. Automatic cleanup rechecks the current effect and protected clock inside the removal transaction."
       ],
-      "missingMechanics": [
-        "Use the casting physical monster token's turn for caster-anchored riders; another caster using the same library template can currently advance the shared counter and end this effect early."
-      ],
+      "missingMechanics": [],
       "limitations": [
         "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
-        "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract."
+        "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract.",
+        "Shared model and database timing checks cover this rider. Complete the per-spell browser, unusual-turn, private-casting and release acceptance matrix before claiming a complete lifecycle."
       ],
       "sharedBlockers": [
         "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
@@ -972,7 +990,13 @@
         "combat/characterCombatCommands.js",
         "combat/monsterSpellcasting.js",
         "combat/spellTurnClock.js",
-        "effects/effectDuration.js"
+        "effects/effectDuration.js",
+        "combat/physicalTurnExpiry.js",
+        "combat/spellRiderTurnCasting.js",
+        "spells/spellRiderTurnCapture.js",
+        "effects/spellTurnReviewPersistence.js",
+        "effects/conditionPersistence.js",
+        "effects/effectRuntime.js"
       ],
       "guidedJudgmentReviewed": false
     },
@@ -1136,17 +1160,17 @@
       "level": 0,
       "status": "partial",
       "group": "direct-damage",
-      "catalogFingerprint": "d320dbf90a01dd9bf07e49820c406b260ca3ac11b07f4d61ef4341196d480247",
+      "catalogFingerprint": "04b9dcbbd8bc433c16d18c674f7663787cc67f8da6f18fb1449e97ec2ab13c95",
       "reviewDepth": "individual-rule-and-profile",
       "implemented": [
         "An executable attack-damage result recipe is present in the shared public casting/result engine.",
-        "Lightning melee-hit damage and a reaction-restriction rider exist; its timing and metal-armor rule are listed below for correction.",
-        "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application."
+        "Lightning melee-hit damage and reaction denial until the start of the affected target’s next turn match the default catalog. Saved explicit older profiles keep their declared ending.",
+        "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application.",
+        "New timed-rider casts capture verified physical monster turn history before payment, retain character-alias semantics, and pause uncertain legacy or missing histories for a recorded DM decision. Automatic cleanup rechecks the current effect and protected clock inside the removal transaction."
       ],
       "missingMechanics": [
-        "Resolve the catalog/recipe timing mismatch: the catalog ends reaction denial at the target’s next turn, while the rider uses the caster’s next turn. Make any house-rule choice visible.",
         "Check known metal armor or obtain an explicit DM ruling for the attack advantage; current guidance leaves this manual.",
-        "Use the casting physical monster token's turn for caster-anchored riders; another caster using the same library template can currently advance the shared counter and end this effect early."
+        "Finish live verification and the remaining class/feat, unusual-turn and private-casting acceptance matrix; the real reload journey now verifies target-turn cleanup and retained reaction denial on the caster’s return."
       ],
       "limitations": [
         "Advantage against metal armor remains DM adjudication.",
@@ -1171,7 +1195,13 @@
         "combat/characterCombatCommands.js",
         "combat/monsterSpellcasting.js",
         "combat/spellTurnClock.js",
-        "effects/effectDuration.js"
+        "effects/effectDuration.js",
+        "combat/physicalTurnExpiry.js",
+        "combat/spellRiderTurnCasting.js",
+        "effects/spellTurnReviewPersistence.js",
+        "spells/spellRiderTurnCapture.js",
+        "effects/conditionPersistence.js",
+        "effects/effectRuntime.js"
       ],
       "guidedJudgmentReviewed": false
     },
@@ -1373,15 +1403,16 @@
       "implemented": [
         "An executable save-damage result recipe is present in the shared public casting/result engine.",
         "Psychic save damage and a consumed next-attack disadvantage rider are present.",
-        "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application."
+        "An explicit saved one-creature contract now rejects excess targets before rolling, character/monster resource payment and result application.",
+        "New timed-rider casts capture verified physical monster turn history before payment, retain character-alias semantics, and pause uncertain legacy or missing histories for a recorded DM decision. Automatic cleanup rechecks the current effect and protected clock inside the removal transaction."
       ],
       "missingMechanics": [
-        "Require that the target can hear the caster, with an explicit decision for unknown hearing/silence facts; the current recipe has no hearing-eligibility contract.",
-        "Use the affected physical monster token's turn for timed rider expiration; another monster using the same library template can currently advance the shared counter and end this effect early."
+        "Require that the target can hear the caster, with an explicit decision for unknown hearing/silence facts; the current recipe has no hearing-eligibility contract."
       ],
       "limitations": [
         "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.",
-        "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract."
+        "Older saved recipes and already-paid legacy packets retain their declared targeting; they are not silently migrated to the new count contract.",
+        "Shared model and database timing checks cover this rider. Complete the per-spell browser, unusual-turn, private-casting and release acceptance matrix before claiming a complete lifecycle."
       ],
       "sharedBlockers": [
         "Typed verbal component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
@@ -1401,7 +1432,13 @@
         "combat/characterCombatCommands.js",
         "combat/monsterSpellcasting.js",
         "combat/spellTurnClock.js",
-        "effects/effectDuration.js"
+        "effects/effectDuration.js",
+        "combat/physicalTurnExpiry.js",
+        "combat/spellRiderTurnCasting.js",
+        "spells/spellRiderTurnCapture.js",
+        "effects/spellTurnReviewPersistence.js",
+        "effects/conditionPersistence.js",
+        "effects/effectRuntime.js"
       ],
       "guidedJudgmentReviewed": false
     },

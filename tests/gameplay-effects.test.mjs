@@ -277,3 +277,8 @@ test("large effect sets stay indexed by target through hydration and retargeting
   runtime.hydrate([]);
   assert.equal(runtime.getForToken("target-new").length, 0);
 });
+
+test('a rejected queued expiration restores the current effect without reapplying it',()=>{
+ const events=[],runtime=createEffectRuntime({registry:createEffectRegistry(),onChange:(_rows,reason)=>events.push(reason)});
+ const old=runtime.applyEffect(effectInput({id:'expiry-race',duration:{mode:'world-time',value:1,unit:'seconds'}}),{worldTime:10});runtime.reconcile({worldTime:11});assert.equal(runtime.getSnapshot().length,0);const current={...old,duration:{...old.duration,expiresAtWorldTime:50}};assert.equal(runtime.cancelExpiration(old.id,current),true);assert.equal(runtime.getSnapshot()[0].duration.expiresAtWorldTime,50);assert.equal(runtime.getForToken('target').length,1);assert.deepEqual(runtime.reconcile({worldTime:12}),[]);assert.equal(runtime.getPendingExpirations().length,0);assert.equal(events.at(-1),'expiration-cancelled');assert.equal(runtime.cancelExpiration(old.id),false);
+});

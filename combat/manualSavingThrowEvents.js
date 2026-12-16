@@ -1,3 +1,4 @@
+import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {getSpellTargetAmounts} from '../spells/spellOutcomes.js';
 import {getSpellTargetTypeState} from '../spells/spellTargetTypeEffects.js';
 import {getSavingThrowContext,createExternalSavingThrow} from './savingThrows.js';
@@ -12,7 +13,7 @@ export async function prepareManualSavingThrowEvents(transaction,{db,doc,roomCod
  if(request.sourceCollection!=='tokens'||sourceToken.visibility==='dm'||actors.get(sourceKind+':'+sourceActorId)?.value.visibility==='dm')throw Error('Private saves require a private DM workflow.');
  let savedRoom=room;const fingerprint=await savingThrowRequestFingerprint(request),tokens=new Map();
  for(const entry of [...tokenEntries,...extraTokens])if(!tokens.has(entry.id))tokens.set(entry.id,{ref:entry.ref,value:entry.token,touched:false});
- if(!tokens.has(request.sourceTokenId))tokens.set(request.sourceTokenId,{ref:doc(db,'rooms',roomCode,'tokens',request.sourceTokenId),value:{...structuredClone(sourceToken),id:request.sourceTokenId},touched:false});
+ if(!tokens.has(request.sourceTokenId))tokens.set(request.sourceTokenId,{ref:doc(db,'rooms',roomCode,'tokens',request.sourceTokenId),value:{...cloneFirestoreData(sourceToken),id:request.sourceTokenId},touched:false});
  for(const entry of tokenEntries){
   const choice=decisions[entry.id]||{};if(choice.outcome==='skip')continue;
   const actor=actors.get(linkedKey(entry.token))?.value||{};if(entry.token.visibility==='dm'||actor.visibility==='dm')throw Error('Private saves require a private DM workflow.');

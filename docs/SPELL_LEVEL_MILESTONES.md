@@ -39,4 +39,4 @@ Lifecycle completion is separate from result-recipe support. Existing implementa
 
 0/368 spells are classified Complete. 83/368 (22.6%) have supported result recipes. These measure different things. The former rough overall roadmap estimate is historical; spell-level lifecycle counts are now the primary progress measure.
 
-Review date: 2026-12-15. Basis: Actual 368-spell catalog and current execution/guided profiles; individual cantrip rules reviewed, including the 2026-12-15 saved target contracts. Higher-level end-to-end acceptance is queued in level order. All sixteen original requirements remain in scope.. Release state must be taken from the verified release report; an audit file is not deployment evidence.
+Review date: 2026-12-15. Basis: Actual 368-spell catalog and current execution/guided profiles; individual cantrip rules reviewed, including saved target contracts and physical turn timing with recorded legacy review. Higher-level end-to-end acceptance remains queued in level order. All sixteen original requirements remain in scope.. Release state must be taken from the verified release report; an audit file is not deployment evidence.

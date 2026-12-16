@@ -178,6 +178,12 @@ export function createEffectRuntime({
       if (!pendingExpirations.has(text(id))) return false;
       return removeEffect(id, reason, { visualPhase: false, emitChange: true });
     },
+    cancelExpiration(id, record = null) {
+      const key=text(id);if(!pendingExpirations.delete(key))return false;
+      if(record){const current=normalizeEffectInstance(record);if(current&&current.id===key){unindexRecord(records.get(key));records.set(key,current);indexRecord(current);}}
+      const current=records.get(key);if(current?.animation?.sustainAnimationId)visual(current,'sustain');
+      emit('expiration-cancelled',current);return true;
+    },
     getPendingExpirations: () => [...pendingExpirations.values()].map(({ record, reason }) => ({
       record: clone(record),
       reason
