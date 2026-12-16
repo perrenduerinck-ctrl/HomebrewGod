@@ -76,6 +76,7 @@ export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
   "tokens/tokenHp.js",
   "combat/attackRolls.js",
   "combat/manualAttackEvents.js",
+  "combat/manualSavingThrowEvents.js",
   "combat/reactionDefensePersistence.js",
   "effects/effectDuration.js",
   "effects/effectModel.js",

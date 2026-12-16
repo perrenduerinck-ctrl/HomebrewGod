@@ -1,3 +1,4 @@
+import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {readRepeatAttackEffects,repeatAttackProximity,repeatAttackRollNote} from '../spells/spellRepeatAttackSource.js';
 import {assertCharmedHarmAllowed} from '../effects/conditionSourceRules.js';
 import {readCombatEffectContext} from '../effects/combatEffects.js';
@@ -27,9 +28,9 @@ export async function prepareManualAttackEvents(transaction,{db,doc,roomCode,req
   if((info.consumeEffectIds.length||info.bonusDice.length)&&decisions[unit.id]?.acknowledgeModifiers!==true)throw new Error('Confirm that this external attack used its next-attack and extra-die effects, or record an attack roll first.');
   for(const effect of [...ownActive,...targetActive].filter(e=>info.consumeEffectIds.includes(e.id))){
    used.add(effect.id);deletes.set(effect.id,doc(db,'rooms',roomCode,'effects',effect.id));
-   const key=effect.spell?.targetActorKey;if(key&&!actors.has(key)){const split=key.indexOf(':'),kind=key.slice(0,split),id=key.slice(split+1);if(!['characters','monsters'].includes(kind)||!id)throw new Error('Invalid attack-effect owner.');const ref=doc(db,'rooms',roomCode,kind,id),snap=await transaction.get(ref);if(snap.exists())actors.set(key,{ref,value:structuredClone(snap.data()),kind,id,revision:Number(snap.data().revision)||0});}
+   const key=effect.spell?.targetActorKey;if(key&&!actors.has(key)){const split=key.indexOf(':'),kind=key.slice(0,split),id=key.slice(split+1);if(!['characters','monsters'].includes(kind)||!id)throw new Error('Invalid attack-effect owner.');const ref=doc(db,'rooms',roomCode,kind,id),snap=await transaction.get(ref);if(snap.exists())actors.set(key,{ref,value:cloneFirestoreData(snap.data()),kind,id,revision:Number(snap.data().revision)||0});}
    const owner=actors.get(key);if(owner){const state=play(owner);state.effectConditions={...(state.effectConditions||{})};delete state.effectConditions[effect.id];if(state.spellHealingBlocks)delete state.spellHealingBlocks[effect.id];}
-   if(effect.targetTokenId&&!tokenEntries.some(t=>t.id===effect.targetTokenId)&&!extraTokens.some(t=>t.id===effect.targetTokenId)){const ref=doc(db,'rooms',roomCode,'tokens',effect.targetTokenId),snap=await transaction.get(ref);if(snap.exists())extraTokens.push({ref,token:structuredClone(snap.data()),id:effect.targetTokenId});}
+   if(effect.targetTokenId&&!tokenEntries.some(t=>t.id===effect.targetTokenId)&&!extraTokens.some(t=>t.id===effect.targetTokenId)){const ref=doc(db,'rooms',roomCode,'tokens',effect.targetTokenId),snap=await transaction.get(ref);if(snap.exists())extraTokens.push({ref,token:cloneFirestoreData(snap.data()),id:effect.targetTokenId});}
   }
   const receipt={external:true,mode:'external',dice:[],natural:null,bonus:Number.isInteger(request.attack.bonus)?request.attack.bonus:null,total:null,armorClass:info.armorClass,outcome:request.repeatAction&&outcome==='hit'&&info.criticalOnHit?'critical':outcome,consumedEffectIds:info.consumeEffectIds,notes:['Outcome provided by the DM.',...(charmReviewNote?[charmReviewNote]:[]),...info.notes,...repeatAttackRollNote(request,repeatAttackProximity(request)),...info.bonusDice.map(d=>'External attack acknowledged '+d.name+' d'+d.sides+'.')],recordedAtMillis:Date.now()};
   if(request.repeatAction&&outcome!==receipt.outcome)decisions[unit.id]={...decisions[unit.id],outcome:receipt.outcome};
