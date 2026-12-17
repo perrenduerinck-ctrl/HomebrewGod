@@ -56,6 +56,7 @@ Baseline: 368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guid
 - Local: one-use optional roll bonuses are kept separate from automatic modifiers; before/after app or external rolls, same-spell non-stacking, protected DM receipts, original concentration cleanup and alias indexes share one implementation across Guidance and Resistance.
 - Local: spell, concentration, condition-repeat and damage-triggered saving throws now use the same optional-bonus preview and consumption; ordinary ability checks and external totals have retained readable history.
 - Local: condition-damage processing now preserves native Firestore references and timestamps instead of failing on structuredClone. The red-before/green-after real-permission regression also completes the Resistance damage-save path.
+- Local: conditional damage defenses now distinguish weapon, spell and other sources. Unknown source categories require a decision through the typed resolver. Existing spell damage shares the same immunity/resistance/vulnerability arithmetic, including rounding. Blade Ward has not yet gained a casting recipe.
 
 ## Known bugs and remaining foundations
 
@@ -101,6 +102,14 @@ Validation: 15 focused model/payment/copy checks; 12 real-permission database ca
 
 Release: Local; not pushed or confirmed live.
 
+### C05a — conditional damage foundation — 2026-12-17
+
+Current level: Cantrips, 45 spells. Complete 0 / Partial 31 / DM-guided 3 / Not started 11. Shared conditional-defense and typed-damage resolution are implemented for the upcoming weapon-defense group. Existing spell results explicitly use spell damage, so weapon-only resistance cannot reduce physical damage from spells. Blade Ward remains Not started: actual weapon-damage command wiring, self-casting, duration and cleanup are still missing. No spell completion count changes.
+
+Validation: Six new defense/category models and 162 existing spell-result/gameplay-effect cases pass (168 total). Full package checks and generated reports follow this checkpoint. All package unit commands pass (1843 cases); generated completion/progress checks, import/data validation and Pages build pass. This is a foundation checkpoint, not a completed spell.
+
+Release: Local; not pushed or confirmed live.
+
 ## Next batch
 
-Cantrips only: implement the shared weapon-defense/enchantment group, starting with Blade Ward and Shillelagh, then next-attack benefits, weapon riders, persistent light/controlled entities and the remaining utility mechanics. Finish the listed Guidance/Resistance specialized-entry and targeting gaps before clearing cantrips. Eleven cantrips remain Not started; do not expand Level 1 yet.
+Cantrips: connect typed weapon-damage commands and a self-only Blade Ward recipe with physical next-caster-turn expiry; then implement Shillelagh and the remaining shared weapon/attack benefits. Keep Guidance/Resistance specialized-entry gaps, the 11 not-started cantrips and every lifecycle requirement open before Level 1.

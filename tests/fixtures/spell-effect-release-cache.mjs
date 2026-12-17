@@ -1,5 +1,6 @@
-export const SPELL_EFFECT_CACHE_VERSION="cantrip-optional-bonuses-20261217";
+export const SPELL_EFFECT_CACHE_VERSION="cantrip-typed-damage-20261217";
 export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
+  "combat/damageResponses.js",
   "effects/conditionDamagePersistence.js",
   "combat/counterspellChecks.js",
   "combat/concentrationSavePanel.js",

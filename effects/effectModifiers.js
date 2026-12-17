@@ -59,7 +59,9 @@ export function hasEffectRestriction(kind, effects = []) {
     .some(({ modifier }) => modifier.mode === "restricted");
 }
 
-export function collectDamageResponses(effects = []) {
+export function collectDamageResponses(effects = [], {category=''} = {}) {
+  if(!['','weapon','spell','other'].includes(category))throw Error('Choose weapon, spell or other damage before resolving conditional defenses.');
+  let requiresSourceReview=false;
   const response = { resistance: new Set(), immunity: new Set(), vulnerability: new Set() };
   const map = {
     "damage-resistance": "resistance",
@@ -68,12 +70,13 @@ export function collectDamageResponses(effects = []) {
   };
   for (const kind of Object.keys(map)) {
     for (const { modifier } of matchingModifiers(effects, kind)) {
+      if(['weapon','spell'].includes(modifier.attackCategory)){if(!category){requiresSourceReview=true;continue;}if(modifier.attackCategory!==category)continue;}
       if (modifier.damageType) response[map[kind]].add(modifier.damageType);
     }
   }
-  return Object.freeze(Object.fromEntries(
+  return Object.freeze({...Object.fromEntries(
     Object.entries(response).map(([key, values]) => [key, Object.freeze([...values].sort())])
-  ));
+  ),...(requiresSourceReview?{requiresSourceReview:true}:{})});
 }
 
 // Condition-aware ability checks require a visibility fact. The lower-level

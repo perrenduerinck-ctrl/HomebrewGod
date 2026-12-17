@@ -208,10 +208,10 @@ Every entry comes from the actual catalog and reviewed execution profile. Shared
 
 ### Blade Ward — Not started
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
-- **Missing mechanics:** Apply weapon-attack-only bludgeoning/piercing/slashing resistance until the end of the caster’s next turn.
+- **Present:** Catalog/class-access and visual data are retained. Conditional weapon/spell/other damage resolution now has a shared tested foundation, but no executable Blade Ward casting recipe is present.
+- **Missing mechanics:** Connect weapon-attack-only bludgeoning/piercing/slashing resistance to actual weapon-damage commands and a self-only Blade Ward cast; bind end-of-next-caster-turn expiry and cleanup.
 - **Shared blockers:** Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
-- **Reviewed code:** [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js). Catalog selector: `getDefaultSpellById("blade-ward")`.
+- **Reviewed code:** [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [combat/damageResponses.js](../../combat/damageResponses.js), [effects/effectModifiers.js](../../effects/effectModifiers.js), [tests/typed-damage-responses.test.mjs](../../tests/typed-damage-responses.test.mjs). Catalog selector: `getDefaultSpellById("blade-ward")`.
 
 ### Friends — Not started
 

@@ -1,3 +1,4 @@
+import {adjustTypedDamageAmount} from '../combat/damageResponses.js';
 import {validOptionalBonusRequest} from './spellOptionalBonus.js';
 import {spellTargetIsCaster,validSpellCasterExclusionCapture} from './spellCasterExclusion.js';
 import {validSpellSaveRulesCapture} from './spellSaveRules.js';
@@ -132,8 +133,7 @@ export function getSpellTargetAmounts(request, targetId, decisions={}, actor={},
  const currentTarget={...token,id:targetId},hasTargetBody=Object.keys(token).length>0;
  const activeEffects=(effectContext.effects||[]).filter(e=>(!hasTargetBody||!(e.targetTokenId||e.spell?.targetActorKey||e.timing?.spell?.targetActorKey||e.timing?.conditionBinding?.targetActorKey||e.targetCharacterId)||conditionEffectMatchesToken(e,currentTarget))&&(!effectContext.context||!getEffectExpirationReason(e,effectContext.context)));
  const wardTag=getSpellRequestWardTag(request),ward=wardTag&&(effectContext.reactionNegation||activeEffects.find(e=>(e.spell||e.timing?.spell)?.wardTags?.includes(wardTag))?.name);
- const responses=collectDamageResponses([...conditionEffects(actor,token),...activeEffects]);
- const hasType=(values,type)=>values.includes(type)||values.includes('all');
+ const responses=collectDamageResponses([...conditionEffects(actor,token),...activeEffects],{category:'spell'});
  const validComponent=c=>Number.isSafeInteger(c.total)&&c.total>=0&&c.total<=100000&&Number.isSafeInteger(c.criticalBonus??0)&&(c.criticalBonus??0)>=0&&(c.criticalBonus??0)<=100000;
  if(!validDelayedDamageRequest(request)||!validMaximumHpDamageRequest(request)||!validRepeatAttackCapture(request)||!validPeriodicHealingCapture(request)||!validSpellTerrainCapture(request)||!validMovementDamageCapture(request)||!validSpellConditionDurationCapture(request)||!validSpellTargetTypeCapture(request)||!validSpellOutcomeProtocol(request)||!validSpellDamageChoiceCapture(request)||!validHealingPoolCapture(request)||!validTemporaryHpCapture(request)||!validStabilizationCapture(request)||!validConditionalDamageCapture(request)||!Array.isArray(request.damage)||!Array.isArray(request.healing)||!Array.isArray(request.units)||!request.damage.every(validComponent)||!request.healing.every(validComponent)||!request.units.every(u=>Array.isArray(u.damage)&&u.damage.every(validComponent)))throw new Error('Invalid stored spell amounts.');
  if(request.healingPool)getHealingPoolAllocation(request,decisions);
@@ -173,10 +173,8 @@ export function getSpellTargetAmounts(request, targetId, decisions={}, actor={},
    if(outcome==='miss'&&request.delayedDamage)value=Math.floor(value*delayedDamageAttackOutcome(request.delayedDamage.capture,outcome).initialMultiplier);
    else if(outcome==='skip'||outcome==='miss'||outcome==='saved'&&request.save?.success!=='half')value=0;
    else if(outcome==='saved')value=Math.floor(value/2);
-   const type=selectedDamageTypes[componentIndex]||component.damageType.toLowerCase();const immune=hasType(list(actor,'damageImmunities'),type)||hasType(list(token,'damageImmunities'),type)||hasType(responses.immunity,type)||adjustment==='immune';
-   const resist=hasType(list(actor,'damageResistances'),type)||hasType(list(token,'damageResistances'),type)||hasType(responses.resistance,type)||adjustment==='resistant';
-   const vulnerable=hasType(list(actor,'damageVulnerabilities'),type)||hasType(list(token,'damageVulnerabilities'),type)||hasType(responses.vulnerability,type)||adjustment==='vulnerable';
-   if(immune||maximumImmunity?.immune)value=0;else {if(resist)value=Math.floor(value/2);if(vulnerable)value*=2;}
+   const type=selectedDamageTypes[componentIndex]||component.damageType.toLowerCase();
+   value=adjustTypedDamageAmount({amount:maximumImmunity?.immune?0:value,damageType:type,immunities:[...list(actor,'damageImmunities'),...list(token,'damageImmunities'),...responses.immunity],resistances:[...list(actor,'damageResistances'),...list(token,'damageResistances'),...responses.resistance],vulnerabilities:[...list(actor,'damageVulnerabilities'),...list(token,'damageVulnerabilities'),...responses.vulnerability],adjustment}).damage;
    amount+=value;
   }
   damage+=amount;results.push({unitId:unit.id,outcome,adjustment,conditionStatus,damage:amount,...(eligibility.reviewNote?{targetFactReview:eligibility.reviewNote}:{}),...(request.targetTypeEffects?{targetTypeEffect:{creatureType:targetType.creatureType,maximizeDamage:targetType.maximizeDamage,saveMode:targetType.saveMode,externalSaveAcknowledged:decisions[unit.id]?.acknowledgeTargetTypeSave===true}}:{}),...(conditional?{conditionalDamage:{alternative:conditional.alternative,reason:conditional.reason}}:{}),...(saveRuleNote?{saveRuleNote}:{})});
