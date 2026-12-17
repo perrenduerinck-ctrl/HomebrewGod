@@ -30,6 +30,7 @@ export const EFFECT_MODIFIER_KINDS = Object.freeze([
   "saving-throw",
   "damage-bonus",
   "damage-resistance",
+  "scoped-damage-resistance",
   "damage-immunity",
   "damage-vulnerability",
   "movement-restriction",
@@ -83,6 +84,7 @@ export function normalizeEffectModifier(value = {}) {
       (!['bonus','penalty'].includes(mode) || !Number.isInteger(number(value.value)) || number(value.value)<2 || number(value.value)>100)) return null;
   if(['saving-throw-die','ability-check-die'].includes(kind)&&value.ability&&!['str','dex','con','int','wis','cha'].includes(text(value.ability,20).toLowerCase()))return null;
   if(kind==='attack-roll-die'&&value.ability)return null;
+  if(kind==='scoped-damage-resistance'&&(!['weapon','spell'].includes(value.attackCategory)||!value.damageType||mode!=='set'))return null;
   const modifier = {
     kind,
     mode,

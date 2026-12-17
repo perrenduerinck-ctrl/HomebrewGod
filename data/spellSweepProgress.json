@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-17",
   "phase": 2,
   "phaseLabel": "Implementation sweep",
-  "releaseState": "Local; the optional-bonus cantrip batch has not been pushed or confirmed live.",
+  "releaseState": "Local; implementation sweep batches have not been pushed or confirmed live.",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -38,7 +38,8 @@
     "Local: one-use optional roll bonuses are kept separate from automatic modifiers; before/after app or external rolls, same-spell non-stacking, protected DM receipts, original concentration cleanup and alias indexes share one implementation across Guidance and Resistance.",
     "Local: spell, concentration, condition-repeat and damage-triggered saving throws now use the same optional-bonus preview and consumption; ordinary ability checks and external totals have retained readable history.",
     "Local: condition-damage processing now preserves native Firestore references and timestamps instead of failing on structuredClone. The red-before/green-after real-permission regression also completes the Resistance damage-save path.",
-    "Local: conditional damage defenses now distinguish weapon, spell and other sources. Unknown source categories require a decision through the typed resolver. Existing spell damage shares the same immunity/resistance/vulnerability arithmetic, including rounding. Blade Ward has not yet gained a casting recipe."
+    "Local: conditional damage defenses now distinguish weapon, spell and other sources. Unknown source categories require a decision through the typed resolver. Existing spell damage shares the same immunity/resistance/vulnerability arithmetic, including rounding. Blade Ward has not yet gained a casting recipe.",
+    "Local: Blade Ward self-only versioned casting/payment, scoped weapon defenses, current-vs-next caster turn timing and guarded saved-effect/index cleanup. Character aliases remain one creature; separate monster bodies cannot borrow another body’s expiry. Ordinary HP-entry integration remains unfinished."
   ],
   "knownBugs": [
     {
@@ -82,9 +83,15 @@
       "priority": "Implementation gaps before clearing cantrips",
       "scope": "Optional roll bonuses",
       "issue": "Automatic touch/willing targeting before payment and fresh geometry are unfinished. Guidance specialized initiative/Counterspell/action checks use the explicit recorded external-total route; Resistance death-save and remaining saving-throw entry points are not connected. Standalone history stops safely at 128 entries / 250 KB; archiving, derived skill selection, private automation and disconnected cleanup remain."
+    },
+    {
+      "id": "S08",
+      "priority": "Implementation gap before clearing cantrips",
+      "scope": "Typed damage and weapon defenses",
+      "issue": "Blade Ward’s shared typed resolver is not connected to every saved attack/manual HP entry point. Absolute HP editing must retain its correction semantics, while damage workflows need explicit amount/type/source and fresh defenses before writing."
     }
   ],
-  "nextBatch": "Cantrips: connect typed weapon-damage commands and a self-only Blade Ward recipe with physical next-caster-turn expiry; then implement Shillelagh and the remaining shared weapon/attack benefits. Keep Guidance/Resistance specialized-entry gaps, the 11 not-started cantrips and every lifecycle requirement open before Level 1.",
+  "nextBatch": "Cantrips: connect typed damage to actual attack/damage workflows, then Shillelagh and shared weapon/attack benefits; finish the remaining 10 not-started cantrips plus exact partial/guided gaps before Level 1. Preserve existing higher-level work and do not promote a result recipe to Complete.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -119,6 +126,13 @@
       "date": "2026-12-17",
       "summary": "Current level: Cantrips, 45 spells. Complete 0 / Partial 31 / DM-guided 3 / Not started 11. Shared conditional-defense and typed-damage resolution are implemented for the upcoming weapon-defense group. Existing spell results explicitly use spell damage, so weapon-only resistance cannot reduce physical damage from spells. Blade Ward remains Not started: actual weapon-damage command wiring, self-casting, duration and cleanup are still missing. No spell completion count changes.",
       "validation": "Six new defense/category models and 162 existing spell-result/gameplay-effect cases pass (168 total). Full package checks and generated reports follow this checkpoint. All package unit commands pass (1843 cases); generated completion/progress checks, import/data validation and Pages build pass. This is a foundation checkpoint, not a completed spell.",
+      "releaseState": "Local; not pushed or confirmed live."
+    },
+    {
+      "id": "C05b — self-only timed weapon defense",
+      "date": "2026-12-17",
+      "summary": "Current level: Cantrips, 45 spells. Complete 0 / Partial 32 / DM-guided 3 / Not started 10. Blade Ward moves from Not started to Partial: actual self-casting/payment, interruption signature, scoped weapon-only B/P/S resistance, saved/reloaded current-vs-next own-turn timing and guarded cleanup are implemented. Actual weapon/manual HP command integration remains missing; no spell is promoted to Complete.",
+      "validation": "Package unit suite: 1,853 passing cases. Final self-defense group: 11 passing cases (includes one additional map-targeting case after that full run). Real Firestore permissions: 17 rider cases, including three Blade Ward casting/concurrency/cleanup cases. Import graph, data/catalog/report checks, JavaScript syntax, Pages build and local full-app browser module-load smoke pass. No deployed or live claim.",
       "releaseState": "Local; not pushed or confirmed live."
     }
   ]

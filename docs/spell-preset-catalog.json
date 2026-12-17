@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 86,
-  "manual": 282,
+  "supportedResults": 87,
+  "manual": 281,
   "groups": [
     {
       "id": "direct-damage",
@@ -56,7 +56,7 @@
       "id": "buff-defense",
       "label": "Bonuses and defenses",
       "total": 35,
-      "supported": 8
+      "supported": 9
     },
     {
       "id": "aura",
@@ -164,10 +164,10 @@
       "familyLabel": "Bonuses and defenses",
       "shape": "self",
       "triggers": [
-        "cast / ongoing effect"
+        "automatic"
       ],
       "outcomes": [
-        "bonuses and defenses"
+        "timed secondary effects"
       ],
       "duration": "1 round",
       "concentration": false,
@@ -181,10 +181,10 @@
         "wizard"
       ],
       "presets": [
-        "manual"
+        "self-defense"
       ],
-      "coverage": "manual",
-      "remaining": "Needs bonuses/defenses, stacking, duration, and ending triggers.",
+      "coverage": "supported-results",
+      "remaining": "Self-only paid casting creates weapon-attack-only bludgeoning/piercing/slashing resistance through the end of the caster next turn. Physical monster bodies have separate timing; saved effects and indexes use guarded cleanup. The typed damage resolver honors the defense, but ordinary/manual HP entry points still require the DM to apply the adjusted amount. Components, private automation and disconnected cleanup remain incomplete.",
       "warnings": []
     },
     {

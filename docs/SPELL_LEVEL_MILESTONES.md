@@ -12,7 +12,7 @@ DM-guided is a workflow classification, not an automatic milestone pass. Outstan
 
 | Milestone | Total | Complete | Partial | DM-guided | Not started | State |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| [Cantrips](spell-levels/00-cantrips.md) | 45 | 0 | 31 | 3 | 11 | Current — unfinished |
+| [Cantrips](spell-levels/00-cantrips.md) | 45 | 0 | 32 | 3 | 10 | Current — unfinished |
 | [Level 1](spell-levels/01-level-1.md) | 57 | 0 | 23 | 4 | 30 | Queued; existing work retained |
 | [Level 2](spell-levels/02-level-2.md) | 57 | 0 | 17 | 2 | 38 | Queued; existing work retained |
 | [Level 3](spell-levels/03-level-3.md) | 47 | 0 | 14 | 1 | 32 | Queued; existing work retained |
@@ -37,6 +37,6 @@ Lifecycle completion is separate from result-recipe support. Existing implementa
 
 ## Secondary catalog measures
 
-0/368 spells are classified Complete. 86/368 (23.4%) have supported result recipes. These measure different things. The former rough overall roadmap estimate is historical; spell-level lifecycle counts are now the primary progress measure.
+0/368 spells are classified Complete. 87/368 (23.6%) have supported result recipes. These measure different things. The former rough overall roadmap estimate is historical; spell-level lifecycle counts are now the primary progress measure.
 
 Review date: 2026-12-17. Basis: Actual 368-spell catalog and current execution/guided profiles; individual cantrip rules reviewed, including saved target contracts and physical turn timing with recorded legacy review. Higher-level end-to-end acceptance remains queued in level order. All sixteen original requirements remain in scope.; catalog sweep audit and local shared cantrip area/mode batches; no new live completion claims; local optional Guidance/Resistance check and save integration, with incomplete specialized-entry and release gates retained. Release state must be taken from the verified release report; an audit file is not deployment evidence.

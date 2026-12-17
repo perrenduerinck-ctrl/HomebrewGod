@@ -1,6 +1,6 @@
 # Cantrips completion checklist
 
-[All milestones](../SPELL_LEVEL_MILESTONES.md) · 45 spells · Complete: 0 / Partial: 31 / DM-guided: 3 / Not started: 11
+[All milestones](../SPELL_LEVEL_MILESTONES.md) · 45 spells · Complete: 0 / Partial: 32 / DM-guided: 3 / Not started: 10
 
 Every entry comes from the actual catalog and reviewed execution profile. Shared support is retained. No supported recipe is treated as full completion.
 
@@ -206,12 +206,13 @@ Every entry comes from the actual catalog and reviewed execution profile. Shared
 
 ## Bonuses and defenses
 
-### Blade Ward — Not started
+### Blade Ward — Partial
 
-- **Present:** Catalog/class-access and visual data are retained. Conditional weapon/spell/other damage resolution now has a shared tested foundation, but no executable Blade Ward casting recipe is present.
-- **Missing mechanics:** Connect weapon-attack-only bludgeoning/piercing/slashing resistance to actual weapon-damage commands and a self-only Blade Ward cast; bind end-of-next-caster-turn expiry and cleanup.
+- **Present:** Versioned self-only casting validates the actual character or physical monster caster through resource payment and interruption capture. No slot, concentration or damage is invented. Saved scoped B/P/S weapon resistance survives normalization/reload and has actor/physical-body end-of-next-caster-turn expiry with fresh transaction-guarded cleanup. Native saved content and explicit manual homebrew copies are retained.
+- **Missing mechanics:** Connect typed weapon-damage resolution to every actual attack/manual-damage entry point; existing absolute HP edits require the DM to enter the adjusted amount. Complete all applicable casting components/campaign settings, private paths, disconnected processing and full class/homebrew/browser/live lifecycle acceptance before promoting to Complete.
 - **Shared blockers:** Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
-- **Reviewed code:** [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [combat/damageResponses.js](../../combat/damageResponses.js), [effects/effectModifiers.js](../../effects/effectModifiers.js), [tests/typed-damage-responses.test.mjs](../../tests/typed-damage-responses.test.mjs). Catalog selector: `getDefaultSpellById("blade-ward")`.
+- **DM limits / verification:** Existing HP edits do not infer damage type or weapon/spell source. The shared typed resolver rejects an unknown source rather than guessing whether this resistance applies. Older clients reject the new cast capability and ignore the unknown scoped modifier instead of granting blanket resistance.
+- **Reviewed code:** [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [combat/damageResponses.js](../../combat/damageResponses.js), [effects/effectModifiers.js](../../effects/effectModifiers.js), [tests/typed-damage-responses.test.mjs](../../tests/typed-damage-responses.test.mjs), [spells/selfSpellTargets.js](../../spells/selfSpellTargets.js), [spells/spellRiderTurnCapture.js](../../spells/spellRiderTurnCapture.js), [combat/spellRiderTurnCasting.js](../../combat/spellRiderTurnCasting.js), [combat/spellTurnClock.js](../../combat/spellTurnClock.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [effects/effectModel.js](../../effects/effectModel.js), [tests/spell-self-defense.test.mjs](../../tests/spell-self-defense.test.mjs), [tests/spell-rider-turns-emulator.test.mjs](../../tests/spell-rider-turns-emulator.test.mjs). Catalog selector: `getDefaultSpellById("blade-ward")`.
 
 ### Friends — Not started
 

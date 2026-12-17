@@ -1,3 +1,4 @@
+import {assertSelfOnlyPayment} from '../spells/selfSpellTargets.js';
 import {assertOptionalBonusPayment} from '../spells/spellOptionalBonus.js';
 import {assertSpellSaveRulesPayment} from '../spells/spellSaveRules.js';
 import {assertSpellTargetFactsPayment} from '../spells/spellTargetFacts.js';
@@ -361,6 +362,7 @@ export function applyConfirmedSpellCast(character = {}, spell = {}, selection = 
   assertSpellSaveRulesPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.saveRules,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility,sourceActorKey:next.id?'characters:'+next.id:''});
   assertSpellTargetFactsPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.targetFacts,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility,sourceActorKey:next.id?'characters:'+next.id:''});
   assertSpellCasterExclusionPayment(selection.outcomeRequest,spell,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility,sourceActorKey:next.id?'characters:'+next.id:''});
+  assertSelfOnlyPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.selfOnly,{slotLevel:Number(selection.level??spell.level),sourceActorKey:next.id?'characters:'+next.id:'',visibility:next.visibility});
   assertOptionalBonusPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.optionalBonus,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility,sourceActorKey:next.id?'characters:'+next.id:''});
   assertSpellTargetLimitPayment(selection.outcomeRequest,spell.id,getPresetTargetLimit(spell,Number(selection.level??spell.level)),{slotLevel:Number(selection.level??spell.level),visibility:next.visibility,declared:getSpellBehaviorSpec(spell).params?.targetLimit!==undefined});
   assertSpellFollowUpPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.followUps,next.visibility);

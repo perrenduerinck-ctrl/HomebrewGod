@@ -65,6 +65,7 @@ export function collectDamageResponses(effects = [], {category=''} = {}) {
   const response = { resistance: new Set(), immunity: new Set(), vulnerability: new Set() };
   const map = {
     "damage-resistance": "resistance",
+    "scoped-damage-resistance": "resistance",
     "damage-immunity": "immunity",
     "damage-vulnerability": "vulnerability"
   };

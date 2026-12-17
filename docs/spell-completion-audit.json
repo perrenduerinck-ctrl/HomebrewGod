@@ -6,11 +6,11 @@
   "total": 368,
   "counts": {
     "complete": 0,
-    "partial": 121,
+    "partial": 122,
     "dm-guided": 13,
-    "not-started": 234
+    "not-started": 233
   },
-  "supportedRecipes": 86,
+  "supportedRecipes": 87,
   "levels": [
     {
       "level": 0,
@@ -18,9 +18,9 @@
       "total": 45,
       "counts": {
         "complete": 0,
-        "partial": 31,
+        "partial": 32,
         "dm-guided": 3,
-        "not-started": 11
+        "not-started": 10
       },
       "ready": false,
       "spells": [
@@ -67,17 +67,20 @@
         {
           "id": "blade-ward",
           "level": 0,
-          "status": "not-started",
+          "status": "partial",
           "group": "buff-defense",
-          "catalogFingerprint": "a79523d452b0ae94d095d0114f6b34471f3806cb89f42b2acbe3d02ba5f1dcf5",
+          "catalogFingerprint": "d26892a6a9e6443e3ddf852f097e162564a3a4a9d553219a9f8f782c14da4611",
           "reviewDepth": "individual-rule-and-profile",
           "implemented": [
-            "Catalog/class-access and visual data are retained. Conditional weapon/spell/other damage resolution now has a shared tested foundation, but no executable Blade Ward casting recipe is present."
+            "Versioned self-only casting validates the actual character or physical monster caster through resource payment and interruption capture. No slot, concentration or damage is invented. Saved scoped B/P/S weapon resistance survives normalization/reload and has actor/physical-body end-of-next-caster-turn expiry with fresh transaction-guarded cleanup. Native saved content and explicit manual homebrew copies are retained."
           ],
           "missingMechanics": [
-            "Connect weapon-attack-only bludgeoning/piercing/slashing resistance to actual weapon-damage commands and a self-only Blade Ward cast; bind end-of-next-caster-turn expiry and cleanup."
+            "Connect typed weapon-damage resolution to every actual attack/manual-damage entry point; existing absolute HP edits require the DM to enter the adjusted amount.",
+            "Complete all applicable casting components/campaign settings, private paths, disconnected processing and full class/homebrew/browser/live lifecycle acceptance before promoting to Complete."
           ],
-          "limitations": [],
+          "limitations": [
+            "Existing HP edits do not infer damage type or weapon/spell source. The shared typed resolver rejects an unknown source rather than guessing whether this resistance applies. Older clients reject the new cast capability and ignore the unknown scoped modifier instead of granting blanket resistance."
+          ],
           "sharedBlockers": [
             "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
             "Protected private-caster/target execution and records are not equivalent to the public path."
@@ -91,11 +94,20 @@
             "spells/guidedSpellPersistence.js",
             "combat/damageResponses.js",
             "effects/effectModifiers.js",
-            "tests/typed-damage-responses.test.mjs"
+            "tests/typed-damage-responses.test.mjs",
+            "spells/selfSpellTargets.js",
+            "spells/spellRiderTurnCapture.js",
+            "combat/spellRiderTurnCasting.js",
+            "combat/spellTurnClock.js",
+            "spells/spellOutcomes.js",
+            "spells/spellOutcomePersistence.js",
+            "effects/effectModel.js",
+            "tests/spell-self-defense.test.mjs",
+            "tests/spell-rider-turns-emulator.test.mjs"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Blade Ward",
-          "recipeSupported": false
+          "recipeSupported": true
         },
         {
           "id": "booming-blade",

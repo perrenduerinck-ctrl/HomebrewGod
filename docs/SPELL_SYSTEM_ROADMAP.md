@@ -2,7 +2,7 @@
 
 Current execution plan: [persistent catalog sweep](SPELL_SWEEP_PROGRESS.md). The major audit retained all 368 unique spells and prior work. Phase 2 implements shared batches at the lowest incomplete level; non-blocking bugs are queued for Phase 3, followed by full-catalog verification in Phase 4.
 
-Current milestone: **Cantrips — 45 spells: 0 Complete / 31 Partial / 3 DM-guided / 11 Not started.** The area-targeting, 29-mode utility, Gust movement and Guidance/Resistance one-use bonus batches are **local, checked, not pushed or confirmed live**. No new spell is claimed Complete. Exact gaps remain in [the cantrip checklist](spell-levels/00-cantrips.md); all level counts and batch reports are generated from the catalog review. Overall result-recipe coverage remains secondary at 86/368 (23.4%).
+Current milestone: **Cantrips — 45 spells: 0 Complete / 32 Partial / 3 DM-guided / 10 Not started.** The area-targeting, 29-mode utility, Gust movement and Guidance/Resistance one-use bonus and Blade Ward self-defense batches are **local, checked, not pushed or confirmed live**. No new spell is claimed Complete. Exact gaps remain in [the cantrip checklist](spell-levels/00-cantrips.md); all level counts and batch reports are generated from the catalog review. Overall result-recipe coverage remains secondary at 87/368 (23.6%).
 
 The release sections below retain historical evidence; use the sweep report for the current phase, next batch, deferred bugs and release status.
 
@@ -30,7 +30,7 @@ This checklist tracks the user's sixteen requirements. A checked item requires v
 
 Current work order: **Cantrips, then Level 1, then Levels 2–9 one level at a time.** Finish the current level before starting higher-level spell implementation. Group work by shared mechanics within each level; shared foundations needed for that level are allowed. Existing higher-level work and saved content remain intact. The sixteen requirements above remain acceptance requirements, with genuinely narrative outcomes handled through dependable DM-guided decisions, records and cleanup.
 
-The primary checklist is [Spell completion by level](SPELL_LEVEL_MILESTONES.md), with an explicit record for every one of the 368 catalog spells. Current milestone: **Cantrips — 45 spells: 0 Complete / 25 Partial / 3 DM-guided / 17 Not started.** Twenty-one cantrips already have supported result recipes; they remain Partial under the full lifecycle standard. This is a stricter audit of preserved work, not a reset of the implementation.
+The primary checklist is [Spell completion by level](SPELL_LEVEL_MILESTONES.md), with an explicit record for every one of the 368 catalog spells. Current milestone: **Cantrips — 45 spells: 0 Complete / 32 Partial / 3 DM-guided / 10 Not started.** Twenty-five cantrips now have supported result recipes; they remain Partial under the full lifecycle standard. This is a stricter audit of preserved work, not a reset of the implementation.
 
 Constraints: preserve saved characters, monsters and custom spells; keep plain JavaScript/Firebase/GitHub Pages. No production Firestore-rule or production-data changes without explicit approval. No new system dependencies without approval.
 

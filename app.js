@@ -6300,10 +6300,10 @@ function updateAffectedTokenHighlights(geometry) {
     : [];
   if(geometry && activeSpellTemplateInstruction?.singleTarget && ["creature","object"].includes(activeSpellTemplateInstruction.sourceTargetType)) affectedTokens=findSingleTargetAtPoint(geometry.anchor,tokenEntries.map(e=>e.footprint));
   const castingState = activeSpellCastingSession?.getState();
-  if (castingState?.spell?.excludeCaster) {
+  if (castingState?.spell?.excludeCaster||getSpellOutcomeSupport(castingState?.spell||{}).selfOnly) {
     const roomTokens=tokenSystem?.getRoomTokens?.()||[];
     const source=roomTokens.find(token=>token.id===castingState.casterToken?.id)||castingState.casterToken;
-    affectedTokens=affectedTokens.filter(token=>!spellTargetIsCaster(roomTokens.find(row=>row.id===token.id)||token,source));
+    affectedTokens=affectedTokens.filter(token=>getSpellOutcomeSupport(castingState.spell).selfOnly?spellTargetIsCaster(roomTokens.find(row=>row.id===token.id)||token,source):!spellTargetIsCaster(roomTokens.find(row=>row.id===token.id)||token,source));
   }
   const affectedIds = new Set(
     affectedTokens.map((token) => token.id)

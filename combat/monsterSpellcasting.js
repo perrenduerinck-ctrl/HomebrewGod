@@ -1,3 +1,4 @@
+import {assertSelfOnlyPayment} from '../spells/selfSpellTargets.js';
 import {assertOptionalBonusPayment} from '../spells/spellOptionalBonus.js';
 import {assertSpellSaveRulesPayment} from '../spells/spellSaveRules.js';
 import {assertSpellTargetFactsPayment} from '../spells/spellTargetFacts.js';
@@ -116,6 +117,7 @@ export function applyConfirmedMonsterSpellCast(monster = {}, reference = {}, spe
   assertSpellSaveRulesPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.saveRules,{slotLevel:Number(selection.level??spellDefinition.level),visibility:next.visibility,sourceActorKey:next.id?'monsters:'+next.id:''});
   assertSpellTargetFactsPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.targetFacts,{slotLevel:Number(selection.level??spellDefinition.level),visibility:next.visibility,sourceActorKey:next.id?'monsters:'+next.id:''});
   assertSpellCasterExclusionPayment(selection.outcomeRequest,spellDefinition,{slotLevel:Number(selection.level??spellDefinition.level),visibility:next.visibility,sourceActorKey:next.id?'monsters:'+next.id:''});
+  assertSelfOnlyPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.selfOnly,{slotLevel:Number(selection.level??spellDefinition.level),sourceActorKey:next.id?'monsters:'+next.id:'',visibility:next.visibility});
   assertOptionalBonusPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.optionalBonus,{slotLevel:Number(selection.level??spellDefinition.level),visibility:next.visibility,sourceActorKey:next.id?'monsters:'+next.id:''});
   assertSpellTargetLimitPayment(selection.outcomeRequest,spellDefinition.id,getPresetTargetLimit(spellDefinition,Number(selection.level??spellDefinition.level)),{slotLevel:Number(selection.level??spellDefinition.level),visibility:next.visibility,declared:getSpellBehaviorSpec(spellDefinition).params?.targetLimit!==undefined});
   assertSpellFollowUpPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.followUps,next.visibility);

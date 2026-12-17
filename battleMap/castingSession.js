@@ -411,7 +411,7 @@ export function createSpellCastingSession({
         ? Math.round(Number(endElevationFeet))
         : 0,
       affectedTokens: Object.freeze(
-        cloneAffectedTokens(affectedTokens).filter(token => !spell?.excludeCaster || !spellTargetIsCaster(token,casterToken))
+        cloneAffectedTokens(affectedTokens).filter(token => getSpellBehavior(spell).selfOnly?spellTargetIsCaster(token,casterToken):!spell?.excludeCaster||!spellTargetIsCaster(token,casterToken))
       ),
       availableTokens: Object.freeze(cloneAffectedTokens(availableTokens || affectedTokens)),
       selectedPoint: Number.isFinite(Number(selectedPoint?.x)) &&
