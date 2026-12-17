@@ -366,6 +366,35 @@ test('automatic projectile reactions pause across real DM clients and Shield war
 });
 
 async function seedPush(){await seed('thunderwave',{mapId:'push-map',casterToken:{id:'caster',x:40,y:50,sizeCategory:'medium'},areaMetrics:{width:1000,height:1000,pixelsPerSquare:50,feetPerSquare:5}});const db=client();await updateDoc(doc(db,'rooms',ROOM),{currentMap:{id:'push-map'},worldTime:100});await updateDoc(doc(db,'rooms',ROOM,'tokens','target'),{x:50,y:50,sizeCategory:'medium'});return {db,decision:{outcome:'failed-save',forcedMoveAction:'move',forcedMoveConfirmed:true,forcedMoveSnapshot:{from:{x:50,y:50,elevation:0},to:{x:60,y:50,elevation:0},formId:'',linkKey:'characters:victim',objectRefs:[]}}};}
+
+async function seedGust(){
+ await seed('gust',{slot:{kind:'cantrip',level:0,spellSaveDc:15},mapId:'gust-map',casterToken:{id:'caster',linkedCharacterId:'source',x:40,y:50,sizeCategory:'medium'},areaMetrics:{width:1000,height:1000,pixelsPerSquare:50,feetPerSquare:5}});
+ const db=client();await updateDoc(doc(db,'rooms',ROOM),{currentMap:{id:'gust-map'},worldTime:100});
+ await updateDoc(doc(db,'rooms',ROOM,'tokens','target'),{x:50,y:50,sizeCategory:'medium'});
+ return {db,decision:{outcome:'failed-save',forcedMoveAction:'move',forcedMoveConfirmed:true,forcedMoveSnapshot:{from:{x:50,y:50,elevation:0},to:{x:55,y:50,elevation:0},formId:'',linkKey:'characters:victim',objectRefs:[]}}};
+}
+
+test('Gust moves one failed-save creature once across two DMs without HP, temporary HP or concentration changes',async()=>{
+ const {db,decision}=await seedGust(),before=await read(['characters','victim'],db);
+ await assert.rejects(apply(client('outcome-player'),{userUid:'outcome-player',decisions:{target:decision}}),/Only the current room DM/);
+ const results=await Promise.all([apply(db,{decisions:{target:decision}}),apply(client(),{decisions:{target:decision}})]);
+ assert.equal(results.filter(result=>!result.alreadyApplied).length,1);
+ assert.equal((await read(['tokens','target'],db)).x,55);
+ const after=await read(['characters','victim'],db);
+ assert.equal(after.combat.currentHp,before.combat.currentHp);assert.equal(after.combat.temporaryHp,before.combat.temporaryHp);
+ assert.deepEqual(after.combat.concentration,before.combat.concentration);
+ const saved=(await read(['characters','source'],db)).combat.spellOutcomes[0];assert.equal(saved.results[0].forcedMovement.distanceFeet,5);assert.equal(saved.results[0].damage,0);
+ await apply(db,{decisions:{target:decision}});assert.equal((await read(['tokens','target'],db)).x,55);
+});
+
+test('Gust successful saves stay in place; stale movement cannot partially apply a failed-save push',async()=>{
+ let {db}=await seedGust();await apply(db,{decisions:{target:{outcome:'saved'}}});assert.equal((await read(['tokens','target'],db)).x,50);
+ await environment.clearFirestore();const setup=await seedGust();db=setup.db;
+ await updateDoc(doc(db,'rooms',ROOM,'tokens','target'),{x:51});
+ await assert.rejects(apply(db,{decisions:{target:setup.decision}}),/target moved|changed form/i);
+ assert.equal((await read(['tokens','target'],db)).x,51);assert.equal((await read(['characters','victim'],db)).combat.currentHp,40);
+ assert.equal((await read(['characters','source'],db)).combat.spellOutcomes[0].status,'pending');
+});
 test('a checked push and damage save together once under real permissions, including two DMs and a rejected player',async()=>{
  const {db,decision}=await seedPush(),args={decisions:{target:decision}};await assert.rejects(apply(client('outcome-player'),{...args,userUid:'outcome-player'}),/Only the current room DM/);assert.equal((await read(['tokens','target'])).x,50);const attempts=await Promise.allSettled([apply(db,args),apply(client(),args)]);assert.equal(attempts.filter(a=>a.status==='fulfilled'&&!a.value.alreadyApplied).length,1);for(const a of attempts)if(a.status==='rejected')assert.match(a.reason.message,/permission|PERMISSION_DENIED|ABORTED|contention/i);assert.equal((await read(['tokens','target'])).x,60);assert.equal((await read(['characters','victim'])).combat.currentHp,35);assert.equal((await read(['characters','source'])).combat.spellOutcomes[0].results[0].forcedMovement.distanceFeet,10);assert.equal((await apply(db,args)).alreadyApplied,true);assert.equal((await read(['tokens','target'])).x,60);
 });

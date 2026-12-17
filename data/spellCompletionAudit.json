@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-12-15",
-  "reviewBasis": "Actual 368-spell catalog and current execution/guided profiles; individual cantrip rules reviewed, including saved target contracts and physical turn timing with recorded legacy review. Higher-level end-to-end acceptance remains queued in level order. All sixteen original requirements remain in scope.",
+  "reviewedAt": "2026-12-16",
+  "reviewBasis": "Actual 368-spell catalog and current execution/guided profiles; individual cantrip rules reviewed, including saved target contracts and physical turn timing with recorded legacy review. Higher-level end-to-end acceptance remains queued in level order. All sixteen original requirements remain in scope.; catalog sweep audit and local shared cantrip area/mode batches; no new live completion claims",
   "spells": [
     {
       "id": "acid-splash",
@@ -147,17 +147,21 @@
     {
       "id": "control-flames",
       "level": 0,
-      "status": "not-started",
+      "status": "partial",
       "group": "environment",
-      "catalogFingerprint": "8aa46f897dde2e606a8665324c6b389abe36be7a24d0ee514bca9f84539a58c9",
+      "catalogFingerprint": "4843a27e1991e30db71fecfc5a61f5ca4cbb01acf6f64f2d1bcf6baaba8d46ee",
       "reviewDepth": "individual-rule-and-profile",
       "implemented": [
-        "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present."
+        "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.",
+        "Named mode selection, immutable paid capture, per-mode duration, recorded DM decision and end/expiry history. Lasting-effect caps are enforced at DM activation; Minor Illusion replaces the previous active record only after the new outcome resolves."
       ],
       "missingMechanics": [
-        "Implement nonmagical-flame/cube eligibility, the selected fuel/light/extinguish/shape mode, its duration and the catalog’s three-ongoing-effect cap."
+        "Bind the chosen flame and 5-foot cube to actual map objects; enforce nonmagical flame, fuel and allowed expansion/light limits.",
+        "Apply and restore map light, fire and shape changes, and charge actual-caster action dismissal."
       ],
-      "limitations": [],
+      "limitations": [
+        "Local implementation batch; no automatic object/terrain edits or story outcomes. World-time cleanup needs the existing connected DM path. Not promoted to Complete or DM-guided completion."
+      ],
       "sharedBlockers": [
         "Typed somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
         "Protected private-caster/target execution and records are not equivalent to the public path."
@@ -168,7 +172,11 @@
         "spells/spellBehaviorPresets.js",
         "spells/guidedSpellCasts.js",
         "spells/guidedSpellPanel.js",
-        "spells/guidedSpellPersistence.js"
+        "spells/guidedSpellPersistence.js",
+        "data/cantripGuidedModes.js",
+        "spells/spellGuidedModes.js",
+        "spells/guidedSpellDeclaration.js",
+        "tests/cantrip-guided-modes.test.mjs"
       ],
       "guidedJudgmentReviewed": false
     },
@@ -237,16 +245,18 @@
       "level": 0,
       "status": "partial",
       "group": "environment",
-      "catalogFingerprint": "e34377348348411256143797ef61104b578878312cb1583db90662ad13870579",
+      "catalogFingerprint": "635f9435114b6c8ba642cf31c94e7b72e56ef3ddf159f163dd70cb0f7f12befa",
       "reviewDepth": "individual-rule-and-profile",
       "implemented": [
-        "Harmless sensory, plant and weather descriptions can already be declared and recorded through the guided workflow."
+        "Harmless sensory, plant and weather descriptions can already be declared and recorded through the guided workflow.",
+        "Named mode selection, immutable paid capture, per-mode duration, recorded DM decision and end/expiry history. Lasting-effect caps are enforced at DM activation; Minor Illusion replaces the previous active record only after the new outcome resolves."
       ],
       "missingMechanics": [
-        "Capture the selected effect mode and its cleanup: the weather sign lasts one round although the outer catalog duration is Instantaneous.",
-        "Bind any candle/flame or plant-state change to its actual object, keeping the weather answer and harmless description as DM judgments."
+        "Bind candle/flame and plant changes to actual objects. The weather sign uses recorded world-time expiry; physical combat-round acceptance is still required."
       ],
-      "limitations": [],
+      "limitations": [
+        "Local implementation batch; no automatic object/terrain edits or story outcomes. World-time cleanup needs the existing connected DM path. Not promoted to Complete or DM-guided completion."
+      ],
       "sharedBlockers": [
         "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
         "Protected private-caster/target execution and records are not equivalent to the public path."
@@ -257,7 +267,11 @@
         "spells/spellBehaviorPresets.js",
         "spells/guidedSpellCasts.js",
         "spells/guidedSpellPanel.js",
-        "spells/guidedSpellPersistence.js"
+        "spells/guidedSpellPersistence.js",
+        "data/cantripGuidedModes.js",
+        "spells/spellGuidedModes.js",
+        "spells/guidedSpellDeclaration.js",
+        "tests/cantrip-guided-modes.test.mjs"
       ],
       "guidedJudgmentReviewed": false
     },
@@ -486,17 +500,22 @@
     {
       "id": "gust",
       "level": 0,
-      "status": "not-started",
+      "status": "partial",
       "group": "movement",
-      "catalogFingerprint": "61673cf3b4a2feb1cbce6ce556263b533901407604a57246c2c8b617697ae80b",
+      "catalogFingerprint": "298101dae5a780b9e9c7b6219aa9e9e10b3a366bfbe480060d7ccdcdabbac3a8",
       "reviewDepth": "individual-rule-and-profile",
       "implemented": [
-        "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present."
+        "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.",
+        "One saved Strength save and a five-foot failed-save push using shared size, barrier, route-confirmation, atomic position and duplicate-receipt handlers; no damage or healing is invented.",
+        "Explicit paid guided alternatives record unattended-object and harmless-air rulings without rolling a creature save."
       ],
       "missingMechanics": [
-        "Implement the creature-size/Strength-save/push mode, unattended-light-object mode and harmless-air mode with correct spatial checks."
+        "Complete fresh range/target eligibility and lifecycle acceptance; unknown size, support, occupants and unmodeled environmental facts require a recorded DM route decision.",
+        "Bind the object alternative to actual object identity, weight, ownership and allowed movement; its physical map edit is currently a DM operation. Verify the abbreviated catalog’s exact object and sensory limits before automating them."
       ],
-      "limitations": [],
+      "limitations": [
+        "Local batch only. Components, private casting and other shared blockers remain; supported push results are not full completion."
+      ],
       "sharedBlockers": [
         "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
         "Protected private-caster/target execution and records are not equivalent to the public path."
@@ -507,7 +526,11 @@
         "spells/spellBehaviorPresets.js",
         "spells/guidedSpellCasts.js",
         "spells/guidedSpellPanel.js",
-        "spells/guidedSpellPersistence.js"
+        "spells/guidedSpellPersistence.js",
+        "spells/spellForcedMovement.js",
+        "spells/spellForcedMovementPersistence.js",
+        "tests/gust.test.mjs",
+        "tests/spell-outcomes-emulator.test.mjs"
       ],
       "guidedJudgmentReviewed": false
     },
@@ -777,15 +800,19 @@
       "level": 0,
       "status": "partial",
       "group": "illusion",
-      "catalogFingerprint": "249aad8ff7ac8ff52e8d76e89eb1d4952d9bbd7c3109a50ab0581a232585db44",
+      "catalogFingerprint": "d30f791e1fb242e7cbeea04110b99d4944efd5996eb7fdee75f0ea991586015e",
       "reviewDepth": "individual-rule-and-profile",
       "implemented": [
-        "A public image/sound declaration, DM review/decision, duration record and manual end/expiry workflow already exist."
+        "A public image/sound declaration, DM review/decision, duration record and manual end/expiry workflow already exist.",
+        "Named mode selection, immutable paid capture, per-mode duration, recorded DM decision and end/expiry history. Lasting-effect caps are enforced at DM activation; Minor Illusion replaces the previous active record only after the new outcome resolves."
       ],
       "missingMechanics": [
-        "End the previous same-caster illusion on recast and bind action-cost dismissal to the actual caster; the generic record currently offers DM end/expiry rather than those spell-specific rules."
+        "Bind action-cost dismissal to the actual caster; map/sense representation and per-observer examination/physical-interaction history are not automated.",
+        "Recast replacement currently occurs when the DM resolves the new mode as active, after reactions; exact spellcasting timing still needs rules acceptance."
       ],
-      "limitations": [],
+      "limitations": [
+        "Local implementation batch; no automatic object/terrain edits or story outcomes. World-time cleanup needs the existing connected DM path. Not promoted to Complete or DM-guided completion."
+      ],
       "sharedBlockers": [
         "Typed somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
         "Protected private-caster/target execution and records are not equivalent to the public path."
@@ -796,24 +823,32 @@
         "spells/spellBehaviorPresets.js",
         "spells/guidedSpellCasts.js",
         "spells/guidedSpellPanel.js",
-        "spells/guidedSpellPersistence.js"
+        "spells/guidedSpellPersistence.js",
+        "data/cantripGuidedModes.js",
+        "spells/spellGuidedModes.js",
+        "spells/guidedSpellDeclaration.js",
+        "tests/cantrip-guided-modes.test.mjs"
       ],
       "guidedJudgmentReviewed": false
     },
     {
       "id": "mold-earth",
       "level": 0,
-      "status": "not-started",
+      "status": "partial",
       "group": "environment",
-      "catalogFingerprint": "f26ddfe722ed9009fa2a91bc9504376a91f5f9311030be6a5c4a13c39bab290d",
+      "catalogFingerprint": "d0e68957fc0ecbd09e7fec609447f850f65ad900bb4125ffa5830a8a4043b651",
       "reviewDepth": "individual-rule-and-profile",
       "implemented": [
-        "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present."
+        "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.",
+        "Named mode selection, immutable paid capture, per-mode duration, recorded DM decision and end/expiry history. Lasting-effect caps are enforced at DM activation; Minor Illusion replaces the previous active record only after the new outcome resolves."
       ],
       "missingMechanics": [
-        "Implement the cube/material/mode choices, excavation versus surface changes, temporary terrain and the two-ongoing-effect cap; resolve ambiguous abbreviated rule text before enabling physical changes."
+        "Bind the 5-foot cube, material, support and excavation limits to actual map objects; resolve the abbreviated catalog’s material/duration ambiguities before enabling physical changes.",
+        "Apply and restore temporary terrain and surface changes, and charge actual-caster action dismissal."
       ],
-      "limitations": [],
+      "limitations": [
+        "Local implementation batch; no automatic object/terrain edits or story outcomes. World-time cleanup needs the existing connected DM path. Not promoted to Complete or DM-guided completion."
+      ],
       "sharedBlockers": [
         "Typed somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
         "Protected private-caster/target execution and records are not equivalent to the public path."
@@ -824,7 +859,11 @@
         "spells/spellBehaviorPresets.js",
         "spells/guidedSpellCasts.js",
         "spells/guidedSpellPanel.js",
-        "spells/guidedSpellPersistence.js"
+        "spells/guidedSpellPersistence.js",
+        "data/cantripGuidedModes.js",
+        "spells/spellGuidedModes.js",
+        "spells/guidedSpellDeclaration.js",
+        "tests/cantrip-guided-modes.test.mjs"
       ],
       "guidedJudgmentReviewed": false
     },
@@ -867,16 +906,19 @@
       "level": 0,
       "status": "partial",
       "group": "environment",
-      "catalogFingerprint": "4026e1b3daf666eae54062bde238c21e0797704aa54fc1e1d84f22412672cd36",
+      "catalogFingerprint": "61aa3885322553d2a2c638599012e2b0c49af4f4646c4205771d1fa8f87c6447",
       "reviewDepth": "individual-rule-and-profile",
       "implemented": [
-        "The narrative trick can be declared and recorded; the current one-hour outer duration is not a complete mode implementation."
+        "The narrative trick can be declared and recorded; the current one-hour outer duration is not a complete mode implementation.",
+        "Named mode selection, immutable paid capture, per-mode duration, recorded DM decision and end/expiry history. Lasting-effect caps are enforced at DM activation; Minor Illusion replaces the previous active record only after the new outcome resolves."
       ],
       "missingMechanics": [
-        "Represent the instantaneous, one-hour and end-of-next-turn modes separately; the outer one-hour duration cannot describe all of them.",
-        "Track at most three ongoing effects, action-cost dismissal and world-object changes without creating fictional automatic story outcomes."
+        "Bind the trinket/image end to the actual caster’s next turn; this mode is explicitly special and manually ended, never approximated as six seconds.",
+        "Apply and restore actual world-object changes and charge actual-caster action dismissal."
       ],
-      "limitations": [],
+      "limitations": [
+        "Local implementation batch; no automatic object/terrain edits or story outcomes. World-time cleanup needs the existing connected DM path. Not promoted to Complete or DM-guided completion."
+      ],
       "sharedBlockers": [
         "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
         "Protected private-caster/target execution and records are not equivalent to the public path."
@@ -887,7 +929,11 @@
         "spells/spellBehaviorPresets.js",
         "spells/guidedSpellCasts.js",
         "spells/guidedSpellPanel.js",
-        "spells/guidedSpellPersistence.js"
+        "spells/guidedSpellPersistence.js",
+        "data/cantripGuidedModes.js",
+        "spells/spellGuidedModes.js",
+        "spells/guidedSpellDeclaration.js",
+        "tests/cantrip-guided-modes.test.mjs"
       ],
       "guidedJudgmentReviewed": false
     },
@@ -1110,17 +1156,21 @@
     {
       "id": "shape-water",
       "level": 0,
-      "status": "not-started",
+      "status": "partial",
       "group": "environment",
-      "catalogFingerprint": "9bbad3c2967f1ec48e89286728178c8780fc454bdce1c35b4bb9a6c1c358921d",
+      "catalogFingerprint": "2a0300edcc7768639c463f30cbb46679473714a3856afa233f43ba9084bdb9ef",
       "reviewDepth": "individual-rule-and-profile",
       "implemented": [
-        "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present."
+        "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.",
+        "Named mode selection, immutable paid capture, per-mode duration, recorded DM decision and end/expiry history. Lasting-effect caps are enforced at DM activation; Minor Illusion replaces the previous active record only after the new outcome resolves."
       ],
       "missingMechanics": [
-        "Implement cube/mode choices, movement/appearance/freezing eligibility, the no-creature freezing check and two-ongoing-effect duration/cleanup."
+        "Bind the chosen 5-foot cube and water to actual geometry; enforce movement limits and the no-creature freezing prerequisite instead of relying on the recorded DM checklist.",
+        "Apply and restore water geometry/appearance/freezing changes and charge actual-caster action dismissal."
       ],
-      "limitations": [],
+      "limitations": [
+        "Local implementation batch; no automatic object/terrain edits or story outcomes. World-time cleanup needs the existing connected DM path. Not promoted to Complete or DM-guided completion."
+      ],
       "sharedBlockers": [
         "Typed somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
         "Protected private-caster/target execution and records are not equivalent to the public path."
@@ -1131,7 +1181,11 @@
         "spells/spellBehaviorPresets.js",
         "spells/guidedSpellCasts.js",
         "spells/guidedSpellPanel.js",
-        "spells/guidedSpellPersistence.js"
+        "spells/guidedSpellPersistence.js",
+        "data/cantripGuidedModes.js",
+        "spells/spellGuidedModes.js",
+        "spells/guidedSpellDeclaration.js",
+        "tests/cantrip-guided-modes.test.mjs"
       ],
       "guidedJudgmentReviewed": false
     },
@@ -1262,15 +1316,14 @@
       "level": 0,
       "status": "partial",
       "group": "direct-damage",
-      "catalogFingerprint": "9a57b07afda41e20bc8417808aa290ca9e66f6fc1d344b4e2f536eeda5097c5d",
+      "catalogFingerprint": "492bc6109cc3ae40a233830e0c94dcb0f82a0db78ec3ea2219bfa8e0ddcebf55",
       "reviewDepth": "individual-rule-and-profile",
       "implemented": [
         "An executable save-damage result recipe is present in the shared public casting/result engine.",
-        "The self-centered five-foot save area and character-level force damage are configured."
+        "The self-centered five-foot save area and character-level force damage are configured.",
+        "Caster and character aliases excluded through preview, capture, payment and stored-result validation; distinct monster bodies remain eligible."
       ],
-      "missingMechanics": [
-        "Enforce and test the catalog’s other-creature exclusion through preview, capture and results; the current catalog entry has excludeCaster=false."
-      ],
+      "missingMechanics": [],
       "limitations": [
         "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim."
       ],
@@ -1283,7 +1336,9 @@
         "data/spellExecutionRecipes.js",
         "spells/spellBehaviorPresets.js",
         "spells/spellOutcomes.js",
-        "spells/spellOutcomePersistence.js"
+        "spells/spellOutcomePersistence.js",
+        "spells/spellCasterExclusion.js",
+        "tests/spell-caster-exclusion.test.mjs"
       ],
       "guidedJudgmentReviewed": false
     },
@@ -1292,15 +1347,18 @@
       "level": 0,
       "status": "partial",
       "group": "environment",
-      "catalogFingerprint": "176e87362902f9f24bc2a1598808e0e27903c0be1d6998d24e10789924518b18",
+      "catalogFingerprint": "4edd6b9c47ee4e94bea9b2336504dec66400bdeac2d00811bf49640a82b9bf12",
       "reviewDepth": "individual-rule-and-profile",
       "implemented": [
-        "Harmless wonders can be declared and recorded with a timed DM decision; active-effect counting/dismissal is not yet spell-specific."
+        "Harmless wonders can be declared and recorded with a timed DM decision; active-effect counting/dismissal is not yet spell-specific.",
+        "Named mode selection, immutable paid capture, per-mode duration, recorded DM decision and end/expiry history. Lasting-effect caps are enforced at DM activation; Minor Illusion replaces the previous active record only after the new outcome resolves."
       ],
       "missingMechanics": [
-        "Track the selected instantaneous or one-minute mode, the three-ongoing-effect limit and action-cost dismissal."
+        "Bind and restore actual flame, door and appearance changes; enforce the unlocked-door prerequisite and charge actual-caster action dismissal."
       ],
-      "limitations": [],
+      "limitations": [
+        "Local implementation batch; no automatic object/terrain edits or story outcomes. World-time cleanup needs the existing connected DM path. Not promoted to Complete or DM-guided completion."
+      ],
       "sharedBlockers": [
         "Typed verbal component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
         "Protected private-caster/target execution and records are not equivalent to the public path."
@@ -1311,7 +1369,11 @@
         "spells/spellBehaviorPresets.js",
         "spells/guidedSpellCasts.js",
         "spells/guidedSpellPanel.js",
-        "spells/guidedSpellPersistence.js"
+        "spells/guidedSpellPersistence.js",
+        "data/cantripGuidedModes.js",
+        "spells/spellGuidedModes.js",
+        "spells/guidedSpellDeclaration.js",
+        "tests/cantrip-guided-modes.test.mjs"
       ],
       "guidedJudgmentReviewed": false
     },
@@ -1320,14 +1382,14 @@
       "level": 0,
       "status": "partial",
       "group": "direct-damage",
-      "catalogFingerprint": "8f2ef23bf9b2e943de3ca05f6298ea1666bf294ea461a47f7a1be2a7dcd1e1df",
+      "catalogFingerprint": "48ff9e27a624a6d3875467a72a3482bdcb9a25c87f056770334a5e98ad2990d8",
       "reviewDepth": "individual-rule-and-profile",
       "implemented": [
         "An executable save-damage result recipe is present in the shared public casting/result engine.",
-        "The self-centered five-foot save area and character-level thunder damage are configured."
+        "The self-centered five-foot save area and character-level thunder damage are configured.",
+        "Caster and character aliases excluded through preview, capture, payment and stored-result validation; distinct monster bodies remain eligible."
       ],
       "missingMechanics": [
-        "Enforce and test the catalog’s other-creature exclusion through preview, capture and results; the current catalog entry has excludeCaster=false.",
         "Record the audible-100-foot event for hearing-dependent consequences when that scene information is available."
       ],
       "limitations": [
@@ -1342,7 +1404,9 @@
         "data/spellExecutionRecipes.js",
         "spells/spellBehaviorPresets.js",
         "spells/spellOutcomes.js",
-        "spells/spellOutcomePersistence.js"
+        "spells/spellOutcomePersistence.js",
+        "spells/spellCasterExclusion.js",
+        "tests/spell-caster-exclusion.test.mjs"
       ],
       "guidedJudgmentReviewed": false
     },
@@ -1470,14 +1534,15 @@
       "level": 0,
       "status": "partial",
       "group": "direct-damage",
-      "catalogFingerprint": "9be58bdf462e122d1b389eda406e3787e3f2db0b6ec0e91e2889542e84716eb6",
+      "catalogFingerprint": "36bc51c80a47eebb59d2187859764359594b61d584febfab5f561f448c52fed3",
       "reviewDepth": "individual-rule-and-profile",
       "implemented": [
         "An executable save-damage result recipe is present in the shared public casting/result engine.",
-        "The five-foot area and character-level Constitution-save radiant damage are configured."
+        "The five-foot area and character-level Constitution-save radiant damage are configured.",
+        "Explicit empty initial selection and saved chosen creature subset using the shared creature selector."
       ],
       "missingMechanics": [
-        "Bind the caster’s chosen subset of creatures within five feet to the saved result; the current profile has no explicit creature-selection contract."
+        "Enforce and test fresh five-foot geometry and required sight for every chosen creature; the subset selector alone is insufficient."
       ],
       "limitations": [
         "Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim."
@@ -1491,7 +1556,8 @@
         "data/spellExecutionRecipes.js",
         "spells/spellBehaviorPresets.js",
         "spells/spellOutcomes.js",
-        "spells/spellOutcomePersistence.js"
+        "spells/spellOutcomePersistence.js",
+        "tests/cantrip-guided-modes.test.mjs"
       ],
       "guidedJudgmentReviewed": false
     },

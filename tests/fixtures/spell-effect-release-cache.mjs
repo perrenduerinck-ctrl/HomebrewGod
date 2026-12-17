@@ -1,5 +1,11 @@
-export const SPELL_EFFECT_CACHE_VERSION="cantrip-cover-20261216";
+export const SPELL_EFFECT_CACHE_VERSION="cantrip-sweep-20261216";
 export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
+  "spells/guidedSpellPanel.js",
+  "spells/guidedSpellDeclaration.js",
+  "spells/guidedSpellCasts.js",
+  "data/cantripGuidedModes.js",
+  "spells/spellGuidedModes.js",
+  "spells/spellCasterExclusion.js",
   "app.js",
   "battleMap/castingSession.js",
   "spells/spellLinkedTargets.js",

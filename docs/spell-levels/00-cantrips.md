@@ -1,6 +1,6 @@
 # Cantrips completion checklist
 
-[All milestones](../SPELL_LEVEL_MILESTONES.md) · 45 spells · Complete: 0 / Partial: 25 / DM-guided: 3 / Not started: 17
+[All milestones](../SPELL_LEVEL_MILESTONES.md) · 45 spells · Complete: 0 / Partial: 29 / DM-guided: 3 / Not started: 13
 
 Every entry comes from the actual catalog and reviewed execution profile. Shared support is retained. No supported recipe is treated as full completion.
 
@@ -109,19 +109,18 @@ Every entry comes from the actual catalog and reviewed execution profile. Shared
 
 ### Sword Burst — Partial
 
-- **Present:** An executable save-damage result recipe is present in the shared public casting/result engine. The self-centered five-foot save area and character-level force damage are configured.
-- **Missing mechanics:** Enforce and test the catalog’s other-creature exclusion through preview, capture and results; the current catalog entry has excludeCaster=false.
+- **Present:** An executable save-damage result recipe is present in the shared public casting/result engine. The self-centered five-foot save area and character-level force damage are configured. Caster and character aliases excluded through preview, capture, payment and stored-result validation; distinct monster bodies remain eligible.
 - **Shared blockers:** Typed verbal component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
 - **DM limits / verification:** Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.
-- **Reviewed code:** [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js). Catalog selector: `getDefaultSpellById("sword-burst")`.
+- **Reviewed code:** [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [spells/spellCasterExclusion.js](../../spells/spellCasterExclusion.js), [tests/spell-caster-exclusion.test.mjs](../../tests/spell-caster-exclusion.test.mjs). Catalog selector: `getDefaultSpellById("sword-burst")`.
 
 ### Thunderclap — Partial
 
-- **Present:** An executable save-damage result recipe is present in the shared public casting/result engine. The self-centered five-foot save area and character-level thunder damage are configured.
-- **Missing mechanics:** Enforce and test the catalog’s other-creature exclusion through preview, capture and results; the current catalog entry has excludeCaster=false. Record the audible-100-foot event for hearing-dependent consequences when that scene information is available.
+- **Present:** An executable save-damage result recipe is present in the shared public casting/result engine. The self-centered five-foot save area and character-level thunder damage are configured. Caster and character aliases excluded through preview, capture, payment and stored-result validation; distinct monster bodies remain eligible.
+- **Missing mechanics:** Record the audible-100-foot event for hearing-dependent consequences when that scene information is available.
 - **Shared blockers:** Typed somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
 - **DM limits / verification:** Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.
-- **Reviewed code:** [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js). Catalog selector: `getDefaultSpellById("thunderclap")`.
+- **Reviewed code:** [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [spells/spellCasterExclusion.js](../../spells/spellCasterExclusion.js), [tests/spell-caster-exclusion.test.mjs](../../tests/spell-caster-exclusion.test.mjs). Catalog selector: `getDefaultSpellById("thunderclap")`.
 
 ### Toll the Dead — Partial
 
@@ -140,11 +139,11 @@ Every entry comes from the actual catalog and reviewed execution profile. Shared
 
 ### Word of Radiance — Partial
 
-- **Present:** An executable save-damage result recipe is present in the shared public casting/result engine. The five-foot area and character-level Constitution-save radiant damage are configured.
-- **Missing mechanics:** Bind the caster’s chosen subset of creatures within five feet to the saved result; the current profile has no explicit creature-selection contract.
+- **Present:** An executable save-damage result recipe is present in the shared public casting/result engine. The five-foot area and character-level Constitution-save radiant damage are configured. Explicit empty initial selection and saved chosen creature subset using the shared creature selector.
+- **Missing mechanics:** Enforce and test fresh five-foot geometry and required sight for every chosen creature; the subset selector alone is insufficient.
 - **Shared blockers:** Typed verbal/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
 - **DM limits / verification:** Class/feat interactions, cancellation, reload and two-client outcomes still need the per-spell completion matrix, beyond a supported-result claim.
-- **Reviewed code:** [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js). Catalog selector: `getDefaultSpellById("word-of-radiance")`.
+- **Reviewed code:** [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [tests/cantrip-guided-modes.test.mjs](../../tests/cantrip-guided-modes.test.mjs). Catalog selector: `getDefaultSpellById("word-of-radiance")`.
 
 ## Weapon and hit riders
 
@@ -244,21 +243,23 @@ Every entry comes from the actual catalog and reviewed execution profile. Shared
 
 ## Movement and teleportation
 
-### Gust — Not started
+### Gust — Partial
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
-- **Missing mechanics:** Implement the creature-size/Strength-save/push mode, unattended-light-object mode and harmless-air mode with correct spatial checks.
+- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present. One saved Strength save and a five-foot failed-save push using shared size, barrier, route-confirmation, atomic position and duplicate-receipt handlers; no damage or healing is invented. Explicit paid guided alternatives record unattended-object and harmless-air rulings without rolling a creature save.
+- **Missing mechanics:** Complete fresh range/target eligibility and lifecycle acceptance; unknown size, support, occupants and unmodeled environmental facts require a recorded DM route decision. Bind the object alternative to actual object identity, weight, ownership and allowed movement; its physical map edit is currently a DM operation. Verify the abbreviated catalog’s exact object and sensory limits before automating them.
 - **Shared blockers:** Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
-- **Reviewed code:** [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js). Catalog selector: `getDefaultSpellById("gust")`.
+- **DM limits / verification:** Local batch only. Components, private casting and other shared blockers remain; supported push results are not full completion.
+- **Reviewed code:** [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellForcedMovement.js](../../spells/spellForcedMovement.js), [spells/spellForcedMovementPersistence.js](../../spells/spellForcedMovementPersistence.js), [tests/gust.test.mjs](../../tests/gust.test.mjs), [tests/spell-outcomes-emulator.test.mjs](../../tests/spell-outcomes-emulator.test.mjs). Catalog selector: `getDefaultSpellById("gust")`.
 
 ## Illusions and disguises
 
 ### Minor Illusion — Partial
 
-- **Present:** A public image/sound declaration, DM review/decision, duration record and manual end/expiry workflow already exist.
-- **Missing mechanics:** End the previous same-caster illusion on recast and bind action-cost dismissal to the actual caster; the generic record currently offers DM end/expiry rather than those spell-specific rules.
+- **Present:** A public image/sound declaration, DM review/decision, duration record and manual end/expiry workflow already exist. Named mode selection, immutable paid capture, per-mode duration, recorded DM decision and end/expiry history. Lasting-effect caps are enforced at DM activation; Minor Illusion replaces the previous active record only after the new outcome resolves.
+- **Missing mechanics:** Bind action-cost dismissal to the actual caster; map/sense representation and per-observer examination/physical-interaction history are not automated. Recast replacement currently occurs when the DM resolves the new mode as active, after reactions; exact spellcasting timing still needs rules acceptance.
 - **Shared blockers:** Typed somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
-- **Reviewed code:** [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js). Catalog selector: `getDefaultSpellById("minor-illusion")`.
+- **DM limits / verification:** Local implementation batch; no automatic object/terrain edits or story outcomes. World-time cleanup needs the existing connected DM path. Not promoted to Complete or DM-guided completion.
+- **Reviewed code:** [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [data/cantripGuidedModes.js](../../data/cantripGuidedModes.js), [spells/spellGuidedModes.js](../../spells/spellGuidedModes.js), [spells/guidedSpellDeclaration.js](../../spells/guidedSpellDeclaration.js), [tests/cantrip-guided-modes.test.mjs](../../tests/cantrip-guided-modes.test.mjs). Catalog selector: `getDefaultSpellById("minor-illusion")`.
 
 ## Information and communication
 
@@ -278,12 +279,13 @@ Every entry comes from the actual catalog and reviewed execution profile. Shared
 
 ## Objects, terrain, and creation
 
-### Control Flames — Not started
+### Control Flames — Partial
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
-- **Missing mechanics:** Implement nonmagical-flame/cube eligibility, the selected fuel/light/extinguish/shape mode, its duration and the catalog’s three-ongoing-effect cap.
+- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present. Named mode selection, immutable paid capture, per-mode duration, recorded DM decision and end/expiry history. Lasting-effect caps are enforced at DM activation; Minor Illusion replaces the previous active record only after the new outcome resolves.
+- **Missing mechanics:** Bind the chosen flame and 5-foot cube to actual map objects; enforce nonmagical flame, fuel and allowed expansion/light limits. Apply and restore map light, fire and shape changes, and charge actual-caster action dismissal.
 - **Shared blockers:** Typed somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
-- **Reviewed code:** [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js). Catalog selector: `getDefaultSpellById("control-flames")`.
+- **DM limits / verification:** Local implementation batch; no automatic object/terrain edits or story outcomes. World-time cleanup needs the existing connected DM path. Not promoted to Complete or DM-guided completion.
+- **Reviewed code:** [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [data/cantripGuidedModes.js](../../data/cantripGuidedModes.js), [spells/spellGuidedModes.js](../../spells/spellGuidedModes.js), [spells/guidedSpellDeclaration.js](../../spells/guidedSpellDeclaration.js), [tests/cantrip-guided-modes.test.mjs](../../tests/cantrip-guided-modes.test.mjs). Catalog selector: `getDefaultSpellById("control-flames")`.
 
 ### Dancing Lights — Not started
 
@@ -294,10 +296,11 @@ Every entry comes from the actual catalog and reviewed execution profile. Shared
 
 ### Druidcraft — Partial
 
-- **Present:** Harmless sensory, plant and weather descriptions can already be declared and recorded through the guided workflow.
-- **Missing mechanics:** Capture the selected effect mode and its cleanup: the weather sign lasts one round although the outer catalog duration is Instantaneous. Bind any candle/flame or plant-state change to its actual object, keeping the weather answer and harmless description as DM judgments.
+- **Present:** Harmless sensory, plant and weather descriptions can already be declared and recorded through the guided workflow. Named mode selection, immutable paid capture, per-mode duration, recorded DM decision and end/expiry history. Lasting-effect caps are enforced at DM activation; Minor Illusion replaces the previous active record only after the new outcome resolves.
+- **Missing mechanics:** Bind candle/flame and plant changes to actual objects. The weather sign uses recorded world-time expiry; physical combat-round acceptance is still required.
 - **Shared blockers:** Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
-- **Reviewed code:** [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js). Catalog selector: `getDefaultSpellById("druidcraft")`.
+- **DM limits / verification:** Local implementation batch; no automatic object/terrain edits or story outcomes. World-time cleanup needs the existing connected DM path. Not promoted to Complete or DM-guided completion.
+- **Reviewed code:** [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [data/cantripGuidedModes.js](../../data/cantripGuidedModes.js), [spells/spellGuidedModes.js](../../spells/spellGuidedModes.js), [spells/guidedSpellDeclaration.js](../../spells/guidedSpellDeclaration.js), [tests/cantrip-guided-modes.test.mjs](../../tests/cantrip-guided-modes.test.mjs). Catalog selector: `getDefaultSpellById("druidcraft")`.
 
 ### Light — Not started
 
@@ -320,31 +323,35 @@ Every entry comes from the actual catalog and reviewed execution profile. Shared
 - **DM limits / verification:** The DM confirms a single eligible break/tear, its one-foot limit and the absence of restored magic. Physical repair is a recorded ruling, not automatic creature healing; the one-minute cast uses the shared timed-casting path.
 - **Reviewed code:** [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [combat/longCasting.js](../../combat/longCasting.js). Catalog selector: `getDefaultSpellById("mending")`.
 
-### Mold Earth — Not started
+### Mold Earth — Partial
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
-- **Missing mechanics:** Implement the cube/material/mode choices, excavation versus surface changes, temporary terrain and the two-ongoing-effect cap; resolve ambiguous abbreviated rule text before enabling physical changes.
+- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present. Named mode selection, immutable paid capture, per-mode duration, recorded DM decision and end/expiry history. Lasting-effect caps are enforced at DM activation; Minor Illusion replaces the previous active record only after the new outcome resolves.
+- **Missing mechanics:** Bind the 5-foot cube, material, support and excavation limits to actual map objects; resolve the abbreviated catalog’s material/duration ambiguities before enabling physical changes. Apply and restore temporary terrain and surface changes, and charge actual-caster action dismissal.
 - **Shared blockers:** Typed somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
-- **Reviewed code:** [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js). Catalog selector: `getDefaultSpellById("mold-earth")`.
+- **DM limits / verification:** Local implementation batch; no automatic object/terrain edits or story outcomes. World-time cleanup needs the existing connected DM path. Not promoted to Complete or DM-guided completion.
+- **Reviewed code:** [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [data/cantripGuidedModes.js](../../data/cantripGuidedModes.js), [spells/spellGuidedModes.js](../../spells/spellGuidedModes.js), [spells/guidedSpellDeclaration.js](../../spells/guidedSpellDeclaration.js), [tests/cantrip-guided-modes.test.mjs](../../tests/cantrip-guided-modes.test.mjs). Catalog selector: `getDefaultSpellById("mold-earth")`.
 
 ### Prestidigitation — Partial
 
-- **Present:** The narrative trick can be declared and recorded; the current one-hour outer duration is not a complete mode implementation.
-- **Missing mechanics:** Represent the instantaneous, one-hour and end-of-next-turn modes separately; the outer one-hour duration cannot describe all of them. Track at most three ongoing effects, action-cost dismissal and world-object changes without creating fictional automatic story outcomes.
+- **Present:** The narrative trick can be declared and recorded; the current one-hour outer duration is not a complete mode implementation. Named mode selection, immutable paid capture, per-mode duration, recorded DM decision and end/expiry history. Lasting-effect caps are enforced at DM activation; Minor Illusion replaces the previous active record only after the new outcome resolves.
+- **Missing mechanics:** Bind the trinket/image end to the actual caster’s next turn; this mode is explicitly special and manually ended, never approximated as six seconds. Apply and restore actual world-object changes and charge actual-caster action dismissal.
 - **Shared blockers:** Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
-- **Reviewed code:** [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js). Catalog selector: `getDefaultSpellById("prestidigitation")`.
+- **DM limits / verification:** Local implementation batch; no automatic object/terrain edits or story outcomes. World-time cleanup needs the existing connected DM path. Not promoted to Complete or DM-guided completion.
+- **Reviewed code:** [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [data/cantripGuidedModes.js](../../data/cantripGuidedModes.js), [spells/spellGuidedModes.js](../../spells/spellGuidedModes.js), [spells/guidedSpellDeclaration.js](../../spells/guidedSpellDeclaration.js), [tests/cantrip-guided-modes.test.mjs](../../tests/cantrip-guided-modes.test.mjs). Catalog selector: `getDefaultSpellById("prestidigitation")`.
 
-### Shape Water — Not started
+### Shape Water — Partial
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
-- **Missing mechanics:** Implement cube/mode choices, movement/appearance/freezing eligibility, the no-creature freezing check and two-ongoing-effect duration/cleanup.
+- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present. Named mode selection, immutable paid capture, per-mode duration, recorded DM decision and end/expiry history. Lasting-effect caps are enforced at DM activation; Minor Illusion replaces the previous active record only after the new outcome resolves.
+- **Missing mechanics:** Bind the chosen 5-foot cube and water to actual geometry; enforce movement limits and the no-creature freezing prerequisite instead of relying on the recorded DM checklist. Apply and restore water geometry/appearance/freezing changes and charge actual-caster action dismissal.
 - **Shared blockers:** Typed somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
-- **Reviewed code:** [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js). Catalog selector: `getDefaultSpellById("shape-water")`.
+- **DM limits / verification:** Local implementation batch; no automatic object/terrain edits or story outcomes. World-time cleanup needs the existing connected DM path. Not promoted to Complete or DM-guided completion.
+- **Reviewed code:** [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [data/cantripGuidedModes.js](../../data/cantripGuidedModes.js), [spells/spellGuidedModes.js](../../spells/spellGuidedModes.js), [spells/guidedSpellDeclaration.js](../../spells/guidedSpellDeclaration.js), [tests/cantrip-guided-modes.test.mjs](../../tests/cantrip-guided-modes.test.mjs). Catalog selector: `getDefaultSpellById("shape-water")`.
 
 ### Thaumaturgy — Partial
 
-- **Present:** Harmless wonders can be declared and recorded with a timed DM decision; active-effect counting/dismissal is not yet spell-specific.
-- **Missing mechanics:** Track the selected instantaneous or one-minute mode, the three-ongoing-effect limit and action-cost dismissal.
+- **Present:** Harmless wonders can be declared and recorded with a timed DM decision; active-effect counting/dismissal is not yet spell-specific. Named mode selection, immutable paid capture, per-mode duration, recorded DM decision and end/expiry history. Lasting-effect caps are enforced at DM activation; Minor Illusion replaces the previous active record only after the new outcome resolves.
+- **Missing mechanics:** Bind and restore actual flame, door and appearance changes; enforce the unlocked-door prerequisite and charge actual-caster action dismissal.
 - **Shared blockers:** Typed verbal component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
-- **Reviewed code:** [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js). Catalog selector: `getDefaultSpellById("thaumaturgy")`.
+- **DM limits / verification:** Local implementation batch; no automatic object/terrain edits or story outcomes. World-time cleanup needs the existing connected DM path. Not promoted to Complete or DM-guided completion.
+- **Reviewed code:** [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [data/cantripGuidedModes.js](../../data/cantripGuidedModes.js), [spells/spellGuidedModes.js](../../spells/spellGuidedModes.js), [spells/guidedSpellDeclaration.js](../../spells/guidedSpellDeclaration.js), [tests/cantrip-guided-modes.test.mjs](../../tests/cantrip-guided-modes.test.mjs). Catalog selector: `getDefaultSpellById("thaumaturgy")`.
 

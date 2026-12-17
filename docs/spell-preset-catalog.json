@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 83,
-  "manual": 285,
+  "supportedResults": 84,
+  "manual": 284,
   "groups": [
     {
       "id": "direct-damage",
@@ -74,7 +74,7 @@
       "id": "movement",
       "label": "Movement and teleportation",
       "total": 22,
-      "supported": 1
+      "supported": 2
     },
     {
       "id": "summon",
@@ -591,10 +591,11 @@
       "familyLabel": "Movement and teleportation",
       "shape": "creature",
       "triggers": [
-        "cast / movement or destination"
+        "save"
       ],
       "outcomes": [
-        "movement and teleportation"
+        "declared alternatives: Unattended light object (DM), Harmless air effect (DM)",
+        "forced movement"
       ],
       "duration": "Instantaneous",
       "concentration": false,
@@ -607,10 +608,10 @@
         "wizard"
       ],
       "presets": [
-        "manual"
+        "save-movement"
       ],
-      "coverage": "manual",
-      "remaining": "Needs destinations, distance/path checks, passenger choices, and movement modes.",
+      "coverage": "supported-results",
+      "remaining": "Supported listed results. Creature mode makes one Strength save and pushes a Medium or smaller creature five feet away on failure, without damage. The existing route preview checks mapped barriers and size; unknown support, occupants, elevation and other unmodeled facts require a recorded DM movement decision. Object and harmless-air choices use explicit guided alternatives.",
       "warnings": []
     },
     {

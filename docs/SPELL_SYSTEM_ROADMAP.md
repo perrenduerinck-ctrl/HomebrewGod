@@ -1,5 +1,12 @@
 # Spell-system completion roadmap
 
+Current execution plan: [persistent catalog sweep](SPELL_SWEEP_PROGRESS.md). The major audit retained all 368 unique spells and prior work. Phase 2 implements shared batches at the lowest incomplete level; non-blocking bugs are queued for Phase 3, followed by full-catalog verification in Phase 4.
+
+Current milestone: **Cantrips — 45 spells: 0 Complete / 29 Partial / 3 DM-guided / 13 Not started.** The new area-targeting, 29-mode utility and Gust movement batches are **local, checked, not pushed or confirmed live**. No new spell is claimed Complete. Exact gaps remain in [the cantrip checklist](spell-levels/00-cantrips.md); all level counts and batch reports are generated from the catalog review. Overall result-recipe coverage remains secondary at 84/368 (22.8%).
+
+The release sections below retain historical evidence; use the sweep report for the current phase, next batch, deferred bugs and release status.
+
+
 This checklist tracks the user's sixteen requirements. A checked item requires visible working behavior, regression coverage, and release verification. Existing partial implementations are retained; counts of supported recipes do not imply complete special rules.
 
 | # | Requirement | Status | Acceptance / remaining work |

@@ -1,6 +1,7 @@
 import {assertSpellSaveRulesPayment} from '../spells/spellSaveRules.js';
 import {assertSpellTargetFactsPayment} from '../spells/spellTargetFacts.js';
 import {assertSpellRiderTurnPayment} from '../spells/spellRiderTurnCapture.js';
+import {assertSpellCasterExclusionPayment} from '../spells/spellCasterExclusion.js';
 import {assertSpellTargetLimitPayment} from '../spells/spellTargetLimits.js';
 import {assertDelayedDamagePayment} from '../spells/spellDelayedDamageCapture.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
@@ -358,6 +359,7 @@ export function applyConfirmedSpellCast(character = {}, spell = {}, selection = 
   assertSpellRiderTurnPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.riders,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility,sourceActorKey:next.id?'characters:'+next.id:''});
   assertSpellSaveRulesPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.saveRules,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility,sourceActorKey:next.id?'characters:'+next.id:''});
   assertSpellTargetFactsPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.targetFacts,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility,sourceActorKey:next.id?'characters:'+next.id:''});
+  assertSpellCasterExclusionPayment(selection.outcomeRequest,spell,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility,sourceActorKey:next.id?'characters:'+next.id:''});
   assertSpellTargetLimitPayment(selection.outcomeRequest,spell.id,getPresetTargetLimit(spell,Number(selection.level??spell.level)),{slotLevel:Number(selection.level??spell.level),visibility:next.visibility,declared:getSpellBehaviorSpec(spell).params?.targetLimit!==undefined});
   assertSpellFollowUpPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.followUps,next.visibility);
   if(selection.outcomeRequest?.kind==='guided'){
