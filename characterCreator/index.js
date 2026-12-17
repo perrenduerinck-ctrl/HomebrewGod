@@ -1,3 +1,4 @@
+import {applyTypedCharacterDamage} from '../combat/typedDamagePersistence.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {readCharacterMaximumHp,expireCharacterMaximumHp} from '../spells/spellMaximumHpCharacter.js';
 import { captureCreatorViewPosition } from "./viewPosition.js?v=bard-cleric-choices-20261122";
@@ -38051,9 +38052,22 @@ export function createCharacterCreator(options = {}) {
     );
   }
 
+  async function handleSection17SheetTypedDamage(action) {
+    const characterId=creatorState.currentCharacterId,roomCode=deps.getCurrentRoomCode?.(),userUid=deps.getCurrentUserUid?.();
+    if(!characterId||creatorState.dirty)throw Error('Save the character before applying damage with defenses.');
+    const result=await applyTypedCharacterDamage({...deps,roomCode,userUid,characterId,commandId:action.commandId,amount:action.amount,damageType:action.damageType,category:action.category,getCurrentScope:()=>({roomCode:deps.getCurrentRoomCode?.(),userUid:deps.getCurrentUserUid?.()})});
+    if(creatorState.currentCharacterId!==characterId||deps.getCurrentRoomCode?.()!==roomCode||deps.getCurrentUserUid?.()!==userUid)return false;
+    if(creatorState.dirty){setStatus('Damage was saved. Your open edits were kept; reload the saved character after saving or discarding those edits.');return false;}
+    if(Number(creatorState.draft.revision||0)<=result.character.revision){replaceDraft(result.character,{characterId,dirty:false,stepId:creatorState.currentStepId});persistDraftToSession();}
+    try{await deps.syncLinkedCharacterTokens?.(result.character);}catch{setStatus('Damage was saved; the linked token display needs a refresh.');}
+    try{deps.onGameplayStateChanged?.({character:result.character,characterId});}catch{}
+    setStatus(result.receipt.message);return getCharacterSnapshot();
+  }
+
   function handleSection17SheetGameplayAction(
     action
   ) {
+    if(action.type==='typed-damage')return handleSection17SheetTypedDamage(action);
     const roomContext=deps.getCurrentRoomData?.()||{},ownedDamage=action.type==='damage'&&creatorState.draft.combat?.temporaryHpGrant!=null,ownedMaximum=['damage','heal','set-current-hp','long-rest-cleanup'].includes(action.type)&&creatorState.draft.combat?.spellMaximumHp!==undefined,ownedHp=ownedDamage||ownedMaximum,worldTime=roomContext.worldTime;
     return persistSection17SheetMutation(
       () => {

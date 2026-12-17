@@ -1,5 +1,6 @@
-export const SPELL_EFFECT_CACHE_VERSION="cantrip-self-defense-20261217";
+export const SPELL_EFFECT_CACHE_VERSION="cantrip-sheet-damage-20261217";
 export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
+  "combat/typedDamagePersistence.js",
   "spells/selfSpellTargets.js",
   "combat/damageResponses.js",
   "effects/conditionDamagePersistence.js",

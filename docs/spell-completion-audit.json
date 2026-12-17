@@ -69,13 +69,14 @@
           "level": 0,
           "status": "partial",
           "group": "buff-defense",
-          "catalogFingerprint": "d26892a6a9e6443e3ddf852f097e162564a3a4a9d553219a9f8f782c14da4611",
+          "catalogFingerprint": "4bc12d7f11d2868e9e00ad856957ee60a053273bafcb690a8567b898251ae23a",
           "reviewDepth": "individual-rule-and-profile",
           "implemented": [
-            "Versioned self-only casting validates the actual character or physical monster caster through resource payment and interruption capture. No slot, concentration or damage is invented. Saved scoped B/P/S weapon resistance survives normalization/reload and has actor/physical-body end-of-next-caster-turn expiry with fresh transaction-guarded cleanup. Native saved content and explicit manual homebrew copies are retained."
+            "Versioned self-only casting validates the actual character or physical monster caster through resource payment and interruption capture. No slot, concentration or damage is invented. Saved scoped B/P/S weapon resistance survives normalization/reload and has actor/physical-body end-of-next-caster-turn expiry with fresh transaction-guarded cleanup. Native saved content and explicit manual homebrew copies are retained.",
+            "The saved-character sheet now exposes typed damage: choose amount/type/weapon-or-spell-or-other; a fresh transaction reads defenses before temporary HP, concentration and damage events. Owners and DM can record one bounded receipt; replay is idempotent. Recent results are readable and the panel remains open after saving."
           ],
           "missingMechanics": [
-            "Connect typed weapon-damage resolution to every actual attack/manual-damage entry point; existing absolute HP edits require the DM to enter the adjusted amount.",
+            "Connect typed damage to physical monster/map damage workflows and automatic weapon-hit aftermath; ordinary damage/absolute HP controls remain explicitly manual adjustments. The new sheet control handles one known damage type/source at a time, not mixed damage or critical attack dice. Preserve bounded damage receipts and add archival/correction handling.",
             "Complete all applicable casting components/campaign settings, private paths, disconnected processing and full class/homebrew/browser/live lifecycle acceptance before promoting to Complete."
           ],
           "limitations": [
@@ -103,7 +104,12 @@
             "spells/spellOutcomePersistence.js",
             "effects/effectModel.js",
             "tests/spell-self-defense.test.mjs",
-            "tests/spell-rider-turns-emulator.test.mjs"
+            "tests/spell-rider-turns-emulator.test.mjs",
+            "combat/typedDamagePersistence.js",
+            "characterSheet/index.js",
+            "characterCreator/index.js",
+            "tests/typed-damage-persistence.test.mjs",
+            "tests/typed-sheet-damage.spec.mjs"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Blade Ward",

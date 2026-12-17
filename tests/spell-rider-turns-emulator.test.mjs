@@ -13,6 +13,7 @@ import {applySpellOutcome} from '../spells/spellOutcomePersistence.js';
 import {normalizeEffectInstance,serializeEffectInstance} from '../effects/effectModel.js';
 import {getEffectExpirationReason} from '../effects/effectDuration.js';
 import {resolveTypedDamage} from '../combat/damageResponses.js';
+import {applyTypedCharacterDamage} from '../combat/typedDamagePersistence.js';
 import {prepareConditionMutation} from '../effects/conditionPersistence.js';
 import {resolveSpellTurnReview} from '../effects/spellTurnReviewPersistence.js';
 import {SPELL_TURN_REVIEW_DEFINITION,spellTurnReviewReason,spellTurnReviewSignature,normalizeSpellTurnReviewHistory} from '../effects/spellTurnReviewModel.js';
@@ -88,4 +89,17 @@ test('Blade Ward: fresh automatic cleanup waits through this ending and removes 
 test('Blade Ward: changing the selected self before payment cannot consume a resource or create an effect',async()=>{
  const f=await seed('blade-ward'),bad=structuredClone(f.request);bad.targets[0].characterId='other';await assert.rejects(pay(f,bad),/self-only|changed|invalid/i);
  assert.equal((await retained()).combat.spellOutcomes,undefined);assert.equal((await active()).length,0);
+});
+
+const typedDamage=(extra={})=>applyTypedCharacterDamage({db:client(OWNER),doc,runTransaction,serverTimestamp,roomCode:ROOM,userUid:OWNER,characterId:'mage',commandId:'weapon-damage',amount:11,damageType:'slashing',category:'weapon',...extra});
+test('typed sheet damage: the real owner uses current Blade Ward and replay never damages twice',async()=>{
+ const f=await seed('blade-ward');await pay(f);await apply('blade-ward');const first=await typedDamage(),again=await typedDamage();assert.equal(first.receipt.damage,5);assert(again.alreadyApplied);assert.equal((await retained()).combat.currentHp,15);assert.equal((await retained()).combat.typedDamageEvents.length,1);
+ const spell=await typedDamage({commandId:'spell-damage',category:'spell'});assert.equal(spell.receipt.damage,11);assert.equal((await retained()).combat.currentHp,4);await assert.rejects(typedDamage({amount:12}),/different result/);
+});
+test('typed sheet damage: expired Ward does not reduce damage and outsiders cannot modify the character',async()=>{
+ const f=await seed('blade-ward');await pay(f);await apply('blade-ward');await advance('second');await advance('first');await advance('caster');await advance('second');const result=await typedDamage();assert.equal(result.receipt.damage,11);assert.equal((await retained()).combat.currentHp,9);
+ await assert.rejects(typedDamage({db:client('outsider'),userUid:'outsider',commandId:'unauthorized'}));assert.equal((await retained()).combat.currentHp,9);
+});
+test('typed sheet damage: two DM clients record one receipt and native values survive competing requests',async()=>{
+ const f=await seed('blade-ward');await pay(f);await apply('blade-ward');const results=await Promise.all([typedDamage({db:client(),userUid:DM}),typedDamage({db:client(),userUid:DM})]);assert.equal(results.filter(row=>!row.alreadyApplied).length,1);assert.equal((await retained()).combat.currentHp,15);assert.equal((await retained()).combat.typedDamageEvents.length,1);
 });

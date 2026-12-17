@@ -1,4 +1,5 @@
 import {collectDamageResponses} from '../effects/effectModifiers.js';
+export const DAMAGE_TYPES=Object.freeze('acid bludgeoning cold fire force lightning necrotic piercing poison psychic radiant slashing thunder'.split(' '));
 const has=(values,type)=>values.includes(type)||values.includes('all');
 // Apply defenses after attack critical dice and successful-save reductions.
 // Resistance rounds down before vulnerability, matching existing spell results.

@@ -1,3 +1,4 @@
+import {DAMAGE_TYPES} from '../combat/damageResponses.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {readConcentrationChecks} from '../combat/concentrationChecks.js';
 import {getHealingBlockReason} from '../effects/healingRules.js';
@@ -4354,6 +4355,7 @@ function renderHitPointControls(character, canTrack, printMode = false) {
   const combat = isRecord(character?.combat)
     ? character.combat
     : {};
+  const damageHistory=Array.isArray(combat.typedDamageEvents)?combat.typedDamageEvents.filter(row=>row&&row.version===1&&row.before&&row.after&&Number.isFinite(row.damage)&&Number.isFinite(row.before.currentHp)&&Number.isFinite(row.after.currentHp)):[];
   const currentHp = clampInteger(
     combat.currentHp ?? character?.currentHp,
     0,
@@ -4412,6 +4414,14 @@ function renderHitPointControls(character, canTrack, printMode = false) {
             <button type="button" data-character-sheet-action="set-current-hp" ${canTrack ? "" : "disabled"}>Set Current</button>
             <button type="button" data-character-sheet-action="set-temp-hp" ${canTrack ? "" : "disabled"}>Set Temp</button>
           </div>
+          <details class="hg-sheet-no-print" data-sheet-typed-damage data-sheet-utility="typed-damage">
+            <summary>Check damage type &amp; defenses</summary>
+            <p>Use the amount above before resistance or immunity. Saved spell results already apply their own defenses.</p>
+            <label>Damage type <select data-character-sheet-input="damage-type" ${canTrack ? "" : "disabled"}><option value="">Choose type</option>${DAMAGE_TYPES.map(type=>'<option value="'+type+'">'+type+'</option>').join('')}</select></label>
+            <label>Source <select data-character-sheet-input="damage-category" ${canTrack ? "" : "disabled"}><option value="">Choose source</option><option value="weapon">Weapon attack</option><option value="spell">Spell</option><option value="other">Other</option></select></label>
+            <button type="button" data-character-sheet-action="typed-damage" ${canTrack ? "" : "disabled"}>Apply with defenses</button>
+            ${damageHistory.length?'<details data-sheet-damage-history data-sheet-utility="typed-damage-history"><summary>Recent damage</summary><ul>'+damageHistory.slice(-8).reverse().map(row=>'<li>'+escapeHtml(row.amount+' '+row.damageType+' ('+row.category+') → '+row.damage+' damage; HP '+row.before.currentHp+' → '+row.after.currentHp)+'</li>').join('')+'</ul></details>':''}
+          </details>
         </div>
         <details class="hg-sheet-death-saves" data-sheet-death-saves data-sheet-utility="death-saves" ${printMode || currentHp<=0 || successes>0 || failures>0 ? "open" : ""}>
           <summary>Death Saves</summary>
@@ -10232,6 +10242,13 @@ export function createCharacterSheetView(options = {}) {
               filter
             ];
       render();
+      return;
+    }
+
+    if (action === 'typed-damage') {
+      if(state.isSaving)return;
+      const amount=Number(state.root.querySelector('[data-character-sheet-input="hp-amount"]')?.value),damageType=state.root.querySelector('[data-character-sheet-input="damage-type"]')?.value,category=state.root.querySelector('[data-character-sheet-input="damage-category"]')?.value;
+      runTrackedAction(()=>deps.onGameplayAction({type:'typed-damage',commandId:globalThis.crypto.randomUUID(),amount,damageType,category}), '');
       return;
     }
 

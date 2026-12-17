@@ -58,6 +58,7 @@ Baseline: 368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guid
 - Local: condition-damage processing now preserves native Firestore references and timestamps instead of failing on structuredClone. The red-before/green-after real-permission regression also completes the Resistance damage-save path.
 - Local: conditional damage defenses now distinguish weapon, spell and other sources. Unknown source categories require a decision through the typed resolver. Existing spell damage shares the same immunity/resistance/vulnerability arithmetic, including rounding. Blade Ward has not yet gained a casting recipe.
 - Local: Blade Ward self-only versioned casting/payment, scoped weapon defenses, current-vs-next caster turn timing and guarded saved-effect/index cleanup. Character aliases remain one creature; separate monster bodies cannot borrow another body’s expiry. Ordinary HP-entry integration remains unfinished.
+- Local: saved-character typed damage reads current defenses and room timing atomically, distinguishes weapon/spell/other, applies the adjusted amount before temporary HP/concentration/damage events and saves an idempotent receipt. Owners/DM are authorized; private/form/unknown pools are rejected. Desktop/phone controls retain their open panel and display recent history.
 
 ## Known bugs and remaining foundations
 
@@ -68,7 +69,7 @@ Baseline: 368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guid
 - **S05 — Release tests** (Later shared sweep): Previously observed creator loading and SDK reconnect flakes have successful repeat evidence but no established root-cause fix.
 - **S06 — Named utility modes** (Later shared sweep): Object/terrain mutations, actual-caster action dismissal, observer-specific illusion checks and Prestidigitation physical-turn cleanup remain explicit per-spell gaps. Minor Illusion recast timing needs acceptance; the current replacement waits for the new DM outcome. The abbreviated Mold Earth material/duration rules need resolution before automated map changes.
 - **S07 — Optional roll bonuses** (Implementation gaps before clearing cantrips): Automatic touch/willing targeting before payment and fresh geometry are unfinished. Guidance specialized initiative/Counterspell/action checks use the explicit recorded external-total route; Resistance death-save and remaining saving-throw entry points are not connected. Standalone history stops safely at 128 entries / 250 KB; archiving, derived skill selection, private automation and disconnected cleanup remain.
-- **S08 — Typed damage and weapon defenses** (Implementation gap before clearing cantrips): Blade Ward’s shared typed resolver is not connected to every saved attack/manual HP entry point. Absolute HP editing must retain its correction semantics, while damage workflows need explicit amount/type/source and fresh defenses before writing.
+- **S08 — Typed damage and weapon defenses** (Implementation gap before clearing cantrips): The saved-character sheet now supports typed damage with fresh defenses and bounded receipts. Physical monster/map HP workflows and automatic weapon-hit aftermath remain unconnected. Untyped Damage and absolute HP editing retain manual/adjusted-amount semantics. Mixed-type packets, critical dice and full damage history archival/corrections remain unfinished.
 
 ## Batch history
 
@@ -120,6 +121,14 @@ Validation: Package unit suite: 1,853 passing cases. Final self-defense group: 1
 
 Release: Local; not pushed or confirmed live.
 
+### C05c — typed damage on the character sheet — 2026-12-17
+
+Current level: Cantrips, 45 spells. Complete 0 / Partial 32 / DM-guided 3 / Not started 10. Blade Ward now affects a real saved-character typed-damage workflow. Choose a type and source, read defenses fresh, reduce before temporary HP/concentration/damage events, and save one replay-safe receipt. The sheet displays recent results and retains its open controls. Remaining map/monster/weapon-hit linkage, mixed damage, components/private/full lifecycle gaps keep Blade Ward Partial.
+
+Validation: All 1,862 package unit cases pass. Final typed-command models pass (8), including explicit signed-in room validation. Twenty real Firestore permission/concurrency cases pass, including character-owner damage, replay, expiry, two DM clients and native saved values. Seven desktop/phone/compact-sheet browser checks plus one local full-app module-load smoke pass with no retries. Import graph, data, generated audit/report checks, changed-file syntax and Pages build pass. No live claim.
+
+Release: Local; not pushed or confirmed live.
+
 ## Next batch
 
-Cantrips: connect typed damage to actual attack/damage workflows, then Shillelagh and shared weapon/attack benefits; finish the remaining 10 not-started cantrips plus exact partial/guided gaps before Level 1. Preserve existing higher-level work and do not promote a result recipe to Complete.
+Cantrips: Shillelagh and the remaining shared weapon/attack benefits, while keeping the recorded map/monster typed-damage integration gaps open. Finish the remaining 10 not-started cantrips plus exact partial/guided gaps before Level 1; preserve every higher-level implementation.

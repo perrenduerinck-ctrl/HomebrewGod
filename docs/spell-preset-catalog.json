@@ -184,7 +184,7 @@
         "self-defense"
       ],
       "coverage": "supported-results",
-      "remaining": "Self-only paid casting creates weapon-attack-only bludgeoning/piercing/slashing resistance through the end of the caster next turn. Physical monster bodies have separate timing; saved effects and indexes use guarded cleanup. The typed damage resolver honors the defense, but ordinary/manual HP entry points still require the DM to apply the adjusted amount. Components, private automation and disconnected cleanup remain incomplete.",
+      "remaining": "Self-only paid casting creates weapon-attack-only bludgeoning/piercing/slashing resistance through the end of the caster next turn. Physical monster bodies have separate timing; saved effects and indexes use guarded cleanup. The character sheet’s typed damage control applies fresh defenses before temporary HP and records one retry-safe result. Other map/manual HP controls and weapon-attack linkage still require DM adjustment. Components, private automation and disconnected cleanup remain incomplete.",
       "warnings": []
     },
     {
