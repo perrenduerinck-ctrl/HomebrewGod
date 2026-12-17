@@ -1,3 +1,5 @@
+import {withOptionalRollChoice} from './combat/optionalRollDialog.js';
+import {openOptionalCheckDialog} from './combat/optionalCheckDialog.js';
 import {spellTargetIsCaster} from './spells/spellCasterExclusion.js';
 import {prepareSpellRiderTurnCastingGuard} from './combat/spellRiderTurnCasting.js';
 import {prepareDelayedDamageCastingGuard} from './spells/spellDelayedDamageCapture.js';
@@ -4067,7 +4069,9 @@ function openRoom(roomCode, screenToShow = "room") {
 
     const previousSpellTurns=currentRoomData?.spellTurns;
     const previousSpellTerrains=currentRoomData?.spellTerrains;
+    const optionalRollHistoryChanged=currentRoomData?.optionalRollEvents!==room.optionalRollEvents;
     currentRoomData = room;
+    if(optionalRollHistoryChanged)queueMicrotask(()=>gameplayEffectPanelSystem?.renderActive?.());
     currentIsDM = room.dmUid === currentUser.uid;
     ensureSpellOutcomePanel()?.connect();
     currentRoomMembershipState = "member";
@@ -7776,8 +7780,15 @@ async function applyGameplayEffect(input, context = gameplayEffectContext()) {
 async function resolveSpellDamageSave(record,event){
  if(currentIsDM!==true||record.roomCode!==currentRoomCode)throw Error('Only the current room DM can resolve this save.');
  const roomCode=currentRoomCode,userUid=currentUser?.uid||'';const {resolveConditionDamageSave}=await import('./effects/conditionSavingThrowPersistence.js');if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw Error('The room or account changed.');const targetActorKey=record.spell.targetActorKey,token=findConditionTargetToken(record,tokenSystem?.getRoomTokens()||[]),deps={db,doc,runTransaction,serverTimestamp,roomCode,userUid,targetActorKey,effectId:record.id,damageEventId:event.id,targetTokenId:token?.id,getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''})};
- let result;try{result=await resolveConditionDamageSave(deps);}catch(error){if(error.code!=='condition-save-bonus-required')throw error;const answer=globalThis.prompt(error.message+' Enter the saving throw bonus; the app will roll the save.');if(answer===null)return null;if(String(answer).trim()===''||!Number.isInteger(Number(answer))||Math.abs(Number(answer))>100)throw Error('Enter a whole-number saving throw bonus from -100 to 100.');result=await resolveConditionDamageSave({...deps,bonus:Number(answer)});}
+ let result;try{result=await withOptionalRollChoice(optionalChoice=>resolveConditionDamageSave({...deps,optionalChoice}));}catch(error){if(error.code!=='condition-save-bonus-required')throw error;const answer=globalThis.prompt(error.message+' Enter the saving throw bonus; the app will roll the save.');if(answer===null)return null;if(String(answer).trim()===''||!Number.isInteger(Number(answer))||Math.abs(Number(answer))>100)throw Error('Enter a whole-number saving throw bonus from -100 to 100.');result=await withOptionalRollChoice(optionalChoice=>resolveConditionDamageSave({...deps,bonus:Number(answer),optionalChoice}));}
+ if(result===null)return null;
  if(currentRoomCode===roomCode&&currentUser?.uid===userUid&&result.passed)gameplayEffectRuntime.removeEffect(record.id,'saving-throw');return result;
+}
+
+async function useGameplayOptionalBonus(record){
+ if(currentIsDM!==true||record.roomCode!==currentRoomCode)throw Error('Only the current room DM can record this check.');const roomCode=currentRoomCode,userUid=currentUser?.uid||'';
+ const dialog=openOptionalCheckDialog({effect:record,getDependencies:()=>({db,doc,runTransaction,serverTimestamp,roomCode,userUid,getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''})})});
+ const result=await dialog.result;if(result&&currentRoomCode===roomCode&&currentUser?.uid===userUid)for(const id of result.roll.consumedEffectIds||[])gameplayEffectRuntime.removeEffect(id,'optional-roll-used');return result;
 }
 
 async function resolveSpellConditionSave(record) {
@@ -7788,7 +7799,8 @@ async function resolveSpellConditionSave(record) {
  if(opportunity.needsReview&&!globalThis.confirm(describeConditionRepeatReview(opportunity)+' Grant one eligible repeat save now using current statistics and effects?'))return null;
  if(opportunity.outOfSightRequired&&!globalThis.confirm('Confirm that the target ended its turn out of the caster line of sight.'))return null;
  const targetActorKey=record.spell.targetActorKey,token=findConditionTargetToken(record,tokenSystem?.getRoomTokens()||[]),deps={db,doc,runTransaction,serverTimestamp,roomCode,userUid,effectId:record.id,targetActorKey,opportunityId:opportunity.id,targetTokenId:token?.id,reviewedOpportunity:opportunity.needsReview,outOfCasterSight:opportunity.outOfSightRequired,getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''})};
- let result;try{result=await resolveConditionRepeatSave(deps);}catch(error){if(error.code!=='condition-save-bonus-required')throw error;const answer=globalThis.prompt(error.message+' Enter the saving throw bonus; the app will roll the save.');if(answer===null)return null;if(String(answer).trim()===''||!Number.isInteger(Number(answer))||Math.abs(Number(answer))>100)throw Error('Enter a whole-number saving throw bonus from -100 to 100.');result=await resolveConditionRepeatSave({...deps,bonus:Number(answer)});}
+ let result;try{result=await withOptionalRollChoice(optionalChoice=>resolveConditionRepeatSave({...deps,optionalChoice}));}catch(error){if(error.code!=='condition-save-bonus-required')throw error;const answer=globalThis.prompt(error.message+' Enter the saving throw bonus; the app will roll the save.');if(answer===null)return null;if(String(answer).trim()===''||!Number.isInteger(Number(answer))||Math.abs(Number(answer))>100)throw Error('Enter a whole-number saving throw bonus from -100 to 100.');result=await withOptionalRollChoice(optionalChoice=>resolveConditionRepeatSave({...deps,bonus:Number(answer),optionalChoice}));}
+ if(result===null)return null;
  if(currentRoomCode===roomCode&&currentUser?.uid===userUid&&result.passed)gameplayEffectRuntime.removeEffect(record.id,'saving-throw');return result.passed;
 }
 
@@ -12073,12 +12085,14 @@ function initializeApplicationShell() {
     getUserId: () => currentUser?.uid || "",
     getContext: gameplayEffectContext,
     getTimingHistory: () => latestSpellTurnHistory,
+    getOptionalRollHistory: () => currentRoomData?.optionalRollEvents||[],
     getAnimationOptions: () => battleMapAnimations?.library?.list?.() || [],
     onApply: applyGameplayEffect,
     onRemove: removeGameplayEffect,
     onResolveSave: resolveSpellConditionSave,
     onResolveDamageSave: resolveSpellDamageSave,
-    onReviewTurn: resolveGameplaySpellTurnReview
+    onReviewTurn: resolveGameplaySpellTurnReview,
+    onUseOptionalBonus: useGameplayOptionalBonus
   });
   renderActiveEffectsPanel();
   navigationController = createSidebarNavigation({

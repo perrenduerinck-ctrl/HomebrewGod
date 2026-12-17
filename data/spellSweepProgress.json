@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-16",
+  "updatedAt": "2026-12-17",
   "phase": 2,
   "phaseLabel": "Implementation sweep",
-  "releaseState": "Local; cantrip sweep changes are checked but have not been pushed or confirmed live.",
+  "releaseState": "Local; the optional-bonus cantrip batch has not been pushed or confirmed live.",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -34,7 +34,10 @@
     "Local: explicit empty initial selection and saved chosen subset for Word of Radiance; fresh range/sight remains open.",
     "Local: 29 named modes across seven cantrips, immutable paid captures, correct per-mode declared durations, DM decisions and end/expiry records. Three previously unstarted spells now have partial implementations.",
     "Local: transaction-bound lasting-effect caps, expired-slot cleanup and recorded Minor Illusion replacement after the new DM outcome; old saved declarations remain readable.",
-    "Local: save-and-move preset enables Gust’s one-target Strength save and size-limited five-foot push without damage; object/harmless-air alternatives reuse recorded guided decisions. No one-effect cap is invented for Druidcraft."
+    "Local: save-and-move preset enables Gust’s one-target Strength save and size-limited five-foot push without damage; object/harmless-air alternatives reuse recorded guided decisions. No one-effect cap is invented for Druidcraft.",
+    "Local: one-use optional roll bonuses are kept separate from automatic modifiers; before/after app or external rolls, same-spell non-stacking, protected DM receipts, original concentration cleanup and alias indexes share one implementation across Guidance and Resistance.",
+    "Local: spell, concentration, condition-repeat and damage-triggered saving throws now use the same optional-bonus preview and consumption; ordinary ability checks and external totals have retained readable history.",
+    "Local: condition-damage processing now preserves native Firestore references and timestamps instead of failing on structuredClone. The red-before/green-after real-permission regression also completes the Resistance damage-save path."
   ],
   "knownBugs": [
     {
@@ -72,9 +75,15 @@
       "priority": "Later shared sweep",
       "scope": "Named utility modes",
       "issue": "Object/terrain mutations, actual-caster action dismissal, observer-specific illusion checks and Prestidigitation physical-turn cleanup remain explicit per-spell gaps. Minor Illusion recast timing needs acceptance; the current replacement waits for the new DM outcome. The abbreviated Mold Earth material/duration rules need resolution before automated map changes."
+    },
+    {
+      "id": "S07",
+      "priority": "Implementation gaps before clearing cantrips",
+      "scope": "Optional roll bonuses",
+      "issue": "Automatic touch/willing targeting before payment and fresh geometry are unfinished. Guidance specialized initiative/Counterspell/action checks use the explicit recorded external-total route; Resistance death-save and remaining saving-throw entry points are not connected. Standalone history stops safely at 128 entries / 250 KB; archiving, derived skill selection, private automation and disconnected cleanup remain."
     }
   ],
-  "nextBatch": "Cantrips only: implement shared optional one-use roll benefits for Guidance and Resistance, then weapon defenses/enchantments and persistent light/controlled-entity mechanics. Retain the 13 not-started cantrips and every partial gap in the level checklist; no Level 1 expansion yet.",
+  "nextBatch": "Cantrips only: implement the shared weapon-defense/enchantment group, starting with Blade Ward and Shillelagh, then next-attack benefits, weapon riders, persistent light/controlled entities and the remaining utility mechanics. Finish the listed Guidance/Resistance specialized-entry and targeting gaps before clearing cantrips. Eleven cantrips remain Not started; do not expand Level 1 yet.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -95,6 +104,13 @@
       "date": "2026-12-16",
       "summary": "Current level: Cantrips, 45 spells. Complete 0 / Partial 29 / DM-guided 3 / Not started 13. Gust now shares the existing Strength-save, maximum-size, barrier, route review, atomic movement and duplicate receipt engines, with zero invented HP changes. It has explicit unattended-object and harmless-air alternatives. Fresh eligibility and actual object edits remain missing; no Complete claim.",
       "validation": "10 Gust model/payment/copy checks and the 8 existing movement models pass. Two real-permission database cases cover competing DMs, owner rejection, unchanged HP/temporary HP/concentration, successful saves and stale movement. Three final UI checks pass with retries disabled. The prior supported-result inventory assertion was updated from 71 to 72 immediate recipes. Full unit and source checks are recorded after this batch. Final validation passed all package unit commands (1,822 Node test cases), the generated audit/progress checks, import/data checks and Pages build.",
+      "releaseState": "Local; not pushed or confirmed live."
+    },
+    {
+      "id": "C04 — optional one-use roll benefits",
+      "date": "2026-12-17",
+      "summary": "Current level: Cantrips, 45 spells. Complete 0 / Partial 31 / DM-guided 3 / Not started 11. Guidance and Resistance moved from Not started to Partial. One shared concentration-minute recipe applies a willing-touch bonus; one shared preview supports choosing a d4 before or after an app-generated or external roll. Spell, concentration, condition-repeat and damage-triggered saves consume the chosen bonus atomically; unused bonuses remain. Original caster concentration and character/token indexes are cleaned, other concentration is retained, and readable check history is saved. Existing manual copies remain independent. Exact specialized-entry, targeting, component, private and release gaps remain visible.",
+      "validation": "15 focused model/payment/copy checks; 12 real-permission database cases covering competing DMs, aliases, Mind Sliver, concentration, Hold Person repeats, Hideous Laughter damage saves, external totals and native SDK preservation. Seven desktop/phone UI checks and the full local app module-load smoke pass with retries disabled. All package unit commands pass (1837 Node cases); syntax, import/data checks and the Pages build pass. A real DataCloneError was reproduced in condition-damage processing with a native database reference, then fixed with the existing Firestore-aware copy helper; the same end-to-end case passes afterward.",
       "releaseState": "Local; not pushed or confirmed live."
     }
   ]

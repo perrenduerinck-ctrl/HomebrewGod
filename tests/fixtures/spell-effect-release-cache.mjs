@@ -1,5 +1,18 @@
-export const SPELL_EFFECT_CACHE_VERSION="cantrip-sweep-20261216";
+export const SPELL_EFFECT_CACHE_VERSION="cantrip-optional-bonuses-20261217";
 export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
+  "effects/conditionDamagePersistence.js",
+  "combat/counterspellChecks.js",
+  "combat/concentrationSavePanel.js",
+  "combat/concentrationSavePersistence.js",
+  "combat/savingThrowConsumption.js",
+  "combat/rollDiceModifiers.js",
+  "combat/externalOptionalChecks.js",
+  "combat/abilityChecks.js",
+  "combat/optionalCheckDialog.js",
+  "combat/optionalCheckPersistence.js",
+  "combat/optionalRollDialog.js",
+  "combat/optionalRollBonuses.js",
+  "spells/spellOptionalBonus.js",
   "spells/guidedSpellPanel.js",
   "spells/guidedSpellDeclaration.js",
   "spells/guidedSpellCasts.js",

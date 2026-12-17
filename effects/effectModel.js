@@ -1,3 +1,4 @@
+import {validOptionalBonusProfile} from '../spells/spellOptionalBonus.js';
 import {normalizeSpellTurnReviewHistory} from './spellTurnReviewModel.js';
 import {normalizePhysicalTurnExpiryMetadata} from '../combat/physicalTurnExpiry.js';
 import {validSavingThrowRiderTiming} from '../spells/spellRiders.js';
@@ -23,6 +24,7 @@ export const EFFECT_MODIFIER_KINDS = Object.freeze([
   "attack-roll",
   "attack-roll-die",
   "saving-throw-die",
+  "ability-check-die",
   "incoming-attack-roll",
   "ability-check",
   "saving-throw",
@@ -77,9 +79,9 @@ export function normalizeEffectModifier(value = {}) {
   if (!EFFECT_MODIFIER_KINDS.includes(kind) || !EFFECT_MODIFIER_MODES.includes(mode)) {
     return null;
   }
-  if (['attack-roll-die','saving-throw-die'].includes(kind) &&
+  if (['attack-roll-die','saving-throw-die','ability-check-die'].includes(kind) &&
       (!['bonus','penalty'].includes(mode) || !Number.isInteger(number(value.value)) || number(value.value)<2 || number(value.value)>100)) return null;
-  if(kind==='saving-throw-die'&&value.ability&&!['str','dex','con','int','wis','cha'].includes(text(value.ability,20).toLowerCase()))return null;
+  if(['saving-throw-die','ability-check-die'].includes(kind)&&value.ability&&!['str','dex','con','int','wis','cha'].includes(text(value.ability,20).toLowerCase()))return null;
   if(kind==='attack-roll-die'&&value.ability)return null;
   const modifier = {
     kind,
@@ -160,6 +162,7 @@ export function normalizeEffectInstance(value = {}) {
     definitionId,
     ...(spell ? {spell: Object.freeze({
       ...normalizeTemporaryHpEffectMetadata(spell,value.duration),
+      ...(spell.optionalBonus!==undefined||spell.optionalBonusNeedsReview?validOptionalBonusProfile(spell.optionalBonus)&&!spell.optionalBonusNeedsReview?{optionalBonus:{...spell.optionalBonus}}:{optionalBonus:null,optionalBonusNeedsReview:true}:{}),
       ...(Array.isArray(spell.wardTags)?{wardTags:[...new Set(spell.wardTags.filter(tag=>tag==='force-darts'))].slice(0,1)}:{}),
       id: text(spell.id,180), castId: identifier(spell.castId,180),
       targetActorKey: text(spell.targetActorKey,240),

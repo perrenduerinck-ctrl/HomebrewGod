@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 84,
-  "manual": 284,
+  "supportedResults": 86,
+  "manual": 282,
   "groups": [
     {
       "id": "direct-damage",
@@ -56,7 +56,7 @@
       "id": "buff-defense",
       "label": "Bonuses and defenses",
       "total": 35,
-      "supported": 6
+      "supported": 8
     },
     {
       "id": "aura",
@@ -561,7 +561,7 @@
       "familyLabel": "Bonuses and defenses",
       "shape": "creature",
       "triggers": [
-        "cast / ongoing effect"
+        "automatic"
       ],
       "outcomes": [
         "bonuses and defenses"
@@ -577,10 +577,10 @@
         "artificer"
       ],
       "presets": [
-        "manual"
+        "optional-bonus"
       ],
-      "coverage": "manual",
-      "remaining": "Needs bonuses/defenses, stacking, duration, and ending triggers.",
+      "coverage": "supported-results",
+      "remaining": "Supported listed results. Touch one willing public linked creature. The DM confirms touch and willingness. The creature chooses one d4 before or after its check/save; the bonus is never added automatically. Using it ends the spell and its original concentration. Components, private casting and unmodeled targeting still require DM handling.",
       "warnings": []
     },
     {
@@ -1088,7 +1088,7 @@
       "familyLabel": "Bonuses and defenses",
       "shape": "creature",
       "triggers": [
-        "cast / ongoing effect"
+        "automatic"
       ],
       "outcomes": [
         "bonuses and defenses"
@@ -1104,10 +1104,10 @@
         "artificer"
       ],
       "presets": [
-        "manual"
+        "optional-bonus"
       ],
-      "coverage": "manual",
-      "remaining": "Needs bonuses/defenses, stacking, duration, and ending triggers.",
+      "coverage": "supported-results",
+      "remaining": "Supported listed results. Touch one willing public linked creature. The DM confirms touch and willingness. The creature chooses one d4 before or after its check/save; the bonus is never added automatically. Using it ends the spell and its original concentration. Components, private casting and unmodeled targeting still require DM handling.",
       "warnings": []
     },
     {

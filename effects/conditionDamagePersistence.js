@@ -1,3 +1,4 @@
+import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {runActorTransaction} from '../combat/actorTransaction.js';
 import {normalizeEffectInstance,serializeEffectInstance} from './effectModel.js';
 import {pendingConditionDamageEvents,compactConditionDamageHistory,validConditionDamageEvent} from './conditionDamageEvents.js';
@@ -13,7 +14,7 @@ export async function resolveConditionDamageEvent(deps){
   const scope=()=>{const current=getCurrentScope();if(current.roomCode!==roomCode||current.userUid!==userUid)throw Error('The room or account changed.');};scope();
   const roomRef=doc(db,'rooms',roomCode),room=await tx.get(roomRef);if(!room.exists()||room.data().dmUid!==userUid)throw Error('Only the current room DM can resolve damage-ending conditions.');
   const actorRef=doc(db,'rooms',roomCode,sourceKind,sourceActorId),snapshot=await tx.get(actorRef);if(!snapshot.exists())throw Error('The damaged creature no longer exists.');capture(snapshot);
-  const actor=structuredClone(snapshot.data()),state=(actor[stateKey]||={}),events=pendingConditionDamageEvents(state),event=events.find(value=>value.id===eventId);
+  const actor=cloneFirestoreData(snapshot.data()),state=(actor[stateKey]||={}),events=pendingConditionDamageEvents(state),event=events.find(value=>value.id===eventId);
   const roomReceipts=Array.isArray(room.data().conditionDamageReceipts)?room.data().conditionDamageReceipts:[],verified=roomReceipts.find(value=>value.id===eventId&&value.sourceActorKey===key);
   if(!event||verified){
    // Actor history is player-editable. Only DM-written room receipts can

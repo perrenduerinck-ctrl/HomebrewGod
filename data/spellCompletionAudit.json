@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-12-16",
-  "reviewBasis": "Actual 368-spell catalog and current execution/guided profiles; individual cantrip rules reviewed, including saved target contracts and physical turn timing with recorded legacy review. Higher-level end-to-end acceptance remains queued in level order. All sixteen original requirements remain in scope.; catalog sweep audit and local shared cantrip area/mode batches; no new live completion claims",
+  "reviewedAt": "2026-12-17",
+  "reviewBasis": "Actual 368-spell catalog and current execution/guided profiles; individual cantrip rules reviewed, including saved target contracts and physical turn timing with recorded legacy review. Higher-level end-to-end acceptance remains queued in level order. All sixteen original requirements remain in scope.; catalog sweep audit and local shared cantrip area/mode batches; no new live completion claims; local optional Guidance/Resistance check and save integration, with incomplete specialized-entry and release gates retained",
   "spells": [
     {
       "id": "acid-splash",
@@ -472,17 +472,25 @@
     {
       "id": "guidance",
       "level": 0,
-      "status": "not-started",
+      "status": "partial",
       "group": "buff-defense",
-      "catalogFingerprint": "366d28ac505bc5c004e022415ee4b2f1afac495c254648ced0baca2826c39fb9",
+      "catalogFingerprint": "4070e93a3c366c1a0e540662138aa4c0d03ab2b11c929b086abaa349899005fd",
       "reviewDepth": "individual-rule-and-profile",
       "implemented": [
-        "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present."
+        "One-linked-creature optional-bonus recipe, DM-confirmed willing touch, immutable character/monster payment and interruption capture; original class access and sources are retained.",
+        "Choose one d4 before or after app-generated or externally rolled checks. Same-spell copies do not stack. The bonus is not added or consumed automatically.",
+        "Public ability checks record their description, bonus, ability, condition-aware mode, actual dice, total and decision.",
+        "Using the bonus atomically ends the original spell concentration, removes its effect and cleans character/token aliases. Expired or replaced concentration cannot authorize another use. Explicit older manual copies remain independent."
       ],
       "missingMechanics": [
-        "Apply a willing-touch, optional one-use d4 ability-check benefit, support the before/after-roll choice, and end it on use/concentration/expiry."
+        "Move touch/willing eligibility into the before-payment targeting gate, with fresh geometry and a recorded branch for facts the map cannot establish; this batch confirms them when the DM applies the effect.",
+        "Connect direct automatic initiative, Counterspell and other specialized ability-check entry points. They currently use the clearly labeled recorded external-total route rather than spending Guidance automatically."
       ],
-      "limitations": [],
+      "limitations": [
+        "The DM supplies the full skill/tool or standalone save bonus; skill proficiency selection is not derived by this dialog.",
+        "Public standalone-check history is retained up to 128 entries / 250 KB; archiving and a full session ledger remain unfinished.",
+        "Preview rolls are drafts until confirmed; cancellation records no roll and spends no effect. Components, private automation, disconnected cleanup and complete class-owned/reload/multiplayer acceptance remain unverified or incomplete. No Complete or confirmed-live claim."
+      ],
       "sharedBlockers": [
         "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
         "Protected private-caster/target execution and records are not equivalent to the public path."
@@ -493,7 +501,18 @@
         "spells/spellBehaviorPresets.js",
         "spells/guidedSpellCasts.js",
         "spells/guidedSpellPanel.js",
-        "spells/guidedSpellPersistence.js"
+        "spells/guidedSpellPersistence.js",
+        "spells/spellOptionalBonus.js",
+        "combat/optionalRollBonuses.js",
+        "combat/abilityChecks.js",
+        "combat/optionalCheckPersistence.js",
+        "combat/optionalRollDialog.js",
+        "combat/optionalCheckDialog.js",
+        "combat/savingThrowConsumption.js",
+        "spells/spellOutcomePersistence.js",
+        "tests/spell-optional-bonuses.test.mjs",
+        "tests/spell-optional-bonuses-emulator.test.mjs",
+        "tests/spell-optional-bonuses.spec.mjs"
       ],
       "guidedJudgmentReviewed": false
     },
@@ -1049,17 +1068,25 @@
     {
       "id": "resistance",
       "level": 0,
-      "status": "not-started",
+      "status": "partial",
       "group": "buff-defense",
-      "catalogFingerprint": "cfd3e1d2fb4d65ae3ee7c3f20e626452143c4f69545823aa168b9bcd13bd7e96",
+      "catalogFingerprint": "43698f40bf0d929a53e558ff4b7fa3ad8c4f7b5514972e11ba551e8c9a806b0f",
       "reviewDepth": "individual-rule-and-profile",
       "implemented": [
-        "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present."
+        "One-linked-creature optional-bonus recipe, DM-confirmed willing touch, immutable character/monster payment and interruption capture; original class access and sources are retained.",
+        "Choose one d4 before or after app-generated or externally rolled checks. Same-spell copies do not stack. The bonus is not added or consumed automatically.",
+        "Public spell, concentration, condition repeat and damage-triggered saving throws share the choice and consume it in the original result transaction.",
+        "Using the bonus atomically ends the original spell concentration, removes its effect and cleans character/token aliases. Expired or replaced concentration cannot authorize another use. Explicit older manual copies remain independent."
       ],
       "missingMechanics": [
-        "Apply a willing-touch, optional one-use d4 saving-throw benefit with before/after-roll choice, and end it on use/concentration/expiry."
+        "Move touch/willing eligibility into the before-payment targeting gate, with fresh geometry and a recorded branch for facts the map cannot establish; this batch confirms them when the DM applies the effect.",
+        "Connect death-save and other remaining saving-throw entry points under the chosen rules. External saved spell outcomes require a separate recorded bonus use or an explicit declined-bonus acknowledgment."
       ],
-      "limitations": [],
+      "limitations": [
+        "The DM supplies the full skill/tool or standalone save bonus; skill proficiency selection is not derived by this dialog.",
+        "Public standalone-check history is retained up to 128 entries / 250 KB; archiving and a full session ledger remain unfinished.",
+        "Preview rolls are drafts until confirmed; cancellation records no roll and spends no effect. Components, private automation, disconnected cleanup and complete class-owned/reload/multiplayer acceptance remain unverified or incomplete. No Complete or confirmed-live claim."
+      ],
       "sharedBlockers": [
         "Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
         "Protected private-caster/target execution and records are not equivalent to the public path."
@@ -1070,7 +1097,18 @@
         "spells/spellBehaviorPresets.js",
         "spells/guidedSpellCasts.js",
         "spells/guidedSpellPanel.js",
-        "spells/guidedSpellPersistence.js"
+        "spells/guidedSpellPersistence.js",
+        "spells/spellOptionalBonus.js",
+        "combat/optionalRollBonuses.js",
+        "combat/abilityChecks.js",
+        "combat/optionalCheckPersistence.js",
+        "combat/optionalRollDialog.js",
+        "combat/optionalCheckDialog.js",
+        "combat/savingThrowConsumption.js",
+        "spells/spellOutcomePersistence.js",
+        "tests/spell-optional-bonuses.test.mjs",
+        "tests/spell-optional-bonuses-emulator.test.mjs",
+        "tests/spell-optional-bonuses.spec.mjs"
       ],
       "guidedJudgmentReviewed": false
     },

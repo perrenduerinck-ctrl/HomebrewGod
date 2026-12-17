@@ -35,12 +35,14 @@ export function createEffectPanel({
   getUserId = () => "",
   getContext = () => ({}),
   getTimingHistory = () => [],
+  getOptionalRollHistory = () => [],
   getAnimationOptions = () => [],
   onApply = null,
   onRemove = null,
   onResolveSave = null,
   onResolveDamageSave = null,
-  onReviewTurn = null
+  onReviewTurn = null,
+  onUseOptionalBonus = null
 } = {}) {
   if (!root || !registry?.list || !runtime?.getSnapshot) {
     throw new Error("Effects panel requires a root, registry, and runtime.");
@@ -202,7 +204,9 @@ export function createEffectPanel({
     save.addEventListener('click',async()=>{if(busy||getIsDm()!==true)return;if(!input.value.trim()){setStatus('Record a reason for this timing decision.');input.focus();return;}const room=getRoomCode(),user=getUserId(),context=getContext(),initiative=context.initiative||context.initiativeState||{},decision={action:action.value,reason:input.value.trim(),nextTurn:skip.checked===true,...(action.value==='reanchor'?{expectedTurn:{combatSerial:context.spellTurns?.combatSerial,revision:context.spellTurns?.revision,currentCombatantId:initiative.currentCombatantId}}:{})},signature=JSON.stringify(decision);if(!pending||pending.signature!==signature)pending={signature,id:globalThis.crypto.randomUUID()};busy=true;save.disabled=true;try{await onReviewTurn(record,{reviewId:pending.id,decision,expectedSignature:spellTurnReviewSignature(record)});if(room!==getRoomCode()||user!==getUserId())return;pending=null;input.value='';box.open=false;setStatus('Timing decision recorded.');renderActive();}catch(error){if(room===getRoomCode()&&user===getUserId())setStatus(error.message||'The timing decision could not be saved.');}finally{busy=false;save.disabled=getIsDm()!==true;}});
     box.append(title,note,actionLabel,reasonLabel,skipLabel,save);return box;
   }
+  function renderOptionalHistory(){let section=root.querySelector('[data-optional-roll-history]');if(!section){section=document.createElement('details');section.dataset.optionalRollHistory='';const title=document.createElement('summary');title.textContent='Recorded bonus checks';const list=document.createElement('div');list.dataset.optionalRollHistoryList='';section.append(title,list);root.append(section);}const rows=(getOptionalRollHistory()||[]).filter(row=>!focusedTokenId||row.targetTokenId===focusedTokenId).slice().reverse(),signature=JSON.stringify(rows);section.hidden=!rows.length;if(section.dataset.signature===signature)return;section.dataset.signature=signature;section.querySelector('[data-optional-roll-history-list]').replaceChildren(...rows.map(row=>{const item=document.createElement('p');item.dataset.optionalRollHistoryId=row.id;item.textContent=row.description+' · '+(row.roll.external?'external total '+row.roll.externalTotal:'d20 '+row.roll.dice.join(', '))+' · '+(row.roll.total===null?'automatic failure':'total '+row.roll.total)+(row.roll.dc===null?' (DC not recorded)':' vs DC '+row.roll.dc)+' · '+row.roll.outcome+'. '+(row.roll.optionalBonus?.used?.map(bonus=>bonus.name+' d'+bonus.sides+' = '+bonus.roll).join('; ')||'Optional bonus not used.');return item;}));}
   function renderActive() {
+    renderOptionalHistory();
     renderTimingHistory();
     const list = root.querySelector("[data-gameplay-effect-list]");
     const records = runtime.getSnapshot().filter((record) => (
@@ -240,6 +244,8 @@ export function createEffectPanel({
       }
       const remove = document.createElement("button");
       remove.type = "button";
+      if(record.spell?.optionalBonusNeedsReview){const note=document.createElement('p');note.textContent='This saved one-use bonus needs DM review.';item.append(note);}
+      if(record.spell?.optionalBonus){const note=document.createElement('p');note.textContent='One optional d'+record.spell.optionalBonus.die+' on one '+record.spell.optionalBonus.kind+'. Choose before or after rolling; using it ends the spell.';item.append(note);if(onUseOptionalBonus){const use=document.createElement('button');use.type='button';use.dataset.optionalBonusUse=record.id;use.textContent='Use on '+record.spell.optionalBonus.kind;use.disabled=getIsDm()!==true;use.addEventListener('click',async()=>{if(getIsDm()!==true)return;const room=getRoomCode(),user=getUserId();use.disabled=true;try{const saved=await onUseOptionalBonus(record);if(saved&&room===getRoomCode()&&user===getUserId()){setStatus('Recorded '+record.name+' check: '+(saved.roll.total===null?'automatic failure':saved.roll.total)+'.');renderActive();}}catch(error){if(room===getRoomCode()&&user===getUserId())setStatus(error.message);}finally{use.disabled=getIsDm()!==true;}});item.append(use);}}
       remove.textContent = "Remove";
       remove.disabled = getIsDm() !== true;
       remove.addEventListener("click", async () => {
