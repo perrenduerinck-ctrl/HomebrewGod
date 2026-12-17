@@ -1224,7 +1224,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Needs weapon-hit linkage, delayed triggers, and attack/action integration.",
+      "remaining": "Dedicated held-weapon casting binds one equipped wooden club/quarterstaff and the original class/character. Canonical resource use, d8/magical statistics, fresh saved attack rolls, recast/release history and expiry checks are implemented. This is separate from generic result recipes. Weapon damage, full class combinations, per-attack lower-ability choice, idle cleanup, private/monster casting, components and full animation/live acceptance remain incomplete.",
       "warnings": []
     },
     {

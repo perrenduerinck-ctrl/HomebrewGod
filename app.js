@@ -31,6 +31,8 @@ import {submitStandingRequest,cancelStandingRequest,resolveStandingRequest} from
 import {createStandingController} from './combat/standingController.js';
 import {getStandingActorKey} from './combat/standingRequests.js';
 import {getMovementCostRules} from './combat/movementCostRules.js';
+import {getHeldWeaponProfile} from './spells/heldWeaponEnchantments.js';
+import {openHeldWeaponCastChoice} from './spells/heldWeaponDialog.js';
 import {createWeaponAttackRequest} from './combat/weaponAttackRequests.js';
 import {queueSpellOutcome} from './spells/spellOutcomes.js';
 import {prepareSpellTurnTransition,captureSpellTurnAnchor} from './combat/spellTurnClock.js';
@@ -2577,7 +2579,7 @@ async function executeCombatActionBarEntry(action, context) {
     if (Number(action.raw?.level) > 0 && !slotOptions.some((option) => option.remaining > 0)) {
       throw new Error("No eligible spell slot remains.");
     }
-    await beginCharacterSpellTargeting({
+    const castingResult=await beginCharacterSpellTargeting({
       spell: action.raw,
       character: actor,
       characterId: token.linkedCharacterId,
@@ -2592,9 +2594,10 @@ async function executeCombatActionBarEntry(action, context) {
           spellLevel: Number(action.raw?.level) || 0,
           castingKind: action.raw?.actionKind || ""
         },
-        characterMutator: (remote) => applyConfirmedSpellCast(remote, action.raw, selection)
+        characterMutator: (remote,{room}) => applyConfirmedSpellCast(remote, action.raw, selection,{worldTime:room.worldTime})
       })
     });
+    if(getHeldWeaponProfile(action.raw))return {state:castingResult?.state==='cancelled'?'cancelled':'committed',message:castingResult?.state==='cancelled'?'Weapon spell cancelled; nothing spent.':action.name+' cast on the selected weapon.'};
     return { state: "targeting", message: `${action.name}: use the existing spell template/target workflow. Cancel spends nothing.` };
   }
 
@@ -8307,7 +8310,7 @@ async function beginSheetSpellTargeting(request = {}) {
     if(!token?.id||token.linkedCharacterId!==request.characterId)throw new Error('The linked caster changed. Select this spell again.');
     if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw new Error('The room or account changed.');
     const castingKind=getSpellActionKind(request.spell),resource=castingKind==='bonus-action'?'bonus':castingKind==='reaction'?'reaction':'action';
-    const result=await commitCombatActionBarMutation({token,economyCommand:{type:'spell',resource,spellLevel:Number(request.spell?.level)||0,castingKind},characterMutator:remote=>applyConfirmedSpellCast(remote,request.spell,selection)});
+    const result=await commitCombatActionBarMutation({token,economyCommand:{type:'spell',resource,spellLevel:Number(request.spell?.level)||0,castingKind},characterMutator:(remote,{room})=>applyConfirmedSpellCast(remote,request.spell,selection,{worldTime:room.worldTime})});
     try{Promise.resolve(reconcileCombatPresentationEffects({character:result.character,characterId:request.characterId})).catch(error=>console.warn('Spell presentation refresh failed:',error));}catch(error){console.warn('Spell presentation refresh failed:',error);}
     return result.character;
   }});
@@ -8472,6 +8475,15 @@ async function beginCharacterSpellTargeting({
     );
   }
 
+  if(allowWithoutRoom!==true&&getHeldWeaponProfile(spell)){
+    try{
+      if(!characterId||linkedToken.linkedCharacterId!==characterId||linkedToken.visibility==='dm')throw Error('This held-weapon workflow currently requires a public linked character. Resolve other casters with the DM.');
+      const roomCode=currentRoomCode,userUid=currentUser?.uid,dialog=openHeldWeaponCastChoice({spell,character,slotOptions:availableSlotOptions,worldTime:currentRoomData?.worldTime});activeGuidedSpellDeclaration=dialog;
+      const selection=await dialog.result;if(activeGuidedSpellDeclaration===dialog)activeGuidedSpellDeclaration=null;if(!selection)return {state:'cancelled',message:'Weapon spell cancelled; nothing spent.'};
+      if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw Error('The room or account changed.');
+      const result=await onConfirmCast(selection,{casterToken:linkedToken});return result;
+    }finally{cancelActiveSpellCasting({clearTemplate:true});}
+  }
   let guidedAlternativeId='';
   const alternativeBehavior=getSpellOutcomeSupport(spell);
   if(allowWithoutRoom!==true&&alternativeBehavior.supported&&alternativeBehavior.guidedAlternatives&&isPublicGuidedSpellContext({source:character,sourceToken:linkedToken})){

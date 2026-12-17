@@ -6,9 +6,9 @@
   "total": 368,
   "counts": {
     "complete": 0,
-    "partial": 122,
+    "partial": 123,
     "dm-guided": 13,
-    "not-started": 233
+    "not-started": 232
   },
   "supportedRecipes": 87,
   "levels": [
@@ -18,9 +18,9 @@
       "total": 45,
       "counts": {
         "complete": 0,
-        "partial": 32,
+        "partial": 33,
         "dm-guided": 3,
-        "not-started": 10
+        "not-started": 9
       },
       "ready": false,
       "spells": [
@@ -1342,17 +1342,24 @@
         {
           "id": "shillelagh",
           "level": 0,
-          "status": "not-started",
+          "status": "partial",
           "group": "weapon-rider",
-          "catalogFingerprint": "2985e1185670ceec851773b6bcac115accec40a1ee664fe05d84ea1d9359abf3",
+          "catalogFingerprint": "1da32a926e22a53281dbf4ff7eda270f6df593eb6482ac92ce31d2b1b0fce18f",
           "reviewDepth": "individual-rule-and-profile",
           "implemented": [
-            "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present."
+            "A dedicated held-weapon casting dialog binds one equipped wooden club/quarterstaff, confirms holding/material and chooses the actual class source before payment. Cancellation spends nothing; changed items or sources fail before writes. Canonical casting registers original source/ability, one-minute timing and character-scoped history without rewriting inventory or using a spell slot/concentration.",
+            "Shared weapon statistics supply the permitted higher ability, d8 and magical flag while retaining existing proficiency/magic contributions; ordinary saved weapon attacks identify the actual item and use fresh enchanted attack statistics. Versioned captures are rejected by older readers. Recasts retain ended receipts, release/unequip/removal is irreversible, expiry stops mechanics, and copied characters cannot inherit the active enchantment. Native saved Firestore values are preserved."
           ],
           "missingMechanics": [
-            "Bind a held club/quarterstaff, original casting ability, d8 damage and magical-weapon flag; end on dropping, recasting or expiry."
+            "Automate actual weapon damage and magical/nonmagical defense distinctions; saved weapon attacks still roll only the attack and explicitly leave damage manual.",
+            "Expose choosing a lower permitted ability on an individual attack; verify class-specific weapon/proficiency/Monk/Rage combinations across creator, sheet and saved attack calculations. Current sources use existing weapon-stat paths, which have differing coverage.",
+            "Finish idle expiration cleanup/history archival and all inventory/release entry points. Mechanics stop at known expiry, and ordinary actor/inventory mutations persist endings; untracked hand changes still need an inventory update/DM resolution.",
+            "Complete private/monster casting, component/campaign settings, casting animations and full real-app/reload/live acceptance before promotion to Complete."
           ],
-          "limitations": [],
+          "limitations": [
+            "This is a dedicated held-weapon workflow, not a generic automatic result recipe. Secondary result-recipe coverage is unchanged. Greatclubs, stacks, containers, known metal weapons and unheld items are rejected; split stacked weapons before selecting a physical item.",
+            "The current automatic choice favors the higher available attack ability. External attacks remain DM-provided outcomes; automatic damage is not implied. Older unbound weapon attacks require a fresh attack or manual DM resolution while this enchantment is active."
+          ],
           "sharedBlockers": [
             "Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
             "Protected private-caster/target execution and records are not equivalent to the public path."
@@ -1363,7 +1370,18 @@
             "spells/spellBehaviorPresets.js",
             "spells/guidedSpellCasts.js",
             "spells/guidedSpellPanel.js",
-            "spells/guidedSpellPersistence.js"
+            "spells/guidedSpellPersistence.js",
+            "spells/heldWeaponEnchantments.js",
+            "spells/heldWeaponDialog.js",
+            "combat/characterCombatCommands.js",
+            "combat/actorDocumentMutation.js",
+            "combat/weaponAttackRequests.js",
+            "combat/attackRollPersistence.js",
+            "characterCreator/index.js",
+            "characterCreator/persistence.base.js",
+            "tests/held-weapon-enchantments.test.mjs",
+            "tests/held-weapon-enchantments-emulator.test.mjs",
+            "tests/held-weapon-casting.spec.mjs"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Shillelagh",

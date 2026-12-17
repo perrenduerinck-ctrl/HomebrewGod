@@ -1,4 +1,6 @@
 import {getSpellTargetFactsState,recordSpellTargetFacts} from '../spells/spellTargetFacts.js';
+import {applyHeldWeaponAttack,heldWoodWeapons,heldWeaponRecords,activeHeldWeaponEnchantments} from '../spells/heldWeaponEnchantments.js';
+import {collectCharacterActions} from '../characterSheet/index.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {repeatAttackSourceKey,readRepeatAttackCreature,readRepeatAttackEffects,repeatAttackProximity,repeatAttackRollNote} from '../spells/spellRepeatAttackSource.js';
 import {assertRepeatAttackUseReceipt,saveRepeatAttackRollReceipt} from '../spells/spellRepeatAttackMarkers.js';
@@ -52,8 +54,20 @@ export async function recordAttackRoll({db,doc,runTransaction,serverTimestamp,ro
   const charmReviewNote=assertCharmedHarmAllowed(attackContext.charmRestriction,options.conditionReview);
   if(options.externalOutcome&&(attackContext.consumeEffectIds.length||attackContext.bonusDice.length)&&options.acknowledgeModifiers!==true)throw new Error('Confirm that this external attack used its next-attack and extra-die effects.');
   if(options.externalOutcome&&targetFacts.metalArmorAdvantage&&options.acknowledgeTargetFacts!==true)throw Error('Confirm that the external attack used this target’s metal-armor advantage, including any cancellation by disadvantage.');
+  let heldWeapon=null,attackBonus=request.attack.bonus;
+  if(sourceKind==='characters'&&request.attackCategory==='weapon'&&!request.heldWeaponAttack&&activeHeldWeaponEnchantments(source.value,{...context,characterId:sourceActorId}).some(row=>request.spellId==='weapon:'+row.itemId))throw Error('This older weapon attack does not identify its held item. Start a fresh attack or resolve it manually with the DM before using the enchantment.');
+  if(request.heldWeaponAttack&&sourceKind==='characters'){
+   const item=(source.value.equipment?.items||[]).find(item=>item.id===request.heldWeaponAttack.itemId),action=item&&collectCharacterActions(source.value).find(action=>action.id===item.id&&action.contentKind==='weapon');
+   if(!item||!action||!Number.isInteger(action.attackBonus)||item.equipped!==true||item.containerId)throw Error('The actual held weapon changed. Review this attack before rolling.');
+   attackBonus=action.attackBonus;
+   if(request.attack.type==='melee'&&heldWoodWeapons(source.value).some(row=>row.id===item.id)&&heldWeaponRecords(source.value).some(row=>row.status==='active'&&row.itemId===item.id)){
+    if(!Number.isFinite(room.data().worldTime))throw Error('Review current campaign time before using the weapon enchantment.');
+    heldWeapon=applyHeldWeaponAttack(source.value,item,{abilityId:item.attackAbility||'str',attackBonus,damageModifier:0,damageDice:item.damageDice||''},{...context,characterId:sourceActorId});attackBonus=heldWeapon.attackBonus;
+   }
+  }
   const attackDice=options.externalOutcome?[]:(dice||=[1+Math.floor(random()*20),1+Math.floor(random()*20)]);
-  const roll=options.externalOutcome?{external:true,mode:'external',dice:[],natural:null,bonus:Number.isInteger(request.attack.bonus)?request.attack.bonus:null,total:null,armorClass:attackContext.armorClass,outcome:request.repeatAction&&options.externalOutcome==='hit'&&attackContext.criticalOnHit?'critical':options.externalOutcome,notes:['Outcome provided by the DM.',...(charmReviewNote?[charmReviewNote]:[]),...attackContext.notes,...attackContext.bonusDice.map(d=>'External attack acknowledged '+d.name+' d'+d.sides+'.')]}:resolveAttackRoll({dice:attackDice,bonus:request.attack.bonus,context:attackContext,extraDice:recordDice(attackContext.bonusDice),rollMode:options.rollMode||'auto',conditionReview:options.conditionReview});
+  const roll=options.externalOutcome?{external:true,mode:'external',dice:[],natural:null,bonus:Number.isInteger(attackBonus)?attackBonus:null,total:null,armorClass:attackContext.armorClass,outcome:request.repeatAction&&options.externalOutcome==='hit'&&attackContext.criticalOnHit?'critical':options.externalOutcome,notes:['Outcome provided by the DM.',...(charmReviewNote?[charmReviewNote]:[]),...attackContext.notes,...attackContext.bonusDice.map(d=>'External attack acknowledged '+d.name+' d'+d.sides+'.')]}:resolveAttackRoll({dice:attackDice,bonus:attackBonus,context:attackContext,extraDice:recordDice(attackContext.bonusDice),rollMode:options.rollMode||'auto',conditionReview:options.conditionReview});
+  if(heldWeapon?.heldWeaponEnchantmentId){roll.heldWeaponEnchantmentId=heldWeapon.heldWeaponEnchantmentId;roll.notes.push('Held weapon enchantment: '+heldWeapon.abilityId.toUpperCase()+' attack ability; magical melee weapon, '+heldWeapon.damageDice+' weapon die. Weapon damage remains a separate manual step.');}
   if(request.targetFacts){roll.targetFacts=recordSpellTargetFacts(request.targetFacts,targetFacts,userUid);roll.notes.push(targetFacts.reason);}
   roll.notes.push(...repeatAttackRollNote(request,repeatAttackProximity(request,options.withinFiveFeet??null)));
   const consumed=[...ownEffects,...targetEffects].filter(e=>attackContext.consumeEffectIds.includes(e.id));

@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Held weapon spell casting</title><link rel="stylesheet" href="../../assets/styles/app.css"></head><body data-test-status="running"><button id="cast">Cast Shillelagh</button><p id="status" role="status"></p>
+<script type="module">
+import {getDefaultSpellById} from '../../data/defaultSpells.js';
+import {openHeldWeaponCastChoice} from '../../spells/heldWeaponDialog.js';
+import {getCharacterSpellSlotOptions,applyConfirmedSpellCast} from '../../combat/characterCombatCommands.js';
+const spell=getDefaultSpellById('shillelagh');let actor={id:'hero',level:5,abilities:{scores:{str:12,wis:16,cha:18}},equipment:{items:[{id:'staff',name:'Quarterstaff',category:'weapon',damageDice:'1d6',equipped:true,quantity:1}]},magic:{spellSourceModelVersion:3,spellSources:['druid','bard'].map(classId=>({sourceId:classId,sourceType:'class',classId,sourceName:classId,spellcastingAbility:classId==='bard'?'cha':'wis',selectedSpellIds:['shillelagh'],spellStates:{shillelagh:{known:true,prepared:true}}}))}};
+document.querySelector('#cast').onclick=async()=>{const dialog=openHeldWeaponCastChoice({spell,character:actor,slotOptions:getCharacterSpellSlotOptions(actor,spell),worldTime:100}),selection=await dialog.result;if(!selection){document.querySelector('#status').textContent='Cancelled; nothing spent.';return;}try{actor=applyConfirmedSpellCast(actor,spell,selection,{worldTime:100});document.querySelector('#status').textContent='Cast saved via '+actor.combat.heldWeaponEnchantments.at(-1).castingSourceId;}catch(error){document.querySelector('#status').textContent=error.message;}};
+window.heldWeaponTest={read:()=>structuredClone(actor),changeWeapon:()=>{actor.equipment.items[0].equipped=false;}};document.body.dataset.testStatus='passed';
+</script></body></html>

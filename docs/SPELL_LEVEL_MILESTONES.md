@@ -12,7 +12,7 @@ DM-guided is a workflow classification, not an automatic milestone pass. Outstan
 
 | Milestone | Total | Complete | Partial | DM-guided | Not started | State |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| [Cantrips](spell-levels/00-cantrips.md) | 45 | 0 | 32 | 3 | 10 | Current — unfinished |
+| [Cantrips](spell-levels/00-cantrips.md) | 45 | 0 | 33 | 3 | 9 | Current — unfinished |
 | [Level 1](spell-levels/01-level-1.md) | 57 | 0 | 23 | 4 | 30 | Queued; existing work retained |
 | [Level 2](spell-levels/02-level-2.md) | 57 | 0 | 17 | 2 | 38 | Queued; existing work retained |
 | [Level 3](spell-levels/03-level-3.md) | 47 | 0 | 14 | 1 | 32 | Queued; existing work retained |

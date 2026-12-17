@@ -6,11 +6,11 @@ Current phase: **2 — Implementation sweep**. Current level: **Cantrips**. Upda
 
 Release state: **Local; implementation sweep batches have not been pushed or confirmed live.**
 
-Catalog: **368 unique spells**. Complete: **0**; Partial: **122**; DM-guided: **13**; Not started: **233**. 368 are not classified Complete; a dependable narrative workflow may remain DM-guided. Recipe support is secondary: 87/368 (23.6%).
+Catalog: **368 unique spells**. Complete: **0**; Partial: **123**; DM-guided: **13**; Not started: **232**. 368 are not classified Complete; a dependable narrative workflow may remain DM-guided. Recipe support is secondary: 87/368 (23.6%).
 
 | Spell level | Total | Complete | Partial | DM-guided | Not started |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Cantrips | 45 | 0 | 32 | 3 | 10 |
+| Cantrips | 45 | 0 | 33 | 3 | 9 |
 | Level 1 | 57 | 0 | 23 | 4 | 30 |
 | Level 2 | 57 | 0 | 17 | 2 | 38 |
 | Level 3 | 47 | 0 | 14 | 1 | 32 |
@@ -59,6 +59,7 @@ Baseline: 368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guid
 - Local: conditional damage defenses now distinguish weapon, spell and other sources. Unknown source categories require a decision through the typed resolver. Existing spell damage shares the same immunity/resistance/vulnerability arithmetic, including rounding. Blade Ward has not yet gained a casting recipe.
 - Local: Blade Ward self-only versioned casting/payment, scoped weapon defenses, current-vs-next caster turn timing and guarded saved-effect/index cleanup. Character aliases remain one creature; separate monster bodies cannot borrow another body’s expiry. Ordinary HP-entry integration remains unfinished.
 - Local: saved-character typed damage reads current defenses and room timing atomically, distinguishes weapon/spell/other, applies the adjusted amount before temporary HP/concentration/damage events and saves an idempotent receipt. Owners/DM are authorized; private/form/unknown pools are rejected. Desktop/phone controls retain their open panel and display recent history.
+- Local: Shillelagh held-item and original-character/source binding, dedicated pre-payment choices, canonical resource use, one-minute timing, captured history and irreversible release/recast handling. Shared weapon statistics and real saved weapon attacks honor its ability/d8/magic semantics without rewriting the inventory item. Older unbound requests need a fresh attack/manual review.
 
 ## Known bugs and remaining foundations
 
@@ -70,6 +71,7 @@ Baseline: 368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guid
 - **S06 — Named utility modes** (Later shared sweep): Object/terrain mutations, actual-caster action dismissal, observer-specific illusion checks and Prestidigitation physical-turn cleanup remain explicit per-spell gaps. Minor Illusion recast timing needs acceptance; the current replacement waits for the new DM outcome. The abbreviated Mold Earth material/duration rules need resolution before automated map changes.
 - **S07 — Optional roll bonuses** (Implementation gaps before clearing cantrips): Automatic touch/willing targeting before payment and fresh geometry are unfinished. Guidance specialized initiative/Counterspell/action checks use the explicit recorded external-total route; Resistance death-save and remaining saving-throw entry points are not connected. Standalone history stops safely at 128 entries / 250 KB; archiving, derived skill selection, private automation and disconnected cleanup remain.
 - **S08 — Typed damage and weapon defenses** (Implementation gap before clearing cantrips): The saved-character sheet now supports typed damage with fresh defenses and bounded receipts. Physical monster/map HP workflows and automatic weapon-hit aftermath remain unconnected. Untyped Damage and absolute HP editing retain manual/adjusted-amount semantics. Mixed-type packets, critical dice and full damage history archival/corrections remain unfinished.
+- **S09 — Weapon statistics and held enchantments** (Later shared sweep / required before clearing cantrips): Weapon damage/magical defenses remain manual. Creator and sheet weapon-stat paths have differing class-feature/proficiency coverage; verify Monk/Rage and other modifiers through a shared calculator. Per-attack lower-ability choice, idle cleanup/archival, untracked hand changes and every inventory/copy path still need acceptance. Private/monster casts and full animation/live checks remain unfinished.
 
 ## Batch history
 
@@ -129,6 +131,14 @@ Validation: All 1,862 package unit cases pass. Final typed-command models pass (
 
 Release: Local; not pushed or confirmed live.
 
+### C06 — held wooden weapon enchantment — 2026-12-17
+
+Current level: Cantrips, 45 spells. Complete 0 / Partial 33 / DM-guided 3 / Not started 9. Shillelagh moves from Not started to Partial: actual pre-payment held-item/class choices, original-character binding, canonical resource use, d8/magical weapon statistics, fresh saved attack rolls, one-minute expiry, recast/release history and safe character-copy behavior are implemented. Weapon damage, complete class combinations, idle cleanup/private/component/animation/live gaps remain. Secondary result-recipe support stays 87/368 (23.6%): the held-weapon flow is separate.
+
+Validation: All 1,875 package unit cases pass. Final focused held-weapon/outcome/preset models: 189 passing checks, including older held-item requests and unrelated legacy attacks. Four real Firestore permission/concurrency/native-value cases and three desktop/phone/cancel/stale-item browser checks pass. Local full-app module-load smoke, import/data/generated inventory/report checks and Pages build pass. Full syntax check passes for 776 JavaScript files; no live claim.
+
+Release: Local; not pushed or confirmed live.
+
 ## Next batch
 
-Cantrips: Shillelagh and the remaining shared weapon/attack benefits, while keeping the recorded map/monster typed-damage integration gaps open. Finish the remaining 10 not-started cantrips plus exact partial/guided gaps before Level 1; preserve every higher-level implementation.
+Cantrips: Magic Stone and shared weapon-hit damage/bindings, reusing the held-item/source/stat foundations; then the remaining attack benefits, lights/entities and exact partial/guided gaps. Complete all current-level mechanics and shared blockers before Level 1. Preserve prior higher-level code and saved content.

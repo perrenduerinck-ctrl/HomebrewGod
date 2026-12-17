@@ -38,6 +38,7 @@ export function castInterruptionSignature(request) {
   ];
   // Keep the historical automatic-cast fingerprint byte-for-byte unchanged.
   if(request.kind==='guided')fields.push(['guided-cast',request.guided]);
+  if(request.heldWeaponAttack!==undefined)fields.push(['held-weapon-attack',request.heldWeaponAttack]);
   if(request.selfOnlyVersion!==undefined)fields.push(['self-only',request.selfOnlyVersion,request.sourceActorKey]);
   if(request.optionalBonus!==undefined)fields.push(['optional-bonus',request.optionalBonus,request.sourceActorKey]);
   if(request.casterExclusionVersion!==undefined)fields.push(['caster-exclusion',request.casterExclusionVersion,request.sourceActorKey]);

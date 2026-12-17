@@ -1,3 +1,4 @@
+import {applyHeldWeaponAttack} from '../spells/heldWeaponEnchantments.js';
 import {applyTypedCharacterDamage} from '../combat/typedDamagePersistence.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {readCharacterMaximumHp,expireCharacterMaximumHp} from '../spells/spellMaximumHpCharacter.js';
@@ -9124,7 +9125,7 @@ export function createCharacterCreator(options = {}) {
               : ""
           );
 
-    return {
+    return applyHeldWeaponAttack(character,item,{
       itemId: item.id,
       name: item.name,
       abilityId,
@@ -9183,7 +9184,7 @@ export function createCharacterCreator(options = {}) {
           : "",
       breakdown:
         `${abilityId.toUpperCase()} ${formatSignedNumber(abilityModifier)}${proficient ? ` + proficiency ${formatSignedNumber(proficiencyBonus)}` : ""}${magicalAttackBonus ? ` + magic ${formatSignedNumber(magicalAttackBonus)}` : ""}${featureBonuses.attack ? ` + feature ${formatSignedNumber(featureBonuses.attack)}` : ""}${rageDamageBonus ? `; rage damage ${formatSignedNumber(rageDamageBonus)}` : ""}`
-    };
+    },{worldTime:deps.getCurrentRoomData?.()?.worldTime,characterId:creatorState.currentCharacterId||character.id});
   }
 
   function calculateEquippedWeaponAttacksUncached(
@@ -9223,6 +9224,8 @@ export function createCharacterCreator(options = {}) {
       totalLevel:
         character?.classProgression
           ?.totalLevel,
+      heldWeaponEnchantments:character?.combat?.heldWeaponEnchantments,
+      heldWeaponWorldTime:deps.getCurrentRoomData?.()?.worldTime,
       weaponProficiencies:
         character?.proficiencies?.weapons,
       equipment:

@@ -1,4 +1,5 @@
 import {assertSelfOnlyPayment} from '../spells/selfSpellTargets.js';
+import {registerHeldWeaponCast,getHeldWeaponProfile} from '../spells/heldWeaponEnchantments.js';
 import {assertOptionalBonusPayment} from '../spells/spellOptionalBonus.js';
 import {assertSpellSaveRulesPayment} from '../spells/spellSaveRules.js';
 import {assertSpellTargetFactsPayment} from '../spells/spellTargetFacts.js';
@@ -331,7 +332,7 @@ export function getCharacterSpellSlotOptions(character = {}, spell = {}) {
       left.castingSourceName.localeCompare(right.castingSourceName));
 }
 
-export function applyConfirmedSpellCast(character = {}, spell = {}, selection = {}, { completingTrackedCast = false, preserveElapsedCasting = false } = {}) {
+export function applyConfirmedSpellCast(character = {}, spell = {}, selection = {}, { completingTrackedCast = false, preserveElapsedCasting = false, worldTime } = {}) {
   if (spell.requiresSpellDefinition === true) throw new Error("This granted spell needs a complete spell definition before casting.");
   const next = clone(character);
   const blocked = getSpellcasterBlockReason(next);
@@ -459,6 +460,7 @@ export function applyConfirmedSpellCast(character = {}, spell = {}, selection = 
         : {})
     };
   }
+  if(getHeldWeaponProfile(spell)||selection.heldWeapon){const actual=getCharacterSpellSlotOptions(next,spell).find(option=>option.kind===selection.kind&&option.level===Number(selection.level)&&text(option.sourceId)===text(selection.sourceId)&&text(option.castingSourceId)===actualCastingSourceId);registerHeldWeaponCast(next,spell,actual,{...selection,heldWeapon:selection.heldWeapon?{...selection.heldWeapon,worldTime}:undefined});}
   queueSpellOutcome(next, selection.outcomeRequest);
   registerRepeatAttackCast(next,selection.outcomeRequest?.id);
   return next;
