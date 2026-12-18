@@ -6,11 +6,11 @@ Current phase: **2 — Implementation sweep**. Current level: **Cantrips**. Upda
 
 Release state: **Local; implementation sweep batches have not been pushed or confirmed live.**
 
-Catalog: **368 unique spells**. Complete: **0**; Partial: **123**; DM-guided: **13**; Not started: **232**. 368 are not classified Complete; a dependable narrative workflow may remain DM-guided. Recipe support is secondary: 87/368 (23.6%).
+Catalog: **368 unique spells**. Complete: **0**; Partial: **124**; DM-guided: **13**; Not started: **231**. 368 are not classified Complete; a dependable narrative workflow may remain DM-guided. Recipe support is secondary: 87/368 (23.6%).
 
 | Spell level | Total | Complete | Partial | DM-guided | Not started |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Cantrips | 45 | 0 | 33 | 3 | 9 |
+| Cantrips | 45 | 0 | 34 | 3 | 8 |
 | Level 1 | 57 | 0 | 23 | 4 | 30 |
 | Level 2 | 57 | 0 | 17 | 2 | 38 |
 | Level 3 | 47 | 0 | 14 | 1 | 32 |
@@ -60,6 +60,10 @@ Baseline: 368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guid
 - Local: Blade Ward self-only versioned casting/payment, scoped weapon defenses, current-vs-next caster turn timing and guarded saved-effect/index cleanup. Character aliases remain one creature; separate monster bodies cannot borrow another body’s expiry. Ordinary HP-entry integration remains unfinished.
 - Local: saved-character typed damage reads current defenses and room timing atomically, distinguishes weapon/spell/other, applies the adjusted amount before temporary HP/concentration/damage events and saves an idempotent receipt. Owners/DM are authorized; private/form/unknown pools are rejected. Desktop/phone controls retain their open panel and display recent history.
 - Local: Shillelagh held-item and original-character/source binding, dedicated pre-payment choices, canonical resource use, one-minute timing, captured history and irreversible release/recast handling. Shared weapon statistics and real saved weapon attacks honor its ability/d8/magic semantics without rewriting the inventory item. Older unbound requests need a fresh attack/manual review.
+- Local: charged projectile casting is separate from later attacks. Specific stones retain original source/ability, transfer through recorded DM decisions, and launch once through a protected receipt plus actual action cost. Normal ranged attack/damage, long-range disadvantage, critical dice, defenses and replay handling are reused. Recast/expiry/copy cleanup retains history and native saved data.
+- Local: shared critical damage now applies signed flat modifiers once after combining critical dice, instead of losing a negative modifier by clamping the normal hit first. Existing legacy snapshots without saved dice retain their prior arithmetic.
+- Local: both object-enchantment flows preserve explicit guided/private manual casting without inventing shared automatic objects. Ordinary character copies end copied enchantments; malformed declared profiles cannot silently spend a cast without their required workflow.
+- Local: the ordinary weapon queue no longer copies an already transaction-owned actor with structuredClone, which failed on real database references. The real-permission regression preserves native values. Charged attacks also support known unlinked object-token HP/AC through the existing authoritative token damage pool.
 
 ## Known bugs and remaining foundations
 
@@ -72,6 +76,7 @@ Baseline: 368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guid
 - **S07 — Optional roll bonuses** (Implementation gaps before clearing cantrips): Automatic touch/willing targeting before payment and fresh geometry are unfinished. Guidance specialized initiative/Counterspell/action checks use the explicit recorded external-total route; Resistance death-save and remaining saving-throw entry points are not connected. Standalone history stops safely at 128 entries / 250 KB; archiving, derived skill selection, private automation and disconnected cleanup remain.
 - **S08 — Typed damage and weapon defenses** (Implementation gap before clearing cantrips): The saved-character sheet now supports typed damage with fresh defenses and bounded receipts. Physical monster/map HP workflows and automatic weapon-hit aftermath remain unconnected. Untyped Damage and absolute HP editing retain manual/adjusted-amount semantics. Mixed-type packets, critical dice and full damage history archival/corrections remain unfinished.
 - **S09 — Weapon statistics and held enchantments** (Later shared sweep / required before clearing cantrips): Weapon damage/magical defenses remain manual. Creator and sheet weapon-stat paths have differing class-feature/proficiency coverage; verify Monk/Rage and other modifiers through a shared calculator. Per-attack lower-ability choice, idle cleanup/archival, untracked hand changes and every inventory/copy path still need acceptance. Private/monster casts and full animation/live checks remain unfinished.
+- **S10 — Enchanted projectiles** (Implementation gaps before clearing cantrips): Magic Stone owner requests, private/monster/transformed holders, automatic environmental checks, physical pebble inventory/map state, magical/custom slings, weapon-specific class/feat riders, campaign-wide action interpretation, generic editor/preview metadata and full animation/lifecycle acceptance remain unfinished. Bounded cast/command/room ledgers need retained archival and correction flows.
 
 ## Batch history
 
@@ -139,6 +144,14 @@ Validation: All 1,875 package unit cases pass. Final focused held-weapon/outcome
 
 Release: Local; not pushed or confirmed live.
 
+### C07 — enchanted projectile casting and later attacks — 2026-12-17
+
+Current level: Cantrips, 45 spells. Complete 0 / Partial 34 / DM-guided 3 / Not started 8. Magic Stone moves from Not started to Partial: actual pebble/class selection, original-caster statistics, DM-recorded transfer, throw/standard-sling attacks, current position/range review, one-stone/action payment, protected replay-safe receipts, normal damage/critical/defense processing, expiry/recast/copy cleanup and retained history are implemented. Known unlinked object tokens with actual HP/AC use the existing token damage pool. Shillelagh gains production copy cleanup and compatible manual/private casting guards. Shared signed-modifier critical arithmetic and the native-reference failure in ordinary weapon queues are corrected. Remaining owner/private/object/equipment/campaign/animation/archive and lifecycle gates stay explicit; no spell is promoted to Complete. Recipe support remains 87/368 (23.6%).
+
+Validation: All 1,893 package unit cases pass, including sixteen charged-projectile models and fifteen held-weapon models. Eight real-permission/concurrency/native-value cases and eight desktop/phone casting-to-damage/held-weapon browser checks pass with no retries. The ordinary weapon queue's native-reference DataCloneError was reproduced before the shared fix; the real-permission regression passes afterward. Local full-app module-load smoke passes; generated inventory/report, import/data checks, syntax for all 784 JavaScript files and the Pages build pass. No deployed or live claim.
+
+Release: Local; not pushed or confirmed live.
+
 ## Next batch
 
-Cantrips: Magic Stone and shared weapon-hit damage/bindings, reusing the held-item/source/stat foundations; then the remaining attack benefits, lights/entities and exact partial/guided gaps. Complete all current-level mechanics and shared blockers before Level 1. Preserve prior higher-level code and saved content.
+Cantrips: finish shared weapon-hit damage for Booming Blade and Green-Flame Blade using the saved weapon/item and projectile receipt foundations; then True Strike/Friends and persistent lights/entities. Keep Magic Stone owner/private/environment/ledger gaps and every exact partial/guided requirement open. Finish the current level before Level 1.

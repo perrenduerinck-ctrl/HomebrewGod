@@ -1,4 +1,7 @@
 import {restoreOpaqueCharacterValues} from '../characterSheet/persistence.js';
+import {cloneFirestoreData} from '../shared/firestoreData.js';
+import {endChargedProjectilesOnCopy} from '../spells/chargedProjectiles.js';
+import {endHeldWeaponEnchantmentsOnCopy} from '../spells/heldWeaponEnchantments.js';
 
 // Copy only the draft's declared fields. Saved SDK metadata comes from the
 // exact source character; source IDs and omitted gameplay state are not added.
@@ -9,5 +12,5 @@ export async function prepareCharacterDraftCopy({db,doc,getDoc,roomCode,userUid,
  assertScope();const snapshot=await getDoc(doc(db,'rooms',roomCode,'characters',sourceCharacterId));assertScope();
  if(!snapshot.exists())throw Error('The saved source no longer exists. Reload the character before copying this draft.');
  const source=snapshot.data();if(source.roomCode!==roomCode||source.id!==undefined&&source.id!==sourceCharacterId)throw Error('The saved source identity changed. Reload before copying this draft.');
- return restoreOpaqueCharacterValues(source,character);
+ const copy=cloneFirestoreData(restoreOpaqueCharacterValues(source,character));endChargedProjectilesOnCopy(copy);endHeldWeaponEnchantmentsOnCopy(copy);return copy;
 }

@@ -6,9 +6,9 @@
   "total": 368,
   "counts": {
     "complete": 0,
-    "partial": 123,
+    "partial": 124,
     "dm-guided": 13,
-    "not-started": 232
+    "not-started": 231
   },
   "supportedRecipes": 87,
   "levels": [
@@ -18,9 +18,9 @@
       "total": 45,
       "counts": {
         "complete": 0,
-        "partial": 33,
+        "partial": 34,
         "dm-guided": 3,
-        "not-started": 9
+        "not-started": 8
       },
       "ready": false,
       "spells": [
@@ -765,17 +765,27 @@
         {
           "id": "magic-stone",
           "level": 0,
-          "status": "not-started",
+          "status": "partial",
           "group": "weapon-rider",
-          "catalogFingerprint": "9407866ae11d9f73228e413d61bcb322cdd04a4a98f26fa014a77fbd2fd73203",
+          "catalogFingerprint": "9d9ced9cf76ed67712387e152d4331ad5133f416b8b823eb02af2029948ea6c0",
           "reviewDepth": "individual-rule-and-profile",
           "implemented": [
-            "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present."
+            "Dedicated pre-payment casting names one to three actual touched pebbles and the actual class source. The canonical bonus-action cast records original character/source/ability, fixed d6/modifier and one-minute duration without attacking immediately, spending a slot, or replacing another concentration spell.",
+            "DM-approved physical transfers and later throws/standard-sling launches use the actual holder, original caster modifier and thrower proficiency. Each launch atomically consumes one stone and the explicit action cost, records current position/range/path review and a protected replay-safe receipt, and queues the normal saved ranged spell attack/damage flow. Long sling range has disadvantage; existing attack effects, critical dice, defenses, temporary HP and damage processing are reused.",
+            "Recasts end unused earlier stones while preserving launched attacks. Expiry cleanup retains history; spent stones cannot be restored through ordinary character saves. Production draft copying ends the copied enchantment without changing the source. Explicit guided/private manual casts remain usable without creating shared automatic pebbles. Native saved values survive.",
+            "Known unlinked creature/object tokens with actual HP and AC use the existing authoritative token damage pool; linked public characters, monsters and transformed targets reuse their existing damage paths. The ordinary weapon queue also preserves native database references after removing an unsafe extra structured clone."
           ],
           "missingMechanics": [
-            "Track one to three pebbles and their consumption/recast/expiry, and preserve the original caster’s statistics when another creature attacks. Complete the later-attack range/damage declaration before enabling it."
+            "Player-owned launch/transfer request-and-approval controls are unfinished; the current working launch and handoff controls require the DM. Private/monster holders and transformed attackers require manual handling.",
+            "Range, sight/cover/walls, unusual footprints/elevation and actual physical handoffs use an explicit bound DM review; finish automatic checks wherever sufficient map data exists. Linked map-object records and unlinked tokens without actual HP/AC still need manual handling. Physical pebble inventory/map movement, recovery after throwing and equipment interactions remain manual.",
+            "Magical/custom sling ranges/bonuses and weapon-triggered class/feat riders beyond the shared attack-effect flow require manual resolution. The launch action interpretation is explicit per command; campaign-wide consistent settings remain unfinished.",
+            "Finish cast/attack animation and class/free-use/current-body/reload/multiplayer acceptance across every entry point. The abbreviated generic catalog still describes a creature target/attack, while the dedicated profile correctly separates touched objects from later attacks; finish generic editor/preview metadata consistency.",
+            "History is bounded at 32 casts per caster, 64 commands per cast and 128 room receipts / 250 KB. It stops rather than trimming; a retained archival/correction flow remains required before full lifecycle completion."
           ],
-          "limitations": [],
+          "limitations": [
+            "This is a dedicated charged-projectile workflow, separate from generic direct-cast result recipes. Secondary recipe support is unchanged. Deterministic remaining mechanics are kept Partial, rather than labeling the whole spell narrative DM-guided.",
+            "Rules reference: https://www.dndbeyond.com/spells/2391-magic-stone . No cantrip-tier damage scaling is invented. The original class modifier is retained, while the actual thrower supplies proficiency. Launches spend a stone even when the later attack misses or the DM dismisses the result; retrying the identical committed command never spends it twice."
+          ],
           "sharedBlockers": [
             "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
             "Protected private-caster/target execution and records are not equivalent to the public path."
@@ -786,7 +796,22 @@
             "spells/spellBehaviorPresets.js",
             "spells/guidedSpellCasts.js",
             "spells/guidedSpellPanel.js",
-            "spells/guidedSpellPersistence.js"
+            "spells/guidedSpellPersistence.js",
+            "spells/chargedProjectiles.js",
+            "spells/chargedProjectilePersistence.js",
+            "spells/chargedProjectileDialog.js",
+            "spells/chargedProjectilePanel.js",
+            "combat/characterCombatCommands.js",
+            "combat/actorDocumentMutation.js",
+            "combat/attackRollPersistence.js",
+            "combat/manualAttackEvents.js",
+            "spells/spellOutcomes.js",
+            "spells/spellOutcomePersistence.js",
+            "spells/spellDice.js",
+            "characterCreator/draftValues.js",
+            "tests/charged-projectiles.test.mjs",
+            "tests/charged-projectiles-emulator.test.mjs",
+            "tests/charged-projectiles.spec.mjs"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Magic Stone",
@@ -1348,7 +1373,9 @@
           "reviewDepth": "individual-rule-and-profile",
           "implemented": [
             "A dedicated held-weapon casting dialog binds one equipped wooden club/quarterstaff, confirms holding/material and chooses the actual class source before payment. Cancellation spends nothing; changed items or sources fail before writes. Canonical casting registers original source/ability, one-minute timing and character-scoped history without rewriting inventory or using a spell slot/concentration.",
-            "Shared weapon statistics supply the permitted higher ability, d8 and magical flag while retaining existing proficiency/magic contributions; ordinary saved weapon attacks identify the actual item and use fresh enchanted attack statistics. Versioned captures are rejected by older readers. Recasts retain ended receipts, release/unequip/removal is irreversible, expiry stops mechanics, and copied characters cannot inherit the active enchantment. Native saved Firestore values are preserved."
+            "Shared weapon statistics supply the permitted higher ability, d8 and magical flag while retaining existing proficiency/magic contributions; ordinary saved weapon attacks identify the actual item and use fresh enchanted attack statistics. Versioned captures are rejected by older readers. Recasts retain ended receipts, release/unequip/removal is irreversible, expiry stops mechanics, and copied characters cannot inherit the active enchantment. Native saved Firestore values are preserved.",
+            "The production draft-copy path now ends copied held-weapon enchantments while retaining history and native saved content. Invalid declared enchantment profiles cannot silently downgrade to a successful ordinary cast; explicit validated guided/private manual casts are preserved.",
+            "The ordinary weapon queue preserves native database references after removing an unsafe extra structured clone; a real-permission regression covers the owned-actor queue."
           ],
           "missingMechanics": [
             "Automate actual weapon damage and magical/nonmagical defense distinctions; saved weapon attacks still roll only the attack and explicitly leave damage manual.",
@@ -1381,7 +1408,8 @@
             "characterCreator/persistence.base.js",
             "tests/held-weapon-enchantments.test.mjs",
             "tests/held-weapon-enchantments-emulator.test.mjs",
-            "tests/held-weapon-casting.spec.mjs"
+            "tests/held-weapon-casting.spec.mjs",
+            "characterCreator/draftValues.js"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Shillelagh",

@@ -1,3 +1,4 @@
+import {chargedProjectileAttackEffects} from '../spells/chargedProjectiles.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {getSpellTargetFactsState,recordSpellTargetFacts} from '../spells/spellTargetFacts.js';
 import {readRepeatAttackEffects,repeatAttackProximity,repeatAttackRollNote} from '../spells/spellRepeatAttackSource.js';
@@ -11,7 +12,7 @@ const play=(entry)=>entry.kind==='characters'?(entry.value.combat||={}):(entry.v
 // the caller's single transaction. Previously recorded rolls are left intact.
 export async function prepareManualAttackEvents(transaction,{db,doc,roomCode,userUid,request,decisions,sourceKind,sourceActorId,sourceToken,tokenEntries,actors,extraTokens,deletes,context}) {
  if(!request.attack)return;
- const readAttackEffects=request.repeatAction?readRepeatAttackEffects:readCombatEffectContext,source=actors.get(sourceKind+':'+sourceActorId),ownContext=await readAttackEffects(transaction,{db,doc,roomCode,token:{...sourceToken,id:request.sourceTokenId},context}),own=ownContext.effects;
+ const readAttackEffects=request.repeatAction?readRepeatAttackEffects:readCombatEffectContext,source=actors.get(sourceKind+':'+sourceActorId),ownContext=await readAttackEffects(transaction,{db,doc,roomCode,token:{...sourceToken,id:request.sourceTokenId},context}),own=[...ownContext.effects,...chargedProjectileAttackEffects(request)];
  const used=new Set(),targetEffects=new Map();
  for(const entry of tokenEntries)targetEffects.set(entry.id,await readAttackEffects(transaction,{db,doc,roomCode,token:{...entry.token,id:entry.id},context}));
  const conditionTokens=[{...sourceToken,id:request.sourceTokenId},...tokenEntries.map(entry=>({...entry.token,id:entry.id}))];

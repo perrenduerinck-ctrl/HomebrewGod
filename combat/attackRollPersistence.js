@@ -1,3 +1,4 @@
+import {assertChargedProjectileReceipt,chargedProjectileAttackEffects} from '../spells/chargedProjectiles.js';
 import {getSpellTargetFactsState,recordSpellTargetFacts} from '../spells/spellTargetFacts.js';
 import {applyHeldWeaponAttack,heldWoodWeapons,heldWeaponRecords,activeHeldWeaponEnchantments} from '../spells/heldWeaponEnchantments.js';
 import {collectCharacterActions} from '../characterSheet/index.js';
@@ -31,6 +32,7 @@ export async function recordAttackRoll({db,doc,runTransaction,serverTimestamp,ro
   const source=await readActor(sourceKind+':'+sourceActorId),request=stateFor(source.value,sourceKind).spellOutcomes?.find(r=>r.id===requestId);
   if(!request||request.status!=='pending'||!isSpellOutcomeRequest(request)||!request.attack)throw new Error('This attack is no longer awaiting a roll.');
   await assertRepeatAttackUseReceipt(room.data(),request,{sourceActorKey:sourceKind+':'+sourceActorId});
+  assertChargedProjectileReceipt(room.data(),request,{sourceActorKey:sourceKind+':'+sourceActorId});
   assertCastInterruptionReleased(castInterruptionRows(room.data()),sourceKind,sourceActorId,request);
   if(request.concentration&&(stateFor(source.value,sourceKind).concentration?.spellId!==request.spellId||stateFor(source.value,sourceKind).concentration?.startedAtMillis!==request.concentrationStartedAtMillis))throw new Error('The spell concentration has ended.');
   if(request.attackRolls?.[unitId])return {alreadyRolled:true,roll:request.attackRolls[unitId]};
@@ -44,7 +46,7 @@ export async function recordAttackRoll({db,doc,runTransaction,serverTimestamp,ro
   if(request.mapId&&String(room.data().currentMap?.id||room.data().currentMapId||'')!==request.mapId)throw new Error('The current map changed.');
   if(request.repeatAction){await readRepeatAttackCreature(from.value,readActor);await readRepeatAttackCreature(to.value,readActor);}
   const target=await readActor(linkKey(to.value));const context={worldTime:Number(room.data().worldTime)||0,initiative:room.data().initiativeState||{},spellTurns:room.data().spellTurns};
-  const readAttackEffects=request.repeatAction?readRepeatAttackEffects:readCombatEffectContext,ownContext=await readAttackEffects(tx,{db,doc,roomCode,token:from.value,context}),targetContext=await readAttackEffects(tx,{db,doc,roomCode,token:to.value,context}),ownEffects=ownContext.effects,targetEffects=targetContext.effects;
+  const readAttackEffects=request.repeatAction?readRepeatAttackEffects:readCombatEffectContext,ownContext=await readAttackEffects(tx,{db,doc,roomCode,token:from.value,context}),targetContext=await readAttackEffects(tx,{db,doc,roomCode,token:to.value,context}),ownEffects=[...ownContext.effects,...chargedProjectileAttackEffects(request)],targetEffects=targetContext.effects;
   for(const condition of ownContext.conditionSources)if(condition.sourceId&&!condition.sourceActorKey)await readToken(condition.sourceId);
   const targetFacts=getSpellTargetFactsState(request.targetFacts,{actor:target?.value||{},token:to.value,effectContext:{...targetContext,context},choices:options.targetFacts||{}});if(targetFacts.needsReview||targetFacts.eligible===false)throw Error(targetFacts.reason);
   const armorEffect=targetFacts.metalArmorAdvantage?[{id:'target-metal-armor',type:'buff',modifiers:[{kind:'attack-roll',mode:'advantage'}]}]:[];

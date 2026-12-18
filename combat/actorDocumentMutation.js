@@ -1,3 +1,4 @@
+import {reconcileChargedProjectiles} from '../spells/chargedProjectiles.js';
 import {reconcileHeldWeaponEnchantments} from '../spells/heldWeaponEnchantments.js';
 import {cloneFirestoreData,retainFirestoreData} from '../shared/firestoreData.js';
 // Document IDs are supplied by the transaction. Saved actor payloads need not
@@ -8,6 +9,7 @@ export function mutateActorDocument(before,{actorId,mutate,context}={}){
   const next=mutate({...cloneFirestoreData(before),id:actorId},context);
   if(!next||typeof next!=='object'||Array.isArray(next)||next.id!==undefined&&next.id!==actorId)throw Error('This change returned a different creature identity.');
   reconcileHeldWeaponEnchantments(before,next,{worldTime:context?.room?.worldTime,characterId:actorId});
+  reconcileChargedProjectiles(before,next,{worldTime:context?.room?.worldTime,characterId:actorId});
   if(!Object.hasOwn(before,'id'))delete next.id;
   return retainFirestoreData(before,next);
 }

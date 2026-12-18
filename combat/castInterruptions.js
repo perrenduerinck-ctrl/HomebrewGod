@@ -38,6 +38,7 @@ export function castInterruptionSignature(request) {
   ];
   // Keep the historical automatic-cast fingerprint byte-for-byte unchanged.
   if(request.kind==='guided')fields.push(['guided-cast',request.guided]);
+  if(request.chargedProjectileUse!==undefined)fields.push(['charged-projectile',request.chargedProjectileUse]);
   if(request.heldWeaponAttack!==undefined)fields.push(['held-weapon-attack',request.heldWeaponAttack]);
   if(request.selfOnlyVersion!==undefined)fields.push(['self-only',request.selfOnlyVersion,request.sourceActorKey]);
   if(request.optionalBonus!==undefined)fields.push(['optional-bonus',request.optionalBonus,request.sourceActorKey]);
@@ -48,10 +49,11 @@ export function castInterruptionSignature(request) {
 }
 
 export function isInterruptibleSpellCast(request){
- return Boolean(request&&request.status==='pending'&&(request.kind!=='guided'||isGuidedSpellCast(request))&&request.sourceCollection==='tokens'&&request.attackCategory!=='weapon'&&request.rollOnly!==true&&!request.areaTrigger&&!request.repeatAction);
+ return Boolean(request&&request.status==='pending'&&(request.kind!=='guided'||isGuidedSpellCast(request))&&request.sourceCollection==='tokens'&&request.attackCategory!=='weapon'&&request.rollOnly!==true&&!request.areaTrigger&&!request.repeatAction&&!request.chargedProjectileUse);
 }
 
 export function createCastInterruption({ id: stackId, sourceKind, sourceActorId, request, sourceToken, context = {} }) {
+  if(request?.chargedProjectileUse)throw Error('An attack using an already enchanted projectile is not a new spell casting.');
   if (!id(stackId) || !['characters', 'monsters'].includes(sourceKind) || !id(sourceActorId) ||
       !id(sourceToken?.id) || !id(request?.id) || request.status !== 'pending' ||
       !id(request.spellId) || !level(request.slotLevel) || !Array.isArray(request.targets) || (!request.targets.length && !isGuidedSpellCast(request) && !(request.followUps&&validSpellFollowUpCapture(request)) && !(request.repeatAttack&&validRepeatAttackCapture(request))) || request.targets.length > 24) throw new Error('Choose a saved pending spell cast.');

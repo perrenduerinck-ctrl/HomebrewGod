@@ -1,3 +1,4 @@
+import {assertChargedProjectileReceipt} from './chargedProjectiles.js';
 import {recordSpellTargetFacts} from './spellTargetFacts.js';
 import {activateDelayedDamage} from './spellDelayedDamageCapture.js';
 import {readDelayedDamageSchedules} from './spellDelayedDamage.js';
@@ -94,6 +95,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   assertReactionWindowsResolved(roomSnap.data(),sourceKind,sourceActorId,request,decisions);
   if(!isSpellOutcomeRequest(request))throw new Error('This saved spell result needs manual resolution. Dismiss it after resolving with the DM.');
   await assertRepeatAttackUseReceipt(roomSnap.data(),request,{sourceActorKey:sourceKind+':'+sourceActorId});
+  assertChargedProjectileReceipt(roomSnap.data(),request,{sourceActorKey:sourceKind+':'+sourceActorId});
   assertLinkedTargetReview(request,decisions.$spell);
   const terrainRoom=request.terrain?await readSpellTerrainContext(transaction,{db,doc,roomCode,room:roomSnap.data()}):null;
   if(terrainRoom&&request.terrain.version===2)terrainRoom.terrainConcentrationByActor[request.sourceActorKey]=sourceState.concentration||null;

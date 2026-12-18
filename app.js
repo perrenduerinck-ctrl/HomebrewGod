@@ -31,6 +31,8 @@ import {submitStandingRequest,cancelStandingRequest,resolveStandingRequest} from
 import {createStandingController} from './combat/standingController.js';
 import {getStandingActorKey} from './combat/standingRequests.js';
 import {getMovementCostRules} from './combat/movementCostRules.js';
+import {getChargedProjectileProfile} from './spells/chargedProjectiles.js';
+import {openChargedProjectileCastChoice} from './spells/chargedProjectileDialog.js';
 import {getHeldWeaponProfile} from './spells/heldWeaponEnchantments.js';
 import {openHeldWeaponCastChoice} from './spells/heldWeaponDialog.js';
 import {createWeaponAttackRequest} from './combat/weaponAttackRequests.js';
@@ -2553,7 +2555,7 @@ async function executeCombatActionBarEntry(action, context) {
       actionAttemptId,
       onConfirmAction: async ({targetTokenIds}) => {
         const request=['character','monster'].includes(actorKind)?createWeaponAttackRequest({id:crypto.randomUUID(),action,casterToken:token,targetIds:targetTokenIds,tokens:tokenSystem.getRoomTokens(),castingContext:gameplayEffectContext(),mapId:currentMapId||''}):null;
-        const result=await commitCombatActionBarMutation({token,economyCommand:{type:action.kind==='weapon'?'weapon-attack':action.kind,resource:action.resource,numberOfAttacks:action.numberOfAttacks||1},...(request?actorKind==='character'?{characterMutator:remote=>queueSpellOutcome(structuredClone(remote),request)}:{monsterMutator:remote=>queueSpellOutcome(structuredClone(remote),request,'monsters')}:{} )});
+        const result=await commitCombatActionBarMutation({token,economyCommand:{type:action.kind==='weapon'?'weapon-attack':action.kind,resource:action.resource,numberOfAttacks:action.numberOfAttacks||1},...(request?actorKind==='character'?{characterMutator:remote=>queueSpellOutcome(remote,request)}:{monsterMutator:remote=>queueSpellOutcome(remote,request,'monsters')}:{} )});
         if(request)spellOutcomePanelSystem?.revealRequest(request.id);return result;
       }
     });
@@ -2594,10 +2596,10 @@ async function executeCombatActionBarEntry(action, context) {
           spellLevel: Number(action.raw?.level) || 0,
           castingKind: action.raw?.actionKind || ""
         },
-        characterMutator: (remote,{room}) => applyConfirmedSpellCast(remote, action.raw, selection,{worldTime:room.worldTime})
+        characterMutator: (remote,{room,token:latestToken}) => applyConfirmedSpellCast(remote, action.raw, selection,{worldTime:room.worldTime,privateCasting:latestToken.visibility==='dm'||remote.visibility==='dm'})
       })
     });
-    if(getHeldWeaponProfile(action.raw))return {state:castingResult?.state==='cancelled'?'cancelled':'committed',message:castingResult?.state==='cancelled'?'Weapon spell cancelled; nothing spent.':action.name+' cast on the selected weapon.'};
+    if(getHeldWeaponProfile(action.raw)||getChargedProjectileProfile(action.raw))return {state:castingResult?.state==='cancelled'?'cancelled':'committed',message:castingResult?.state==='cancelled'?'Spell cancelled; nothing spent.':getChargedProjectileProfile(action.raw)?action.name+' cast; pebbles are ready in Spell results.':action.name+' cast on the selected weapon.'};
     return { state: "targeting", message: `${action.name}: use the existing spell template/target workflow. Cancel spends nothing.` };
   }
 
@@ -8232,7 +8234,7 @@ async function beginCombatActionTargeting({
         const token=tokenSystem.getRoomTokens().find(t=>t.id===sourceElement.dataset.tokenId);
         if(token?.linkedCharacterId||token?.linkedMonsterId){
           const request=createWeaponAttackRequest({id:crypto.randomUUID(),action:{...action,raw:action},casterToken:token,targetIds:targets.map(e=>e.dataset.tokenId),tokens:tokenSystem.getRoomTokens(),castingContext:gameplayEffectContext(),mapId:currentMapId||''});
-          if(request){await commitCombatActionBarMutation({token,economyCommand:{type:token.linkedMonsterId?'monster-action':request.attackCategory==='weapon'?'weapon-attack':'attack',resource:getEconomyResourceForSection(action.section||'action'),numberOfAttacks:action.numberOfAttacks||1},...(token.linkedCharacterId?{characterMutator:remote=>queueSpellOutcome(structuredClone(remote),request)}:{monsterMutator:remote=>queueSpellOutcome(structuredClone(remote),request,'monsters')})});spellOutcomePanelSystem?.revealRequest(request.id);}
+          if(request){await commitCombatActionBarMutation({token,economyCommand:{type:token.linkedMonsterId?'monster-action':request.attackCategory==='weapon'?'weapon-attack':'attack',resource:getEconomyResourceForSection(action.section||'action'),numberOfAttacks:action.numberOfAttacks||1},...(token.linkedCharacterId?{characterMutator:remote=>queueSpellOutcome(remote,request)}:{monsterMutator:remote=>queueSpellOutcome(remote,request,'monsters')})});spellOutcomePanelSystem?.revealRequest(request.id);}
         }
       } catch(error){dispatchCombatActionLifecycle(lifecycle,'save-failed',error.message);selectedTargets.forEach(e=>e.classList.remove('hg-token-combat-target'));selectedTargets.length=0;text(E.templateStatus,error.message);return;}
     }
@@ -8310,7 +8312,7 @@ async function beginSheetSpellTargeting(request = {}) {
     if(!token?.id||token.linkedCharacterId!==request.characterId)throw new Error('The linked caster changed. Select this spell again.');
     if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw new Error('The room or account changed.');
     const castingKind=getSpellActionKind(request.spell),resource=castingKind==='bonus-action'?'bonus':castingKind==='reaction'?'reaction':'action';
-    const result=await commitCombatActionBarMutation({token,economyCommand:{type:'spell',resource,spellLevel:Number(request.spell?.level)||0,castingKind},characterMutator:(remote,{room})=>applyConfirmedSpellCast(remote,request.spell,selection,{worldTime:room.worldTime})});
+    const result=await commitCombatActionBarMutation({token,economyCommand:{type:'spell',resource,spellLevel:Number(request.spell?.level)||0,castingKind},characterMutator:(remote,{room,token:latestToken})=>applyConfirmedSpellCast(remote,request.spell,selection,{worldTime:room.worldTime,privateCasting:latestToken.visibility==='dm'||remote.visibility==='dm'})});
     try{Promise.resolve(reconcileCombatPresentationEffects({character:result.character,characterId:request.characterId})).catch(error=>console.warn('Spell presentation refresh failed:',error));}catch(error){console.warn('Spell presentation refresh failed:',error);}
     return result.character;
   }});
@@ -8475,13 +8477,13 @@ async function beginCharacterSpellTargeting({
     );
   }
 
-  if(allowWithoutRoom!==true&&getHeldWeaponProfile(spell)){
+  if(allowWithoutRoom!==true&&characterId&&character?.visibility!=='dm'&&linkedToken?.visibility!=='dm'&&(getHeldWeaponProfile(spell)||getChargedProjectileProfile(spell))){
     try{
-      if(!characterId||linkedToken.linkedCharacterId!==characterId||linkedToken.visibility==='dm')throw Error('This held-weapon workflow currently requires a public linked character. Resolve other casters with the DM.');
-      const roomCode=currentRoomCode,userUid=currentUser?.uid,dialog=openHeldWeaponCastChoice({spell,character,slotOptions:availableSlotOptions,worldTime:currentRoomData?.worldTime});activeGuidedSpellDeclaration=dialog;
+      if(!characterId||linkedToken?.linkedCharacterId!==characterId||linkedToken?.visibility==='dm')throw Error('This object-enchantment workflow currently requires a public linked character. Resolve other casters with the DM.');
+      const roomCode=currentRoomCode,userUid=currentUser?.uid,dialog=getChargedProjectileProfile(spell)?openChargedProjectileCastChoice({spell,slotOptions:availableSlotOptions}):openHeldWeaponCastChoice({spell,character,slotOptions:availableSlotOptions,worldTime:currentRoomData?.worldTime});activeGuidedSpellDeclaration=dialog;
       const selection=await dialog.result;if(activeGuidedSpellDeclaration===dialog)activeGuidedSpellDeclaration=null;if(!selection)return {state:'cancelled',message:'Weapon spell cancelled; nothing spent.'};
       if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw Error('The room or account changed.');
-      const result=await onConfirmCast(selection,{casterToken:linkedToken});return result;
+      const result=await onConfirmCast(selection,{casterToken:linkedToken});if(getChargedProjectileProfile(spell)){const panel=ensureSpellOutcomePanel();panel.connect();panel.refresh();panel.revealProjectiles();}return result;
     }finally{cancelActiveSpellCasting({clearTemplate:true});}
   }
   let guidedAlternativeId='';
@@ -8510,7 +8512,7 @@ async function beginCharacterSpellTargeting({
     `${spell?.name || "Spell"} targeting started.`
   );
 
-  if(guidedAlternativeId||!instruction.supported&&canDeclareGuidedSpell(spell)){
+  if(guidedAlternativeId||!instruction.supported&&canDeclareGuidedSpell(spell)||(!characterId||linkedToken?.visibility==='dm'||character?.visibility==='dm')&&(getHeldWeaponProfile(spell)||getChargedProjectileProfile(spell))){
     const capturedRoom=currentRoomCode,capturedUser=currentUser?.uid,capturedMap=currentMapId,capturedToken=linkedToken;
     const source=capturedToken?.linkedCharacterId?{kind:'characters',id:capturedToken.linkedCharacterId}:{kind:'monsters',id:capturedToken?.linkedMonsterId||capturedToken?.linkedMonster?.id};
     const lifecycle=activeSpellActionLifecycle,declarationId=globalThis.crypto.randomUUID(),sharedDeclaration=isPublicGuidedSpellContext({source:character,sourceToken:capturedToken});

@@ -8,7 +8,7 @@ export function validHeldWeaponProfile(value){
 }
 export function getHeldWeaponProfile(spell={}){
  const spec=spell.behavior??SPELL_EXECUTION_RECIPES[spell.id],profile=spec?.params?.heldWeapon;
- return spec?.version===1&&spec.presets?.length===1&&spec.presets[0]==='manual'&&validHeldWeaponProfile(profile)&&Number(spell.level)===0&&!spell.concentration&&!spell.targeting?.duration?.concentration&&/^1 minute$/i.test(spell.duration||'')?cloneFirestoreData(profile):null;
+ return spec?.version===1&&spec.presets?.length===1&&spec.presets[0]==='manual'&&plain(spec.params)&&Object.keys(spec.params).every(key=>['heldWeapon','manualRules'].includes(key))&&(spec.params.manualRules===undefined||Array.isArray(spec.params.manualRules)&&spec.params.manualRules.length<=24&&spec.params.manualRules.every(rule=>typeof rule==='string'&&rule.length<=3000))&&validHeldWeaponProfile(profile)&&Number(spell.level)===0&&!spell.concentration&&!spell.targeting?.duration?.concentration&&/^1 minute$/i.test(spell.duration||'')?cloneFirestoreData(profile):null;
 }
 export function heldWoodWeaponKind(item={}){
  const values=[item.baseItemId,item.templateId,item.catalogId,item.name,item.id].map(value=>String(value||'').trim().toLowerCase().replace(/\s+/g,'-'));
@@ -32,6 +32,7 @@ export function validHeldWeaponAttackRequest(request={}){
  return Boolean(plain(value)&&Object.keys(value).length===2&&value.version===1&&id(value.itemId)&&request.rollOnly===true&&request.attackCategory==='weapon'&&request.schemaVersion===4&&Array.isArray(request.capabilities)&&request.capabilities.includes('held-weapon-attack-v1'));
 }
 const end=(row,reason,worldTime)=>Object.assign(row,{status:'ended',endedReason:reason,...(Number.isFinite(worldTime)?{endedAtWorldTime:worldTime}:{})});
+export function endHeldWeaponEnchantmentsOnCopy(actor){if(actor.combat?.heldWeaponEnchantments===undefined)return;const rows=cloneFirestoreData(heldWeaponRecords(actor));for(const row of rows)if(row.status==='active')end(row,'character-copied');actor.combat.heldWeaponEnchantments=rows;}
 export function activeHeldWeaponEnchantments(actor,{worldTime,characterId=actor.id}={}){
  return heldWeaponRecords(actor).filter(row=>row.sourceCharacterId===characterId&&row.status==='active'&&Number.isFinite(worldTime)&&worldTime>=row.startedAtWorldTime&&worldTime<row.expiresAtWorldTime&&heldWoodWeapons(actor).some(item=>item.id===row.itemId&&heldWeaponSignature(item)===row.itemSignature));
 }
@@ -50,9 +51,11 @@ export function reconcileHeldWeaponEnchantments(before,after,{worldTime,characte
  }
  after.combat ||= {};after.combat.heldWeaponEnchantments=rows;return changed;
 }
-export function registerHeldWeaponCast(actor,spell,option,selection){
+export function registerHeldWeaponCast(actor,spell,option,selection,{privateCasting=false,worldTime}={}){
  const profile=getHeldWeaponProfile(spell),choice=selection.heldWeapon;
- if(!profile&&!choice)return;
+ if((spell.behavior??SPELL_EXECUTION_RECIPES[spell.id])?.params?.heldWeapon===undefined&&!choice)return;
+ if(privateCasting&&choice)throw Error('The caster became private. Reopen the spell using its manual DM workflow.');
+ if(privateCasting||selection.outcomeRequest?.kind==='guided'){if(profile)for(const row of heldWeaponRecords(actor))if(row.status==='active'&&row.profile.kind===profile.kind)end(row,privateCasting?'dm-ended':'recast-guided',worldTime);return;}
  if(!profile||!id(actor.id)||!choice||choice.version!==1||!id(choice.id)||!id(choice.itemId)||choice.holdingConfirmed!==true||choice.woodConfirmed!==true||!Number.isFinite(choice.worldTime)||choice.worldTime<0||actor.visibility==='dm'||actor.combat?.activeSpellForm||selection.outcomeRequest||!option||!abilities.includes(option.spellcastingAbility)||!Number.isInteger(option.spellcastingModifier))throw Error('Choose a held wooden club or quarterstaff and its actual casting source before casting.');
  const item=heldWoodWeapons(actor).find(item=>item.id===choice.itemId);
  if(!item||heldWeaponSignature(item)!==choice.itemSignature)throw Error('The held weapon changed. Select it again before casting.');

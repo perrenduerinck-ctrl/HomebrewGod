@@ -12,6 +12,7 @@ import {collectCharacterActions} from '../characterSheet/index.js';
 import {validSpellOutcomeProtocol as publishedProtocol} from './fixtures/spell-outcome-protocol-pr115.mjs';
 import {castInterruptionSignature} from '../combat/castInterruptions.js';
 import {createFreshActionEconomy,applyActionEconomyCommand} from '../combat/actionEconomy.js';
+import {prepareCharacterDraftCopy} from '../characterCreator/draftValues.js';
 const spell=getDefaultSpellById('shillelagh');
 function actor(){return {id:'hero',ownerUid:'owner',revision:1,level:5,abilities:{scores:{str:12,dex:10,wis:16,cha:18}},equipment:{items:[{id:'staff',name:'Quarterstaff',category:'weapon',attackAbility:'str',damageDice:'1d6',versatileDamageDice:'1d8',damageType:'bludgeoning',magicalAttackBonus:2,magicalDamageBonus:2,proficient:true,equipped:true,quantity:1}]},combat:{currentHp:30,maxHp:30,proficiencyBonus:3},magic:{spellSourceModelVersion:3,spellSources:['druid','bard'].map(classId=>({sourceId:classId,sourceType:'class',classId,sourceName:classId,spellcastingAbility:classId==='bard'?'cha':'wis',selectedSpellIds:['shillelagh'],spellStates:{shillelagh:{known:true,prepared:true}}}))}};}
 function choice(source,id='cast-1',sourceId='druid'){return {...getCharacterSpellSlotOptions(source,spell).find(row=>row.castingSourceId===sourceId),heldWeapon:{version:1,id,itemId:'staff',itemSignature:heldWeaponSignature(source.equipment.items[0]),holdingConfirmed:true,woodConfirmed:true}};}
@@ -48,6 +49,9 @@ test('a stale character save retains receipts and cannot silently alter or react
 test('copying the character never transfers an active enchantment to another creature',()=>{
  const paid=cast(),copied=structuredClone(paid);copied.id='different-character';assert.equal(activeHeldWeaponEnchantments(copied,{worldTime:101}).length,0);reconcileHeldWeaponEnchantments(paid,copied,{worldTime:101});assert.equal(copied.combat.heldWeaponEnchantments[0].endedReason,'source-creature-changed');
 });
+test('actual draft copying preserves the original held-weapon record and ends only the copied instance',async()=>{
+ const source={...cast(),roomCode:'ROOM'},before=structuredClone(source),copy=await prepareCharacterDraftCopy({db:{},doc:(_,...parts)=>parts.join('/'),getDoc:async()=>({exists:()=>true,data:()=>source}),roomCode:'ROOM',userUid:'owner',sourceCharacterId:'hero',character:source,getCurrentScope:()=>({roomCode:'ROOM',userUid:'owner'})});assert.equal(copy.combat.heldWeaponEnchantments[0].endedReason,'character-copied');assert.deepEqual(source,before);
+});
 test('shared weapon statistics preserve proficiency and magic, use d8, remove incompatible rage and retain permitted larger monk dice',()=>{
  const paid=cast(),item=paid.equipment.items[0],base={abilityId:'str',attackBonus:6,damageModifier:5,damageDice:'1d6',rageDamageBonus:2,breakdown:'Old STR breakdown'},result=applyHeldWeaponAttack(paid,item,base,{worldTime:100});assert.equal(result.attackBonus,8);assert.equal(result.damageModifier,5);assert.equal(result.rageDamageBonus,0);assert.equal(result.damageDice,'1d8');assert.equal(result.magical,true);assert.match(result.breakdown,/WIS/);assert.equal(applyHeldWeaponAttack(paid,item,base,{worldTime:160}),base);assert.equal(applyHeldWeaponAttack(paid,item,{...base,damageDice:'1d10',martialArtsApplied:true},{worldTime:100}).damageDice,'1d10');assert.equal(applyHeldWeaponAttack(paid,item,base,{worldTime:100,preferCastingAbility:false}).abilityId,'str');
 });
@@ -62,5 +66,8 @@ test('actual saved weapon attacks use fresh Shillelagh statistics and retain one
  const other={...structuredClone(legacy),id:'legacy-unarmed',spellId:'weapon:unarmed-strike'};store.get('rooms/ROOM/characters/hero').combat.spellOutcomes.push(other);const ordinary=await recordAttackRoll({...deps,requestId:other.id});assert.equal(ordinary.roll.bonus,request.attack.bonus);assert.equal(ordinary.roll.heldWeaponEnchantmentId,undefined);
 });
 test('explicit old manual homebrew copies retain their semantics; incompatible profile durations fail validation',()=>{
- const manual={...spell,behavior:{version:1,presets:['manual'],params:{}}};assert.equal(getHeldWeaponProfile(manual),null);assert.equal(getSpellBehavior(manual).heldWeapon,undefined);const bad={...spell,duration:'1 hour'};assert(validateSpellBehavior(bad).length);assert.equal(getHeldWeaponProfile(bad),null);
+ const manual={...spell,behavior:{version:1,presets:['manual'],params:{}}};assert.equal(getHeldWeaponProfile(manual),null);assert.equal(getSpellBehavior(manual).heldWeapon,undefined);const bad={...spell,duration:'1 hour'};assert(validateSpellBehavior(bad).length);assert.equal(getHeldWeaponProfile(bad),null);const invalid=choice(actor());delete invalid.heldWeapon;assert.throws(()=>applyConfirmedSpellCast(actor(),bad,invalid,{worldTime:100}),/held wooden/);
+});
+test('private manual casting does not invent a shared automatic weapon enchantment',()=>{
+ const source=cast(),selection={...choice(source)};delete selection.heldWeapon;const manual=applyConfirmedSpellCast(source,spell,selection,{worldTime:110,privateCasting:true});assert.equal(manual.combat.heldWeaponEnchantments.length,1);assert.equal(manual.combat.heldWeaponEnchantments[0].endedReason,'dm-ended');assert.equal(source.combat.heldWeaponEnchantments[0].status,'active');
 });

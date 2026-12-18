@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Enchanted projectile casting and results</title><link rel="stylesheet" href="../../assets/styles/app.css"></head><body data-test-status="running"><main style="padding:.5rem;max-width:100%;min-width:0;box-sizing:border-box"><button id="cast-projectiles">Cast Magic Stone</button><p id="casting-status" role="status"></p><details id="results" open></details></main>
+<script type="module">
+import {chargedProjectileMemory,projectileActor,projectileSpell} from '../fixtures/charged-projectiles.mjs';
+import {cloneFirestoreData} from '../../shared/firestoreData.js';
+import {createSpellOutcomePanel} from '../../spells/spellOutcomePanel.js';
+import {getCharacterSpellSlotOptions,applyConfirmedSpellCast} from '../../combat/characterCombatCommands.js';
+import {openChargedProjectileCastChoice} from '../../spells/chargedProjectileDialog.js';
+Math.random=()=>.5;
+const f=chargedProjectileMemory();f.store.set('rooms/PROJECTILES/characters/caster',projectileActor());const listeners=new Set();let isDm=true;
+function snapshot(path){const prefix=path+'/',collection=path.split('/').length%2===1;return {id:path.split('/').at(-1),metadata:{hasPendingWrites:false},exists:()=>f.store.has(path),data:()=>cloneFirestoreData(f.store.get(path)),docs:collection?[...f.store].filter(([key])=>key.startsWith(prefix)&&!key.slice(prefix.length).includes('/')).map(([key,value])=>({id:key.slice(prefix.length),data:()=>cloneFirestoreData(value)})):[]};}
+function publish(){for(const listener of [...listeners])listener.callback(snapshot(listener.path));}
+const onSnapshot=(path,...args)=>{const callback=args.find(value=>typeof value==='function'),listener={path,callback};listeners.add(listener);queueMicrotask(()=>{if(listeners.has(listener))callback(snapshot(path));});return ()=>listeners.delete(listener);};
+const tokens=()=>[...f.store].filter(([key])=>key.startsWith('rooms/PROJECTILES/tokens/')).map(([,value])=>cloneFirestoreData(value));
+const transaction=async(db,fn)=>{const result=await f.deps.runTransaction(db,fn);publish();return result;};
+const panel=createSpellOutcomePanel({root:document.querySelector('#results'),...f.deps,runTransaction:transaction,collection:(_,...parts)=>parts.join('/'),onSnapshot,getRoomCode:()=>f.deps.roomCode,getUserUid:()=>isDm?'dm':'owner',getIsDm:()=>isDm,getRoomData:()=>f.read(),getContext:()=>({worldTime:f.read().worldTime,initiative:f.read().initiativeState||{},mapId:'map'}),getTokens:tokens});panel.connect();
+document.querySelector('#cast-projectiles').onclick=async()=>{const actor=f.read('characters','caster'),dialog=openChargedProjectileCastChoice({spell:projectileSpell,slotOptions:getCharacterSpellSlotOptions(actor,projectileSpell)}),selection=await dialog.result;if(!selection){document.querySelector('#casting-status').textContent='Cancelled; no stones enchanted.';return;}try{const next=applyConfirmedSpellCast(actor,projectileSpell,selection,{worldTime:f.read().worldTime});next.revision=actor.revision+1;f.store.set('rooms/PROJECTILES/characters/caster',next);publish();panel.revealProjectiles();document.querySelector('#casting-status').textContent='Pebbles enchanted; attacks happen later.';}catch(error){document.querySelector('#casting-status').textContent=error.message;}};
+window.projectileTest={read:(...path)=>cloneFirestoreData(f.read(...path)),moveTarget(){f.read('tokens','target-token').x++;panel.refresh();},setTime(value){f.read().worldTime=value;publish();panel.refresh();},setDM(value){isDm=value;panel.connect();},panel};document.body.dataset.testStatus='passed';
+</script></body></html>
