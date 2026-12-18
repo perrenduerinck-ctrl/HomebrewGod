@@ -1,3 +1,4 @@
+import {assertWeaponHitReceipt} from './weaponHitDamage.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {assertRepeatAttackUseReceipt} from '../spells/spellRepeatAttackMarkers.js';
 import {repeatAttackSourceKey,readRepeatAttackActors} from '../spells/spellRepeatAttackSource.js';
@@ -21,6 +22,7 @@ export async function offerAvailableDefenseWindows(d){
   const sourceSnap=await tx.get(doc(db,'rooms',roomCode,sourceKind,sourceActorId));capture(sourceSnap);const request=sourceSnap.exists()?state(sourceSnap.data(),sourceKind)?.spellOutcomes?.find(r=>r.id===requestId):null;
   if(sourceSnap.data()?.visibility==='dm'||!request||request.status!=='pending'||!isSpellOutcomeRequest(request)||!request.attack&&!getSpellRequestWardTag(request)||request.sourceCollection!=='tokens')return {opened:0};
   await assertRepeatAttackUseReceipt(room,request,{sourceActorKey:sourceKind+':'+sourceActorId});
+  assertWeaponHitReceipt(room,request,{sourceActorKey:sourceKind+':'+sourceActorId});
   assertCastInterruptionReleased(castInterruptionRows(room),sourceKind,sourceActorId,request);
   const fromSnap=await tx.get(doc(db,'rooms',roomCode,'tokens',request.sourceTokenId)),from=fromSnap.exists()?{...fromSnap.data(),id:request.sourceTokenId}:null;
   if(!from||from.visibility==='dm'||repeatAttackSourceKey(request,from)!==sourceKind+':'+sourceActorId||!request.repeatAction&&(String(from.sceneId||'')!==request.sceneId||String(from.floorId||'')!==request.floorId)||request.mapId&&String(room.currentMap?.id||room.currentMapId||'')!==request.mapId)return {opened:0};

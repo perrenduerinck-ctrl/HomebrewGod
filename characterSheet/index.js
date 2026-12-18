@@ -1,4 +1,5 @@
 import {DAMAGE_TYPES} from '../combat/damageResponses.js';
+import {calculateWeaponStatistics,formatWeaponDamage} from '../combat/weaponStatistics.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {readConcentrationChecks} from '../combat/concentrationChecks.js';
 import {getHealingBlockReason} from '../effects/healingRules.js';
@@ -1571,6 +1572,8 @@ function getAttackRows(character, proficiencyBonus) {
 
     seen.add(key);
 
+    const weaponStats = asArray(character?.equipment?.items).includes(attack)
+      ? calculateWeaponStatistics(character, attack, {proficiencyBonus}) : null;
     const abilityId = firstText(
       attack.attackAbility,
       attack.ability,
@@ -1581,7 +1584,7 @@ function getAttackRows(character, proficiencyBonus) {
     );
     const magicalAttackBonus = finiteNumber(attack.magicalAttackBonus, 0);
     const proficient = attack.proficient === true;
-    const attackBonus = explicitAttackBonus === null
+    const attackBonus = weaponStats?.attackBonus ?? (explicitAttackBonus === null
       ? (
         attack.damageDice ||
         attack.weaponType ||
@@ -1591,10 +1594,11 @@ function getAttackRows(character, proficiencyBonus) {
             (proficient ? proficiencyBonus : 0)
           : null
       )
-      : Math.round(explicitAttackBonus);
+      : Math.round(explicitAttackBonus));
     const damage = firstText(
       attack.damage,
       attack.damageText,
+      weaponStats ? formatWeaponDamage(weaponStats) : '',
       attack.damageDice
         ? `${attack.damageDice}${
           finiteNumber(attack.magicalDamageBonus, 0)
@@ -2265,7 +2269,8 @@ export function collectCharacterActions(
       character,
       getClassEntries(character)
     )
-  )
+  ),
+  weaponContext = {}
 ) {
   const safeCharacter = isRecord(character)
     ? character
@@ -2355,9 +2360,13 @@ export function collectCharacterActions(
       );
     }
 
+    const weaponStats = contentKind === 'weapon'
+      ? calculateWeaponStatistics(safeCharacter, entry, {proficiencyBonus, ...weaponContext})
+      : null;
     const damage = firstText(
       entry.damage,
       entry.damageText,
+      weaponStats ? formatWeaponDamage(weaponStats) : '',
       entry.damageDice
         ? `${entry.damageDice}${
           finiteNumber(
@@ -2401,7 +2410,8 @@ export function collectCharacterActions(
         entry.notes
       ),
       description: getActionDescription(entry),
-      attackBonus: getActionAttackBonus(
+      ...(weaponStats ? {weaponStatistics: weaponStats} : {}),
+      attackBonus: weaponStats?.attackBonus ?? getActionAttackBonus(
         entry,
         safeCharacter,
         proficiencyBonus

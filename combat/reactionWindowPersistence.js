@@ -1,3 +1,4 @@
+import {assertWeaponHitReceipt} from './weaponHitDamage.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {readRepeatAttackActors} from '../spells/spellRepeatAttackSource.js';
 import {assertRepeatAttackUseReceipt,saveRepeatAttackRollReceipt} from '../spells/spellRepeatAttackMarkers.js';
@@ -17,6 +18,7 @@ export async function readReactionEvent(tx,d,room,window) {
   const actor=cloneFirestoreData(snap.data()),request=state(actor,window.sourceKind).spellOutcomes?.find(r=>r.id===window.requestId);
   if(!request||!isSpellOutcomeRequest(request))throw new Error('The recorded attack is unavailable.');
   await assertRepeatAttackUseReceipt(room,request,{sourceActorKey:window.sourceKind+':'+window.sourceActorId});
+  assertWeaponHitReceipt(room,request,{sourceActorKey:window.sourceKind+':'+window.sourceActorId});
   const read=async id=>{const ref=d.doc(d.db,'rooms',d.roomCode,'tokens',id),s=await tx.get(ref);return s.exists()?{...s.data(),id}:null;};
   const from=await read(window.sourceTokenId),to=await read(window.targetTokenId);
   if(request.repeatAction&&from&&to){const actors=new Map([[window.sourceKind+':'+window.sourceActorId,{ref,value:actor,kind:window.sourceKind,id:window.sourceActorId}]]);await readRepeatAttackActors(tx,{...d,token:from,actors});await readRepeatAttackActors(tx,{...d,token:to,actors});}
@@ -33,6 +35,7 @@ export async function openAttackReactionWindow(d) {
     const request=sourceSnap.exists()?state(sourceSnap.data(),sourceKind).spellOutcomes?.find(r=>r.id===requestId):null;
     if(!request||request.status!=='pending'||!isSpellOutcomeRequest(request))throw new Error('The attack is no longer awaiting a result.');
   await assertRepeatAttackUseReceipt(room,request,{sourceActorKey:sourceKind+':'+sourceActorId});
+  assertWeaponHitReceipt(room,request,{sourceActorKey:sourceKind+':'+sourceActorId});
   assertCastInterruptionReleased(castInterruptionRows(room),sourceKind,sourceActorId,request);
     const unit=!request.attack&&getSpellRequestWardTag(request)?request.targets.find(t=>t.tokenId===unitId):request.units.length?request.units.find(u=>u.id===unitId):request.targets.find(t=>t.tokenId===unitId),targetId=unit?.targetId||unit?.tokenId;
     if(!targetId)throw new Error('Choose an attack target.');

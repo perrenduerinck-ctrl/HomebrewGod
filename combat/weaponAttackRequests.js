@@ -1,7 +1,7 @@
 import {isSpellOutcomeRequest} from '../spells/spellOutcomes.js';
 const bonus=value=>value==null||String(value).trim()===''?null:/^[+-]?\d+$/.test(String(value).trim())?Math.max(-100,Math.min(100,Number(value))):null;
-// Weapon attacks reuse the saved roll/condition workflow. Their damage remains
-// a separate DM decision until the weapon-hit damage presets are implemented.
+// Weapon attacks reuse the saved roll/condition workflow. Damage defaults to
+// manual; supported character weapons can opt in when the DM records the roll.
 export function createWeaponAttackRequest({id,action,casterToken,targetIds,tokens,castingContext={},mapId=''}) {
  if(!casterToken||casterToken.visibility==='dm')return null;
  const raw=action.raw||action,typed=action.kind==='weapon'||['weapon','natural-weapon','attack','magic-attack'].includes(raw.contentKind)||['melee','ranged'].includes(raw.attackType||raw.attack?.type)||bonus(raw.attackBonus??raw.toHit??raw.attack?.bonus)!==null;

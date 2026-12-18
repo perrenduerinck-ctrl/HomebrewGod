@@ -1,5 +1,9 @@
-export const SPELL_EFFECT_CACHE_VERSION="cantrip-charged-projectiles-20261217";
+export const SPELL_EFFECT_CACHE_VERSION="cantrip-weapon-hits-20261217";
 export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
+  "combat/reactionOpportunities.js",
+  "combat/reactionWindowPersistence.js",
+  "combat/weaponHitDamage.js",
+  "combat/weaponStatistics.js",
   "spells/spellDice.js",
   "spells/chargedProjectilePanel.js",
   "spells/chargedProjectileDialog.js",

@@ -37,6 +37,7 @@ export function castInterruptionSignature(request) {
     request.areaRadiusFeet, request.areaCharacterLevel, request.areaSaveDc, request.areaCandidates, request.areaCastTargetIds
   ];
   // Keep the historical automatic-cast fingerprint byte-for-byte unchanged.
+  if(request.weaponDamage!==undefined)fields.push(['weapon-hit-damage',request.weaponDamage]);
   if(request.kind==='guided')fields.push(['guided-cast',request.guided]);
   if(request.chargedProjectileUse!==undefined)fields.push(['charged-projectile',request.chargedProjectileUse]);
   if(request.heldWeaponAttack!==undefined)fields.push(['held-weapon-attack',request.heldWeaponAttack]);

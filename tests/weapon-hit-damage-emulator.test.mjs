@@ -1,0 +1,33 @@
+import test,{before,after,beforeEach} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {initializeTestEnvironment} from '@firebase/rules-unit-testing';
+import {doc,getDoc,setDoc,updateDoc,runTransaction,serverTimestamp,Timestamp,GeoPoint,Bytes} from 'firebase/firestore';
+import {weaponDamageMemory,baseWeaponChoice} from './fixtures/weapon-hit-damage.mjs';
+import {recordAttackRoll} from '../combat/attackRollPersistence.js';
+import {applySpellOutcome} from '../spells/spellOutcomePersistence.js';
+import {openAttackReactionWindow,resolveReactionWindow} from '../combat/reactionWindowPersistence.js';
+import {weaponDefenseReview} from '../combat/weaponHitDamage.js';
+const ROOM='PROJECTILES',DM='dm',OWNER='owner',target='target-token';let env;
+before(async()=>{assert(process.env.FIRESTORE_EMULATOR_HOST);env=await initializeTestEnvironment({projectId:'demo-homebrew-god',firestore:{rules:await readFile(new URL('../firestore.rules',import.meta.url),'utf8')}});});after(async()=>env?.cleanup());beforeEach(async()=>env.clearFirestore());
+const client=(uid=DM)=>env.authenticatedContext(uid).firestore(),read=async(...path)=>{const snap=await getDoc(doc(client(),'rooms',ROOM,...path));return snap.exists()?snap.data():undefined;};
+const deps=(db=client(),extra={})=>({db,doc,runTransaction,serverTimestamp,roomCode:ROOM,userUid:DM,sourceKind:'characters',sourceActorId:'caster',requestId:'weapon-hit',unitId:target,random:()=>.5,...extra});
+async function seed(options={}){const memory=weaponDamageMemory(options);await env.withSecurityRulesDisabled(async c=>{const db=c.firestore();for(const [path,original]of memory.store){const value={...original};if(path.split('/').length===4&&path.includes('/characters/')){delete value.id;value.roomCode=ROOM;value.combat={...value.combat,nativeTime:Timestamp.fromMillis(123),nativePoint:new GeoPoint(1,2),nativeBytes:Bytes.fromUint8Array(new Uint8Array([1,2])),nativeRef:doc(db,'rooms',ROOM)};}if(path==='rooms/'+ROOM)value.roomCode=ROOM;await setDoc(doc(db,...path.split('/')),value);}await setDoc(doc(db,'rooms',ROOM,'players',OWNER),{uid:OWNER,role:'player'});});}
+async function retained(id='caster'){const actor=await read('characters',id);assert.equal(actor.combat.nativeTime.toMillis(),123);assert.equal(actor.combat.nativeRef.path,'rooms/'+ROOM);assert.equal(actor.combat.nativeBytes.toBase64(),'AQI=');assert.deepEqual([actor.combat.nativePoint.latitude,actor.combat.nativePoint.longitude],[1,2]);assert.equal(actor.id,undefined);return actor;}
+const roll=(extra={})=>recordAttackRoll(deps(client(),{options:{weaponDamage:baseWeaponChoice},...extra})),apply=(extra={})=>applySpellOutcome(deps(client(),extra));
+test('two DM clients retain one damage capture and one application with real references and temporary HP',async()=>{
+ await seed({enchanted:true});const rolled=await Promise.all([roll(),roll({db:client()})]);assert.equal(rolled.filter(result=>!result.alreadyRolled).length,1);assert.equal((await read()).weaponHitReceipts.length,1);assert.equal((await retained('enemy')).combat.currentHp,30);
+ const saved=(await retained()).combat.spellOutcomes[0];assert.equal(saved.weaponDamage.formula,'1d8+5');await updateDoc(doc(client(),'rooms',ROOM),{worldTime:200});const results=await Promise.all([apply(),apply({db:client()})]);assert.equal(results.filter(result=>!result.alreadyApplied).length,1);assert.equal((await retained('enemy')).combat.currentHp,22);assert.equal((await retained()).equipment.items[0].damageDice,'1d6');
+});
+test('owners cannot approve damage or write protected receipts; a valid-shaped target edit fails before damage',async()=>{
+ await seed();await assert.rejects(roll({db:client(OWNER),userUid:OWNER}),/Only the current room DM/);await assert.rejects(updateDoc(doc(client(OWNER),'rooms',ROOM),{weaponHitReceipts:[]}));await roll();const actor=await retained(),saved=actor.combat.spellOutcomes[0];saved.targets[0].name='Changed after recorded hit';await updateDoc(doc(client(OWNER),'rooms',ROOM,'characters','caster'),{'combat.spellOutcomes':actor.combat.spellOutcomes,revision:actor.revision+1});await assert.rejects(apply(),/weapon target/);assert.equal((await retained('enemy')).combat.currentHp,30);
+});
+test('a real recorded DM reaction can revise the protected hit without rerolling or damaging on a miss',async()=>{
+ await seed();await roll();await openAttackReactionWindow(deps(client(),{windowId:'weapon-reaction'}));await assert.rejects(apply(),/paused for a reaction/);await resolveReactionWindow(deps(client(),{windowId:'weapon-reaction',decision:'manual',reason:'A DM-reviewed defense raises armor class before damage.',adjustment:{armorClass:99}}));const actor=await retained();assert.equal(actor.combat.spellOutcomes[0].attackRolls[target].outcome,'miss');await apply();assert.equal((await retained('enemy')).combat.currentHp,30);assert.equal((await read()).weaponHitReceipts.length,1);
+});
+test('current conditional defenses require a matching recorded explanation while preserving native actors',async()=>{
+ await seed({enchanted:true});const previous=await read('characters','enemy');await updateDoc(doc(client(),'rooms',ROOM,'characters','enemy'),{'combat.damageResistances':['bludgeoning from nonmagical attacks'],revision:previous.revision+1});await roll();await assert.rejects(apply(),/conditional weapon defenses/);const actor=await retained('enemy'),token=await read('tokens',target),facts=weaponDefenseReview(actor,token).facts;await apply({decisions:{[target]:{weaponDefenseReviewed:true,weaponDefenseFacts:facts,weaponDefenseNote:'The staff is magical; this nonmagical-only resistance does not apply.',adjustment:'normal'}}});assert.equal((await retained('enemy')).combat.currentHp,22);assert.match((await retained()).combat.spellOutcomes[0].results[0].notes,/nonmagical-only/);
+});
+test('the same shared calculator handles live Monk and Rage combinations through the saved attack path',async()=>{
+ await seed({enchanted:true});const actor=await retained();await updateDoc(doc(client(),'rooms',ROOM,'characters','caster'),{abilities:{scores:{str:12,dex:18,wis:20}},classMechanics:{combatProfiles:[{type:'martialArts',classLevel:17,dieByLevel:{1:'d4',17:'d10'}},{type:'rage',classLevel:16,damageBonusByLevel:{1:2,16:4}}]},'combat.classFeatureStates':{rageActive:true},revision:actor.revision+1});await roll();const saved=(await retained()).combat.spellOutcomes[0];assert.equal(saved.attackRolls[target].bonus,10);assert.equal(saved.weaponDamage.formula,'1d10+7');assert.equal(saved.weaponDamage.ability,'wis');await apply();assert.equal((await retained('enemy')).combat.currentHp,19);
+});
