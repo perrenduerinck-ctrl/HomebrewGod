@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-21",
   "phase": 2,
   "phaseLabel": "Implementation sweep",
-  "releaseState": "R01 checked release candidate prepared locally; not yet pushed or confirmed live. Unfinished Friends casting and aftermath changes are excluded.",
+  "releaseState": "Pushed in PR 129 (release/verified-cantrip-batch-20261221); local release checks passed. GitHub release checks and deployment are pending; not confirmed live. Unfinished Friends work is excluded.",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -243,7 +243,7 @@
       "date": "2026-12-21",
       "summary": "Current level: Cantrips, 45 spells. Complete 0 / Partial 37 / DM-guided 3 / Not started 5. Strict lifecycle completion remains 0/45 (0%); usable partial improvements are not counted as complete. This candidate preserves C01–C14a: area selection, utility modes and duration limits, Gust movement, Guidance/Resistance, Blade Ward typed defenses, Shillelagh, Magic Stone, shared weapon statistics and damage, Booming Blade initial/movement damage, Green-Flame Blade secondary fire, True Strike timing and one-use consumption. Shared social-check scope is included; unfinished Friends casting/check/aftermath work stays separate. Whole catalog: 368 spells, 0 Complete / 127 Partial / 13 DM-guided / 228 Not started. Secondary recipe support: 88/368 (23.9%).",
       "validation": "The earlier browser availability blocker is cleared. All package checks pass, including 2,255 Node test cases across the full test command (1,979 in its unit portion); all 529 sequential native Firestore spell-audit cases pass. All 77 selected browser checks pass without retries: 19 blade/secondary/True Strike, 51 creator/performance/typed-damage/held-weapon/projectile/base-damage, and seven full-app/module/self-test smoke checks. Two movement test harnesses now inject the real transaction and journal dependencies required by the extracted production command; no production assertions were relaxed. New casting, damage and follow-up browser/emulator suites are added to permanent package checks. Existing saved content, dependency versions, Firebase configuration and production rules remain unchanged. GitHub release checks and deployed verification still determine publication readiness.",
-      "releaseState": "Local verified candidate; not yet pushed or confirmed live. Remaining blockers: GitHub release checks/deployment; per-spell component/equipment, private automation, special targeting, full lifecycle and animation acceptance remain listed in the level checklist. Friends, Dancing Lights, Light, Mage Hand and Produce Flame remain Not started."
+      "releaseState": "Pushed: https://github.com/perrenduerinck-ctrl/HomebrewGod/pull/129. Not confirmed live; GitHub checks and tested Pages deployment must pass. Cantrip component/equipment, private automation, special targeting, lifecycle and animation limitations remain in the level checklist. Friends, Dancing Lights, Light, Mage Hand and Produce Flame remain Not started."
     }
   ]
 }
