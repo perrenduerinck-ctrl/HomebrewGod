@@ -387,6 +387,7 @@ test("creator debugger shows runtime geometry, facing, follow state and every qu
   await field(dialog, "advanced-mode").check(); await field(dialog, "override-placement").uncheck();
   await field(dialog, "behavior").selectOption("projectile"); await field(dialog, "travel-speed").fill("20"); await field(dialog, "distance").selectOption("30");
   await field(dialog, "draft-preview").click(); const debug = dialog.locator(".hg-animation-runtime-debug"); await expect(debug).toBeVisible();
+  await expect(debug.locator("[data-animation-debug-info]")).toContainText("SOURCE → TARGET");
   const state = await debug.evaluate(root => ({ info: root.querySelector("[data-animation-debug-info]").textContent,
     markers: [...root.querySelectorAll("[data-debug-marker]")].map(node => node.dataset.debugMarker),
     path: root.querySelector(".hg-animation-debug-path").dataset.pathKind,

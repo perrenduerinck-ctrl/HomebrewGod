@@ -15,5 +15,8 @@ test('leaving damage manual preserves the existing attack-only workflow',async({
  const card=page.locator('[data-spell-outcome]');await card.locator('[data-attack-roll-options] summary').click();await card.locator('[data-record-attack-roll]').click();await expect(card).toContainText('total 19');await card.locator('[data-spell-outcome-apply]').click();await expect.poll(()=>page.evaluate(()=>window.weaponHitTest.read('characters','caster').combat.spellOutcomes[0].status)).toBe('applied');expect(await page.evaluate(()=>window.weaponHitTest.read('characters','enemy').combat.currentHp)).toBe(30);expect((await page.evaluate(()=>window.weaponHitTest.read())).weaponHitReceipts).toBeUndefined();
 });
 test('the actual creator rules self-tests still pass with the shared weapon calculator',async({page})=>{
+ // This runs the full creator suite after the weapon fixture's setup. Its
+ // existing 60-second readiness check must fit inside the overall test budget.
+ test.setTimeout(120000);
  await page.goto('/tests/browser-pages/character-creator-self-test.html');await expect.poll(()=>page.evaluate(()=>window.__CHARACTER_CREATOR_SELF_TEST_RESULT__?.total||0),{timeout:60000}).toBeGreaterThan(0);expect(await page.evaluate(()=>window.__CHARACTER_CREATOR_SELF_TEST_RESULT__.failed)).toEqual([]);
 });

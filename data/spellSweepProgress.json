@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-21",
   "phase": 2,
   "phaseLabel": "Implementation sweep",
-  "releaseState": "Release PR 129 is pushed; R02 cross-browser fixes have passed focused local verification. Latest GitHub release gates and deployed verification must pass before a confirmed-live claim. Unfinished Friends work is excluded.",
+  "releaseState": "R03 deployment candidate: spell implementation merged in PR 129; test-readiness correction awaits the latest production gates and live confirmation. Unfinished Friends work remains excluded.",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -54,7 +54,8 @@
     "Local, uncommitted: automatic Booming Blade movement uses atomic actor-scoped observations in the actual turn-movement command, cumulative physical travel (including short/out-and-back moves), excluded known spell pushes, original movement-time caster clocks, protected DM checkpoint/trigger/expiry records and shared saved thunder results. Unknown/ambiguous/gapped/overflowed paths retain review. No new action/attack/slot or critical dice; old paid semantics are preserved.",
     "Local, uncommitted: real owner movement racing a DM HP write reproduced permission-denied before optimistic retry. Opt-in owned-character revision recovery rereads current data and authority before retrying; native values and the DM HP change survive. Default DM-only recovery stays unchanged. The movement observer no longer loses updates arriving during an in-flight drain.",
     "Local, uncommitted: True Strike adds versioned delayed activation to shared timed riders. One chosen target, original caster next-turn timing, physical monster bodies, source-bound advantage, hit/miss/cancellation consumption, guarded original-concentration completion and expiry cleanup reuse actual attack/result/effect pipelines. Untracked timing and special targets have an explicit recorded guided alternative. Existing independent manual copies are preserved.",
-    "Local, uncommitted foundation for Friends: the existing ability-check engine can apply a versioned Charisma advantage only toward a bound public creature. Character aliases share a recipient; separate monster bodies do not. Ordinary disadvantage cancels it, checks do not consume the persistent benefit, and corrupt/unknown scope requires review. Effect serialization preserves scope. Casting, authoritative check controls and aftermath recording are not connected yet; Friends remains Not started."
+    "Local, uncommitted foundation for Friends: the existing ability-check engine can apply a versioned Charisma advantage only toward a bound public creature. Character aliases share a recipient; separate monster bodies do not. Ordinary disadvantage cancels it, checks do not consume the persistent benefit, and corrupt/unknown scope requires review. Effect serialization preserves scope. Casting, authoritative check controls and aftermath recording are not connected yet; Friends remains Not started.",
+    "R03: the creator rules self-test keeps its 60-second readiness assertion inside a scoped 120-second test budget, including setup. The animation debugger waits for its actual first-frame text before snapshotting geometry; every product assertion remains."
   ],
   "knownBugs": [
     {
@@ -122,6 +123,12 @@
       "priority": "Implementation gaps before clearing cantrips",
       "scope": "Weapon cantrip follow-ups",
       "issue": "Booming Blade now has automatic ordinary tracked turn travel, cumulative physical distance, excluded known spell pushes, DM receipt replay/checkpoints, earned-trigger recovery, quiet expiry and saved thunder results. Free/exploration intent, random/other movement and teleport/floor/elevation observation, character-alias path identity, overlapping-copy ordering, private/transformed bodies and full lifecycle/browser release acceptance remain unfinished. Green-Flame Blade optional fire retains its public saved decision/result/cleanup path. Equipment, automatic sight/geometry and retained correction/archival remain shared gaps."
+    },
+    {
+      "id": "S12",
+      "priority": "Fixed in R03; production verification pending",
+      "scope": "Browser test readiness",
+      "issue": "The creator rules self-test previously requested 60 seconds of readiness inside a file-wide 30-second test limit. The animation debugger also read text as soon as its container appeared, before first-frame geometry was populated. Scoped timing and an assertion on actual ready text now retain every product check."
     }
   ],
   "nextBatch": "Cantrips: connect Friends casting to one reviewed nonhostile recipient, authoritative scoped Charisma-check recording and a retained awareness/attitude aftermath decision after concentration or expiry. The shared ability-check scope is implemented, but Friends remains Not started until a usable spell-specific path exists. Then finish persistent lights/entities and all remaining cantrip acceptance before Level 1.",
@@ -251,6 +258,13 @@
       "summary": "Current level: Cantrips, 45 spells. Complete 0 / Partial 37 / DM-guided 3 / Not started 5; strict completion 0/45 (0%). Extended the existing creator-only native checkbox safeguard to all checkboxes and radio buttons, preventing inherited text-field dimensions from moving controls between pointer-down and pointer-up. This fixes confirmed Guidance/Resistance, Magic Stone, blade casting and blade follow-up clicks in the pinned Chromium 149 browser. The main stylesheet URL is versioned for returning clients. The extracted physical-condition-save fixture now injects the real optional-bonus helper. The real-player guided weapon regression explicitly chooses the new dialog’s manual fallback, then still verifies actual resource use and saved declarations. No completion classifications change; remaining per-spell mechanics and unfinished Friends stay out of this release. Secondary recipes: 88/368 (23.9%).",
       "validation": "GitHub’s first release run passed code/unit/security/native database, movement and authenticated basic DM/player groups, but exposed browser failures missed by local Edge 159. All 34 affected desktop/phone tests now pass without retries in the same pinned Chromium 149 version as GitHub. The real signed-in DM/player special-guided spell test passes through weapon fallback, remote Sending, long-cast Dream, reload and resource assertions against local Auth/Firestore emulators. Broader browser checks and latest GitHub gates remain required. No assertions were removed, no dependency versions or production rules/data changed.",
       "releaseState": "Pushed release branch: https://github.com/perrenduerinck-ctrl/HomebrewGod/pull/129. Publication remains pending the latest GitHub gates and deployed verification; not confirmed live."
+    },
+    {
+      "id": "R03 — unblock production test readiness",
+      "date": "2026-12-21",
+      "summary": "Current level: Cantrips, 45 spells. Complete 0 / Partial 37 / DM-guided 3 / Not started 5. Strict lifecycle completion remains 0/45 (0%). PR 129 is merged at 1922233. The production run passed six release groups, but its remaining browser group hit the creator rules test’s inconsistent 30-second overall limit, so deployment was skipped. Corrected only that test’s overall budget and the known first-frame animation-debugger readiness race, preserving every assertion. Spell behavior, saved content and completion classifications are unchanged. Secondary recipe support remains 88/368 (23.9%).",
+      "validation": "Both focused checks pass without retries in pinned Chromium 149 (28.8 seconds total). The full 419-case website browser suite previously passed locally without retries; all seven PR release groups passed before merge, and the other six production groups passed at the merged spell implementation. Generated progress/audit, import/data and Pages build checks are run before this push. The latest production workflow must pass before a live claim. No workflow gate is skipped or weakened; no dependency version, production rule, Firebase configuration or saved data is changed.",
+      "releaseState": "Deployment correction prepared for main. Latest production gates and live verification are required; not confirmed live. Remaining spell blockers stay in the cantrip checklist, including the five Not started spells and shared equipment/private/lifecycle limitations."
     }
   ]
 }
