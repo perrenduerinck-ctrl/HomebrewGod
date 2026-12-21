@@ -1,3 +1,5 @@
+import {reconcileChargedProjectiles} from '../spells/chargedProjectiles.js';
+import {reconcileHeldWeaponEnchantments} from '../spells/heldWeaponEnchantments.js';
 import {readCharacterMaximumHp,rebaseCharacterMaximumHp} from '../spells/spellMaximumHpCharacter.js';
 import {verifyTemporaryHpRoomTime} from '../spells/spellTemporaryHp.js';
 import { synchronizeCanonicalSpellSources } from "./spellSources.js";
@@ -1227,6 +1229,7 @@ export function createCharacterPersistence(context) {
                   );
               }
 
+              if(remoteData.combat?.heldWeaponEnchantments?.length||remoteData.combat?.chargedProjectileCasts?.length){const roomSnapshot=await transaction.get(deps.doc(deps.db,'rooms',roomCode));if(!roomSnapshot.exists())throw Error('The room no longer exists.');reconcileHeldWeaponEnchantments(remoteData,payload,{worldTime:roomSnapshot.data().worldTime,characterId:savedId});reconcileChargedProjectiles(remoteData,payload,{worldTime:roomSnapshot.data().worldTime,characterId:savedId});}
               transaction.update(
                 characterDocument,
                 payload

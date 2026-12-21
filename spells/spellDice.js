@@ -39,3 +39,13 @@ export function rollSpellDice(formula, random=Math.random) {
 export function rollCriticalSpellDice(formula,random=Math.random){
  const dice=(String(formula).replace(/\s/g,'').match(/[+-]?\d+d\d+/gi)||[]).join('');return rollSpellDice(dice||'0',random).total;
 }
+// Flat penalties apply once to the combined critical dice. Clamping an
+// ordinary hit to zero before adding critical dice would erase that penalty.
+export function spellDamageComponentTotal(component,{critical=false,maximize=false}={}){
+ let base=maximize?spellDiceRange(component.formula)?.maximum:component.total;
+ if(!maximize&&critical&&validSavedSpellDiceRoll(component)){
+  base=0;let index=0;
+  for(const term of String(component.formula).replace(/\s/g,'').toLowerCase().match(/[+-]?[^+-]+/g)||[]){const sign=term[0]==='-'?-1:1,part=term.replace(/^[+-]/,'');if(part.includes('d')){const count=Number(part.split('d')[0]);for(let n=0;n<count;n++)base+=sign*component.rolls[index++];}else base+=sign*Number(part);}
+ }
+ return Math.max(0,base+(critical?component.criticalBonus||0:0));
+}

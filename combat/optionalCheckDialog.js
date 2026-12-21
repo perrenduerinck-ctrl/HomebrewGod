@@ -1,0 +1,22 @@
+import {recordOptionalCheck} from './optionalCheckPersistence.js';
+import {withOptionalRollChoice} from './optionalRollDialog.js';
+export function openOptionalCheckDialog({effect,getDependencies,document=globalThis.document}={}){
+ const kind=effect.spell?.optionalBonus?.kind;if(!['ability-check','saving-throw'].includes(kind))throw Error('Choose a supported one-use roll bonus.');
+ const dialog=document.createElement('dialog');dialog.className='hg-confirm-dialog';dialog.dataset.optionalCheck='';
+ const heading=document.createElement('h2');heading.textContent=effect.name+' — '+(kind==='ability-check'?'ability check':'saving throw');
+ const body=document.createElement('form');body.className='hg-dialog-body';body.innerHTML='<p>This check description and result are shared with the room. Identify the actual check. The next screen lets you choose the bonus before or after rolling. No automatic story or object changes are applied.</p><label>Check description<input required maxlength="500" data-optional-check-description></label><label>Ability<select data-optional-check-ability>'+['str','dex','con','int','wis','cha'].map(value=>'<option value="'+value+'">'+value.toUpperCase()+'</option>').join('')+'</select></label><label>Full check bonus, including any skill proficiency<input required type="number" min="-100" max="100" step="1" data-optional-check-bonus></label><label>DC, if known<input type="number" min="1" max="100" step="1" data-optional-check-dc></label><label>Original total, if this check was already rolled elsewhere<input type="number" min="-300" max="300" step="1" data-optional-check-external></label><label><input type="checkbox" data-optional-check-external-ack> The external total already includes conditions and all other dice or modifiers; the app should roll only this optional bonus.</label><label>Is any fear source visible?<select data-optional-check-fear><option value="">Not applicable / unknown</option><option value="true">Yes</option><option value="false">No</option></select></label><p role="alert" data-optional-check-error></p><button type="submit" data-optional-check-next>Preview check</button><button type="button" data-optional-check-cancel>Cancel</button>';
+ const header=document.createElement('header');header.className='hg-dialog-header';header.append(heading);dialog.append(header,body);
+ let settled=false,busy=false,resolveResult;const result=new Promise(resolve=>{resolveResult=resolve;});const commandId=globalThis.crypto.randomUUID();
+ const finish=value=>{if(settled)return;settled=true;dialog.close();dialog.remove();resolveResult(value);};
+ const query=selector=>body.querySelector(selector);query('[data-optional-check-external]').addEventListener('input',()=>{query('[data-optional-check-bonus]').required=query('[data-optional-check-external]').value==='';});const cancel=()=>{if(!busy)finish(null);};query('[data-optional-check-cancel]').addEventListener('click',cancel);dialog.addEventListener('cancel',event=>{event.preventDefault();cancel();});
+ body.addEventListener('submit',async event=>{
+  event.preventDefault();if(busy||!body.reportValidity())return;busy=true;for(const control of body.querySelectorAll('input,select,button'))control.disabled=true;
+  const deps=getDependencies(),fear=query('[data-optional-check-fear]').value,dc=query('[data-optional-check-dc]').value;
+  try{const check={kind,description:query('[data-optional-check-description]').value.trim(),ability:query('[data-optional-check-ability]').value,bonus:Number(query('[data-optional-check-bonus]').value),dc:dc===''?null:Number(dc),fearSourceVisible:fear===''?null:fear==='true',...(query('[data-optional-check-external]').value!==''?{externalTotal:Number(query('[data-optional-check-external]').value),externalContextAcknowledged:query('[data-optional-check-external-ack]').checked}:{})};
+   const saved=await withOptionalRollChoice(optionalChoice=>recordOptionalCheck({...deps,commandId,effectId:effect.id,targetTokenId:effect.targetTokenId,targetActorKey:effect.spell.targetActorKey,check,optionalChoice}),{document,preferredEffectIds:[effect.id]});
+   if(saved)finish(saved);
+  }catch(error){query('[data-optional-check-error]').textContent=error.message;}
+  finally{busy=false;if(!settled)for(const control of body.querySelectorAll('input,select,button'))control.disabled=false;}
+ });
+ document.body.append(dialog);dialog.showModal();query('[data-optional-check-description]').focus();return {result,cancel};
+}

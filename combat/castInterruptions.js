@@ -1,3 +1,4 @@
+import {validWeaponCantripRequest} from '../spells/weaponCantrips.js';
 import {validRepeatAttackCapture} from '../spells/spellRepeatAttackCapture.js';
 import {validSpellFollowUpCapture} from '../spells/spellFollowUps.js';
 import {isGuidedSpellCast} from '../spells/guidedSpellCasts.js';
@@ -37,17 +38,25 @@ export function castInterruptionSignature(request) {
     request.areaRadiusFeet, request.areaCharacterLevel, request.areaSaveDc, request.areaCandidates, request.areaCastTargetIds
   ];
   // Keep the historical automatic-cast fingerprint byte-for-byte unchanged.
+  if(request.weaponCantrip!==undefined)fields.push(['weapon-cantrip',request.weaponCantrip]);
+  if(request.weaponDamage!==undefined)fields.push(['weapon-hit-damage',request.weaponDamage]);
   if(request.kind==='guided')fields.push(['guided-cast',request.guided]);
-  const extensions=Object.fromEntries(['saveRules','targetFacts','turnTimingVersion','targetLimit','recovery','delayedDamage','targetScopeVersion','maximumHpDamage','conditionalDamage','temporaryHpPool','temporaryHpRoll','healingPool','damageChoices','declaredDamageChoices','targetTypeEffects','stabilization','capabilities','followUps','movementDamage','terrain','linkedTargets','periodicHealing','repeatAttack'].filter(key=>request[key]!==undefined).map(key=>[key,request[key]]));
+  if(request.chargedProjectileUse!==undefined)fields.push(['charged-projectile',request.chargedProjectileUse]);
+  if(request.heldWeaponAttack!==undefined)fields.push(['held-weapon-attack',request.heldWeaponAttack]);
+  if(request.selfOnlyVersion!==undefined)fields.push(['self-only',request.selfOnlyVersion,request.sourceActorKey]);
+  if(request.optionalBonus!==undefined)fields.push(['optional-bonus',request.optionalBonus,request.sourceActorKey]);
+  if(request.casterExclusionVersion!==undefined)fields.push(['caster-exclusion',request.casterExclusionVersion,request.sourceActorKey]);
+  const extensions=Object.fromEntries(['saveRules','targetFacts','turnTimingVersion','riderActivationVersion','targetLimit','recovery','delayedDamage','targetScopeVersion','maximumHpDamage','conditionalDamage','temporaryHpPool','temporaryHpRoll','healingPool','damageChoices','declaredDamageChoices','targetTypeEffects','stabilization','capabilities','followUps','movementDamage','terrain','linkedTargets','periodicHealing','repeatAttack'].filter(key=>request[key]!==undefined).map(key=>[key,request[key]]));
   if(Object.keys(extensions).length)fields.push(['spell-result-extensions',{schemaVersion:request.schemaVersion,...extensions}]);
   return canonical(fields);
 }
 
 export function isInterruptibleSpellCast(request){
- return Boolean(request&&request.status==='pending'&&(request.kind!=='guided'||isGuidedSpellCast(request))&&request.sourceCollection==='tokens'&&request.attackCategory!=='weapon'&&request.rollOnly!==true&&!request.areaTrigger&&!request.repeatAction);
+ return Boolean(request&&request.status==='pending'&&(request.kind!=='guided'||isGuidedSpellCast(request))&&request.sourceCollection==='tokens'&&(request.attackCategory!=='weapon'||request.weaponCantrip&&validWeaponCantripRequest(request))&&request.rollOnly!==true&&!request.areaTrigger&&!request.repeatAction&&!request.chargedProjectileUse&&!request.weaponCantripLeap&&!request.weaponCantripBoom);
 }
 
 export function createCastInterruption({ id: stackId, sourceKind, sourceActorId, request, sourceToken, context = {} }) {
+  if(request?.chargedProjectileUse)throw Error('An attack using an already enchanted projectile is not a new spell casting.');
   if (!id(stackId) || !['characters', 'monsters'].includes(sourceKind) || !id(sourceActorId) ||
       !id(sourceToken?.id) || !id(request?.id) || request.status !== 'pending' ||
       !id(request.spellId) || !level(request.slotLevel) || !Array.isArray(request.targets) || (!request.targets.length && !isGuidedSpellCast(request) && !(request.followUps&&validSpellFollowUpCapture(request)) && !(request.repeatAttack&&validRepeatAttackCapture(request))) || request.targets.length > 24) throw new Error('Choose a saved pending spell cast.');

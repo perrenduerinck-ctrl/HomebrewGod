@@ -12,7 +12,7 @@ DM-guided is a workflow classification, not an automatic milestone pass. Outstan
 
 | Milestone | Total | Complete | Partial | DM-guided | Not started | State |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| [Cantrips](spell-levels/00-cantrips.md) | 45 | 0 | 25 | 3 | 17 | Current — unfinished |
+| [Cantrips](spell-levels/00-cantrips.md) | 45 | 0 | 37 | 3 | 5 | Current — unfinished |
 | [Level 1](spell-levels/01-level-1.md) | 57 | 0 | 23 | 4 | 30 | Queued; existing work retained |
 | [Level 2](spell-levels/02-level-2.md) | 57 | 0 | 17 | 2 | 38 | Queued; existing work retained |
 | [Level 3](spell-levels/03-level-3.md) | 47 | 0 | 14 | 1 | 32 | Queued; existing work retained |
@@ -29,7 +29,7 @@ Report the current level and total; Complete / Partial / DM-guided / Not-started
 
 ## Current blockers and reuse
 
-Finish cantrip target contracts, secondary effects, conditions and typed casting requirements; then attack/item riders, optional one-use bonuses, persistent lights/entities, movement and environmental modes. Reuse the current saved attack/save, movement, condition, duration and DM-decision engines. Maintain the [sixteen original requirements](SPELL_SYSTEM_ROADMAP.md); this changes sequencing and reporting, not scope.
+Finish cantrip target contracts, secondary effects, conditions and typed casting requirements; extend the optional one-use bonus flow to remaining check/save entry points; then finish attack/item riders, persistent lights/entities, movement and environmental modes. Reuse the current saved attack/save, movement, condition, duration and DM-decision engines. Maintain the [sixteen original requirements](SPELL_SYSTEM_ROADMAP.md); this changes sequencing and reporting, not scope.
 
 The cantrip rules and profiles were reviewed individually. Higher-level rows preserve the current catalog/profile baseline and inspected narrative branches; their full end-to-end acceptance review occurs when that level becomes current. No uncertain path is promoted to Complete.
 
@@ -37,6 +37,6 @@ Lifecycle completion is separate from result-recipe support. Existing implementa
 
 ## Secondary catalog measures
 
-0/368 spells are classified Complete. 83/368 (22.6%) have supported result recipes. These measure different things. The former rough overall roadmap estimate is historical; spell-level lifecycle counts are now the primary progress measure.
+0/368 spells are classified Complete. 88/368 (23.9%) have supported result recipes. These measure different things. The former rough overall roadmap estimate is historical; spell-level lifecycle counts are now the primary progress measure.
 
-Review date: 2026-12-15. Basis: Actual 368-spell catalog and current execution/guided profiles; individual cantrip rules reviewed, including saved target contracts and physical turn timing with recorded legacy review. Higher-level end-to-end acceptance remains queued in level order. All sixteen original requirements remain in scope.. Release state must be taken from the verified release report; an audit file is not deployment evidence.
+Review date: 2026-12-21. Basis: Actual 368-spell catalog and current execution/guided profiles; individual cantrip rules reviewed, including saved target contracts and physical turn timing with recorded legacy review. Higher-level end-to-end acceptance remains queued in level order. All sixteen original requirements remain in scope.; catalog sweep audit and local shared cantrip area/mode batches; no new live completion claims; local optional Guidance/Resistance check and save integration, with incomplete specialized-entry and release gates retained. Release state must be taken from the verified release report; an audit file is not deployment evidence.

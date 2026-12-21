@@ -1,3 +1,4 @@
+import {captureRiderActivation} from '../spells/spellRiderActivation.js';
 import {captureSpellTurnAnchor} from './spellTurnClock.js';
 import {validSpellRiderTurnCapture} from '../spells/spellRiderTurnCapture.js';
 const actorKey=token=>token?.linkedCharacterId?'characters:'+token.linkedCharacterId:token?.linkedMonsterId||token?.linkedMonster?.id?'monsters:'+(token.linkedMonsterId||token.linkedMonster.id):'token:'+token?.id;
@@ -30,6 +31,7 @@ export async function prepareSpellRiderTurnCastingGuard(transaction,{db,doc,room
   }
   const prepared={...request,castingContext:{...request.castingContext,worldTime:room.worldTime,initiative:{combatActive:initiative.combatActive===true,currentCombatantId:initiative.currentCombatantId||'',turnCounter:Number(initiative.turnCounter)||0,initiativeOrder:(initiative.initiativeOrder||[]).map(row=>({tokenId:row.tokenId||row.id||row}))}}};
   const captured=captureSpellTurnAnchor(prepared,room,source);
+  for(const rule of captured.riders)if(rule.activation)captureRiderActivation(captured,rule);
   if(!validSpellRiderTurnCapture(captured))throw Error('The saved timed effect needs DM review before casting.');
   rows[index]=captured;
  }

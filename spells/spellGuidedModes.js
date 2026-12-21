@@ -1,0 +1,29 @@
+// Typed deterministic choices surrounding a DM-reviewed environmental outcome.
+// These profiles do not claim to edit map objects, terrain, or creature senses.
+const plain=value=>value&&typeof value==='object'&&!Array.isArray(value);
+const keys=(value,allowed)=>Object.keys(value).every(key=>allowed.includes(key));
+const text=(value,max)=>typeof value==='string'&&value.trim().length>0&&value.length<=max;
+export function validSpellGuidedMode(mode){
+ return Boolean(plain(mode)&&keys(mode,['id','label','instructions','prompts','duration'])&&
+  typeof mode.id==='string'&&/^[a-z][a-z0-9-]{0,59}$/.test(mode.id)&&text(mode.label,120)&&text(mode.instructions,2000)&&
+  Array.isArray(mode.prompts)&&mode.prompts.length>0&&mode.prompts.length<=8&&mode.prompts.every(value=>text(value,500))&&
+  plain(mode.duration)&&keys(mode.duration,['kind','seconds','concentration','label'])&&
+  ['instantaneous','timed','special'].includes(mode.duration.kind)&&mode.duration.concentration===false&&text(mode.duration.label,120)&&
+  (mode.duration.kind==='timed'?Number.isInteger(mode.duration.seconds)&&mode.duration.seconds>0&&mode.duration.seconds<=7200:mode.duration.seconds===null));
+}
+export function validSpellGuidedModes(profile){
+ return Boolean(plain(profile)&&keys(profile,['version','maxActive','recastEndsExisting','modes'])&&profile.version===1&&
+  (profile.maxActive===null||Number.isInteger(profile.maxActive)&&profile.maxActive>=1&&profile.maxActive<=3)&&typeof profile.recastEndsExisting==='boolean'&&
+  (!profile.recastEndsExisting||profile.maxActive===1)&&Array.isArray(profile.modes)&&profile.modes.length>0&&profile.modes.length<=8&&
+  profile.modes.every(validSpellGuidedMode)&&new Set(profile.modes.map(mode=>mode.id)).size===profile.modes.length);
+}
+export function captureSpellGuidedMode(profile,modeId){
+ if(!validSpellGuidedModes(profile))throw Error('Review this spell’s named effect modes.');
+ const mode=profile.modes.find(row=>row.id===modeId);
+ if(!mode)throw Error('Choose the specific spell effect before casting.');
+ return structuredClone({version:1,maxActive:profile.maxActive,recastEndsExisting:profile.recastEndsExisting,mode});
+}
+export function validSpellGuidedModeCapture(value){
+ return Boolean(plain(value)&&keys(value,['version','maxActive','recastEndsExisting','mode'])&&
+  validSpellGuidedModes({version:value.version,maxActive:value.maxActive,recastEndsExisting:value.recastEndsExisting,modes:[value.mode]}));
+}

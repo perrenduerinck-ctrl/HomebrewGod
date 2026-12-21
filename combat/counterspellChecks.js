@@ -43,6 +43,7 @@ export function getCounterspellCheckContext({actor={},kind,spell={},selection={}
  const requiresFearChoice=frightened&&typeof fearSourceVisible!=='boolean';
  if(requiresFearChoice)notes.push('Confirm whether the fear source is in sight for this ability check.');
  for(const effect of active)if((effect.modifiers||[]).some(modifier=>modifier.kind==='ability-check'&&(!modifier.ability||modifier.ability===ability)))notes.push(String(effect.name||effect.id||'Ability-check effect').slice(0,120)+' affects this check.');
+ if(active.some(effect=>(effect.spell||effect.timing?.spell)?.optionalBonus?.kind==='ability-check'))notes.unshift('A one-use ability bonus is active. Record it with the active-effect controls, then supply the adjusted external check total here; this automatic Counterspell check does not spend that bonus.');
  const computed=baseBonus===null?null:resolveNumericEffectValue('ability-check',baseBonus+featureBonus,active,{ability});
  const bonus=needsReview||!bounded(computed)?null:computed;
  return {ability,baseBonus,featureBonus,proficiencyBonus,bonus,advantage,disadvantage,mode,requiresFearChoice,needsReview,notes:[...new Set(notes)].slice(0,10)};

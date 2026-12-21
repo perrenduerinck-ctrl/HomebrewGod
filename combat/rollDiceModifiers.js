@@ -1,5 +1,5 @@
 // Extra dice belong to one recorded roll, never to a cast-wide random bonus.
-const kinds = new Set(['attack-roll-die', 'saving-throw-die']);
+const kinds = new Set(['attack-roll-die', 'saving-throw-die', 'ability-check-die']);
 const text = (v, max) => typeof v === 'string' && v.length > 0 && v.length <= max;
 export function validRollDieModifier(value) {
   return value && kinds.has(value.kind) && ['bonus', 'penalty'].includes(value.mode) &&

@@ -1,3 +1,9 @@
+import {prepareSpellMovementJournal} from './combat/spellMovementJournal.js';
+import {getWeaponCantripProfile,createWeaponCantripRequest,prepareWeaponCantripCastingGuard} from './spells/weaponCantrips.js';
+import {openWeaponCantripCastChoice} from './spells/weaponCantripDialog.js';
+import {withOptionalRollChoice} from './combat/optionalRollDialog.js';
+import {openOptionalCheckDialog} from './combat/optionalCheckDialog.js';
+import {spellTargetIsCaster} from './spells/spellCasterExclusion.js';
 import {prepareSpellRiderTurnCastingGuard} from './combat/spellRiderTurnCasting.js';
 import {prepareDelayedDamageCastingGuard} from './spells/spellDelayedDamageCapture.js';
 import {prepareTokenHpChange,tokenHpOwner} from './tokens/tokenHp.js';
@@ -28,6 +34,10 @@ import {submitStandingRequest,cancelStandingRequest,resolveStandingRequest} from
 import {createStandingController} from './combat/standingController.js';
 import {getStandingActorKey} from './combat/standingRequests.js';
 import {getMovementCostRules} from './combat/movementCostRules.js';
+import {getChargedProjectileProfile} from './spells/chargedProjectiles.js';
+import {openChargedProjectileCastChoice} from './spells/chargedProjectileDialog.js';
+import {getHeldWeaponProfile} from './spells/heldWeaponEnchantments.js';
+import {openHeldWeaponCastChoice} from './spells/heldWeaponDialog.js';
 import {createWeaponAttackRequest} from './combat/weaponAttackRequests.js';
 import {queueSpellOutcome} from './spells/spellOutcomes.js';
 import {prepareSpellTurnTransition,captureSpellTurnAnchor} from './combat/spellTurnClock.js';
@@ -1702,7 +1712,7 @@ async function commitMovementCommand(command, context) {
   const tokenRef = doc(db, "rooms", roomCode, "tokens", command.tokenId);
   let committedState = null;
 
-  await runTransaction(db, async function (transaction) {
+  await runActorTransaction({db,doc,runTransaction,roomCode,userUid,sourceKind:'characters',sourceActorId:command.tokenId,allowOwnedCharacterRetry:true,getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''})}, async function (transaction,capture) {
     const [roomSnapshot, tokenSnapshot] = await Promise.all([
       transaction.get(roomRef),
       transaction.get(tokenRef)
@@ -1793,7 +1803,10 @@ async function commitMovementCommand(command, context) {
       force: command.force === true
     });
     const confirmedPosition = committedState.lastConfirmedPosition;
-    const now = Date.now();
+    const movementTime=Date.now();
+    const movementJournal=await prepareSpellMovementJournal(transaction,{db,doc,roomCode,userUid,room:latestRoom,token,from:{x:Number(token.x),y:Number(token.y),elevation:Number(token.elevation??token.elevationFeet??0)},to:{x:confirmedPosition.x,y:confirmedPosition.y,elevation:Number(token.elevation??token.elevationFeet??0)},measurement:command.measurement,kind:command.force===true||Number(confirmedPosition.elevation??0)!==Number(token.elevation??token.elevationFeet??0)?'review':'willing',commandId:command.movementCommandId||crypto.randomUUID(),movementStamp:movementTime,capture});
+    const now = movementTime;
+    if(movementJournal)transaction.update(movementJournal.ref,{[movementJournal.stateKey]:movementJournal.state,revision:movementJournal.revision,updatedAtMillis:now,updatedAt:serverTimestamp()});
     transaction.update(tokenRef, {
       x: confirmedPosition.x,
       y: confirmedPosition.y,
@@ -2087,6 +2100,7 @@ async function commitCombatActionBarMutation({
       await prepareMaximumHpDamageCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextCharacter,actorKind:'characters',sourceActorId:characterId,token:latestToken,room:latestRoom});
       await prepareSpellRecoveryCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextCharacter,actorKind:'characters',sourceActorId:characterId,token:latestToken,room:latestRoom});
       await prepareDelayedDamageCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextCharacter,actorKind:'characters',sourceActorId:characterId,token:latestToken,room:latestRoom});
+      await prepareWeaponCantripCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextCharacter,sourceActorId:characterId,token:latestToken,room:latestRoom});
       refreshTargetFollowUpAnchor(remote,nextCharacter,{worldTime:latestRoom.worldTime});
       prepareSpellTerrainCastingGuard(remote,nextCharacter,{sourceActorId:characterId,token:latestToken,room:latestRoom});
       await prepareLinkedTargetCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextCharacter,sourceActorId:characterId,sourceTokenId:latestToken.id,room:latestRoom});
@@ -2548,7 +2562,7 @@ async function executeCombatActionBarEntry(action, context) {
       actionAttemptId,
       onConfirmAction: async ({targetTokenIds}) => {
         const request=['character','monster'].includes(actorKind)?createWeaponAttackRequest({id:crypto.randomUUID(),action,casterToken:token,targetIds:targetTokenIds,tokens:tokenSystem.getRoomTokens(),castingContext:gameplayEffectContext(),mapId:currentMapId||''}):null;
-        const result=await commitCombatActionBarMutation({token,economyCommand:{type:action.kind==='weapon'?'weapon-attack':action.kind,resource:action.resource,numberOfAttacks:action.numberOfAttacks||1},...(request?actorKind==='character'?{characterMutator:remote=>queueSpellOutcome(structuredClone(remote),request)}:{monsterMutator:remote=>queueSpellOutcome(structuredClone(remote),request,'monsters')}:{} )});
+        const result=await commitCombatActionBarMutation({token,economyCommand:{type:action.kind==='weapon'?'weapon-attack':action.kind,resource:action.resource,numberOfAttacks:action.numberOfAttacks||1},...(request?actorKind==='character'?{characterMutator:remote=>queueSpellOutcome(remote,request)}:{monsterMutator:remote=>queueSpellOutcome(remote,request,'monsters')}:{} )});
         if(request)spellOutcomePanelSystem?.revealRequest(request.id);return result;
       }
     });
@@ -2574,7 +2588,7 @@ async function executeCombatActionBarEntry(action, context) {
     if (Number(action.raw?.level) > 0 && !slotOptions.some((option) => option.remaining > 0)) {
       throw new Error("No eligible spell slot remains.");
     }
-    await beginCharacterSpellTargeting({
+    const castingResult=await beginCharacterSpellTargeting({
       spell: action.raw,
       character: actor,
       characterId: token.linkedCharacterId,
@@ -2589,9 +2603,10 @@ async function executeCombatActionBarEntry(action, context) {
           spellLevel: Number(action.raw?.level) || 0,
           castingKind: action.raw?.actionKind || ""
         },
-        characterMutator: (remote) => applyConfirmedSpellCast(remote, action.raw, selection)
+        characterMutator: (remote,{room,token:latestToken}) => applyConfirmedSpellCast(remote, action.raw, selection,{worldTime:room.worldTime,privateCasting:latestToken.visibility==='dm'||remote.visibility==='dm'})
       })
     });
+    if(getHeldWeaponProfile(action.raw)||getChargedProjectileProfile(action.raw)||getWeaponCantripProfile(action.raw))return {state:castingResult?.state==='cancelled'?'cancelled':'committed',message:castingResult?.state==='cancelled'?'Spell cancelled; nothing spent.':getWeaponCantripProfile(action.raw)?action.name+' cast; review its resolution in Spell results.':getChargedProjectileProfile(action.raw)?action.name+' cast; pebbles are ready in Spell results.':action.name+' cast on the selected weapon.'};
     return { state: "targeting", message: `${action.name}: use the existing spell template/target workflow. Cancel spends nothing.` };
   }
 
@@ -4066,7 +4081,9 @@ function openRoom(roomCode, screenToShow = "room") {
 
     const previousSpellTurns=currentRoomData?.spellTurns;
     const previousSpellTerrains=currentRoomData?.spellTerrains;
+    const optionalRollHistoryChanged=currentRoomData?.optionalRollEvents!==room.optionalRollEvents;
     currentRoomData = room;
+    if(optionalRollHistoryChanged)queueMicrotask(()=>gameplayEffectPanelSystem?.renderActive?.());
     currentIsDM = room.dmUid === currentUser.uid;
     ensureSpellOutcomePanel()?.connect();
     currentRoomMembershipState = "member";
@@ -6295,7 +6312,11 @@ function updateAffectedTokenHighlights(geometry) {
     : [];
   if(geometry && activeSpellTemplateInstruction?.singleTarget && ["creature","object"].includes(activeSpellTemplateInstruction.sourceTargetType)) affectedTokens=findSingleTargetAtPoint(geometry.anchor,tokenEntries.map(e=>e.footprint));
   const castingState = activeSpellCastingSession?.getState();
-  if (castingState?.spell?.excludeCaster) affectedTokens = affectedTokens.filter(token => token.id !== castingState.casterToken?.id);
+  if (castingState?.spell?.excludeCaster||getSpellOutcomeSupport(castingState?.spell||{}).selfOnly) {
+    const roomTokens=tokenSystem?.getRoomTokens?.()||[];
+    const source=roomTokens.find(token=>token.id===castingState.casterToken?.id)||castingState.casterToken;
+    affectedTokens=affectedTokens.filter(token=>getSpellOutcomeSupport(castingState.spell).selfOnly?spellTargetIsCaster(roomTokens.find(row=>row.id===token.id)||token,source):!spellTargetIsCaster(roomTokens.find(row=>row.id===token.id)||token,source));
+  }
   const affectedIds = new Set(
     affectedTokens.map((token) => token.id)
   );
@@ -7771,8 +7792,15 @@ async function applyGameplayEffect(input, context = gameplayEffectContext()) {
 async function resolveSpellDamageSave(record,event){
  if(currentIsDM!==true||record.roomCode!==currentRoomCode)throw Error('Only the current room DM can resolve this save.');
  const roomCode=currentRoomCode,userUid=currentUser?.uid||'';const {resolveConditionDamageSave}=await import('./effects/conditionSavingThrowPersistence.js');if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw Error('The room or account changed.');const targetActorKey=record.spell.targetActorKey,token=findConditionTargetToken(record,tokenSystem?.getRoomTokens()||[]),deps={db,doc,runTransaction,serverTimestamp,roomCode,userUid,targetActorKey,effectId:record.id,damageEventId:event.id,targetTokenId:token?.id,getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''})};
- let result;try{result=await resolveConditionDamageSave(deps);}catch(error){if(error.code!=='condition-save-bonus-required')throw error;const answer=globalThis.prompt(error.message+' Enter the saving throw bonus; the app will roll the save.');if(answer===null)return null;if(String(answer).trim()===''||!Number.isInteger(Number(answer))||Math.abs(Number(answer))>100)throw Error('Enter a whole-number saving throw bonus from -100 to 100.');result=await resolveConditionDamageSave({...deps,bonus:Number(answer)});}
+ let result;try{result=await withOptionalRollChoice(optionalChoice=>resolveConditionDamageSave({...deps,optionalChoice}));}catch(error){if(error.code!=='condition-save-bonus-required')throw error;const answer=globalThis.prompt(error.message+' Enter the saving throw bonus; the app will roll the save.');if(answer===null)return null;if(String(answer).trim()===''||!Number.isInteger(Number(answer))||Math.abs(Number(answer))>100)throw Error('Enter a whole-number saving throw bonus from -100 to 100.');result=await withOptionalRollChoice(optionalChoice=>resolveConditionDamageSave({...deps,bonus:Number(answer),optionalChoice}));}
+ if(result===null)return null;
  if(currentRoomCode===roomCode&&currentUser?.uid===userUid&&result.passed)gameplayEffectRuntime.removeEffect(record.id,'saving-throw');return result;
+}
+
+async function useGameplayOptionalBonus(record){
+ if(currentIsDM!==true||record.roomCode!==currentRoomCode)throw Error('Only the current room DM can record this check.');const roomCode=currentRoomCode,userUid=currentUser?.uid||'';
+ const dialog=openOptionalCheckDialog({effect:record,getDependencies:()=>({db,doc,runTransaction,serverTimestamp,roomCode,userUid,getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''})})});
+ const result=await dialog.result;if(result&&currentRoomCode===roomCode&&currentUser?.uid===userUid)for(const id of result.roll.consumedEffectIds||[])gameplayEffectRuntime.removeEffect(id,'optional-roll-used');return result;
 }
 
 async function resolveSpellConditionSave(record) {
@@ -7783,7 +7811,8 @@ async function resolveSpellConditionSave(record) {
  if(opportunity.needsReview&&!globalThis.confirm(describeConditionRepeatReview(opportunity)+' Grant one eligible repeat save now using current statistics and effects?'))return null;
  if(opportunity.outOfSightRequired&&!globalThis.confirm('Confirm that the target ended its turn out of the caster line of sight.'))return null;
  const targetActorKey=record.spell.targetActorKey,token=findConditionTargetToken(record,tokenSystem?.getRoomTokens()||[]),deps={db,doc,runTransaction,serverTimestamp,roomCode,userUid,effectId:record.id,targetActorKey,opportunityId:opportunity.id,targetTokenId:token?.id,reviewedOpportunity:opportunity.needsReview,outOfCasterSight:opportunity.outOfSightRequired,getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''})};
- let result;try{result=await resolveConditionRepeatSave(deps);}catch(error){if(error.code!=='condition-save-bonus-required')throw error;const answer=globalThis.prompt(error.message+' Enter the saving throw bonus; the app will roll the save.');if(answer===null)return null;if(String(answer).trim()===''||!Number.isInteger(Number(answer))||Math.abs(Number(answer))>100)throw Error('Enter a whole-number saving throw bonus from -100 to 100.');result=await resolveConditionRepeatSave({...deps,bonus:Number(answer)});}
+ let result;try{result=await withOptionalRollChoice(optionalChoice=>resolveConditionRepeatSave({...deps,optionalChoice}));}catch(error){if(error.code!=='condition-save-bonus-required')throw error;const answer=globalThis.prompt(error.message+' Enter the saving throw bonus; the app will roll the save.');if(answer===null)return null;if(String(answer).trim()===''||!Number.isInteger(Number(answer))||Math.abs(Number(answer))>100)throw Error('Enter a whole-number saving throw bonus from -100 to 100.');result=await withOptionalRollChoice(optionalChoice=>resolveConditionRepeatSave({...deps,bonus:Number(answer),optionalChoice}));}
+ if(result===null)return null;
  if(currentRoomCode===roomCode&&currentUser?.uid===userUid&&result.passed)gameplayEffectRuntime.removeEffect(record.id,'saving-throw');return result.passed;
 }
 
@@ -8212,7 +8241,7 @@ async function beginCombatActionTargeting({
         const token=tokenSystem.getRoomTokens().find(t=>t.id===sourceElement.dataset.tokenId);
         if(token?.linkedCharacterId||token?.linkedMonsterId){
           const request=createWeaponAttackRequest({id:crypto.randomUUID(),action:{...action,raw:action},casterToken:token,targetIds:targets.map(e=>e.dataset.tokenId),tokens:tokenSystem.getRoomTokens(),castingContext:gameplayEffectContext(),mapId:currentMapId||''});
-          if(request){await commitCombatActionBarMutation({token,economyCommand:{type:token.linkedMonsterId?'monster-action':request.attackCategory==='weapon'?'weapon-attack':'attack',resource:getEconomyResourceForSection(action.section||'action'),numberOfAttacks:action.numberOfAttacks||1},...(token.linkedCharacterId?{characterMutator:remote=>queueSpellOutcome(structuredClone(remote),request)}:{monsterMutator:remote=>queueSpellOutcome(structuredClone(remote),request,'monsters')})});spellOutcomePanelSystem?.revealRequest(request.id);}
+          if(request){await commitCombatActionBarMutation({token,economyCommand:{type:token.linkedMonsterId?'monster-action':request.attackCategory==='weapon'?'weapon-attack':'attack',resource:getEconomyResourceForSection(action.section||'action'),numberOfAttacks:action.numberOfAttacks||1},...(token.linkedCharacterId?{characterMutator:remote=>queueSpellOutcome(remote,request)}:{monsterMutator:remote=>queueSpellOutcome(remote,request,'monsters')})});spellOutcomePanelSystem?.revealRequest(request.id);}
         }
       } catch(error){dispatchCombatActionLifecycle(lifecycle,'save-failed',error.message);selectedTargets.forEach(e=>e.classList.remove('hg-token-combat-target'));selectedTargets.length=0;text(E.templateStatus,error.message);return;}
     }
@@ -8290,7 +8319,7 @@ async function beginSheetSpellTargeting(request = {}) {
     if(!token?.id||token.linkedCharacterId!==request.characterId)throw new Error('The linked caster changed. Select this spell again.');
     if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw new Error('The room or account changed.');
     const castingKind=getSpellActionKind(request.spell),resource=castingKind==='bonus-action'?'bonus':castingKind==='reaction'?'reaction':'action';
-    const result=await commitCombatActionBarMutation({token,economyCommand:{type:'spell',resource,spellLevel:Number(request.spell?.level)||0,castingKind},characterMutator:remote=>applyConfirmedSpellCast(remote,request.spell,selection)});
+    const result=await commitCombatActionBarMutation({token,economyCommand:{type:'spell',resource,spellLevel:Number(request.spell?.level)||0,castingKind},characterMutator:(remote,{room,token:latestToken})=>applyConfirmedSpellCast(remote,request.spell,selection,{worldTime:room.worldTime,privateCasting:latestToken.visibility==='dm'||remote.visibility==='dm'})});
     try{Promise.resolve(reconcileCombatPresentationEffects({character:result.character,characterId:request.characterId})).catch(error=>console.warn('Spell presentation refresh failed:',error));}catch(error){console.warn('Spell presentation refresh failed:',error);}
     return result.character;
   }});
@@ -8455,6 +8484,27 @@ async function beginCharacterSpellTargeting({
     );
   }
 
+  if(allowWithoutRoom!==true&&characterId&&character?.visibility!=='dm'&&linkedToken?.visibility!=='dm'&&getWeaponCantripProfile(spell)){
+    const roomCode=currentRoomCode,userUid=currentUser?.uid,dialog=openWeaponCantripCastChoice({spell,character,slotOptions:availableSlotOptions,tokens:tokenSystem.getRoomTokens(),casterToken:linkedToken});activeGuidedSpellDeclaration=dialog;
+    const chosen=await dialog.result;if(activeGuidedSpellDeclaration===dialog)activeGuidedSpellDeclaration=null;
+    if(!chosen){cancelActiveSpellCasting({clearTemplate:true});return {state:'cancelled'};}
+    if(!chosen.manual){
+      try{
+        if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw Error('The room or account changed.');
+        const request=createWeaponCantripRequest({id:crypto.randomUUID(),spell,character:{...character,id:characterId},slot:chosen.slot,casterToken:linkedToken,targetToken:chosen.targetToken,choice:chosen.choice,context:gameplayEffectContext(),mapId:currentMapId||''});
+        const paid=await onConfirmCast({...chosen.slot,outcomeRequest:request},{casterToken:linkedToken});const panel=ensureSpellOutcomePanel();panel.connect();panel.refresh();panel.revealRequest(request.id);return paid;
+      }finally{cancelActiveSpellCasting({clearTemplate:true});}
+    }
+  }
+  if(allowWithoutRoom!==true&&characterId&&character?.visibility!=='dm'&&linkedToken?.visibility!=='dm'&&(getHeldWeaponProfile(spell)||getChargedProjectileProfile(spell))){
+    try{
+      if(!characterId||linkedToken?.linkedCharacterId!==characterId||linkedToken?.visibility==='dm')throw Error('This object-enchantment workflow currently requires a public linked character. Resolve other casters with the DM.');
+      const roomCode=currentRoomCode,userUid=currentUser?.uid,dialog=getChargedProjectileProfile(spell)?openChargedProjectileCastChoice({spell,slotOptions:availableSlotOptions}):openHeldWeaponCastChoice({spell,character,slotOptions:availableSlotOptions,worldTime:currentRoomData?.worldTime});activeGuidedSpellDeclaration=dialog;
+      const selection=await dialog.result;if(activeGuidedSpellDeclaration===dialog)activeGuidedSpellDeclaration=null;if(!selection)return {state:'cancelled',message:'Weapon spell cancelled; nothing spent.'};
+      if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw Error('The room or account changed.');
+      const result=await onConfirmCast(selection,{casterToken:linkedToken});if(getChargedProjectileProfile(spell)){const panel=ensureSpellOutcomePanel();panel.connect();panel.refresh();panel.revealProjectiles();}return result;
+    }finally{cancelActiveSpellCasting({clearTemplate:true});}
+  }
   let guidedAlternativeId='';
   const alternativeBehavior=getSpellOutcomeSupport(spell);
   if(allowWithoutRoom!==true&&alternativeBehavior.supported&&alternativeBehavior.guidedAlternatives&&isPublicGuidedSpellContext({source:character,sourceToken:linkedToken})){
@@ -8481,7 +8531,7 @@ async function beginCharacterSpellTargeting({
     `${spell?.name || "Spell"} targeting started.`
   );
 
-  if(guidedAlternativeId||!instruction.supported&&canDeclareGuidedSpell(spell)){
+  if(guidedAlternativeId||!instruction.supported&&canDeclareGuidedSpell(spell)||(!characterId||linkedToken?.visibility==='dm'||character?.visibility==='dm')&&(getHeldWeaponProfile(spell)||getChargedProjectileProfile(spell))){
     const capturedRoom=currentRoomCode,capturedUser=currentUser?.uid,capturedMap=currentMapId,capturedToken=linkedToken;
     const source=capturedToken?.linkedCharacterId?{kind:'characters',id:capturedToken.linkedCharacterId}:{kind:'monsters',id:capturedToken?.linkedMonsterId||capturedToken?.linkedMonster?.id};
     const lifecycle=activeSpellActionLifecycle,declarationId=globalThis.crypto.randomUUID(),sharedDeclaration=isPublicGuidedSpellContext({source:character,sourceToken:capturedToken});
@@ -12068,12 +12118,14 @@ function initializeApplicationShell() {
     getUserId: () => currentUser?.uid || "",
     getContext: gameplayEffectContext,
     getTimingHistory: () => latestSpellTurnHistory,
+    getOptionalRollHistory: () => currentRoomData?.optionalRollEvents||[],
     getAnimationOptions: () => battleMapAnimations?.library?.list?.() || [],
     onApply: applyGameplayEffect,
     onRemove: removeGameplayEffect,
     onResolveSave: resolveSpellConditionSave,
     onResolveDamageSave: resolveSpellDamageSave,
-    onReviewTurn: resolveGameplaySpellTurnReview
+    onReviewTurn: resolveGameplaySpellTurnReview,
+    onUseOptionalBonus: useGameplayOptionalBonus
   });
   renderActiveEffectsPanel();
   navigationController = createSidebarNavigation({

@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Typed sheet damage check</title>
+<style>body{margin:0;background:#090d18;color:white;font-family:sans-serif}main{max-width:100%;min-width:0}select{max-width:100%}</style></head><body data-test-status="running"><p data-test-message role="status"></p><main id="sheet"></main>
+<script type="module">
+import {createCharacterSheetView} from '../../characterSheet/index.js';
+import {applyGameplayAction} from '../../characterSheet/gameplayState.js';
+import {applyTypedCharacterDamage} from '../../combat/typedDamagePersistence.js';
+import {normalizeEffectInstance,serializeEffectInstance} from '../../effects/effectModel.js';
+const actor={id:'hero',ownerUid:'owner',revision:1,identity:{name:'Ward tester'},abilities:{scores:{str:10,dex:10,con:10,int:10,wis:10,cha:10}},level:1,combat:{currentHp:40,maxHp:40,temporaryHp:3,effectConditions:{ward:'spell-rider'}}};
+const ward=normalizeEffectInstance({id:'ward',definitionId:'spell-rider',name:'Blade Ward',type:'buff',roomCode:'TYPED',sourceId:'source',targetTokenId:'alias',duration:{mode:'world-time',expiresAtWorldTime:106},modifiers:['bludgeoning','piercing','slashing'].map(damageType=>({kind:'scoped-damage-resistance',mode:'set',attackCategory:'weapon',damageType})),spell:{id:'blade-ward',targetActorKey:'characters:hero',sourceActorKey:'characters:hero'}});
+const store=new Map([['rooms/TYPED',{dmUid:'dm',worldTime:100}],['rooms/TYPED/characters/hero',actor],['rooms/TYPED/effects/ward',serializeEffectInstance(ward)]]);
+const deps={db:{},doc:(_,...parts)=>parts.join('/'),serverTimestamp:()=>0,roomCode:'TYPED',userUid:'owner',characterId:'hero',runTransaction:async(_,fn)=>{const writes=[];let writing=false;const result=await fn({get:async path=>{if(writing)throw Error('Read after write');return {exists:()=>store.has(path),data:()=>structuredClone(store.get(path))};},update:(path,value)=>{writing=true;writes.push(()=>store.set(path,{...store.get(path),...structuredClone(value)}));}});writes.forEach(write=>write());return result;}};
+const read=()=>structuredClone(store.get('rooms/TYPED/characters/hero'));
+const view=createCharacterSheetView({root:()=>document.querySelector('#sheet'),getCharacter:read,getSheetContext:()=>({characterId:'hero',dirty:false}),setStatus:message=>document.querySelector('[data-test-message]').textContent=message,onGameplayAction:async action=>{
+ if(action.type==='typed-damage'){const result=await applyTypedCharacterDamage({...deps,...action});document.querySelector('[data-test-message]').textContent=result.receipt.message;return result.character;}
+ const actor=read();applyGameplayAction(actor,action);store.set('rooms/TYPED/characters/hero',actor);return actor;
+}});view.open(read());window.typedDamageTest={read,view,store};document.body.dataset.testStatus='passed';
+</script></body></html>

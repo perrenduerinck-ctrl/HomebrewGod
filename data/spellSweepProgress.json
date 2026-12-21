@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-21",
+  "phase": 2,
+  "phaseLabel": "Implementation sweep",
+  "releaseState": "Release PR 129 is pushed; R02 cross-browser fixes have passed focused local verification. Latest GitHub release gates and deployed verification must pass before a confirmed-live claim. Unfinished Friends work is excluded.",
+  "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
+  "auditFindings": [
+    "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
+    "At the audit baseline, cantrips were the lowest incomplete level: 45 entries, including 17 without spell-specific executable mechanics. Current counts are in the generated table.",
+    "Shared cantrip groups: area selection; optional one-use roll bonuses; weapon enchantments and riders; persistent lights and controlled entities; environmental modes and illusions.",
+    "Class access, slots, saved attack/save outcomes, conditions, concentration, duration, guided decisions, summons and transformations already have shared implementations. Retain their higher-level recipes and saved records.",
+    "No production data, Firestore rules, dependency versions, saved characters or custom spell definitions were changed during this audit."
+  ],
+  "preservedWork": [
+    {
+      "name": "Area caster exclusion",
+      "state": "Uncommitted work found in this checkout; adopted into the first implementation batch.",
+      "location": "spells/spellCasterExclusion.js"
+    },
+    {
+      "name": "Poison Spray sight",
+      "state": "PR 128 open and draft at audit; source and PR checks were previously reviewed. Not part of this checkout or a confirmed-live claim.",
+      "location": "https://github.com/perrenduerinck-ctrl/HomebrewGod/pull/128"
+    },
+    {
+      "name": "Lightning Lure, Sacred Flame and Vicious Mockery sight",
+      "state": "Separate uncommitted work retained; integrate deliberately, without resetting or overwriting it.",
+      "location": "C:/Users/perre/.codex/worktrees/spell-cantrip-sight-group/HomebrewGod"
+    }
+  ],
+  "completedSharedFixes": [
+    "Local: versioned caster-exclusion contract through preview, capture, canonical character/monster payment and saved results; character aliases are one creature, separate monster bodies remain distinct.",
+    "Local: explicit empty initial selection and saved chosen subset for Word of Radiance; fresh range/sight remains open.",
+    "Local: 29 named modes across seven cantrips, immutable paid captures, correct per-mode declared durations, DM decisions and end/expiry records. Three previously unstarted spells now have partial implementations.",
+    "Local: transaction-bound lasting-effect caps, expired-slot cleanup and recorded Minor Illusion replacement after the new DM outcome; old saved declarations remain readable.",
+    "Local: save-and-move preset enables Gust’s one-target Strength save and size-limited five-foot push without damage; object/harmless-air alternatives reuse recorded guided decisions. No one-effect cap is invented for Druidcraft.",
+    "Local: one-use optional roll bonuses are kept separate from automatic modifiers; before/after app or external rolls, same-spell non-stacking, protected DM receipts, original concentration cleanup and alias indexes share one implementation across Guidance and Resistance.",
+    "Local: spell, concentration, condition-repeat and damage-triggered saving throws now use the same optional-bonus preview and consumption; ordinary ability checks and external totals have retained readable history.",
+    "Local: condition-damage processing now preserves native Firestore references and timestamps instead of failing on structuredClone. The red-before/green-after real-permission regression also completes the Resistance damage-save path.",
+    "Local: conditional damage defenses now distinguish weapon, spell and other sources. Unknown source categories require a decision through the typed resolver. Existing spell damage shares the same immunity/resistance/vulnerability arithmetic, including rounding. Blade Ward has not yet gained a casting recipe.",
+    "Local: Blade Ward self-only versioned casting/payment, scoped weapon defenses, current-vs-next caster turn timing and guarded saved-effect/index cleanup. Character aliases remain one creature; separate monster bodies cannot borrow another body’s expiry. Ordinary HP-entry integration remains unfinished.",
+    "Local: saved-character typed damage reads current defenses and room timing atomically, distinguishes weapon/spell/other, applies the adjusted amount before temporary HP/concentration/damage events and saves an idempotent receipt. Owners/DM are authorized; private/form/unknown pools are rejected. Desktop/phone controls retain their open panel and display recent history.",
+    "Local: Shillelagh held-item and original-character/source binding, dedicated pre-payment choices, canonical resource use, one-minute timing, captured history and irreversible release/recast handling. Shared weapon statistics and real saved weapon attacks honor its ability/d8/magic semantics without rewriting the inventory item. Older unbound requests need a fresh attack/manual review.",
+    "Local: charged projectile casting is separate from later attacks. Specific stones retain original source/ability, transfer through recorded DM decisions, and launch once through a protected receipt plus actual action cost. Normal ranged attack/damage, long-range disadvantage, critical dice, defenses and replay handling are reused. Recast/expiry/copy cleanup retains history and native saved data.",
+    "Local: shared critical damage now applies signed flat modifiers once after combining critical dice, instead of losing a negative modifier by clamping the normal hit first. Existing legacy snapshots without saved dice retain their prior arithmetic.",
+    "Local: both object-enchantment flows preserve explicit guided/private manual casting without inventing shared automatic objects. Ordinary character copies end copied enchantments; malformed declared profiles cannot silently spend a cast without their required workflow.",
+    "Local: the ordinary weapon queue no longer copies an already transaction-owned actor with structuredClone, which failed on real database references. The real-permission regression preserves native values. Charged attacks also support known unlinked object-token HP/AC through the existing authoritative token damage pool.",
+    "Local: one shared weapon-stat calculator now drives creator, sheet and saved attacks, preserving authored totals while handling actual abilities, proficiencies, finesse, Monk dice, Rage and implemented numeric features. Opt-in base weapon-hit damage retains its original die/modifier/magical state, supports criticals, weapon-category defenses and the existing HP/temporary-HP/concentration path. Protected receipts bind targets/dice/rolls; recorded DM reactions can revise the hit, and conditional material defenses require a fresh recorded decision.",
+    "Local, uncommitted: shared weapon-cantrip casting links actual held melee weapon, class source and reviewed public target before spending a spell action. Initial weapon and level-scaled on-hit damage reuse separate weapon/spell defense packets, critical arithmetic and saved result/HP handling. Protected recorded hits remain replay-safe, and the original cast can be interrupted. Movement/leap follow-ups are explicitly unfinished.",
+    "Local, uncommitted: Green-Flame Blade now retains original secondary fire dice/modifier in a versioned capture. Initial hits create one durable optional leap; DM-approved secondary targeting, decline/manual decisions, automatic fire results, no extra action/slot/attack, noncritical secondary dice, protected receipts and result cleanup share the existing HP pipeline. Character aliases, original caster targeting, charm restrictions and concurrent clients have regression coverage; older version-one paid casts retain manual behavior.",
+    "Local, uncommitted: pending green-fire leaps depend on their protected room event, not the actor’s pruned recent-hit list. Preset validation now rejects combined healing/condition/unrelated damage payloads, and recorded weapon-cantrip caster identity is verified before results apply.",
+    "Local, uncommitted: Booming Blade version-three paid casts retain independently scaled movement thunder. Protected initial-hit events, recorded willing-travel/expiry/manual decisions and one saved thunder result reuse common blade secondary-damage validation and the ordinary defense/HP/temporary-HP/concentration pipeline. Original caster-start timing, character aliases, reconnect review, stale-body guards, replay-safe cleanup and old paid-cast compatibility have model/database coverage. Movement detection and overlap ordering are still explicit manual gaps.",
+    "Local, uncommitted: automatic Booming Blade movement uses atomic actor-scoped observations in the actual turn-movement command, cumulative physical travel (including short/out-and-back moves), excluded known spell pushes, original movement-time caster clocks, protected DM checkpoint/trigger/expiry records and shared saved thunder results. Unknown/ambiguous/gapped/overflowed paths retain review. No new action/attack/slot or critical dice; old paid semantics are preserved.",
+    "Local, uncommitted: real owner movement racing a DM HP write reproduced permission-denied before optimistic retry. Opt-in owned-character revision recovery rereads current data and authority before retrying; native values and the DM HP change survive. Default DM-only recovery stays unchanged. The movement observer no longer loses updates arriving during an in-flight drain.",
+    "Local, uncommitted: True Strike adds versioned delayed activation to shared timed riders. One chosen target, original caster next-turn timing, physical monster bodies, source-bound advantage, hit/miss/cancellation consumption, guarded original-concentration completion and expiry cleanup reuse actual attack/result/effect pipelines. Untracked timing and special targets have an explicit recorded guided alternative. Existing independent manual copies are preserved.",
+    "Local, uncommitted foundation for Friends: the existing ability-check engine can apply a versioned Charisma advantage only toward a bound public creature. Character aliases share a recipient; separate monster bodies do not. Ordinary disadvantage cancels it, checks do not consume the persistent benefit, and corrupt/unknown scope requires review. Effect serialization preserves scope. Casting, authoritative check controls and aftermath recording are not connected yet; Friends remains Not started."
+  ],
+  "knownBugs": [
+    {
+      "id": "S01",
+      "priority": "Later shared sweep",
+      "scope": "Sight-dependent cantrips",
+      "issue": "Finish integrating the preserved sight branches and their remaining pre-cast checks; do not duplicate those changes."
+    },
+    {
+      "id": "S02",
+      "priority": "Later shared sweep",
+      "scope": "Area spells",
+      "issue": "Unusual creature footprints need a recorded geometry decision; center-based checks alone are insufficient."
+    },
+    {
+      "id": "S03",
+      "priority": "Later shared sweep",
+      "scope": "Ongoing effects",
+      "issue": "Disconnected DM processing and event ordering need durable recovery; existing receipt-based duplicate prevention remains."
+    },
+    {
+      "id": "S04",
+      "priority": "Core foundation before lifecycle completion",
+      "scope": "All casting",
+      "issue": "Components, equipment, campaign rules and equivalent private automation remain explicit requirements. They do not justify reporting otherwise incomplete spells as Complete."
+    },
+    {
+      "id": "S05",
+      "priority": "Later shared sweep",
+      "scope": "Release tests",
+      "issue": "Previously observed creator loading and SDK reconnect flakes have successful repeat evidence but no established root-cause fix."
+    },
+    {
+      "id": "S06",
+      "priority": "Later shared sweep",
+      "scope": "Named utility modes",
+      "issue": "Object/terrain mutations, actual-caster action dismissal, observer-specific illusion checks and Prestidigitation physical-turn cleanup remain explicit per-spell gaps. Minor Illusion recast timing needs acceptance; the current replacement waits for the new DM outcome. The abbreviated Mold Earth material/duration rules need resolution before automated map changes."
+    },
+    {
+      "id": "S07",
+      "priority": "Implementation gaps before clearing cantrips",
+      "scope": "Optional roll bonuses",
+      "issue": "Automatic touch/willing targeting before payment and fresh geometry are unfinished. Guidance specialized initiative/Counterspell/action checks use the explicit recorded external-total route; Resistance death-save and remaining saving-throw entry points are not connected. Standalone history stops safely at 128 entries / 250 KB; archiving, derived skill selection, private automation and disconnected cleanup remain."
+    },
+    {
+      "id": "S08",
+      "priority": "Implementation gap before clearing cantrips",
+      "scope": "Typed damage and weapon defenses",
+      "issue": "The sheet supports fresh typed character damage and saved public-character weapon attacks now offer opt-in base damage. Monster/map direct HP workflows, complete on-hit riders and automatic magical/material defenses remain unfinished. Untyped Damage and absolute HP editing retain manual/adjusted-amount semantics. Full mixed packets and retained history archival/corrections remain."
+    },
+    {
+      "id": "S09",
+      "priority": "Later shared sweep / required before clearing cantrips",
+      "scope": "Weapon statistics and held enchantments",
+      "issue": "The implemented creator/sheet/saved-attack weapon calculator and opt-in public-character base damage now share one path. Per-attack lower-ability choice, monster/private/transformed weapon damage, automatic hands/ammunition/material checks, extra-hit/reroll class features, idle cleanup/archival and every inventory/copy/live path still need acceptance. Conditional defenses beyond simple damage types require a recorded adjustment."
+    },
+    {
+      "id": "S10",
+      "priority": "Implementation gaps before clearing cantrips",
+      "scope": "Enchanted projectiles",
+      "issue": "Magic Stone owner requests, private/monster/transformed holders, automatic environmental checks, physical pebble inventory/map state, magical/custom slings, weapon-specific class/feat riders, campaign-wide action interpretation, generic editor/preview metadata and full animation/lifecycle acceptance remain unfinished. Bounded cast/command/room ledgers need retained archival and correction flows."
+    },
+    {
+      "id": "S11",
+      "priority": "Implementation gaps before clearing cantrips",
+      "scope": "Weapon cantrip follow-ups",
+      "issue": "Booming Blade now has automatic ordinary tracked turn travel, cumulative physical distance, excluded known spell pushes, DM receipt replay/checkpoints, earned-trigger recovery, quiet expiry and saved thunder results. Free/exploration intent, random/other movement and teleport/floor/elevation observation, character-alias path identity, overlapping-copy ordering, private/transformed bodies and full lifecycle/browser release acceptance remain unfinished. Green-Flame Blade optional fire retains its public saved decision/result/cleanup path. Equipment, automatic sight/geometry and retained correction/archival remain shared gaps."
+    }
+  ],
+  "nextBatch": "Cantrips: connect Friends casting to one reviewed nonhostile recipient, authoritative scoped Charisma-check recording and a retained awareness/attitude aftermath decision after concentration or expiry. The shared ability-check scope is implemented, but Friends remains Not started until a usable spell-specific path exists. Then finish persistent lights/entities and all remaining cantrip acceptance before Level 1.",
+  "batchHistory": [
+    {
+      "id": "C01 — area targeting",
+      "date": "2026-12-16",
+      "summary": "Current level: Cantrips, 45 spells. Complete 0 / Partial 25 / DM-guided 3 / Not started 17. Improved Sword Burst and Thunderclap caster exclusion and Word of Radiance chosen targeting using shared identity/selection handlers. Existing Thunderwave and Arms of Hadar use the same exclusion safeguard; no new higher-level recipes.",
+      "validation": "176 focused target/outcome checks initially passed; the later full unit run includes the new exclusion models and Word of Radiance selection regression.",
+      "releaseState": "Local; not pushed or confirmed live."
+    },
+    {
+      "id": "C02 — named utility modes",
+      "date": "2026-12-16",
+      "summary": "Current level: Cantrips, 45 spells. Complete 0 / Partial 28 / DM-guided 3 / Not started 14. Improved Control Flames, Shape Water, Mold Earth, Druidcraft, Prestidigitation, Thaumaturgy and Minor Illusion with 29 typed modes, duration capture, recorded decisions, lasting caps and retained cleanup history. Control Flames, Shape Water and Mold Earth moved from Not started to Partial. Missing object edits, dismissal actions, physical-turn and observer rules remain listed; none is Complete.",
+      "validation": "All package unit commands passed (1,811 Node test cases, including 38 new cantrip checks); 75 focused model/audit/compatibility checks passed; two desktop/phone UI journeys passed with retries disabled; 16 permission/emulator guided-cast tests passed, including competing-DM caps and native Timestamp, GeoPoint, Bytes and reference preservation. Syntax, import graph, data validation and Pages build passed. The first browser launch was blocked by the process sandbox; the approved external-browser run passed. A test-only reference comparison was corrected to use one SDK instance; it was not a saved-data corruption bug.",
+      "releaseState": "Local; not pushed or confirmed live."
+    },
+    {
+      "id": "C03 — damage-free forced movement",
+      "date": "2026-12-16",
+      "summary": "Current level: Cantrips, 45 spells. Complete 0 / Partial 29 / DM-guided 3 / Not started 13. Gust now shares the existing Strength-save, maximum-size, barrier, route review, atomic movement and duplicate receipt engines, with zero invented HP changes. It has explicit unattended-object and harmless-air alternatives. Fresh eligibility and actual object edits remain missing; no Complete claim.",
+      "validation": "10 Gust model/payment/copy checks and the 8 existing movement models pass. Two real-permission database cases cover competing DMs, owner rejection, unchanged HP/temporary HP/concentration, successful saves and stale movement. Three final UI checks pass with retries disabled. The prior supported-result inventory assertion was updated from 71 to 72 immediate recipes. Full unit and source checks are recorded after this batch. Final validation passed all package unit commands (1,822 Node test cases), the generated audit/progress checks, import/data checks and Pages build.",
+      "releaseState": "Local; not pushed or confirmed live."
+    },
+    {
+      "id": "C04 — optional one-use roll benefits",
+      "date": "2026-12-17",
+      "summary": "Current level: Cantrips, 45 spells. Complete 0 / Partial 31 / DM-guided 3 / Not started 11. Guidance and Resistance moved from Not started to Partial. One shared concentration-minute recipe applies a willing-touch bonus; one shared preview supports choosing a d4 before or after an app-generated or external roll. Spell, concentration, condition-repeat and damage-triggered saves consume the chosen bonus atomically; unused bonuses remain. Original caster concentration and character/token indexes are cleaned, other concentration is retained, and readable check history is saved. Existing manual copies remain independent. Exact specialized-entry, targeting, component, private and release gaps remain visible.",
+      "validation": "15 focused model/payment/copy checks; 12 real-permission database cases covering competing DMs, aliases, Mind Sliver, concentration, Hold Person repeats, Hideous Laughter damage saves, external totals and native SDK preservation. Seven desktop/phone UI checks and the full local app module-load smoke pass with retries disabled. All package unit commands pass (1837 Node cases); syntax, import/data checks and the Pages build pass. A real DataCloneError was reproduced in condition-damage processing with a native database reference, then fixed with the existing Firestore-aware copy helper; the same end-to-end case passes afterward.",
+      "releaseState": "Local; not pushed or confirmed live."
+    },
+    {
+      "id": "C05a — conditional damage foundation",
+      "date": "2026-12-17",
+      "summary": "Current level: Cantrips, 45 spells. Complete 0 / Partial 31 / DM-guided 3 / Not started 11. Shared conditional-defense and typed-damage resolution are implemented for the upcoming weapon-defense group. Existing spell results explicitly use spell damage, so weapon-only resistance cannot reduce physical damage from spells. Blade Ward remains Not started: actual weapon-damage command wiring, self-casting, duration and cleanup are still missing. No spell completion count changes.",
+      "validation": "Six new defense/category models and 162 existing spell-result/gameplay-effect cases pass (168 total). Full package checks and generated reports follow this checkpoint. All package unit commands pass (1843 cases); generated completion/progress checks, import/data validation and Pages build pass. This is a foundation checkpoint, not a completed spell.",
+      "releaseState": "Local; not pushed or confirmed live."
+    },
+    {
+      "id": "C05b — self-only timed weapon defense",
+      "date": "2026-12-17",
+      "summary": "Current level: Cantrips, 45 spells. Complete 0 / Partial 32 / DM-guided 3 / Not started 10. Blade Ward moves from Not started to Partial: actual self-casting/payment, interruption signature, scoped weapon-only B/P/S resistance, saved/reloaded current-vs-next own-turn timing and guarded cleanup are implemented. Actual weapon/manual HP command integration remains missing; no spell is promoted to Complete.",
+      "validation": "Package unit suite: 1,853 passing cases. Final self-defense group: 11 passing cases (includes one additional map-targeting case after that full run). Real Firestore permissions: 17 rider cases, including three Blade Ward casting/concurrency/cleanup cases. Import graph, data/catalog/report checks, JavaScript syntax, Pages build and local full-app browser module-load smoke pass. No deployed or live claim.",
+      "releaseState": "Local; not pushed or confirmed live."
+    },
+    {
+      "id": "C05c — typed damage on the character sheet",
+      "date": "2026-12-17",
+      "summary": "Current level: Cantrips, 45 spells. Complete 0 / Partial 32 / DM-guided 3 / Not started 10. Blade Ward now affects a real saved-character typed-damage workflow. Choose a type and source, read defenses fresh, reduce before temporary HP/concentration/damage events, and save one replay-safe receipt. The sheet displays recent results and retains its open controls. Remaining map/monster/weapon-hit linkage, mixed damage, components/private/full lifecycle gaps keep Blade Ward Partial.",
+      "validation": "All 1,862 package unit cases pass. Final typed-command models pass (8), including explicit signed-in room validation. Twenty real Firestore permission/concurrency cases pass, including character-owner damage, replay, expiry, two DM clients and native saved values. Seven desktop/phone/compact-sheet browser checks plus one local full-app module-load smoke pass with no retries. Import graph, data, generated audit/report checks, changed-file syntax and Pages build pass. No live claim.",
+      "releaseState": "Local; not pushed or confirmed live."
+    },
+    {
+      "id": "C06 — held wooden weapon enchantment",
+      "date": "2026-12-17",
+      "summary": "Current level: Cantrips, 45 spells. Complete 0 / Partial 33 / DM-guided 3 / Not started 9. Shillelagh moves from Not started to Partial: actual pre-payment held-item/class choices, original-character binding, canonical resource use, d8/magical weapon statistics, fresh saved attack rolls, one-minute expiry, recast/release history and safe character-copy behavior are implemented. Weapon damage, complete class combinations, idle cleanup/private/component/animation/live gaps remain. Secondary result-recipe support stays 87/368 (23.6%): the held-weapon flow is separate.",
+      "validation": "All 1,875 package unit cases pass. Final focused held-weapon/outcome/preset models: 189 passing checks, including older held-item requests and unrelated legacy attacks. Four real Firestore permission/concurrency/native-value cases and three desktop/phone/cancel/stale-item browser checks pass. Local full-app module-load smoke, import/data/generated inventory/report checks and Pages build pass. Full syntax check passes for 776 JavaScript files; no live claim.",
+      "releaseState": "Local; not pushed or confirmed live."
+    },
+    {
+      "id": "C07 — enchanted projectile casting and later attacks",
+      "date": "2026-12-17",
+      "summary": "Current level: Cantrips, 45 spells. Complete 0 / Partial 34 / DM-guided 3 / Not started 8. Magic Stone moves from Not started to Partial: actual pebble/class selection, original-caster statistics, DM-recorded transfer, throw/standard-sling attacks, current position/range review, one-stone/action payment, protected replay-safe receipts, normal damage/critical/defense processing, expiry/recast/copy cleanup and retained history are implemented. Known unlinked object tokens with actual HP/AC use the existing token damage pool. Shillelagh gains production copy cleanup and compatible manual/private casting guards. Shared signed-modifier critical arithmetic and the native-reference failure in ordinary weapon queues are corrected. Remaining owner/private/object/equipment/campaign/animation/archive and lifecycle gates stay explicit; no spell is promoted to Complete. Recipe support remains 87/368 (23.6%).",
+      "validation": "All 1,893 package unit cases pass, including sixteen charged-projectile models and fifteen held-weapon models. Eight real-permission/concurrency/native-value cases and eight desktop/phone casting-to-damage/held-weapon browser checks pass with no retries. The ordinary weapon queue's native-reference DataCloneError was reproduced before the shared fix; the real-permission regression passes afterward. Local full-app module-load smoke passes; generated inventory/report, import/data checks, syntax for all 784 JavaScript files and the Pages build pass. No deployed or live claim.",
+      "releaseState": "Local; not pushed or confirmed live."
+    },
+    {
+      "id": "C08 — shared weapon statistics and base hit damage",
+      "date": "2026-12-17",
+      "summary": "Current level: Cantrips, 45 spells. Complete 0 / Partial 34 / DM-guided 3 / Not started 8. Shillelagh gains opt-in base weapon damage through actual saved attacks and the existing HP flow. One calculator replaces differing creator/sheet/saved-attack statistics; custom non-physical weapon abilities use the selected score. Damage retains hit-time weapon dice/modifier/magic state, correct critical arithmetic and weapon-category defenses. Protected receipts support recorded reaction changes, and conditional material defenses require a fresh DM decision. This is a shared foundation for Booming Blade and Green-Flame Blade, which remain Not started until their own mechanics exist. Secondary recipes remain 87/368 (23.6%).",
+      "validation": "All 1,908 package unit cases pass, including six shared-stat and nine weapon-hit models; the final focused weapon/interruption group passes 41 cases. Nine sequential real-permission/native-value/concurrency cases pass, including actual recorded reaction adjustments and fresh conditional defenses. Thirteen desktop/phone/weapon/projectile browser checks pass without retries, including all 477 built-in creator rule checks. Local full-app module-load smoke, generated inventory/report checks, import/data validation, syntax for 791 JavaScript files and the Pages build pass. A creator expectation was updated for the deliberate magical-weapon flag; no existing numeric result changed in its historical rule cases. No deployed/live claim.",
+      "releaseState": "Local only; not pushed or confirmed live."
+    },
+    {
+      "id": "C09 — initial weapon-cantrip casting and mixed damage",
+      "date": "2026-12-21",
+      "summary": "Current level: Cantrips, 45 spells. Complete 0 / Partial 36 / DM-guided 3 / Not started 6. Booming Blade and Green-Flame Blade move from Not started to Partial through actual weapon/class selection, canonical one-action casting, fresh public caster/target checks and initial weapon plus level-scaled thunder/fire damage. Shared critical arithmetic, independent weapon/spell defenses, interruption and protected recorded hits are reused. Movement/leap follow-ups and every remaining lifecycle gate stay explicit. Secondary generic result recipes remain 87/368 (23.6%).",
+      "validation": "All 1,917 package unit cases pass. The focused blade/weapon-hit/interruption group passes 44 cases; the actual payment/charm-guard harness plus blade models passes 28. Five actual database permission/concurrency/native-value cases pass, including owner payment of one action and pre-attack interruption. Import graph (5,669 references across 845 source files), data/catalog/generated-report checks, syntax for all 798 JavaScript files and Pages build pass. The existing payment-command test harness was updated to inject the real new casting guard. Six desktop/phone browser checks are prepared but have not run: automatic approval review reported an account usage limit, not an unsafe-action finding. No full-app browser or live claim for this batch.",
+      "releaseState": "Local uncommitted changes; not pushed or confirmed live. Browser release verification is pending automatic approval availability."
+    },
+    {
+      "id": "C10 — optional Green-Flame Blade secondary fire",
+      "date": "2026-12-21",
+      "summary": "Current level: Cantrips, 45 spells. Complete 0 / Partial 36 / DM-guided 3 / Not started 6. Green-Flame Blade gains retained original secondary fire dice/modifier, a protected optional leap, DM-approved different visible creature targeting, decline/manual decisions and a separate automatic fire result with existing defenses/HP/temporary-HP/concentration processing. Queueing spends no extra action, attack or slot; primary criticals do not double the leap. Saved cleanup and decision history are replay-safe. Original version-one paid casts retain their manual follow-up. Shared/private/equipment/geometry/archive/browser gates remain; no Complete promotion. Secondary recipes remain 87/368 (23.6%).",
+      "validation": "All 1,930 package unit cases pass. Thirteen leap models and the final 41-case blade/payment/charm group pass, including original modifiers, negative values, primary criticals, separate defenses, caster-as-secondary targeting, aliases, charm restrictions, stale positions, duplicate commands, dismissal and history bounds. Twelve sequential actual database permission/concurrency/native-value cases pass (seven leap cases plus five initial blade cases). A real owner save that prunes the recent primary-hit record preserves the durable pending leap. Import graph (5,844 references across 851 source files), data/generated inventory/report checks, the full 804-file syntax pass plus final changed-file syntax checks and the Pages build pass. Four new desktop/phone leap browser checks are prepared but remain unrun under the existing automatic-approval service usage limit; the initial blade browser checks and full-app browser smoke also remain pending. No live claim.",
+      "releaseState": "Local uncommitted changes; not pushed or confirmed live. Browser verification remains pending automatic approval availability."
+    },
+    {
+      "id": "C11 — saved Booming Blade movement thunder and expiry decisions",
+      "date": "2026-12-21",
+      "summary": "Current level: Cantrips, 45 spells. Complete 0 / Partial 36 / DM-guided 3 / Not started 6. Booming Blade gains retained character-level movement thunder, a protected initial-hit follow-up, DM-confirmed five-foot willing-travel decisions, next-caster-start/six-second expiry checks and recorded no-trigger/manual cleanup. One automatic thunder result reuses existing defenses/HP/temporary-HP/concentration without another action/attack/slot or critical dice. Original pre-expiry triggers can be recorded after reconnect; current clock expiry cannot erase earned damage. Original paid version-one hits retain manual behavior. Automatic movement detection and overlapping-copy ordering remain unfinished, so the spell remains Partial. Both blades share strict secondary-damage construction and validation. Secondary generic recipes remain 87/368 (23.6%).",
+      "validation": "All 1,944 current package unit cases pass. Final focused blade/follow-up/audit/cache checks pass 45 cases, including thirteen Booming Blade movement/timing models. Seventeen sequential actual Firestore permission/concurrency/native-value cases pass across initial hits and both follow-ups; the five Booming Blade database cases were rerun after the timing guard and passed. Tests cover original scaling, independent noncritical thunder, defenses/temporary HP, resource preservation, duplicate commands/results, pruning durability, stale/private/changed bodies, player rejection, original character-alias turn timing, missing/rewound clocks, recorded expiry, reconnect decisions, overlap guards, manual cleanup, dismissal, bounds and old paid-version compatibility. Import graph (6,025 references / 858 source files), data/catalog/generated inventory/report/cache checks, full syntax for 811 JavaScript files plus final changed-file syntax checks and Pages build pass. Four desktop/phone Booming Blade browser checks are prepared but unrun; current blade/leap/full-app browser verification remains pending the existing automatic approval account usage limit. No browser acceptance or live claim.",
+      "releaseState": "Local uncommitted changes; not pushed or confirmed live. Browser verification remains pending automatic approval availability."
+    },
+    {
+      "id": "C12 — automatic ordinary Booming Blade movement and revision recovery",
+      "date": "2026-12-21",
+      "summary": "Current level: Cantrips, 45 spells. Complete 0 / Partial 36 / DM-guided 3 / Not started 6. Booming Blade version-four casts gain actor-scoped atomic movement observations, cumulative physical travel, excluded known spell pushes, protected DM checkpoint/trigger/quiet-expiry processing and earned pre-expiry recovery after reconnect. Short and out-and-back travel counts; doubled crawling costs do not. Unknown/free/teleport/gapped/alias/overlap paths remain recorded review cases. Older version-three paid casts are not silently upgraded. A real movement/DM-HP revision race is repaired with opt-in ownership-verified retry, preserving native data and both changes. Bounded journals retain unprocessed history and surface overflow. Secondary generic recipes remain 87/368 (23.6%); no Complete promotion.",
+      "validation": "All 1,961 current package unit cases pass. The final movement/blade/condition group passes 65 cases, including seventeen new movement/observer/owner-recovery cases. Twenty-one sequential actual Firestore permission/concurrency/native-value cases pass (nine Booming Blade, seven green-fire leap and five initial blade cases). A genuine owner-movement/DM-HP revision race was red before the opt-in recovery fix and passes afterward while preserving both changes and native SDK values. Actual owner movement, physical versus crawling distance, partial checkpoints/pruning, out-and-back travel, original timing/reconnect/quiet expiry, forced Gust integration, missing/overflowed paths, alias/overlap review, separate monster bodies, genuine permission rejection and in-flight observer wakeups have meaningful regressions. Import graph (6,221 references / 864 source files), data/catalog/generated inventory/report/cache checks, syntax for 817 JavaScript files plus final changed-file checks and Pages build pass. Six desktop/phone Booming Blade browser checks are prepared but unrun, as are the current initial-blade/leap/full-app browser checks: automatic approval review previously reported an account usage limit. No production rule/data/dependency changes or browser/live acceptance claim.",
+      "releaseState": "Local uncommitted changes; not pushed or confirmed live. Browser verification remains pending automatic approval availability."
+    },
+    {
+      "id": "C13 — True Strike and delayed one-use attack benefits",
+      "date": "2026-12-21",
+      "summary": "Current level: Cantrips, 45 spells. Complete 0 / Partial 37 / DM-guided 3 / Not started 5. True Strike moves from Not started to Partial through canonical owner spell-action payment, a selected target, protected next-caster-turn capture and delayed caster-only first-attack advantage. Saved weapon/spell and acknowledged external attacks consume once on hit or miss, including cancellation by disadvantage. Use/expiry finishes only the original concentration; newer spells are preserved. Physical monster clocks and character aliases are handled separately. An explicit guided alternative records special targets or untracked timing without inventing attacks or story outcomes. Private/equipment/context and full lifecycle/browser/live gates remain. Secondary recipes are 88/368 (23.9%).",
+      "validation": "All 1,975 current package unit cases pass. Fourteen new True Strike models cover delayed timing, source/target identity, weapon/spell categories, first-hit/miss consumption, cancellation, concentration loss/replacement, expiry, aliases, physical monster clocks, malformed activation, guided decisions and independent homebrew/manual copies. Twenty-eight sequential actual Firestore permission/concurrency/native-value cases pass: seven True Strike plus the prior twenty-one blade/follow-up cases. Owner casting spends one spell action; competing DMs cannot consume twice; external misses, expiry, newer concentration and no-initiative rejection have real-permission checks. Import graph (6,421 references / 870 source files), data/catalog/generated inventory/report/cache checks, full syntax for 822 JavaScript files and Pages build pass. Generic outcome-tier verification now checks cantrips at their actual zero slot level. Three desktop/phone results-panel browser checks are prepared but unrun under the existing automatic approval service account usage limit; full-app/reload/animation/live acceptance remains pending. No production rules, saved content or dependencies were changed.",
+      "releaseState": "Local uncommitted changes; not pushed or confirmed live. Browser verification remains pending automatic approval availability."
+    },
+    {
+      "id": "C14a — scoped social-check foundation for Friends",
+      "date": "2026-12-21",
+      "summary": "Current level: Cantrips, 45 spells. Complete 0 / Partial 37 / DM-guided 3 / Not started 5. Added a reusable bound-recipient Charisma benefit contract to the actual ability-check engine and effect serializer. Only checks directed toward the bound creature receive advantage; aliases, separate monster bodies, cancellation, persistence and malformed metadata have checks. No attitude, charm or story outcome is invented. Friends remains Not started: its casting/eligibility, saved check controls and post-ending decision flow are still required. Secondary recipe coverage remains 88/368 (23.9%).",
+      "validation": "All 1,979 current package unit cases pass, including four new scoped social-check cases and the existing fifteen optional-bonus cases. Tests cover ability/recipient specificity, character aliases versus separate monster bodies, ordinary disadvantage cancellation, persistent repeated checks, serialized metadata, malformed scopes and private/object rejection. Import graph (6,575 references / 872 source files), changed-file syntax, whitespace, generated inventory/progress checks and Pages build pass. This batch adds no casting, authoritative database-check or aftermath UI for Friends; those remain the immediate implementation work. No browser or live acceptance claim.",
+      "releaseState": "Local uncommitted foundation; not pushed or confirmed live. Browser verification remains pending automatic approval availability."
+    },
+    {
+      "id": "R01 — verified cantrip release candidate",
+      "date": "2026-12-21",
+      "summary": "Current level: Cantrips, 45 spells. Complete 0 / Partial 37 / DM-guided 3 / Not started 5. Strict lifecycle completion remains 0/45 (0%); usable partial improvements are not counted as complete. This candidate preserves C01–C14a: area selection, utility modes and duration limits, Gust movement, Guidance/Resistance, Blade Ward typed defenses, Shillelagh, Magic Stone, shared weapon statistics and damage, Booming Blade initial/movement damage, Green-Flame Blade secondary fire, True Strike timing and one-use consumption. Shared social-check scope is included; unfinished Friends casting/check/aftermath work stays separate. Whole catalog: 368 spells, 0 Complete / 127 Partial / 13 DM-guided / 228 Not started. Secondary recipe support: 88/368 (23.9%).",
+      "validation": "The earlier browser availability blocker is cleared. All package checks pass, including 2,255 Node test cases across the full test command (1,979 in its unit portion); all 529 sequential native Firestore spell-audit cases pass. All 77 selected browser checks pass without retries: 19 blade/secondary/True Strike, 51 creator/performance/typed-damage/held-weapon/projectile/base-damage, and seven full-app/module/self-test smoke checks. Two movement test harnesses now inject the real transaction and journal dependencies required by the extracted production command; no production assertions were relaxed. New casting, damage and follow-up browser/emulator suites are added to permanent package checks. Existing saved content, dependency versions, Firebase configuration and production rules remain unchanged. GitHub release checks and deployed verification still determine publication readiness.",
+      "releaseState": "Pushed: https://github.com/perrenduerinck-ctrl/HomebrewGod/pull/129. Not confirmed live; GitHub checks and tested Pages deployment must pass. Cantrip component/equipment, private automation, special targeting, lifecycle and animation limitations remain in the level checklist. Friends, Dancing Lights, Light, Mage Hand and Produce Flame remain Not started."
+    },
+    {
+      "id": "R02 — stable native controls and current browser regressions",
+      "date": "2026-12-21",
+      "summary": "Current level: Cantrips, 45 spells. Complete 0 / Partial 37 / DM-guided 3 / Not started 5; strict completion 0/45 (0%). Extended the existing creator-only native checkbox safeguard to all checkboxes and radio buttons, preventing inherited text-field dimensions from moving controls between pointer-down and pointer-up. This fixes confirmed Guidance/Resistance, Magic Stone, blade casting and blade follow-up clicks in the pinned Chromium 149 browser. The main stylesheet URL is versioned for returning clients. The extracted physical-condition-save fixture now injects the real optional-bonus helper. The real-player guided weapon regression explicitly chooses the new dialog’s manual fallback, then still verifies actual resource use and saved declarations. No completion classifications change; remaining per-spell mechanics and unfinished Friends stay out of this release. Secondary recipes: 88/368 (23.9%).",
+      "validation": "GitHub’s first release run passed code/unit/security/native database, movement and authenticated basic DM/player groups, but exposed browser failures missed by local Edge 159. All 34 affected desktop/phone tests now pass without retries in the same pinned Chromium 149 version as GitHub. The real signed-in DM/player special-guided spell test passes through weapon fallback, remote Sending, long-cast Dream, reload and resource assertions against local Auth/Firestore emulators. Broader browser checks and latest GitHub gates remain required. No assertions were removed, no dependency versions or production rules/data changed.",
+      "releaseState": "Pushed release branch: https://github.com/perrenduerinck-ctrl/HomebrewGod/pull/129. Publication remains pending the latest GitHub gates and deployed verification; not confirmed live."
+    }
+  ]
+}

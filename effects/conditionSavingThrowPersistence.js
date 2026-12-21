@@ -38,12 +38,12 @@ export async function resolveConditionDamageSave(deps){
   if(!savingContext.automaticFailure&&known===null&&bonus===null)throw Object.assign(Error('Confirm the target '+profile.ability.toUpperCase()+' saving throw bonus.'),{code:'condition-save-bonus-required'});
   // Retain the same d20 and extra-die results through transaction conflicts.
   if(!dice&&!savingContext.automaticFailure)dice=[1+Math.floor(random()*20),1+Math.floor(random()*20)];
-  const roll=resolveSavingThrow({dice:dice||[],dc:record.spell.saveDc,context:savingContext,extraDice:savingContext.automaticFailure?[]:recordDice(savingContext.bonusDice)});
+  const roll=resolveSavingThrow({dice:dice||[],dc:record.spell.saveDc,context:savingContext,extraDice:savingContext.automaticFailure?[]:recordDice(savingContext.bonusDice),optionalChoice:deps.optionalChoice||null});
   roll.notes.push('Saving throw triggered by '+event.damage+' damage; the spell grants '+profile.rollMode+'.');if(known===null&&bonus!==null)roll.notes.push('DM confirmed saving throw bonus '+bonus+'.');roll.recordedAtMillis=Date.now();
   const passed=roll.outcome==='saved',prepared=passed?await prepareConditionMutation(tx,{db,doc,roomCode,userUid,record,remove:true,serverTimestamp,captureActorRevision:capture}):null,nextActor=prepared?.character||prepared?.monster||actor,nextState=(nextActor[stateKey]||={}),receipt={targetActorKey,targetTokenId:tokenId,effectId,damageEventId,passed,roll,createdAtMillis:Date.now(),resolvedByUid:userUid};
   const actors=new Map([[targetActorKey,{ref:actorRef,value:nextActor,kind,id,revision:Number(actorSnap.data().revision)||0,touched:false}]]),tokens=new Map([[tokenId,{ref:doc(db,'rooms',roomCode,'tokens',tokenId),value:cloneFirestoreData(token),touched:false}]]);
   if(prepared?.targetToken)tokens.set(record.targetTokenId,prepared.targetToken);
-  const consumption=await prepareSavingThrowConsumption(tx,{db,doc,roomCode,effects,ability:profile.ability,actors,tokens,capture});
+  const consumption=await prepareSavingThrowConsumption(tx,{db,doc,roomCode,effects,ability:profile.ability,actors,tokens,capture,optionalRoll:roll});
   if(consumption.ids.includes(effectId))throw Error('This condition combines incompatible one-use and damage-save rules. Resolve it with the DM.');
   roll.consumedEffectIds=consumption.ids;
   const oldHistory=Array.isArray(nextState.conditionSavingThrowHistory)?nextState.conditionSavingThrowHistory:[];

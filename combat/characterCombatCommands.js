@@ -1,6 +1,12 @@
+import {assertSelfOnlyPayment} from '../spells/selfSpellTargets.js';
+import {assertWeaponCantripPayment} from '../spells/weaponCantrips.js';
+import {registerChargedProjectileCast} from '../spells/chargedProjectiles.js';
+import {registerHeldWeaponCast} from '../spells/heldWeaponEnchantments.js';
+import {assertOptionalBonusPayment} from '../spells/spellOptionalBonus.js';
 import {assertSpellSaveRulesPayment} from '../spells/spellSaveRules.js';
 import {assertSpellTargetFactsPayment} from '../spells/spellTargetFacts.js';
 import {assertSpellRiderTurnPayment} from '../spells/spellRiderTurnCapture.js';
+import {assertSpellCasterExclusionPayment} from '../spells/spellCasterExclusion.js';
 import {assertSpellTargetLimitPayment} from '../spells/spellTargetLimits.js';
 import {assertDelayedDamagePayment} from '../spells/spellDelayedDamageCapture.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
@@ -328,7 +334,7 @@ export function getCharacterSpellSlotOptions(character = {}, spell = {}) {
       left.castingSourceName.localeCompare(right.castingSourceName));
 }
 
-export function applyConfirmedSpellCast(character = {}, spell = {}, selection = {}, { completingTrackedCast = false, preserveElapsedCasting = false } = {}) {
+export function applyConfirmedSpellCast(character = {}, spell = {}, selection = {}, { completingTrackedCast = false, preserveElapsedCasting = false, worldTime, privateCasting = false } = {}) {
   if (spell.requiresSpellDefinition === true) throw new Error("This granted spell needs a complete spell definition before casting.");
   const next = clone(character);
   const blocked = getSpellcasterBlockReason(next);
@@ -358,6 +364,9 @@ export function applyConfirmedSpellCast(character = {}, spell = {}, selection = 
   assertSpellRiderTurnPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.riders,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility,sourceActorKey:next.id?'characters:'+next.id:''});
   assertSpellSaveRulesPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.saveRules,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility,sourceActorKey:next.id?'characters:'+next.id:''});
   assertSpellTargetFactsPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.targetFacts,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility,sourceActorKey:next.id?'characters:'+next.id:''});
+  assertSpellCasterExclusionPayment(selection.outcomeRequest,spell,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility,sourceActorKey:next.id?'characters:'+next.id:''});
+  assertSelfOnlyPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.selfOnly,{slotLevel:Number(selection.level??spell.level),sourceActorKey:next.id?'characters:'+next.id:'',visibility:next.visibility});
+  assertOptionalBonusPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.optionalBonus,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility,sourceActorKey:next.id?'characters:'+next.id:''});
   assertSpellTargetLimitPayment(selection.outcomeRequest,spell.id,getPresetTargetLimit(spell,Number(selection.level??spell.level)),{slotLevel:Number(selection.level??spell.level),visibility:next.visibility,declared:getSpellBehaviorSpec(spell).params?.targetLimit!==undefined});
   assertSpellFollowUpPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.followUps,next.visibility);
   if(selection.outcomeRequest?.kind==='guided'){
@@ -453,6 +462,9 @@ export function applyConfirmedSpellCast(character = {}, spell = {}, selection = 
         : {})
     };
   }
+  if(getSpellBehaviorSpec(spell).params?.heldWeapon!==undefined||selection.heldWeapon){const actual=getCharacterSpellSlotOptions(next,spell).find(option=>option.kind===selection.kind&&option.level===Number(selection.level)&&text(option.sourceId)===text(selection.sourceId)&&text(option.castingSourceId)===actualCastingSourceId);registerHeldWeaponCast(next,spell,actual,{...selection,heldWeapon:selection.heldWeapon?{...selection.heldWeapon,worldTime}:undefined},{privateCasting,worldTime});}
+  if(getSpellBehaviorSpec(spell).params?.chargedProjectiles!==undefined||selection.chargedProjectiles){const actual=getCharacterSpellSlotOptions(next,spell).find(option=>option.kind===selection.kind&&option.level===Number(selection.level)&&text(option.sourceId)===text(selection.sourceId)&&text(option.castingSourceId)===actualCastingSourceId);registerChargedProjectileCast(next,spell,actual,selection,{worldTime,privateCasting});}
+  if(getSpellBehaviorSpec(spell).params?.weaponCantrip!==undefined||selection.outcomeRequest?.weaponCantrip){const actual=getCharacterSpellSlotOptions(next,spell).find(option=>option.kind===selection.kind&&option.level===Number(selection.level)&&text(option.sourceId)===text(selection.sourceId)&&text(option.castingSourceId)===actualCastingSourceId);assertWeaponCantripPayment(next,spell,actual,selection.outcomeRequest,{worldTime,privateCasting});}
   queueSpellOutcome(next, selection.outcomeRequest);
   registerRepeatAttackCast(next,selection.outcomeRequest?.id);
   return next;

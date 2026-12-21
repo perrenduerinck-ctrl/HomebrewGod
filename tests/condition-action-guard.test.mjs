@@ -1,3 +1,4 @@
+import {prepareWeaponCantripCastingGuard} from '../spells/weaponCantrips.js';
 import {prepareSpellRiderTurnCastingGuard} from '../combat/spellRiderTurnCasting.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {initializeApp,deleteApp} from 'firebase/app';
@@ -48,7 +49,7 @@ function fixture({unknown=false,expired=false,retry=null,kind='characters',mirro
  };
  const deps={db:{},doc:(_, ...parts)=>parts.join('/'),currentRoomCode:'ROOM',currentUser:{uid:'dm'},currentRoomData:{},currentIsDM:true,
   tokenCollectionForRecord:()=> 'tokens',runActorTransaction:(_,fn)=>run(fn),runTransaction:(_,fn)=>run(fn),serverTimestamp:()=>0,
-  settleSpellcastingMaximumHp,tokenSystem:mirrorFailure?{syncLinkedCharacterTokens:async()=>{throw Error('display offline');}}:null,E:{templateStatus:{}},text:()=>{},mutateActorDocument,prepareSpellRecoveryCastingGuard,prepareDelayedDamageCastingGuard,prepareMaximumHpDamageCastingGuard,canControlToken,normalizeInitiativeState,readCombatEffects,getCombatActionBlockReason,getSpellcasterBlockReason,prepareConditionActionGuard,prepareSpellRiderTurnCastingGuard,prepareLinkedTargetCastingGuard,prepareSpellTerrainCastingGuard,prepareRepeatAttackCastingGuard,preparePeriodicHealingCastingGuard,refreshTargetFollowUpAnchor,
+  settleSpellcastingMaximumHp,tokenSystem:mirrorFailure?{syncLinkedCharacterTokens:async()=>{throw Error('display offline');}}:null,E:{templateStatus:{}},text:()=>{},mutateActorDocument,prepareSpellRecoveryCastingGuard,prepareDelayedDamageCastingGuard,prepareWeaponCantripCastingGuard,prepareMaximumHpDamageCastingGuard,canControlToken,normalizeInitiativeState,readCombatEffects,getCombatActionBlockReason,getSpellcasterBlockReason,prepareConditionActionGuard,prepareSpellRiderTurnCastingGuard,prepareLinkedTargetCastingGuard,prepareSpellTerrainCastingGuard,prepareRepeatAttackCastingGuard,preparePeriodicHealingCastingGuard,refreshTargetFollowUpAnchor,
   synchronizeActionEconomy,synchronizeReactionEconomy,hydrateActorSpellTurnState,applyActionEconomyCommand,toCombatTurnDocument,toActorSpellTurnState,captureSpellTurnAnchor,
   spellOutcomePanelSystem:null};
  const commit=Function(...Object.keys(deps),functionSource+'\nreturn commitCombatActionBarMutation;')(...Object.values(deps));

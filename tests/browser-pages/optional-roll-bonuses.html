@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Optional spell bonuses</title><link rel="stylesheet" href="../../assets/styles/app.css"></head><body><main style="padding:.5rem;max-width:100%"><details id="results" open></details><div id="effects"></div></main><script type="module">
+import {createSpellOutcomePanel} from '../../spells/spellOutcomePanel.js';
+import {createEffectPanel} from '../../effects/effectPanel.js';
+import {defaultEffectRegistry} from '../../effects/effectRegistry.js';
+import {normalizeEffectInstance} from '../../effects/effectModel.js';
+import {getEffectExpirationReason} from '../../effects/effectDuration.js';
+import {createSpellOutcomeRequest} from '../../spells/spellOutcomes.js';
+import {applySpellOutcome} from '../../spells/spellOutcomePersistence.js';
+import {getDefaultSpellById} from '../../data/defaultSpells.js';
+import {getCharacterSpellSlotOptions,applyConfirmedSpellCast} from '../../combat/characterCombatCommands.js';
+import {openOptionalCheckDialog} from '../../combat/optionalCheckDialog.js';
+import {cloneFirestoreData as clone} from '../../shared/firestoreData.js';
+const ROOM='BONUS-UI',path=(...parts)=>['rooms',ROOM,...parts].join('/');let store,watchers=[],panel,effectsPanel,settings={};
+const doc=(_, ...parts)=>parts.join('/');
+function snapshot(ref){const parts=ref.split('/');return parts.length%2===1?{metadata:{hasPendingWrites:false},docs:[...store].filter(([key])=>key.startsWith(ref+'/')&&key.split('/').length===parts.length+1).map(([key,value])=>({id:key.split('/').at(-1),data:()=>clone(value)}))}:{exists:()=>store.has(ref),data:()=>clone(store.get(ref)),metadata:{hasPendingWrites:false}};}
+const tokens=()=>[...store].filter(([key])=>key.startsWith(path('tokens')+'/')).map(([,value])=>value);
+const context=()=>({worldTime:store.get(path()).worldTime,concentrationByActor:{'characters:mage':store.get(path('characters','mage')).combat.concentration}});
+const effects=()=>[...store].filter(([key])=>key.startsWith(path('effects')+'/')).map(([key,value])=>normalizeEffectInstance({...value,id:key.split('/').at(-1)})).filter(record=>record&&!getEffectExpirationReason(record,context()));
+function emit(){for(const watcher of watchers.slice())queueMicrotask(()=>{if(watchers.includes(watcher))watcher.callback(snapshot(watcher.ref));});queueMicrotask(()=>effectsPanel?.renderActive());}
+const runTransaction=async(_,operation)=>{let writing=false;const writes=[],tx={get:async ref=>{if(writing)throw Error('Read after write');return snapshot(ref);},update:(ref,value)=>{writing=true;writes.push(()=>store.set(ref,{...store.get(ref),...clone(value)}));},set:(ref,value)=>{writing=true;writes.push(()=>store.set(ref,clone(value)));},delete:ref=>{writing=true;writes.push(()=>store.delete(ref));}};const result=await operation(tx);writes.forEach(write=>write());emit();return result;};
+const onSnapshot=(ref,...args)=>{const watcher={ref,callback:args.find(value=>typeof value==='function')};watchers.push(watcher);queueMicrotask(()=>{if(watchers.includes(watcher))watcher.callback(snapshot(ref));});return ()=>watchers=watchers.filter(row=>row!==watcher);};
+const deps=()=>({db:{},doc,runTransaction,serverTimestamp:()=>null,roomCode:ROOM,userUid:settings.player?'owner':'dm',getCurrentScope:()=>({roomCode:ROOM,userUid:settings.player?'owner':'dm'})});
+const caster={id:'caster',linkedCharacterId:'mage',ownerUid:'owner',visibility:'shared',x:40,y:50},target={id:'hero-token',name:'Hero',linkedCharacterId:'hero',ownerUid:'owner',visibility:'shared',x:45,y:50};
+async function setup(next={}){
+ panel?.stop();watchers=[];settings=next;const spell=getDefaultSpellById(next.spellId||'guidance'),actor={id:'mage',roomCode:ROOM,ownerUid:'owner',revision:1,level:1,magic:{knownSpellIds:[spell.id,'frostbite']},combat:{currentHp:20,maxHp:20}},slot=getCharacterSpellSlotOptions(actor,spell)[0];
+ const request=createSpellOutcomeRequest({id:'bonus-cast',spell,slot,casterToken:caster,tokens:[target],target:{affectedTokens:[target]},castingContext:{worldTime:100},mapId:'bonus-map'}),paid=applyConfirmedSpellCast(actor,spell,{...slot,outcomeRequest:request});
+ store=new Map([[path(),{dmUid:'dm',worldTime:100,currentMap:{id:'bonus-map'}}],[path('characters','mage'),paid],[path('characters','hero'),{id:'hero',name:'Hero',roomCode:ROOM,ownerUid:'owner',revision:1,level:1,abilities:{scores:{wis:14,con:14}},combat:{currentHp:20,maxHp:20}}],[path('tokens','caster'),caster],[path('tokens','hero-token'),target]]);
+ if(!next.pending)await applySpellOutcome({...deps(),userUid:'dm',getCurrentScope:()=>({roomCode:ROOM,userUid:'dm'}),sourceKind:'characters',sourceActorId:'mage',requestId:'bonus-cast',decisions:{'hero-token':{optionalBonusWilling:true,optionalBonusTouch:true}},context:{worldTime:100}});
+ if(next.incoming){const source=store.get(path('characters','mage')),incoming=getDefaultSpellById('frostbite'),slot=getCharacterSpellSlotOptions(source,incoming)[0],request=createSpellOutcomeRequest({id:'incoming-save',spell:incoming,slot:{...slot,spellSaveDc:15},casterToken:caster,tokens:[target],target:{affectedTokens:[target]},castingContext:{worldTime:100},mapId:'bonus-map'});store.set(path('characters','mage'),applyConfirmedSpellCast(source,incoming,{...slot,outcomeRequest:request}));}
+ effectsPanel=createEffectPanel({root:document.querySelector('#effects'),registry:defaultEffectRegistry,runtime:{getSnapshot:effects},getTokens:tokens,getContext:context,getRoomCode:()=>ROOM,getUserId:()=>settings.player?'owner':'dm',getIsDm:()=>!settings.player,getOptionalRollHistory:()=>store.get(path()).optionalRollEvents||[],onUseOptionalBonus:async effect=>{const dialog=openOptionalCheckDialog({effect,getDependencies:deps});return dialog.result;}});effectsPanel.renderActive();
+ panel=createSpellOutcomePanel({root:document.querySelector('#results'),...deps(),collection:doc,onSnapshot,getRoomCode:()=>ROOM,getUserUid:()=>settings.player?'owner':'dm',getIsDm:()=>!settings.player,getRoomData:()=>store.get(path()),getContext:context,getTokens:tokens,getEffects:id=>effects().filter(record=>record.targetTokenId===id)});panel.connect();if(next.pending||next.incoming)panel.revealRequest(next.incoming?'incoming-save':'bonus-cast');
+}
+window.optionalTest={setup,read:()=>clone({room:store.get(path()),source:store.get(path('characters','mage')),hero:store.get(path('characters','hero')),effects:effects()}),random:()=>{Math.random=()=>.5;}};
+await setup();document.body.dataset.testStatus='passed';
+</script></body></html>

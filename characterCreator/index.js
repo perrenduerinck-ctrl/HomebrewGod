@@ -1,3 +1,5 @@
+import {calculateWeaponStatistics} from '../combat/weaponStatistics.js';
+import {applyTypedCharacterDamage} from '../combat/typedDamagePersistence.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {readCharacterMaximumHp,expireCharacterMaximumHp} from '../spells/spellMaximumHpCharacter.js';
 import { captureCreatorViewPosition } from "./viewPosition.js?v=bard-cleric-choices-20261122";
@@ -8825,364 +8827,11 @@ export function createCharacterCreator(options = {}) {
     );
   }
 
-  function calculateWeaponAttack(
-    character,
-    item
-  ) {
-    const strengthModifier =
-      calculateAbilityModifier(
-        getAbilityScore(character, "str")
-      );
-
-    const dexterityModifier =
-      calculateAbilityModifier(
-        getAbilityScore(character, "dex")
-      );
-
-    const inventory = Array.isArray(
-      character?.equipment?.items
-    )
-      ? character.equipment.items
-      : [];
-    const equippedArmor = inventory.filter((candidate) => {
-      return (
-        candidate.equipped === true &&
-        !cleanString(candidate.containerId) &&
-        candidate.isShield !== true &&
-        Boolean(
-          candidate.baseArmorClass ||
-          cleanString(candidate.armorCategory)
-        )
-      );
+  function calculateWeaponAttack(character, item) {
+    return calculateWeaponStatistics(character, item, {
+      worldTime: deps.getCurrentRoomData?.()?.worldTime,
+      characterId: creatorState.currentCharacterId || character.id
     });
-    const equippedShields = inventory.filter((candidate) => {
-      return (
-        candidate.equipped === true &&
-        !cleanString(candidate.containerId) &&
-        candidate.isShield === true
-      );
-    });
-    const wearingHeavyArmor = equippedArmor.some((candidate) => {
-      return cleanString(
-        candidate.armorCategory ||
-        candidate.category
-      ).toLowerCase().includes("heavy");
-    });
-
-    const martialArtsProfile = (
-      Array.isArray(
-        character?.classMechanics?.combatProfiles
-      )
-        ? character.classMechanics.combatProfiles
-        : []
-    ).find((profile) => profile.type === "martialArts");
-    const weaponTypeText = cleanString(
-      item.weaponType
-    ).toLowerCase();
-    const martialArtsRequirementsMet = Boolean(
-      martialArtsProfile &&
-      equippedArmor.length === 0 &&
-      equippedShields.length === 0
-    );
-    const isMonkWeapon = Boolean(
-      martialArtsRequirementsMet &&
-      (
-        makeSafeId(item.name, "") === "unarmed-strike" ||
-        makeSafeId(item.name, "") === "shortsword" ||
-        (
-          weaponTypeText.includes("simple melee") &&
-          item.heavy !== true &&
-          item.twoHanded !== true
-        )
-      )
-    );
-    const sneakAttackProfile = (
-      Array.isArray(
-        character?.classMechanics?.combatProfiles
-      )
-        ? character.classMechanics.combatProfiles
-        : []
-    ).find((profile) => profile.type === "sneakAttack");
-    const sneakAttackEligible = Boolean(
-      sneakAttackProfile &&
-      (
-        item.finesse === true ||
-        item.ranged === true
-      )
-    );
-    const rageProfile = (
-      Array.isArray(
-        character?.classMechanics?.combatProfiles
-      )
-        ? character.classMechanics.combatProfiles
-        : []
-    ).find((profile) => profile.type === "rage");
-    const rageActive = Boolean(
-      rageProfile &&
-      character?.combat?.classFeatureStates?.rageActive === true
-    );
-    let abilityId =
-      cleanString(item.attackAbility);
-
-    if (!abilityId) {
-      if (item.finesse === true || isMonkWeapon) {
-        abilityId =
-          dexterityModifier >= strengthModifier
-            ? "dex"
-            : "str";
-      } else if (item.ranged === true) {
-        abilityId = "dex";
-      } else {
-        abilityId = "str";
-      }
-    }
-
-    const abilityModifier =
-      abilityId === "dex"
-        ? dexterityModifier
-        : strengthModifier;
-    const rageDamageBonus =
-      rageActive &&
-      abilityId === "str" &&
-      item.ranged !== true &&
-      !wearingHeavyArmor
-        ? safeNumber(
-            getProgressionValueByLevel(
-              rageProfile.damageBonusByLevel,
-              rageProfile.classLevel,
-              0
-            ),
-            0
-          )
-        : 0;
-
-    const proficient =
-      isWeaponProficient(character, item);
-
-    const proficiencyBonus =
-      proficient
-        ? getCharacterProficiencyBonus(character)
-        : 0;
-
-    const magicalAttackBonus =
-      safeNumber(
-        item.magicalAttackBonus ??
-        item.magicalBonus,
-        0
-      );
-
-    const magicalDamageBonus =
-      safeNumber(
-        item.magicalDamageBonus ??
-        item.magicalBonus,
-        0
-      );
-    const equippedWeapons = inventory.filter((candidate) => {
-      return (
-        candidate.equipped === true &&
-        !cleanString(candidate.containerId) &&
-        (
-          candidate.category === "weapon" ||
-          candidate.weaponType ||
-          candidate.damageDice
-        )
-      );
-    });
-    const attackModifiers = [
-      ...(
-        Array.isArray(
-          character?.classMechanics?.attackModifiers
-        )
-          ? character.classMechanics.attackModifiers
-          : []
-      ),
-      ...(
-        Array.isArray(
-          character?.featMechanics?.attackModifiers
-        )
-          ? character.featMechanics.attackModifiers
-          : []
-      )
-    ];
-    const featureBonuses = attackModifiers
-      .reduce((totals, modifier) => {
-      const requires = modifier.requires || {};
-      const targetItemId = cleanString(
-        modifier.targetItemId
-      );
-
-      if (
-        modifier.requiresItemTarget === true &&
-        targetItemId !== item.id
-      ) {
-        return totals;
-      }
-
-      if (
-        modifier.target === "weapon" &&
-        targetItemId &&
-        targetItemId !== item.id
-      ) {
-        return totals;
-      }
-
-      if (
-        requires.rangedWeapon === true &&
-        item.ranged !== true
-      ) {
-        return totals;
-      }
-
-      if (
-        requires.oneHandedMeleeWeapon === true &&
-        (
-          item.ranged === true ||
-          item.twoHanded === true
-        )
-      ) {
-        return totals;
-      }
-
-      if (
-        requires.noOtherWeapon === true &&
-        equippedWeapons.some((candidate) => {
-          return candidate.id !== item.id;
-        })
-      ) {
-        return totals;
-      }
-
-      if (modifier.type === "weaponAttackBonus") {
-        totals.attack += safeNumber(modifier.value, 0);
-      }
-
-      if (modifier.type === "weaponDamageBonus") {
-        totals.damage += safeNumber(modifier.value, 0);
-      }
-
-      if (modifier.type === "weaponMagicBonus") {
-        totals.attack += safeNumber(modifier.value, 0);
-        totals.damage += safeNumber(modifier.value, 0);
-      }
-
-      return totals;
-      }, { attack: 0, damage: 0 });
-
-    const martialArtsDie = isMonkWeapon
-      ? cleanString(
-          getProgressionValueByLevel(
-            martialArtsProfile.dieByLevel,
-            martialArtsProfile.classLevel,
-            "d4"
-          ),
-          "d4"
-        )
-      : "";
-    const featUnarmedDie =
-      makeSafeId(
-        item.name || item.id,
-        ""
-      ) === "unarmed-strike"
-        ? cleanString(
-            (
-              Array.isArray(
-                character?.featMechanics
-                  ?.combatProfiles
-              )
-                ? character.featMechanics
-                    .combatProfiles
-                : []
-            ).find((profile) => {
-              return profile.type ===
-                "unarmedDamage";
-            })?.die
-          )
-        : "";
-    const baseDamageDice = cleanString(item.damageDice);
-    const getPrimaryDieSize = (dice) => {
-      const match = cleanString(dice).match(/(?:\d+)?d(\d+)/i);
-      return match ? safeNumber(match[1], 0) : 0;
-    };
-    const bestUnarmedDieSize =
-      Math.max(
-        getPrimaryDieSize(
-          martialArtsDie
-        ),
-        getPrimaryDieSize(
-          featUnarmedDie
-        )
-      );
-    const damageDice =
-      bestUnarmedDieSize >
-        getPrimaryDieSize(baseDamageDice)
-        ? `1d${bestUnarmedDieSize}`
-        : baseDamageDice ||
-          (
-            bestUnarmedDieSize
-              ? `1d${bestUnarmedDieSize}`
-              : ""
-          );
-
-    return {
-      itemId: item.id,
-      name: item.name,
-      abilityId,
-      proficient,
-      attacksPerAction: Math.max(
-        1,
-        safeNumber(
-          character?.classMechanics?.attackAction?.attacks ??
-          character?.combat?.attacksPerAction,
-          1
-        )
-      ),
-      attackBonus:
-        abilityModifier +
-        proficiencyBonus +
-        magicalAttackBonus +
-        featureBonuses.attack,
-      damageModifier:
-        abilityModifier +
-        magicalDamageBonus +
-        featureBonuses.damage +
-        rageDamageBonus,
-      damageDice:
-        damageDice,
-      versatileDamageDice:
-        cleanString(item.versatileDamageDice),
-      martialArtsEligible: isMonkWeapon,
-      martialArtsApplied:
-        Boolean(martialArtsDie) &&
-        damageDice !== baseDamageDice,
-      martialArtsRestriction:
-        martialArtsProfile &&
-        !martialArtsRequirementsMet
-          ? "Martial Arts is unavailable while wearing armor or wielding a shield."
-          : martialArtsProfile &&
-            !isMonkWeapon
-              ? "Martial Arts requires an unarmed strike, shortsword, or eligible simple melee weapon."
-              : "",
-      sneakAttackEligible,
-      sneakAttackDice: sneakAttackEligible
-        ? getProgressionValueByLevel(
-            sneakAttackProfile.diceByLevel,
-            sneakAttackProfile.classLevel,
-            "1d6"
-          )
-        : "",
-      sneakAttackRestriction:
-        sneakAttackProfile &&
-        !sneakAttackEligible
-          ? "Sneak Attack requires a finesse or ranged weapon."
-          : "",
-      rageDamageBonus,
-      rageRestriction:
-        rageActive && !rageDamageBonus
-          ? "Rage damage requires a Strength-based melee attack and no heavy armor."
-          : "",
-      breakdown:
-        `${abilityId.toUpperCase()} ${formatSignedNumber(abilityModifier)}${proficient ? ` + proficiency ${formatSignedNumber(proficiencyBonus)}` : ""}${magicalAttackBonus ? ` + magic ${formatSignedNumber(magicalAttackBonus)}` : ""}${featureBonuses.attack ? ` + feature ${formatSignedNumber(featureBonuses.attack)}` : ""}${rageDamageBonus ? `; rage damage ${formatSignedNumber(rageDamageBonus)}` : ""}`
-    };
   }
 
   function calculateEquippedWeaponAttacksUncached(
@@ -9222,6 +8871,8 @@ export function createCharacterCreator(options = {}) {
       totalLevel:
         character?.classProgression
           ?.totalLevel,
+      heldWeaponEnchantments:character?.combat?.heldWeaponEnchantments,
+      heldWeaponWorldTime:deps.getCurrentRoomData?.()?.worldTime,
       weaponProficiencies:
         character?.proficiencies?.weapons,
       equipment:
@@ -38051,9 +37702,22 @@ export function createCharacterCreator(options = {}) {
     );
   }
 
+  async function handleSection17SheetTypedDamage(action) {
+    const characterId=creatorState.currentCharacterId,roomCode=deps.getCurrentRoomCode?.(),userUid=deps.getCurrentUserUid?.();
+    if(!characterId||creatorState.dirty)throw Error('Save the character before applying damage with defenses.');
+    const result=await applyTypedCharacterDamage({...deps,roomCode,userUid,characterId,commandId:action.commandId,amount:action.amount,damageType:action.damageType,category:action.category,getCurrentScope:()=>({roomCode:deps.getCurrentRoomCode?.(),userUid:deps.getCurrentUserUid?.()})});
+    if(creatorState.currentCharacterId!==characterId||deps.getCurrentRoomCode?.()!==roomCode||deps.getCurrentUserUid?.()!==userUid)return false;
+    if(creatorState.dirty){setStatus('Damage was saved. Your open edits were kept; reload the saved character after saving or discarding those edits.');return false;}
+    if(Number(creatorState.draft.revision||0)<=result.character.revision){replaceDraft(result.character,{characterId,dirty:false,stepId:creatorState.currentStepId});persistDraftToSession();}
+    try{await deps.syncLinkedCharacterTokens?.(result.character);}catch{setStatus('Damage was saved; the linked token display needs a refresh.');}
+    try{deps.onGameplayStateChanged?.({character:result.character,characterId});}catch{}
+    setStatus(result.receipt.message);return getCharacterSnapshot();
+  }
+
   function handleSection17SheetGameplayAction(
     action
   ) {
+    if(action.type==='typed-damage')return handleSection17SheetTypedDamage(action);
     const roomContext=deps.getCurrentRoomData?.()||{},ownedDamage=action.type==='damage'&&creatorState.draft.combat?.temporaryHpGrant!=null,ownedMaximum=['damage','heal','set-current-hp','long-rest-cleanup'].includes(action.type)&&creatorState.draft.combat?.spellMaximumHp!==undefined,ownedHp=ownedDamage||ownedMaximum,worldTime=roomContext.worldTime;
     return persistSection17SheetMutation(
       () => {

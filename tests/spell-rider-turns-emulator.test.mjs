@@ -12,6 +12,8 @@ import {prepareSpellRiderTurnCastingGuard} from '../combat/spellRiderTurnCasting
 import {applySpellOutcome} from '../spells/spellOutcomePersistence.js';
 import {normalizeEffectInstance,serializeEffectInstance} from '../effects/effectModel.js';
 import {getEffectExpirationReason} from '../effects/effectDuration.js';
+import {resolveTypedDamage} from '../combat/damageResponses.js';
+import {applyTypedCharacterDamage} from '../combat/typedDamagePersistence.js';
 import {prepareConditionMutation} from '../effects/conditionPersistence.js';
 import {resolveSpellTurnReview} from '../effects/spellTurnReviewPersistence.js';
 import {SPELL_TURN_REVIEW_DEFINITION,spellTurnReviewReason,spellTurnReviewSignature,normalizeSpellTurnReviewHistory} from '../effects/spellTurnReviewModel.js';
@@ -22,7 +24,7 @@ const client=(uid=DM)=>env.authenticatedContext(uid).firestore(),read=async(path
 const caster={id:'caster',linkedCharacterId:'mage',visibility:'shared',ownerUid:OWNER,x:0,y:0,currentHp:20,maxHp:20},first={id:'first',linkedMonsterId:'ogre',visibility:'shared',ownerUid:DM,x:10,y:0,currentHp:100,maxHp:100},second={...first,id:'second',x:11},order=[caster,second,first].map(token=>({tokenId:token.id})),initiative={combatActive:true,currentCombatantId:'caster',turnCounter:0,initiativeOrder:order},participants={caster:'characters:mage',first:'monsters:ogre',second:'monsters:ogre'};
 async function seed(id='frostbite'){
  await env.withSecurityRulesDisabled(async c=>{const db=c.firestore(),actor={roomCode:ROOM,ownerUid:OWNER,revision:1,level:1,abilities:{scores:{int:16}},magic:{knownSpellIds:[id],slots:{1:2},slotUsage:{normal:{1:1}}},combat:{currentHp:20,maxHp:20,savedAt:Timestamp.fromMillis(123456),savedPoint:new GeoPoint(1,2),savedRef:doc(db,'rooms',ROOM,'characters','metadata'),savedBytes:Bytes.fromUint8Array(new Uint8Array([1,2,3]))}},room={roomCode:ROOM,dmUid:DM,worldTime:100,currentMap:{id:'map'},initiativeState:initiative,spellTurns:advanceSpellTurns(null,{},initiative,{toToken:caster,participants})};for(const [path,value]of [[[],room],[['players',OWNER],{uid:OWNER,role:'player'}],[['characters','mage'],actor],[['monsters','ogre'],{roomCode:ROOM,ownerUid:DM,revision:1,creatureType:'giant',equipment:{items:[]},currentHp:999,maxHp:999,spellcasting:{}}],...[caster,first,second].map(token=>[['tokens',token.id],token.id==='caster'?{...token,savedNativeAt:actor.combat.savedAt,savedNativePoint:actor.combat.savedPoint,savedNativeRef:actor.combat.savedRef,savedNativeBytes:actor.combat.savedBytes}:token])])await setDoc(doc(db,'rooms',ROOM,...path),value);});
- const actor=await read(['characters','mage']),spell=getDefaultSpellById(id),slot={...getCharacterSpellSlotOptions(actor,spell)[0],spellSaveDc:13,spellAttackBonus:5},request=createSpellOutcomeRequest({id:'actual-rider',spell,slot,casterToken:caster,tokens:[caster,first,second],target:{affectedTokens:[first]},mapId:'map',castingContext:{worldTime:90,initiative},random:()=>.5});return {spell,slot,request};
+ const actor=await read(['characters','mage']),spell=getDefaultSpellById(id),slot={...getCharacterSpellSlotOptions(actor,spell)[0],spellSaveDc:13,spellAttackBonus:5},request=createSpellOutcomeRequest({id:'actual-rider',spell,slot,casterToken:caster,tokens:[caster,first,second],target:{affectedTokens:id==='blade-ward'?[caster]:[first]},mapId:'map',castingContext:{worldTime:90,initiative},random:()=>.5});return {spell,slot,request};
 }
 async function pay(f,request=f.request){const db=client(OWNER);return runTransaction(db,async tx=>{const source=doc(db,'rooms',ROOM,'characters','mage'),[actor,room,token]=await Promise.all([tx.get(source),tx.get(doc(db,'rooms',ROOM)),tx.get(doc(db,'rooms',ROOM,'tokens','caster'))]),before=actor.data(),after=mutateActorDocument(before,{actorId:'mage',mutate:a=>applyConfirmedSpellCast(a,f.spell,{...f.slot,outcomeRequest:request})});await prepareSpellRiderTurnCastingGuard(tx,{db,doc,roomCode:ROOM,before,after,sourceActorId:'mage',token:{...token.data(),id:'caster'},room:room.data()});tx.update(source,{combat:after.combat,magic:after.magic,revision:before.revision+1,updatedAt:serverTimestamp()});});}
 const apply=(id='frostbite',extra={})=>applySpellOutcome({db:client(),doc,runTransaction,serverTimestamp,roomCode:ROOM,userUid:DM,sourceKind:'characters',sourceActorId:'mage',requestId:'actual-rider',decisions:{first:{outcome:['chill-touch','ray-of-frost','shocking-grasp'].includes(id)?'hit':'failed-save',...(id==='vicious-mockery'?{targetFacts:{hearing:{value:true,reason:'The fixture DM confirmed the voice reaches this physical target.'}}}:{})}},context:{worldTime:100},random:()=>.5,...extra});
@@ -68,3 +70,36 @@ for(const change of ['new-ending','lost-history'])test('queued automatic cleanup
  await advance('caster-twin');let room=await read();assert(rows.every(row=>getEffectExpirationReason(row,{spellTurns:room.spellTurns,initiative:room.initiativeState,worldTime:100})===''));await advance('first');room=await read();assert(rows.every(row=>getEffectExpirationReason(row,{spellTurns:room.spellTurns,initiative:room.initiativeState,worldTime:100})===''));await advance('caster');room=await read();assert.equal(getEffectExpirationReason(rows.find(row=>row.spell.riderId==='no-healing'),{spellTurns:room.spellTurns,initiative:room.initiativeState,worldTime:100}),'turn-duration-expired');assert.equal(getEffectExpirationReason(rows.find(row=>row.spell.riderId==='undead-attacks'),{spellTurns:room.spellTurns,initiative:room.initiativeState,worldTime:100}),'');await advance('caster-twin');room=await read();assert(rows.every(row=>getEffectExpirationReason(row,{spellTurns:room.spellTurns,initiative:room.initiativeState,worldTime:100})==='turn-duration-expired'));
  const saved=await read(['monsters','monster-mage']);assert.equal(saved.spellcasting.spells[0].usesUsed,1);assert.equal(saved.spellcasting.savedAt.toMillis(),123456);assert.equal(saved.spellcasting.savedRef.path,'rooms/'+ROOM+'/characters/metadata');assert.equal(saved.spellcasting.savedBytes.toBase64(),'AQID');assert.equal(saved.id,undefined);assert.equal((await read(['tokens','first'])).currentHp,100-request.damage[0].total);assert.equal((await read(['tokens','caster-twin'])).currentHp,20);
  });
+
+
+test('Blade Ward: real self-casting records one buff, resists weapon damage and preserves saved actor values',async()=>{
+ const f=await seed('blade-ward');await pay(f);
+ const results=await Promise.all([apply('blade-ward'),apply('blade-ward',{db:client()})]);assert.equal(results.filter(r=>!r.alreadyApplied).length,1);
+ const [record]=await active();assert.equal(record.type,'buff');assert.equal(record.targetTokenId,'caster');assert.equal(record.spell.sourceActorKey,'characters:mage');assert.equal(record.spell.targetActorKey,'characters:mage');
+ assert.equal(record.modifiers.length,3);assert.equal(resolveTypedDamage({amount:11,damageType:'slashing',category:'weapon',effects:[record]}).damage,5);assert.equal(resolveTypedDamage({amount:11,damageType:'slashing',category:'spell',effects:[record]}).damage,11);
+ assert.equal((await retained()).combat.currentHp,20);assert.equal((await read(['tokens','first'])).currentHp,100);
+});
+test('Blade Ward: fresh automatic cleanup waits through this ending and removes the saved indexes at next own ending',async()=>{
+ const f=await seed('blade-ward');await pay(f);await apply('blade-ward');const [record]=await active(),db=client();
+ const remove=()=>runTransaction(db,async tx=>{const mutation=await prepareConditionMutation(tx,{db,doc,roomCode:ROOM,userUid:DM,record,remove:true,serverTimestamp,automaticReason:'turn-duration-expired'});tx.delete(doc(db,'rooms',ROOM,'effects',record.id));mutation.write();});
+ await advance('second');await assert.rejects(remove(),/expir|ended|active/i);assert.equal((await active()).length,1);
+ await advance('first');await advance('caster');await advance('second');await remove();assert.equal((await active()).length,0);
+ assert.equal((await read(['tokens','caster'])).effectConditions?.[record.id],undefined);assert.equal((await retained()).combat.effectConditions?.[record.id],undefined);
+});
+test('Blade Ward: changing the selected self before payment cannot consume a resource or create an effect',async()=>{
+ const f=await seed('blade-ward'),bad=structuredClone(f.request);bad.targets[0].characterId='other';await assert.rejects(pay(f,bad),/self-only|changed|invalid/i);
+ assert.equal((await retained()).combat.spellOutcomes,undefined);assert.equal((await active()).length,0);
+});
+
+const typedDamage=(extra={})=>applyTypedCharacterDamage({db:client(OWNER),doc,runTransaction,serverTimestamp,roomCode:ROOM,userUid:OWNER,characterId:'mage',commandId:'weapon-damage',amount:11,damageType:'slashing',category:'weapon',...extra});
+test('typed sheet damage: the real owner uses current Blade Ward and replay never damages twice',async()=>{
+ const f=await seed('blade-ward');await pay(f);await apply('blade-ward');const first=await typedDamage(),again=await typedDamage();assert.equal(first.receipt.damage,5);assert(again.alreadyApplied);assert.equal((await retained()).combat.currentHp,15);assert.equal((await retained()).combat.typedDamageEvents.length,1);
+ const spell=await typedDamage({commandId:'spell-damage',category:'spell'});assert.equal(spell.receipt.damage,11);assert.equal((await retained()).combat.currentHp,4);await assert.rejects(typedDamage({amount:12}),/different result/);
+});
+test('typed sheet damage: expired Ward does not reduce damage and outsiders cannot modify the character',async()=>{
+ const f=await seed('blade-ward');await pay(f);await apply('blade-ward');await advance('second');await advance('first');await advance('caster');await advance('second');const result=await typedDamage();assert.equal(result.receipt.damage,11);assert.equal((await retained()).combat.currentHp,9);
+ await assert.rejects(typedDamage({db:client('outsider'),userUid:'outsider',commandId:'unauthorized'}));assert.equal((await retained()).combat.currentHp,9);
+});
+test('typed sheet damage: two DM clients record one receipt and native values survive competing requests',async()=>{
+ const f=await seed('blade-ward');await pay(f);await apply('blade-ward');const results=await Promise.all([typedDamage({db:client(),userUid:DM}),typedDamage({db:client(),userUid:DM})]);assert.equal(results.filter(row=>!row.alreadyApplied).length,1);assert.equal((await retained()).combat.currentHp,15);assert.equal((await retained()).combat.typedDamageEvents.length,1);
+});

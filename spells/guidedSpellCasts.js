@@ -1,4 +1,5 @@
 // Public declarations and recorded DM decisions. These records never apply HP or conditions.
+import {captureSpellGuidedMode,validSpellGuidedModeCapture} from './spellGuidedModes.js';
 import {getSpellGuidedAlternative,validSpellGuidedAlternativeCapture} from './spellGuidedAlternatives.js';
 import {getSpellBehavior,getPresetSpellDuration} from './spellBehaviorPresets.js';
 import {MAX_SPELL_DURATION_SECONDS} from './spellDuration.js';
@@ -17,6 +18,7 @@ function consistentHistory(record){
   if(commands.has(row.commandId)||!['awaiting-dm','active'].includes(status)||status==='awaiting-dm'&&row.outcome==='end'||status==='active'&&!['end','cancelled','expired','concentration-ended'].includes(row.outcome))return false;
   commands.add(row.commandId);status=statusFor(row.outcome);
  }
+ if(record.mode){const {duration}=record.mode.mode;if(['kind','seconds','concentration'].some(key=>record.duration[key]!==duration[key]))return false;if(record.decisions.some(row=>duration.kind==='instantaneous'&&row.outcome==='ongoing'||duration.kind!=='instantaneous'&&row.outcome==='resolved'))return false;}
  return status===record.status;
 }
 const questions={
@@ -33,7 +35,7 @@ function validSelection(value){return plain(value)&&selections.has(value.kind)&&
 function validTarget(value,version=2){return plain(value)&&id(value.tokenId)&&value.collection==='tokens'&&text(value.name,120)&&['characterId','monsterId'].every(key=>value[key]===''||id(value[key]))&&Object.keys(value).every(key=>['tokenId','collection','name','characterId','monsterId',...(version===3?['sceneId','floorId']:[])].includes(key));}
 function validPoint(point){return point===null||plain(point)&&Number.isFinite(point.x)&&point.x>=0&&point.x<=100&&Number.isFinite(point.y)&&point.y>=0&&point.y<=100&&(point.elevation===null||Number.isFinite(point.elevation))&&Object.keys(point).every(key=>['x','y','elevation'].includes(key));}
 export function isGuidedSpellRecord(value){
- return Boolean(plain(value)&&keys(value,['schemaVersion','kind','id','status','createdAtMillis','requesterUid','source','spell','resourceSelection','declaration','context','targets','duration','decisions','castingStats','alternative'])&&[1,2,3].includes(value.schemaVersion)&&(value.schemaVersion===3?validSpellGuidedAlternativeCapture(value.alternative)&&value.context?.sourceCollection==='tokens'&&id(value.context?.sourceTokenId):value.alternative===undefined)&&value.kind==='guided'&&id(value.id)&&states.has(value.status)&&time(value.createdAtMillis)&&id(value.requesterUid)&&
+ return Boolean(plain(value)&&keys(value,['schemaVersion','kind','id','status','createdAtMillis','requesterUid','source','spell','resourceSelection','declaration','context','targets','duration','decisions','castingStats','alternative','mode'])&&[1,2,3,4].includes(value.schemaVersion)&&(value.schemaVersion===4?validSpellGuidedModeCapture(value.mode):value.mode===undefined)&&(value.schemaVersion===3?validSpellGuidedAlternativeCapture(value.alternative)&&value.context?.sourceCollection==='tokens'&&id(value.context?.sourceTokenId):value.alternative===undefined)&&value.kind==='guided'&&id(value.id)&&states.has(value.status)&&time(value.createdAtMillis)&&id(value.requesterUid)&&
   plain(value.source)&&keys(value.source,['kind','id'])&&['characters','monsters'].includes(value.source.kind)&&id(value.source.id)&&
   plain(value.spell)&&keys(value.spell,['id','name','level','family','rules','rulesEdition'])&&id(value.spell.id)&&text(value.spell.name,120,false)&&Number.isInteger(value.spell.level)&&value.spell.level>=0&&value.spell.level<=9&&text(value.spell.family,80,false)&&text(value.spell.rules,30000)&&text(value.spell.rulesEdition,40)&&
   validSelection(value.resourceSelection)&&value.resourceSelection.level>=value.spell.level&&plain(value.castingStats)&&keys(value.castingStats,['sourceId','ability','modifier','attackBonus','saveDc'])&&value.castingStats.sourceId===value.resourceSelection.castingSourceId&&['','str','dex','con','int','wis','cha'].includes(value.castingStats.ability)&&['modifier','attackBonus'].every(key=>value.castingStats[key]===null||Number.isInteger(value.castingStats[key])&&Math.abs(value.castingStats[key])<=100)&&(value.castingStats.saveDc===null||Number.isInteger(value.castingStats.saveDc)&&value.castingStats.saveDc>=1&&value.castingStats.saveDc<=100)&&
@@ -51,8 +53,11 @@ export function createGuidedSpellRecord({id:castId,spell,source,sourceToken=null
  if(alternative&&!String(declaration.targets||'').trim()&&!targets.length)throw Error('Identify the actual object or special target before confirming this alternative.');
  if(!isPublicGuidedSpellContext({source,sourceToken,targets}))throw Error('Private casts require private storage.');
  if(sourceToken){const linked=sourceToken.linkedCharacterId?'characters:'+sourceToken.linkedCharacterId:sourceToken.linkedMonsterId?'monsters:'+sourceToken.linkedMonsterId:'';if(linked!==source?.kind+':'+source?.id)throw Error('The casting token must match its actual actor.');}
- const duration=getPresetSpellDuration(spell,Number(resourceSelection.level??spell.level));
- const result={schemaVersion:alternative?3:2,...(alternative?{alternative}:{}),kind:'guided',id:castId,status:'awaiting-dm',createdAtMillis,requesterUid,source:{kind:source?.kind,id:source?.id},
+ const mode=behavior.guidedModes?captureSpellGuidedMode(behavior.guidedModes,declaration.modeId):null;
+ if(mode&&!String(declaration.targets||'').trim()&&!targets.length)throw Error('Identify the actual object, location, or recipient for this effect.');
+ if(declaration.modeId&&!mode)throw Error('This spell has no declared named effect.');
+ const duration=mode?.mode.duration||getPresetSpellDuration(spell,Number(resourceSelection.level??spell.level));
+ const result={schemaVersion:mode?4:alternative?3:2,...(mode?{mode}:{}),...(alternative?{alternative}:{}),kind:'guided',id:castId,status:'awaiting-dm',createdAtMillis,requesterUid,source:{kind:source?.kind,id:source?.id},
   spell:{id:spell.id,name:spell.name,level:spell.level,family:behavior.family,rules:spellRules(spell),rulesEdition:String(spell.mechanicsEdition||spell.rulesEdition||'')},
   resourceSelection:{kind:resourceSelection.kind,level:resourceSelection.level,sourceId:resourceSelection.sourceId||'',castingSourceId:resourceSelection.castingSourceId||''},
   castingStats:{sourceId:castingStats.sourceId??resourceSelection.castingSourceId??'',ability:castingStats.ability||'',modifier:castingStats.modifier??null,attackBonus:castingStats.attackBonus??null,saveDc:castingStats.saveDc??null},
@@ -66,6 +71,7 @@ export function decideGuidedSpellRecord(record,{commandId,byUid,outcome,summary,
  if(!isGuidedSpellRecord(record))throw Error('The guided cast needs review.');
  const prior=record.decisions.find(decision=>decision.commandId===commandId);
  if(prior){if(prior.byUid!==byUid||prior.outcome!==outcome||prior.summary!==summary?.trim())throw Error('This decision belongs to another command.');return {alreadyRecorded:true,record:copy(record)};}
+ if(record.mode&&((record.mode.mode.duration.kind==='instantaneous'&&outcome==='ongoing')||(record.mode.mode.duration.kind!=='instantaneous'&&outcome==='resolved')))throw Error('An instantaneous mode resolves now; a lasting mode must be kept active or have no effect.');
  if(!['awaiting-dm','active'].includes(record.status)||record.decisions.length>=64)throw Error('Record a correction for a settled cast; retain existing history.');
  if(!id(commandId)||!id(byUid)||!time(atMillis)||!text(summary,3000,false)||!['resolved','ongoing','no-effect','cancelled','end'].includes(outcome))throw Error('Record the DM decision and a shared summary.');
  if(['resolved','ongoing','no-effect'].includes(outcome)&&reviewedRules!==true)throw Error('The DM must review the listed spell rules.');
@@ -92,13 +98,13 @@ function publicCastContext(value={}){
 }
 export function createGuidedSpellCast(input={}){
  const record=createGuidedSpellRecord(input),context=record.context;
- const event={schemaVersion:1,kind:'guided',id:record.id,status:'pending',spellId:record.spell.id,spellName:record.spell.name,slotLevel:record.resourceSelection.level,sourceTokenId:context.sourceTokenId,sourceCollection:context.sourceCollection,sceneId:context.sceneId,floorId:context.floorId,mapId:context.mapId,createdAtMillis:record.createdAtMillis,targets:copy(record.targets),damage:[],healing:[],temporaryHp:0,conditions:[],removesConditions:[],units:[],attack:null,save:null,concentration:record.duration.concentration,spellDuration:getPresetSpellDuration(input.spell,record.resourceSelection.level).label,castingContext:publicCastContext(input.castingContext),sourceActorKey:record.source.kind+':'+record.source.id,guided:record};
+ const event={schemaVersion:1,kind:'guided',id:record.id,status:'pending',spellId:record.spell.id,spellName:record.spell.name,slotLevel:record.resourceSelection.level,sourceTokenId:context.sourceTokenId,sourceCollection:context.sourceCollection,sceneId:context.sceneId,floorId:context.floorId,mapId:context.mapId,createdAtMillis:record.createdAtMillis,targets:copy(record.targets),damage:[],healing:[],temporaryHp:0,conditions:[],removesConditions:[],units:[],attack:null,save:null,concentration:record.duration.concentration,spellDuration:record.mode?.mode.duration.label||getPresetSpellDuration(input.spell,record.resourceSelection.level).label,castingContext:publicCastContext(input.castingContext),sourceActorKey:record.source.kind+':'+record.source.id,guided:record};
  if(!isGuidedSpellCast(event))throw Error('The guided cast declaration is invalid.');return event;
 }
 export function isGuidedSpellCast(event){
  if(!plain(event)||!keys(event,eventFields)||event.schemaVersion!==1||event.kind!=='guided'||!isGuidedSpellRecord(event.guided))return false;
  const record=event.guided,context=record.context;
- return Boolean(event.id===record.id&&event.status===eventStatus(record)&&event.spellId===record.spell.id&&event.spellName===record.spell.name&&event.slotLevel===record.resourceSelection.level&&event.createdAtMillis===record.createdAtMillis&&event.concentration===record.duration.concentration&&event.sourceActorKey===record.source.kind+':'+record.source.id&&['sourceTokenId','sourceCollection','sceneId','floorId','mapId'].every(key=>event[key]===context[key])&&canonical(event.targets)===canonical(record.targets)&&['damage','healing','conditions','removesConditions','units'].every(key=>Array.isArray(event[key])&&event[key].length===0)&&event.temporaryHp===0&&event.attack===null&&event.save===null&&text(event.spellDuration,2000)&&validPublicCastContext(event.castingContext)&&(event.concentrationStartedAtMillis===undefined||time(event.concentrationStartedAtMillis))&&(event.resolvedAtMillis===undefined||time(event.resolvedAtMillis))&&(event.interruption===undefined||plain(event.interruption))&&(event.dismissalReason===undefined||text(event.dismissalReason,500))&&new TextEncoder().encode(JSON.stringify(event)).length<=90000);
+ return Boolean(event.id===record.id&&event.status===eventStatus(record)&&event.spellId===record.spell.id&&event.spellName===record.spell.name&&event.slotLevel===record.resourceSelection.level&&event.createdAtMillis===record.createdAtMillis&&event.concentration===record.duration.concentration&&event.sourceActorKey===record.source.kind+':'+record.source.id&&['sourceTokenId','sourceCollection','sceneId','floorId','mapId'].every(key=>event[key]===context[key])&&canonical(event.targets)===canonical(record.targets)&&['damage','healing','conditions','removesConditions','units'].every(key=>Array.isArray(event[key])&&event[key].length===0)&&event.temporaryHp===0&&event.attack===null&&event.save===null&&text(event.spellDuration,2000)&&(!record.mode||event.spellDuration===record.mode.mode.duration.label)&&validPublicCastContext(event.castingContext)&&(event.concentrationStartedAtMillis===undefined||time(event.concentrationStartedAtMillis))&&(event.resolvedAtMillis===undefined||time(event.resolvedAtMillis))&&(event.interruption===undefined||plain(event.interruption))&&(event.dismissalReason===undefined||text(event.dismissalReason,500))&&new TextEncoder().encode(JSON.stringify(event)).length<=90000);
 }
 export function decideGuidedSpellCast(event,decision){
  if(!isGuidedSpellCast(event))throw Error('The saved guided cast needs DM review.');
@@ -130,12 +136,36 @@ export function guidedSpellCastEnding(event,sourceState={},context={}){
  return null;
 }
 
+// Called inside the existing DM decision transaction after reactions resolve.
+// No early replacement at payment: a countered new illusion must retain the old one.
+export function activateGuidedSpellMode(outcomes,index,next,{commandId,byUid,atMillis,worldTime}={}){
+ const rows=[...outcomes],previous=rows[index];
+ if(!isGuidedSpellCast(next)||!previous||previous.id!==next.id)throw Error('Review the guided cast before activation.');
+ rows[index]=next;
+ if(!next.guided.mode||next.guided.status!=='active'||previous.guided.status==='active')return rows;
+ const capture=next.guided.mode,active=[];
+ for(let i=0;i<rows.length;i++){
+  const row=rows[i];
+  if(i===index||!isGuidedSpellCast(row)||row.sourceActorKey!==next.sourceActorKey||row.spellId!==next.spellId||row.guided.status!=='active')continue;
+  const ending=guidedSpellCastEnding(row,{}, {worldTime});
+  if(ending)rows[i]=stopGuidedSpellCast(row,{commandId:commandId.slice(0,100)+':expiry:'+i,byUid,atMillis,...ending}).record;
+  else active.push(i);
+ }
+ if(capture.recastEndsExisting){
+  for(const i of active)rows[i]=decideGuidedSpellCast(rows[i],{commandId:commandId.slice(0,100)+':replace:'+i,byUid,atMillis,outcome:'end',summary:'Replaced by the newly resolved '+next.spellName+' cast '+next.id+'.',reviewedRules:true}).record;
+ }else if(capture.maxActive!==null&&active.length>=capture.maxActive)throw Error('This spell already has '+capture.maxActive+' lasting effects. End an existing effect before activating another; the new cast remains recorded.');
+ return rows;
+}
+
 export function assertGuidedSpellPayment(event,spell,option,{sourceKind,sourceActorId='',sourceVisibility='',ability='',modifier=null,saveDc=null,attackBonus=null}={}){
  if(event?.kind!=='guided')return;
  if(sourceVisibility==='dm')throw Error('Private casts require private storage; no shared declaration was saved.');
  if(!isGuidedSpellCast(event)||event.guided.source.kind!==sourceKind||sourceActorId&&event.guided.source.id!==sourceActorId)throw Error('The guided casting source changed.');
- const record=event.guided,behavior=getSpellBehavior(spell),duration=getPresetSpellDuration(spell,option?.level??spell.level);
- if(![2,3].includes(record.schemaVersion))throw Error('This declaration uses older duration rules. Review and confirm it again before spending a resource.');
+ const record=event.guided,behavior=getSpellBehavior(spell);
+ const expectedMode=behavior.guidedModes?captureSpellGuidedMode(behavior.guidedModes,record.mode?.mode.id):null;
+ if(Boolean(expectedMode)!==Boolean(record.mode)||expectedMode&&canonical(expectedMode)!==canonical(record.mode))throw Error('The named spell effect changed. Review the declaration before casting.');
+ const duration=expectedMode?.mode.duration||getPresetSpellDuration(spell,option?.level??spell.level);
+ if(![2,3,4].includes(record.schemaVersion))throw Error('This declaration uses older duration rules. Review and confirm it again before spending a resource.');
  const expectedAlternative=record.schemaVersion===3?getSpellGuidedAlternative(behavior.guidedAlternatives,record.alternative.id):null;
  if(!canDeclareGuidedSpell(spell,record.schemaVersion===3?record.alternative.id:'')||record.schemaVersion===3&&canonical(record.alternative)!==canonical(expectedAlternative)||record.spell.id!==spell.id||record.spell.name!==spell.name||record.spell.level!==spell.level||record.spell.family!==behavior.family||record.spell.rules!==spellRules(spell)||record.spell.rulesEdition!==String(spell.mechanicsEdition||spell.rulesEdition||'')||event.spellDuration!==duration.label||record.duration.kind!==duration.kind||record.duration.seconds!==duration.seconds||record.duration.concentration!==duration.concentration)throw Error('The spell definition changed. Review its guided declaration again.');
  if(!option||!['kind','level','sourceId','castingSourceId'].every(key=>record.resourceSelection[key]===(option[key]??(['kind','level'].includes(key)?undefined:''))))throw Error('The guided resource selection changed.');

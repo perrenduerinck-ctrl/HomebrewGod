@@ -2747,7 +2747,8 @@ export function runCharacterCreatorSelfTests(context) {
         rageDamageBonus: 0,
         rageRestriction: "",
         breakdown:
-          "DEX +4 + proficiency +2 + magic +1"
+          "DEX +4 + proficiency +2 + magic +1",
+        magical: true
       }
     );
 

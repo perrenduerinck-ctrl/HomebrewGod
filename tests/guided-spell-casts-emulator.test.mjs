@@ -2,7 +2,7 @@ import test,{before,after,beforeEach} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {initializeTestEnvironment,assertFails} from '@firebase/rules-unit-testing';
-import {doc,getDoc,setDoc,updateDoc,runTransaction,serverTimestamp,Timestamp,GeoPoint,Bytes} from 'firebase/firestore';
+import {doc,refEqual,getDoc,setDoc,updateDoc,runTransaction,serverTimestamp,Timestamp,GeoPoint,Bytes} from 'firebase/firestore';
 import {getDefaultSpellById} from '../data/defaultSpells.js';
 import {createGuidedSpellCast,isGuidedSpellCast} from '../spells/guidedSpellCasts.js';
 import {recordGuidedSpellDecision} from '../spells/guidedSpellPersistence.js';
@@ -19,10 +19,45 @@ const deps=(db=client(),extra={})=>({db,doc,runTransaction,serverTimestamp,roomC
 const read=async(path=[],db=client())=>(await getDoc(doc(db,'rooms',roomCode,...path))).data();
 const caster=async()=>(await read(['characters','mage']));
 const saved=async()=>(await caster()).combat.spellOutcomes[0];
-async function seed({withToken=true,slotLevel=3,spellId='major-image',alternativeId=''}={}){
+
+async function queueAnotherMode(id,modeId){
+ const actor=await caster(),definition=getDefaultSpellById('shape-water'),option=getCharacterSpellSlotOptions(actor,definition).find(row=>row.kind==='cantrip');
+ const request=createGuidedSpellCast({id,spell:definition,source:{kind:'characters',id:'mage'},sourceToken:{id:'caster',linkedCharacterId:'mage'},requesterUid:'guided-owner',resourceSelection:option,castingStats:{ability:option.spellcastingAbility,modifier:option.spellcastingModifier,saveDc:option.spellSaveDc,attackBonus:option.spellAttackBonus},declaration:{intent:'Use this water effect.',targets:'The marked water in the courtyard.',modeId},context:{roomCode,mapId:'map'},castingContext:{worldTime:100}});
+ const paid=applyConfirmedSpellCast(actor,definition,{...option,outcomeRequest:request});
+ await environment.withSecurityRulesDisabled(context=>setDoc(doc(context.firestore(),'rooms',roomCode,'characters','mage'),paid));
+}
+
+test('two DM clients cannot activate more than the named mode cap; rejecting one preserves its paid declaration',async()=>{
+ await seed({spellId:'shape-water',slotLevel:0,modeId:'freeze'});
+ await queueAnotherMode('second-water','shape');await queueAnotherMode('third-water','appearance');
+ await recordGuidedSpellDecision(deps());
+ const results=await Promise.allSettled([
+  recordGuidedSpellDecision(deps(client(),{requestId:'second-water',commandId:'second-decision'})),
+  recordGuidedSpellDecision(deps(client(),{requestId:'third-water',commandId:'third-decision'}))
+ ]);
+ assert.equal(results.filter(result=>result.status==='fulfilled').length,1);
+ assert.match(results.find(result=>result.status==='rejected').reason.message,/already has 2 lasting effects/);
+ const actor=await caster(),rows=actor.combat.spellOutcomes;
+ assert.equal(rows.filter(row=>row.guided.status==='active').length,2);
+ assert.equal(rows.filter(row=>row.guided.status==='awaiting-dm').length,1);
+ assert.equal(actor.magic.slotUsage?.normal?.[0],undefined);
+});
+
+test('mode expiration is recorded through the real permission path and retains native saved values',async()=>{
+ await seed({spellId:'shape-water',slotLevel:0,modeId:'freeze'});
+ await environment.withSecurityRulesDisabled(async context=>{const db=context.firestore();await updateDoc(doc(db,'rooms',roomCode,'characters','mage'),{nativeTime:Timestamp.fromMillis(1500),nativePoint:new GeoPoint(20,30),nativeBytes:Bytes.fromUint8Array(new Uint8Array([1,2,3])),nativeRef:doc(db,'rooms',roomCode)});});
+ await recordGuidedSpellDecision(deps());
+ const reading=client(),before=await read(['characters','mage'],reading);
+ await environment.withSecurityRulesDisabled(context=>updateDoc(doc(context.firestore(),'rooms',roomCode),{worldTime:3700}));
+ await recordGuidedSpellDecision(deps(client(),{sync:true,commandId:'mode-expiry'}));
+ const after=await read(['characters','mage'],reading);assert.equal(after.combat.spellOutcomes[0].guided.status,'expired');
+ for(const key of ['nativeTime','nativePoint','nativeBytes'])assert(after[key].isEqual(before[key]),key);assert(refEqual(after.nativeRef,before.nativeRef));
+ assert.equal(after.combat.spellOutcomes[0].guided.decisions.length,2);
+});
+async function seed({withToken=true,slotLevel=3,spellId='major-image',alternativeId='',modeId=''}={}){
  const definition=getDefaultSpellById(spellId),actor={id:'mage',roomCode,ownerUid:'guided-owner',revision:1,level:10,abilities:{scores:{int:18}},combat:{currentHp:40,maxHp:40,proficiencyBonus:4,...(slotLevel>=6?{concentration:{spellId:'blur',spellName:'Blur',startedAtMillis:1}}:{})},magic:{spellSourceModelVersion:3,slots:{[slotLevel]:3},spellSources:[{sourceId:'wizard-main',sourceType:'class',classId:'wizard',sourceName:'Wizard',spellcastingAbility:'int',selectedSpellIds:[definition.id],spellStates:{[definition.id]:{prepared:true}}}]}};
- const option=getCharacterSpellSlotOptions(actor,definition).find(row=>row.kind==='normal'),token={id:'caster',ownerUid:'guided-owner',visibility:'shared',linkedCharacterId:'mage',x:40,y:50,elevation:0};
- const request=createGuidedSpellCast({id:'guided-cast',spell:definition,alternativeId,source:{kind:'characters',id:'mage'},sourceToken:withToken?token:null,requesterUid:'guided-owner',resourceSelection:option,castingStats:{ability:option.spellcastingAbility,modifier:option.spellcastingModifier,saveDc:option.spellSaveDc,attackBonus:option.spellAttackBonus},declaration:{intent:'An illusion of a locked iron door.',targets:'The eastern doorway'},context:{roomCode,mapId:'map'},castingContext:{worldTime:100}});
+ const option=getCharacterSpellSlotOptions(actor,definition).find(row=>row.kind===(slotLevel===0?'cantrip':'normal')),token={id:'caster',ownerUid:'guided-owner',visibility:'shared',linkedCharacterId:'mage',x:40,y:50,elevation:0};
+ const request=createGuidedSpellCast({id:'guided-cast',spell:definition,alternativeId,source:{kind:'characters',id:'mage'},sourceToken:withToken?token:null,requesterUid:'guided-owner',resourceSelection:option,castingStats:{ability:option.spellcastingAbility,modifier:option.spellcastingModifier,saveDc:option.spellSaveDc,attackBonus:option.spellAttackBonus},declaration:{...(modeId?{modeId}:{}),intent:'An illusion of a locked iron door.',targets:'The eastern doorway'},context:{roomCode,mapId:'map'},castingContext:{worldTime:100}});
  const paid=applyConfirmedSpellCast(actor,definition,{...option,outcomeRequest:request});
  await environment.withSecurityRulesDisabled(async context=>{const db=context.firestore();for(const [path,value] of [
   [[],{roomCode,dmUid:'guided-dm',worldTime:100,currentMap:{id:'map'},initiativeState:{combatActive:true,roundNumber:1,turnCounter:1,currentCombatantId:'caster',initiativeOrder:[{tokenId:'caster'},{tokenId:'reactor'}]}}],

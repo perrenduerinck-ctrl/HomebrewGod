@@ -1,0 +1,20 @@
+import {cloneFirestoreData} from '../../shared/firestoreData.js';
+import {getDefaultSpellById} from '../../data/defaultSpells.js';
+import {getCharacterSpellSlotOptions,applyConfirmedSpellCast} from '../../combat/characterCombatCommands.js';
+import {chargedProjectilePosition} from '../../spells/chargedProjectiles.js';
+export const projectileSpell=getDefaultSpellById('magic-stone');
+export function projectileActor(id='caster'){
+ return {id,ownerUid:'owner',revision:1,level:1,identity:{name:'Caster'},abilities:{scores:{wis:16,cha:18,str:10,dex:8}},equipment:{items:[]},combat:{currentHp:30,maxHp:30,proficiencyBonus:2},magic:{spellSourceModelVersion:3,spellSources:['druid','warlock'].map(classId=>({sourceId:classId,sourceType:'class',classId,sourceName:classId,spellcastingAbility:classId==='druid'?'wis':'cha',selectedSpellIds:['magic-stone'],spellStates:{'magic-stone':{known:true,prepared:true}}}))}};
+}
+export function projectileSelection(actor,{id='cast-one',labels=['Blue pebble','Red pebble','White pebble'],sourceId='druid'}={}){return {...getCharacterSpellSlotOptions(actor,projectileSpell).find(row=>row.castingSourceId===sourceId),chargedProjectiles:{version:1,id,labels,touchedPebbles:true}};}
+export const castProjectiles=(actor=projectileActor(),options={})=>applyConfirmedSpellCast(actor,projectileSpell,projectileSelection(actor,options),{worldTime:options.worldTime??100});
+export const projectileCaster={id:'caster-token',linkedCharacterId:'caster',visibility:'shared',ownerUid:'owner',x:10,y:10,elevation:0,sceneId:'scene',floorId:'floor'};
+export const projectileAlly={id:'ally-token',linkedCharacterId:'ally',visibility:'shared',ownerUid:'ally-owner',x:15,y:10,elevation:0,sceneId:'scene',floorId:'floor'};
+export const projectileTarget={id:'target-token',linkedCharacterId:'enemy',visibility:'shared',x:30,y:10,elevation:0,sceneId:'scene',floorId:'floor',armorClass:10};
+export function projectileLaunch({commandId='launch-one',caster=projectileCaster,target=projectileTarget,stoneIndex=1,...extra}={}){return {operation:'launch',commandId,casterCharacterId:'caster',castId:'cast-one',stoneId:'cast-one-'+stoneIndex,attackerTokenId:caster.id,targetTokenId:target.id,mode:'throw',slingItemId:'',distanceFeet:20,economyMode:'attack-action',reviewNote:'The DM checked the actual holder, physical range and unobstructed attack path.',reviewedFacts:true,expectedAttacker:chargedProjectilePosition(caster),expectedTarget:chargedProjectilePosition(target),expectedMapId:'map',...extra};}
+export function chargedProjectileMemory({count=3}={}){
+ const caster=castProjectiles(projectileActor(),{labels:['Blue pebble','Red pebble','White pebble'].slice(0,count)}),ally={...projectileActor('ally'),ownerUid:'ally-owner',level:9,identity:{name:'Ally'},combat:{currentHp:30,maxHp:30,proficiencyBonus:4,attacksPerAction:2}},enemy={id:'enemy',ownerUid:'dm',revision:1,combat:{currentHp:30,maxHp:30,temporaryHp:2}};
+ const store=new Map([['rooms/PROJECTILES',{dmUid:'dm',worldTime:100,currentMap:{id:'map'}}],...Object.entries({caster,ally,enemy}).map(([id,value])=>['rooms/PROJECTILES/characters/'+id,value]),...[projectileCaster,projectileAlly,projectileTarget].map(token=>['rooms/PROJECTILES/tokens/'+token.id,cloneFirestoreData(token)])]);
+ const deps={db:{},doc:(_,...parts)=>parts.join('/'),serverTimestamp:()=>0,roomCode:'PROJECTILES',userUid:'dm',random:()=>.5,runTransaction:async(_,fn)=>{const writes=[];let writing=false;const result=await fn({get:async path=>{if(writing)throw Error('All reads must precede writes.');return {exists:()=>store.has(path),data:()=>cloneFirestoreData(store.get(path))};},update:(path,value)=>{writing=true;writes.push(()=>store.set(path,{...store.get(path),...cloneFirestoreData(value)}));},set:(path,value)=>{writing=true;writes.push(()=>store.set(path,cloneFirestoreData(value)));},delete:path=>{writing=true;writes.push(()=>store.delete(path));}});writes.forEach(write=>write());return result;}};
+ return {store,deps,read:(...path)=>store.get(['rooms/PROJECTILES',...path].join('/'))};
+}

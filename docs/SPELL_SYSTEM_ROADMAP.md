@@ -1,5 +1,12 @@
 # Spell-system completion roadmap
 
+Current execution plan: [persistent catalog sweep](SPELL_SWEEP_PROGRESS.md). The major audit retained all 368 unique spells and prior work. Phase 2 implements shared batches at the lowest incomplete level; non-blocking bugs are queued for Phase 3, followed by full-catalog verification in Phase 4.
+
+Current milestone: **Cantrips — 45 spells: 0 Complete / 37 Partial / 3 DM-guided / 5 Not started.** Strict lifecycle completion is **0/45 (0%)**. The R01 release candidate preserves the checked C01–C14a batches, including Booming Blade movement damage, Green-Flame Blade secondary fire and True Strike timing. Local package, native database and desktop/phone browser checks pass. [Release PR 129](https://github.com/perrenduerinck-ctrl/HomebrewGod/pull/129) is pushed; R02 fixes native checkbox/radio movement and updates current regression fixtures; the latest GitHub release checks and deployed verification are pending. Unfinished Friends casting and aftermath work is excluded. Exact remaining mechanics stay in [the cantrip checklist](spell-levels/00-cantrips.md). Overall result-recipe coverage is secondary at **88/368 (23.9%)**, not a completion percentage.
+
+The release sections below retain historical evidence; use the sweep report for the current phase, next batch, deferred bugs and release status.
+
+
 This checklist tracks the user's sixteen requirements. A checked item requires visible working behavior, regression coverage, and release verification. Existing partial implementations are retained; counts of supported recipes do not imply complete special rules.
 
 | # | Requirement | Status | Acceptance / remaining work |
@@ -23,7 +30,7 @@ This checklist tracks the user's sixteen requirements. A checked item requires v
 
 Current work order: **Cantrips, then Level 1, then Levels 2–9 one level at a time.** Finish the current level before starting higher-level spell implementation. Group work by shared mechanics within each level; shared foundations needed for that level are allowed. Existing higher-level work and saved content remain intact. The sixteen requirements above remain acceptance requirements, with genuinely narrative outcomes handled through dependable DM-guided decisions, records and cleanup.
 
-The primary checklist is [Spell completion by level](SPELL_LEVEL_MILESTONES.md), with an explicit record for every one of the 368 catalog spells. Current milestone: **Cantrips — 45 spells: 0 Complete / 25 Partial / 3 DM-guided / 17 Not started.** Twenty-one cantrips already have supported result recipes; they remain Partial under the full lifecycle standard. This is a stricter audit of preserved work, not a reset of the implementation.
+The primary checklist is [Spell completion by level](SPELL_LEVEL_MILESTONES.md), with an explicit record for every one of the 368 catalog spells. Current milestone: **Cantrips — 45 spells: 0 Complete / 37 Partial / 3 DM-guided / 5 Not started.** Twenty-six cantrips now have supported result recipes; they remain Partial under the full lifecycle standard. This is a stricter audit of preserved work, not a reset of the implementation.
 
 Constraints: preserve saved characters, monsters and custom spells; keep plain JavaScript/Firebase/GitHub Pages. No production Firestore-rule or production-data changes without explicit approval. No new system dependencies without approval.
 
@@ -549,3 +556,9 @@ The first damage batch adds Arms of Hadar and Toll the Dead using shared timed-r
 - Petrified targets now grant attack advantage, resist ordinary damage, and are immune to poison damage/poisoning. Full movement, source-scoped charmed/frightened restrictions, special-sense behavior, condition checks and repeat-save integration remain open. This pass does not mark item 2 complete.
 - Local verification: full pnpm test and Pages build; 32 real Firestore outcome/security/concurrency checks; four attack/save browser regression journeys plus two save-specific journeys covering unknown bonuses and recorded overrides. 78 focused model checks and a 51-file read-only local release probe also passed. Record the final commit/CI/live evidence before marking shipped.
 - All 16 requirements remain open until full acceptance and live verification. Historical PR 80 inventory: 368 spells /65 supported result recipes /303 manual; see the current development inventory above. Bless/Bane and Shield are live in verified PRs 78 and 79; the Thunderwave movement follow-up is also live and verified in PR 80. No production Firestore rules, production data or new system dependencies changed.
+
+- C11 local follow-up: Booming Blade initial hits now retain one movement-thunder result with explicit DM willing-distance/timing review, original caster-start expiry and recorded expiration/manual cleanup. Automatic cumulative movement detection and overlapping-copy ordering remain open. Both blade follow-ups reuse the normal damage pipeline and strict shared secondary capture. Existing paid casts and saved content are preserved; browser, push and live-release evidence are pending.
+
+- C12 local follow-up: Booming Blade version-four paid casts now automate ordinary committed turn travel, physical distance accumulation, excluded known pushes, protected DM trigger/quiet-expiry checkpoints and earlier-trigger recovery. A real movement/HP revision race is fixed without changing Firestore rules. Free/other movement, alias/overlap ordering, shared private/equipment/context and browser/live gates remain open; cantrips stay the current milestone. Existing version-three paid casts retain their manual workflow.
+
+- C13 local: True Strike now uses shared versioned delayed riders for the original caster’s first next-turn attack against its chosen target, with guarded one-use/concentration/expiry cleanup. Special target or timing decisions have a declared guided mode. Remaining private/equipment/context and browser/live gates prevent Complete classification; Friends is next.

@@ -1,3 +1,4 @@
+import {riderActivationState} from '../spells/spellRiderActivation.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {physicalTurnExpiryState,legacyMonsterTurnExpiryState} from '../combat/physicalTurnExpiry.js';
 export const SPELL_TURN_REVIEW_DEFINITION='spell-turn-review';
@@ -9,6 +10,7 @@ export function normalizeSpellTurnReviewHistory(value){
 }
 export function spellTurnReviewReason(record={},context={}){
  const spell=record.spell||record.timing?.spell;if(!spell)return '';
+ const activation=riderActivationState(record,context);if(activation.needsReview)return activation.reason;
  if(spell.turnExpiryNeedsReview)return 'The saved turn ending is unclear. The DM must review it before it can end automatically.';
  if(!/^until-(start|end)-(source|target)-turn$/.test(record.duration?.mode||''))return '';
  const expiry=spell.turnExpiry;
@@ -17,7 +19,7 @@ export function spellTurnReviewReason(record={},context={}){
  return '';
 }
 export function spellTurnReviewSignature(record={}){
- const spell=record.spell||record.timing?.spell||{},snapshot={id:record.id,sourceId:record.sourceId,targetTokenId:record.targetTokenId,definitionId:record.definitionId,modifiers:record.modifiers,duration:record.duration,spell:{id:spell.id,castId:spell.castId,riderId:spell.riderId,sourceActorKey:spell.sourceActorKey,targetActorKey:spell.targetActorKey,turnExpiry:spell.turnExpiry,turnExpiryNeedsReview:spell.turnExpiryNeedsReview}};
+ const spell=record.spell||record.timing?.spell||{},snapshot={id:record.id,sourceId:record.sourceId,targetTokenId:record.targetTokenId,definitionId:record.definitionId,modifiers:record.modifiers,duration:record.duration,spell:{id:spell.id,castId:spell.castId,riderId:spell.riderId,sourceActorKey:spell.sourceActorKey,targetActorKey:spell.targetActorKey,activationVersion:spell.activationVersion,activation:spell.activation,activationNeedsReview:spell.activationNeedsReview,turnExpiry:spell.turnExpiry,turnExpiryNeedsReview:spell.turnExpiryNeedsReview}};
  return JSON.stringify(snapshot,(_key,row)=>plain(row)?Object.fromEntries(Object.entries(row).filter(([,value])=>value!==undefined).sort(([a],[b])=>a.localeCompare(b))):row);
 }
 export function spellTurnReviewSnapshot(record={},raw=record){

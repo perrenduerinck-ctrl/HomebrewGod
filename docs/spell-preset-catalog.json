@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 83,
-  "manual": 285,
+  "supportedResults": 88,
+  "manual": 280,
   "groups": [
     {
       "id": "direct-damage",
@@ -56,7 +56,7 @@
       "id": "buff-defense",
       "label": "Bonuses and defenses",
       "total": 35,
-      "supported": 6
+      "supported": 10
     },
     {
       "id": "aura",
@@ -74,7 +74,7 @@
       "id": "movement",
       "label": "Movement and teleportation",
       "total": 22,
-      "supported": 1
+      "supported": 2
     },
     {
       "id": "summon",
@@ -164,10 +164,10 @@
       "familyLabel": "Bonuses and defenses",
       "shape": "self",
       "triggers": [
-        "cast / ongoing effect"
+        "automatic"
       ],
       "outcomes": [
-        "bonuses and defenses"
+        "timed secondary effects"
       ],
       "duration": "1 round",
       "concentration": false,
@@ -181,10 +181,10 @@
         "wizard"
       ],
       "presets": [
-        "manual"
+        "self-defense"
       ],
-      "coverage": "manual",
-      "remaining": "Needs bonuses/defenses, stacking, duration, and ending triggers.",
+      "coverage": "supported-results",
+      "remaining": "Self-only paid casting creates weapon-attack-only bludgeoning/piercing/slashing resistance through the end of the caster next turn. Physical monster bodies have separate timing; saved effects and indexes use guarded cleanup. The character sheet’s typed damage control applies fresh defenses before temporary HP and records one retry-safe result. Other map/manual HP controls and weapon-attack linkage still require DM adjustment. Components, private automation and disconnected cleanup remain incomplete.",
       "warnings": []
     },
     {
@@ -215,7 +215,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Needs weapon-hit linkage, delayed triggers, and attack/action integration.",
+      "remaining": "Dedicated casting links the actual held melee weapon, selected class source and one reviewed creature within five feet. One spell action queues its weapon attack; normal weapon damage and level-scaled on-hit thunder damage use separate defense packets and correct critical dice. New version-four casts retain independently scaled movement thunder. Ordinary committed turn travel accumulates physical distance through saved actor observations, including short and out-and-back moves; known spell pushes do not count. The connected DM checkpoints history, queues one earned trigger or expires a verified quiet spell. Free/other movement, missing or ambiguous history, alias/overlap ordering and unknown clocks require recorded review. Manual trigger/expiry/cleanup and old paid-version semantics are preserved. Full browser/private/equipment/component/animation acceptance and retained archival/corrections remain unfinished. This dedicated path is separate from generic result recipes.",
       "warnings": []
     },
     {
@@ -550,7 +550,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Needs weapon-hit linkage, delayed triggers, and attack/action integration.",
+      "remaining": "Dedicated casting links the actual held melee weapon, selected class source and one reviewed creature within five feet. One spell action queues its weapon attack; normal weapon damage and level-scaled on-hit fire damage use separate defense packets and correct critical dice. New casts retain original-modifier secondary fire damage and an optional DM-approved leap to a different visible creature within five feet. Queueing, decline, manual resolution, duplicate prevention and cleanup/history are saved; no new attack/action/slot or critical dice are invented. Sight/unmapped geometry use explicit review; private/transformed/equipment, archival/corrections and full browser/component/animation acceptance remain unfinished. Previously paid version-one casts retain their declared manual follow-up. This dedicated path is separate from generic result recipes.",
       "warnings": []
     },
     {
@@ -561,7 +561,7 @@
       "familyLabel": "Bonuses and defenses",
       "shape": "creature",
       "triggers": [
-        "cast / ongoing effect"
+        "automatic"
       ],
       "outcomes": [
         "bonuses and defenses"
@@ -577,10 +577,10 @@
         "artificer"
       ],
       "presets": [
-        "manual"
+        "optional-bonus"
       ],
-      "coverage": "manual",
-      "remaining": "Needs bonuses/defenses, stacking, duration, and ending triggers.",
+      "coverage": "supported-results",
+      "remaining": "Supported listed results. Touch one willing public linked creature. The DM confirms touch and willingness. The creature chooses one d4 before or after its check/save; the bonus is never added automatically. Using it ends the spell and its original concentration. Components, private casting and unmodeled targeting still require DM handling.",
       "warnings": []
     },
     {
@@ -591,10 +591,11 @@
       "familyLabel": "Movement and teleportation",
       "shape": "creature",
       "triggers": [
-        "cast / movement or destination"
+        "save"
       ],
       "outcomes": [
-        "movement and teleportation"
+        "declared alternatives: Unattended light object (DM), Harmless air effect (DM)",
+        "forced movement"
       ],
       "duration": "Instantaneous",
       "concentration": false,
@@ -607,10 +608,10 @@
         "wizard"
       ],
       "presets": [
-        "manual"
+        "save-movement"
       ],
-      "coverage": "manual",
-      "remaining": "Needs destinations, distance/path checks, passenger choices, and movement modes.",
+      "coverage": "supported-results",
+      "remaining": "Supported listed results. Creature mode makes one Strength save and pushes a Medium or smaller creature five feet away on failure, without damage. The existing route preview checks mapped barriers and size; unknown support, occupants, elevation and other unmodeled facts require a recorded DM movement decision. Object and harmless-air choices use explicit guided alternatives.",
       "warnings": []
     },
     {
@@ -769,7 +770,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Needs weapon-hit linkage, delayed triggers, and attack/action integration.",
+      "remaining": "A dedicated object-enchantment flow names one to three touched pebbles; it does not attack on casting. DM-recorded handoffs and later throw/standard-sling launches consume a specific stone and an explicit action cost once, then use ordinary ranged spell attack/damage with original caster modifier plus thrower proficiency. Recast/expiry/copy history and protected receipts are retained. Owner/private/monster requests, physical inventory/map state, environmental automation, custom slings/riders, campaign settings, animations and archival/lifecycle acceptance remain incomplete. This flow is separate from generic result recipes.",
       "warnings": []
     },
     {
@@ -1087,7 +1088,7 @@
       "familyLabel": "Bonuses and defenses",
       "shape": "creature",
       "triggers": [
-        "cast / ongoing effect"
+        "automatic"
       ],
       "outcomes": [
         "bonuses and defenses"
@@ -1103,10 +1104,10 @@
         "artificer"
       ],
       "presets": [
-        "manual"
+        "optional-bonus"
       ],
-      "coverage": "manual",
-      "remaining": "Needs bonuses/defenses, stacking, duration, and ending triggers.",
+      "coverage": "supported-results",
+      "remaining": "Supported listed results. Touch one willing public linked creature. The DM confirms touch and willingness. The creature chooses one d4 before or after its check/save; the bonus is never added automatically. Using it ends the spell and its original concentration. Components, private casting and unmodeled targeting still require DM handling.",
       "warnings": []
     },
     {
@@ -1223,7 +1224,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Needs weapon-hit linkage, delayed triggers, and attack/action integration.",
+      "remaining": "Dedicated held-weapon casting binds one equipped wooden club/quarterstaff and the original class/character. Canonical resource use, d8/magical statistics, fresh saved attack rolls, recast/release history and expiry checks are implemented. This is separate from generic result recipes. Opt-in base weapon damage now uses the shared calculator and existing HP/temporary-HP/concentration flow. Extra hit riders, automatic material defenses, full class combinations, per-attack lower-ability choice, idle cleanup, private/monster casting, components and full animation/live acceptance remain incomplete.",
       "warnings": []
     },
     {
@@ -1417,10 +1418,11 @@
       "familyLabel": "Bonuses and defenses",
       "shape": "creature",
       "triggers": [
-        "cast / ongoing effect"
+        "automatic"
       ],
       "outcomes": [
-        "bonuses and defenses"
+        "declared alternatives: Special target or timing (DM)",
+        "timed secondary effects"
       ],
       "duration": "Up to 1 round",
       "concentration": true,
@@ -1434,10 +1436,10 @@
         "wizard"
       ],
       "presets": [
-        "manual"
+        "turn-rider"
       ],
-      "coverage": "manual",
-      "remaining": "Needs bonuses/defenses, stacking, duration, and ending triggers.",
+      "coverage": "supported-results",
+      "remaining": "Casting makes no attack or damage. One chosen target has a versioned source-bound delayed benefit: only the original caster’s first qualifying next-turn attack gains advantage. Saved weapon/spell and acknowledged external attacks consume once on hit or miss, including cancellation. Original concentration and expiry cleanup are guarded against newer spells. Character aliases and physical monster clocks are distinguished. Untracked timing and special targets use the declared guided decision/record/cleanup mode. Range/sight/context, private/equipment, full browser/animation and live acceptance remain incomplete.",
       "warnings": []
     },
     {

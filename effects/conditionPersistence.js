@@ -1,3 +1,4 @@
+import {finishActivatedRider} from '../spells/spellRiderActivation.js';
 import {getEffectExpirationReason} from './effectDuration.js';
 import {spellTurnReviewSignature} from './spellTurnReviewModel.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
@@ -91,6 +92,17 @@ export async function prepareConditionMutation(transaction, { db, doc, roomCode,
     }
     actor.revision = Math.max(0, Number(remote.revision) || 0) + 1;
   }
+  let activationSource=null;
+  if(remove&&stored&&spell?.activationVersion===1){
+    const sourceKey=spell.concentrationActorKey||'',sourceSplit=sourceKey.indexOf(':'),sourceKind=sourceKey.slice(0,sourceSplit),sourceId=sourceKey.slice(sourceSplit+1);
+    if(sourceKey===key&&actor)finishActivatedRider(kind==='characters'?actor.combat:actor.spellcasting,record);
+    else if(['characters','monsters'].includes(sourceKind)&&sourceId&&sourceId.length<=180&&!sourceId.includes('/')){
+      const ref=doc(db,'rooms',roomCode,sourceKind,sourceId),snap=await transaction.get(ref);if(snap.exists()){
+        const value=cloneFirestoreData(snap.data()),stateKey=sourceKind==='characters'?'combat':'spellcasting';
+        if(finishActivatedRider(value[stateKey],record)){captureActorRevision?.(snap,{sourceKind,sourceActorId:sourceId});activationSource={ref,value,stateKey,revision:(Number(value.revision)||0)+1};}
+      }
+    }
+  }
   const bodyForm=kind==='monsters'&&actor?.spellcasting?.activeSpellForm;
   const bodyPool=bodyForm&&Object.hasOwn(bodyForm,'bodyTemporaryHp')?{temporaryHp:bodyForm.bodyTemporaryHp,temporaryHpGrant:bodyForm.bodyTemporaryHpGrant??null}:null;
   if(!remove&&spell?.temporaryHpPool===true){const play=kind==='characters'&&actor?actor.combat:bodyPool||(conditionActorKey(token)===key&&!token.spellForm?token:null);if(play?.temporaryHpGrant?.effectId===record.id&&play.temporaryHpGrant.castId===spell.castId){play.temporaryHpGrant={...play.temporaryHpGrant,expiresAtWorldTime:record.duration.expiresAtWorldTime};if(kind!=='characters'&&!bodyPool)Object.assign(temporaryHpTokenPatch,{temporaryHpGrant:play.temporaryHpGrant});else if(conditionActorKey(token)===key&&!token.spellForm)Object.assign(temporaryHpTokenPatch,{temporaryHpGrant:play.temporaryHpGrant});}}
@@ -111,6 +123,7 @@ export async function prepareConditionMutation(transaction, { db, doc, roomCode,
     character: kind === 'characters' ? actor : null, characterId: kind === 'characters' ? id : '',
     monster: kind === 'monsters' ? actor : null, monsterId: kind === 'monsters' ? id : '',
     write() {
+      if(activationSource)transaction.update(activationSource.ref,{[activationSource.stateKey]:activationSource.value[activationSource.stateKey],revision:activationSource.revision,updatedAtMillis:Date.now(),updatedAt:serverTimestamp()});
       for(const dependent of dependentEffects)transaction.delete(dependent.ref);
       if (tokenSnapshot.exists()) transaction.update(tokenRef, { effectConditions, ...temporaryHpTokenPatch, updatedAtMillis: Date.now(), updatedAt: serverTimestamp() });
       if (actor) transaction.update(actorRef, { ...extraReferencePatches, [kind === 'characters' ? 'combat' : 'spellcasting']: actor[kind === 'characters' ? 'combat' : 'spellcasting'], revision: actor.revision, updatedAtMillis: Date.now(), updatedAt: serverTimestamp() });

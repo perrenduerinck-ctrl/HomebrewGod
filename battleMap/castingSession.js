@@ -1,3 +1,4 @@
+import {spellTargetIsCaster} from '../spells/spellCasterExclusion.js';
 import {linkedTargetSelection} from '../spells/spellLinkedTargets.js';
 import {getTemporaryHpAmountFormula} from '../spells/spellTemporaryHp.js';
 import {getPresetSpellDuration,getPresetProjectileProfile,getPresetTargetCount,getSpellBehavior} from '../spells/spellBehaviorPresets.js';
@@ -410,7 +411,7 @@ export function createSpellCastingSession({
         ? Math.round(Number(endElevationFeet))
         : 0,
       affectedTokens: Object.freeze(
-        cloneAffectedTokens(affectedTokens).filter(token => !spell?.excludeCaster || token.id !== casterToken?.id)
+        cloneAffectedTokens(affectedTokens).filter(token => getSpellBehavior(spell).selfOnly?spellTargetIsCaster(token,casterToken):!spell?.excludeCaster||!spellTargetIsCaster(token,casterToken))
       ),
       availableTokens: Object.freeze(cloneAffectedTokens(availableTokens || affectedTokens)),
       selectedPoint: Number.isFinite(Number(selectedPoint?.x)) &&
