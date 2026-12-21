@@ -9,6 +9,7 @@ import {normalizeEffectInstance,serializeEffectInstance} from '../../effects/eff
 import {findConditionTargetToken} from '../../effects/conditionSourceRules.js';
 import {captureConditionRepeatTiming} from '../../effects/conditionRepeatSaves.js';
 import {advanceSpellTurns} from '../../combat/spellTurnClock.js';
+import {withOptionalRollChoice} from '../../combat/optionalRollDialog.js';
 const records=new Map(),writes=[],hero={id:'hero',name:'Caster',visibility:'shared',linkedCharacterId:'healer'},first={id:'first',name:'First ogre',visibility:'shared',linkedMonsterId:'ogre'},second={...first,id:'second',name:'Second ogre'},tokens=[second,first,hero];
 const participants={hero:'characters:healer',first:'monsters:ogre',second:'monsters:ogre'},order=['hero','first','second'].map(tokenId=>({tokenId})),path=(...parts)=>['rooms','ROOM',...parts].join('/');
 const room=()=>records.get(path()),registry=createEffectRegistry(),runtime=createEffectRuntime({registry});let callbacks=0;
@@ -17,7 +18,7 @@ const transaction=async(_,operation)=>{
  const pending=[],tx={get:async ref=>({exists:()=>records.has(ref),data:()=>structuredClone(records.get(ref))}),update:(ref,patch)=>pending.push(['update',ref,structuredClone(patch)]),set:(ref,value)=>pending.push(['set',ref,structuredClone(value)]),delete:ref=>pending.push(['delete',ref])};
  const result=await operation(tx);for(const [kind,ref,patch]of pending){if(kind==='delete')records.delete(ref);else if(kind==='set')records.set(ref,patch);else{const value=structuredClone(records.get(ref));for(const [field,next]of Object.entries(patch)){const parts=field.split('.');let target=value;for(const key of parts.slice(0,-1))target=target[key]??={};target[parts.at(-1)]=next;}records.set(ref,value);}writes.push(ref);}return result;
 };
-Object.assign(window,{currentIsDM:true,currentRoomCode:'ROOM',currentUser:{uid:'dm'},db:{},doc:(_,...parts)=>parts.join('/'),runTransaction:transaction,serverTimestamp:()=>({seconds:0}),findConditionTargetToken,tokenSystem:{getRoomTokens:()=>tokens.map(token=>records.get(path('tokens',token.id)))},gameplayEffectContext:context,gameplayEffectRuntime:runtime});
+Object.assign(window,{currentIsDM:true,currentRoomCode:'ROOM',currentUser:{uid:'dm'},db:{},doc:(_,...parts)=>parts.join('/'),runTransaction:transaction,serverTimestamp:()=>({seconds:0}),findConditionTargetToken,withOptionalRollChoice,tokenSystem:{getRoomTokens:()=>tokens.map(token=>records.get(path('tokens',token.id)))},gameplayEffectContext:context,gameplayEffectRuntime:runtime});
 // Execute the real application's callback, with only its relative imports
 // rebased to this isolated fixture. No application callback logic is copied.
 const appSource=await (await fetch('../../app.js')).text();let callbackSource=appSource.slice(appSource.indexOf('async function resolveSpellConditionSave(record) {'),appSource.indexOf('\nasync function removeGameplayEffect(record)'));
