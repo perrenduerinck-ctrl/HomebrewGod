@@ -1,3 +1,6 @@
+import {prepareSpellMovementJournal} from './combat/spellMovementJournal.js';
+import {getWeaponCantripProfile,createWeaponCantripRequest,prepareWeaponCantripCastingGuard} from './spells/weaponCantrips.js';
+import {openWeaponCantripCastChoice} from './spells/weaponCantripDialog.js';
 import {withOptionalRollChoice} from './combat/optionalRollDialog.js';
 import {openOptionalCheckDialog} from './combat/optionalCheckDialog.js';
 import {spellTargetIsCaster} from './spells/spellCasterExclusion.js';
@@ -1709,7 +1712,7 @@ async function commitMovementCommand(command, context) {
   const tokenRef = doc(db, "rooms", roomCode, "tokens", command.tokenId);
   let committedState = null;
 
-  await runTransaction(db, async function (transaction) {
+  await runActorTransaction({db,doc,runTransaction,roomCode,userUid,sourceKind:'characters',sourceActorId:command.tokenId,allowOwnedCharacterRetry:true,getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''})}, async function (transaction,capture) {
     const [roomSnapshot, tokenSnapshot] = await Promise.all([
       transaction.get(roomRef),
       transaction.get(tokenRef)
@@ -1800,7 +1803,10 @@ async function commitMovementCommand(command, context) {
       force: command.force === true
     });
     const confirmedPosition = committedState.lastConfirmedPosition;
-    const now = Date.now();
+    const movementTime=Date.now();
+    const movementJournal=await prepareSpellMovementJournal(transaction,{db,doc,roomCode,userUid,room:latestRoom,token,from:{x:Number(token.x),y:Number(token.y),elevation:Number(token.elevation??token.elevationFeet??0)},to:{x:confirmedPosition.x,y:confirmedPosition.y,elevation:Number(token.elevation??token.elevationFeet??0)},measurement:command.measurement,kind:command.force===true||Number(confirmedPosition.elevation??0)!==Number(token.elevation??token.elevationFeet??0)?'review':'willing',commandId:command.movementCommandId||crypto.randomUUID(),movementStamp:movementTime,capture});
+    const now = movementTime;
+    if(movementJournal)transaction.update(movementJournal.ref,{[movementJournal.stateKey]:movementJournal.state,revision:movementJournal.revision,updatedAtMillis:now,updatedAt:serverTimestamp()});
     transaction.update(tokenRef, {
       x: confirmedPosition.x,
       y: confirmedPosition.y,
@@ -2094,6 +2100,7 @@ async function commitCombatActionBarMutation({
       await prepareMaximumHpDamageCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextCharacter,actorKind:'characters',sourceActorId:characterId,token:latestToken,room:latestRoom});
       await prepareSpellRecoveryCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextCharacter,actorKind:'characters',sourceActorId:characterId,token:latestToken,room:latestRoom});
       await prepareDelayedDamageCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextCharacter,actorKind:'characters',sourceActorId:characterId,token:latestToken,room:latestRoom});
+      await prepareWeaponCantripCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextCharacter,sourceActorId:characterId,token:latestToken,room:latestRoom});
       refreshTargetFollowUpAnchor(remote,nextCharacter,{worldTime:latestRoom.worldTime});
       prepareSpellTerrainCastingGuard(remote,nextCharacter,{sourceActorId:characterId,token:latestToken,room:latestRoom});
       await prepareLinkedTargetCastingGuard(transaction,{db,doc,roomCode,before:remote,after:nextCharacter,sourceActorId:characterId,sourceTokenId:latestToken.id,room:latestRoom});
@@ -2599,7 +2606,7 @@ async function executeCombatActionBarEntry(action, context) {
         characterMutator: (remote,{room,token:latestToken}) => applyConfirmedSpellCast(remote, action.raw, selection,{worldTime:room.worldTime,privateCasting:latestToken.visibility==='dm'||remote.visibility==='dm'})
       })
     });
-    if(getHeldWeaponProfile(action.raw)||getChargedProjectileProfile(action.raw))return {state:castingResult?.state==='cancelled'?'cancelled':'committed',message:castingResult?.state==='cancelled'?'Spell cancelled; nothing spent.':getChargedProjectileProfile(action.raw)?action.name+' cast; pebbles are ready in Spell results.':action.name+' cast on the selected weapon.'};
+    if(getHeldWeaponProfile(action.raw)||getChargedProjectileProfile(action.raw)||getWeaponCantripProfile(action.raw))return {state:castingResult?.state==='cancelled'?'cancelled':'committed',message:castingResult?.state==='cancelled'?'Spell cancelled; nothing spent.':getWeaponCantripProfile(action.raw)?action.name+' cast; review its resolution in Spell results.':getChargedProjectileProfile(action.raw)?action.name+' cast; pebbles are ready in Spell results.':action.name+' cast on the selected weapon.'};
     return { state: "targeting", message: `${action.name}: use the existing spell template/target workflow. Cancel spends nothing.` };
   }
 
@@ -8477,6 +8484,18 @@ async function beginCharacterSpellTargeting({
     );
   }
 
+  if(allowWithoutRoom!==true&&characterId&&character?.visibility!=='dm'&&linkedToken?.visibility!=='dm'&&getWeaponCantripProfile(spell)){
+    const roomCode=currentRoomCode,userUid=currentUser?.uid,dialog=openWeaponCantripCastChoice({spell,character,slotOptions:availableSlotOptions,tokens:tokenSystem.getRoomTokens(),casterToken:linkedToken});activeGuidedSpellDeclaration=dialog;
+    const chosen=await dialog.result;if(activeGuidedSpellDeclaration===dialog)activeGuidedSpellDeclaration=null;
+    if(!chosen){cancelActiveSpellCasting({clearTemplate:true});return {state:'cancelled'};}
+    if(!chosen.manual){
+      try{
+        if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw Error('The room or account changed.');
+        const request=createWeaponCantripRequest({id:crypto.randomUUID(),spell,character:{...character,id:characterId},slot:chosen.slot,casterToken:linkedToken,targetToken:chosen.targetToken,choice:chosen.choice,context:gameplayEffectContext(),mapId:currentMapId||''});
+        const paid=await onConfirmCast({...chosen.slot,outcomeRequest:request},{casterToken:linkedToken});const panel=ensureSpellOutcomePanel();panel.connect();panel.refresh();panel.revealRequest(request.id);return paid;
+      }finally{cancelActiveSpellCasting({clearTemplate:true});}
+    }
+  }
   if(allowWithoutRoom!==true&&characterId&&character?.visibility!=='dm'&&linkedToken?.visibility!=='dm'&&(getHeldWeaponProfile(spell)||getChargedProjectileProfile(spell))){
     try{
       if(!characterId||linkedToken?.linkedCharacterId!==characterId||linkedToken?.visibility==='dm')throw Error('This object-enchantment workflow currently requires a public linked character. Resolve other casters with the DM.');

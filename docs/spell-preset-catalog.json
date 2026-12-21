@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 87,
-  "manual": 281,
+  "supportedResults": 88,
+  "manual": 280,
   "groups": [
     {
       "id": "direct-damage",
@@ -56,7 +56,7 @@
       "id": "buff-defense",
       "label": "Bonuses and defenses",
       "total": 35,
-      "supported": 9
+      "supported": 10
     },
     {
       "id": "aura",
@@ -215,7 +215,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Needs weapon-hit linkage, delayed triggers, and attack/action integration.",
+      "remaining": "Dedicated casting links the actual held melee weapon, selected class source and one reviewed creature within five feet. One spell action queues its weapon attack; normal weapon damage and level-scaled on-hit thunder damage use separate defense packets and correct critical dice. New version-four casts retain independently scaled movement thunder. Ordinary committed turn travel accumulates physical distance through saved actor observations, including short and out-and-back moves; known spell pushes do not count. The connected DM checkpoints history, queues one earned trigger or expires a verified quiet spell. Free/other movement, missing or ambiguous history, alias/overlap ordering and unknown clocks require recorded review. Manual trigger/expiry/cleanup and old paid-version semantics are preserved. Full browser/private/equipment/component/animation acceptance and retained archival/corrections remain unfinished. This dedicated path is separate from generic result recipes.",
       "warnings": []
     },
     {
@@ -550,7 +550,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Needs weapon-hit linkage, delayed triggers, and attack/action integration.",
+      "remaining": "Dedicated casting links the actual held melee weapon, selected class source and one reviewed creature within five feet. One spell action queues its weapon attack; normal weapon damage and level-scaled on-hit fire damage use separate defense packets and correct critical dice. New casts retain original-modifier secondary fire damage and an optional DM-approved leap to a different visible creature within five feet. Queueing, decline, manual resolution, duplicate prevention and cleanup/history are saved; no new attack/action/slot or critical dice are invented. Sight/unmapped geometry use explicit review; private/transformed/equipment, archival/corrections and full browser/component/animation acceptance remain unfinished. Previously paid version-one casts retain their declared manual follow-up. This dedicated path is separate from generic result recipes.",
       "warnings": []
     },
     {
@@ -1224,7 +1224,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Dedicated held-weapon casting binds one equipped wooden club/quarterstaff and the original class/character. Canonical resource use, d8/magical statistics, fresh saved attack rolls, recast/release history and expiry checks are implemented. This is separate from generic result recipes. Weapon damage, full class combinations, per-attack lower-ability choice, idle cleanup, private/monster casting, components and full animation/live acceptance remain incomplete.",
+      "remaining": "Dedicated held-weapon casting binds one equipped wooden club/quarterstaff and the original class/character. Canonical resource use, d8/magical statistics, fresh saved attack rolls, recast/release history and expiry checks are implemented. This is separate from generic result recipes. Opt-in base weapon damage now uses the shared calculator and existing HP/temporary-HP/concentration flow. Extra hit riders, automatic material defenses, full class combinations, per-attack lower-ability choice, idle cleanup, private/monster casting, components and full animation/live acceptance remain incomplete.",
       "warnings": []
     },
     {
@@ -1418,10 +1418,11 @@
       "familyLabel": "Bonuses and defenses",
       "shape": "creature",
       "triggers": [
-        "cast / ongoing effect"
+        "automatic"
       ],
       "outcomes": [
-        "bonuses and defenses"
+        "declared alternatives: Special target or timing (DM)",
+        "timed secondary effects"
       ],
       "duration": "Up to 1 round",
       "concentration": true,
@@ -1435,10 +1436,10 @@
         "wizard"
       ],
       "presets": [
-        "manual"
+        "turn-rider"
       ],
-      "coverage": "manual",
-      "remaining": "Needs bonuses/defenses, stacking, duration, and ending triggers.",
+      "coverage": "supported-results",
+      "remaining": "Casting makes no attack or damage. One chosen target has a versioned source-bound delayed benefit: only the original caster’s first qualifying next-turn attack gains advantage. Saved weapon/spell and acknowledged external attacks consume once on hit or miss, including cancellation. Original concentration and expiry cleanup are guarded against newer spells. Character aliases and physical monster clocks are distinguished. Untracked timing and special targets use the declared guided decision/record/cleanup mode. Range/sight/context, private/equipment, full browser/animation and live acceptance remain incomplete.",
       "warnings": []
     },
     {

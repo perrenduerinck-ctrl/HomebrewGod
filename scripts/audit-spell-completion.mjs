@@ -29,7 +29,7 @@ export function auditSpellCompletion(spells,review){
   if(row.status==='dm-guided'&&(!canDeclareGuidedSpell(spell)||row.guidedJudgmentReviewed!==true||!row.limitations.length))throw Error('A guided spell needs a working declaration/decision/cleanup path and explicit limits: '+row.id);
   if(row.status==='not-started'&&behavior.supported)throw Error('Retain existing executable work instead of marking it Not started: '+row.id);
   if(row.status==='complete'){
-   if(!behavior.supported)throw Error('A manual spell must retain its guided or incomplete classification: '+row.id);
+   if(!behavior.supported&&!(typeof row.verification?.executionPath==='string'&&/\.js$/.test(row.verification.executionPath)&&row.reviewedCode.includes(row.verification.executionPath)))throw Error('A spell without a generic result recipe needs an explicitly reviewed dedicated execution path: '+row.id);
    if(row.missingMechanics.length||row.sharedBlockers.length)throw Error('A blocked spell cannot be Complete: '+row.id);
    for(const axis of ['casting','resources','targeting','effects','duration','cleanup'])if(typeof row.verification?.[axis]!=='string'||!row.verification[axis].trim())throw Error('Independent lifecycle evidence is missing for '+row.id+': '+axis);
    if(!row.verification.release)throw Error('Complete requires checked live-release evidence: '+row.id);

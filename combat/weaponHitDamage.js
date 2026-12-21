@@ -1,5 +1,7 @@
+import {validWeaponCantripRequest} from '../spells/weaponCantrips.js';
+import {captureBaseWeaponDamage} from './weaponDamageCapture.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
-import {rollSpellDice,validSavedSpellDiceRoll} from '../spells/spellDice.js';
+import {validSavedSpellDiceRoll} from '../spells/spellDice.js';
 import {DAMAGE_TYPES} from './damageResponses.js';
 import {reactionRollSignature} from './reactionWindows.js';
 
@@ -15,21 +17,14 @@ const note = value => typeof value === 'string' && value.trim().length >= 10 && 
 // invent Sneak Attack, Smite, special ammunition, rerolls or other hit riders.
 export function captureWeaponHitDamage(request, stats, item, roll, choice, random = Math.random) {
   if (!choice) return false;
-  if (!only(choice, ['mode', 'reviewed', 'note']) || !['one-hand', 'two-hand'].includes(choice.mode) || choice.reviewed !== true || !note(choice.note)) throw Error('Choose the actual weapon grip and confirm base damage and any separate riders.');
-  if (request.rollOnly !== true || !request.heldWeaponAttack || request.attackCategory !== 'weapon' || request.targets?.length !== 1 || request.units?.length || !id(item?.id) || item.id !== request.heldWeaponAttack.itemId || !stats) throw Error('This attack needs its actual saved character weapon before damage can be captured.');
-  if (choice.mode === 'two-hand' && (item.ranged === true || !stats.versatileDamageDice && item.twoHanded !== true)) throw Error('This weapon has no supported two-handed damage mode.');
-  if (choice.mode === 'one-hand' && item.twoHanded === true) throw Error('This weapon requires its two-handed damage mode.');
-  const dice = choice.mode === 'two-hand' && stats.versatileDamageDice ? stats.versatileDamageDice : stats.damageDice;
-  if (!supportedDice(dice) || !Number.isInteger(stats.damageModifier) || Math.abs(stats.damageModifier) > 100 || !DAMAGE_TYPES.includes(item.damageType)) throw Error('Record supported weapon dice, modifier and damage type, or keep this attack on manual damage.');
-  const formula = dice + (stats.damageModifier > 0 ? '+' + stats.damageModifier : stats.damageModifier < 0 ? String(stats.damageModifier) : '');
-  const base = rollSpellDice(formula, random), criticalRoll = rollSpellDice(dice, random);
-  request.weaponDamage = {version: 1, itemId: item.id, itemName: String(item.name || item.id).slice(0, 120), mode: choice.mode, ability: stats.abilityId, formula, dice, modifier: stats.damageModifier, damageType: item.damageType, magical: stats.magical === true, heldWeaponEnchantmentId: stats.heldWeaponEnchantmentId || '', reviewNote: choice.note.trim()};
-  request.damage = [{...base, damageType: item.damageType, criticalBonus: criticalRoll.total, criticalRoll}];
+  if (request.rollOnly !== true || !request.heldWeaponAttack || request.attackCategory !== 'weapon' || request.targets?.length !== 1 || request.units?.length || item?.id !== request.heldWeaponAttack.itemId) throw Error('This attack needs its actual saved character weapon before damage can be captured.');
+  const {snapshot,component}=captureBaseWeaponDamage(stats,item,choice,random);
+  request.weaponDamage=snapshot;request.damage=[component];
   delete request.rollOnly;
   delete request.heldWeaponAttack;
   request.capabilities = request.capabilities.filter(value => value !== 'held-weapon-attack-v1').concat('weapon-hit-damage-v1');
   request.notes = 'Base weapon damage was captured with the recorded attack. Additional hit riders, ammunition, grip/hand restrictions and special material defenses require the DM review. ' + choice.note.trim();
-  roll.notes.push('Base weapon damage: ' + formula + ' ' + item.damageType + '; ' + (stats.magical ? 'magical' : 'nonmagical') + ' weapon. Critical hits double dice, not flat modifiers. Additional riders remain separate.');
+  roll.notes.push('Base weapon damage: ' + snapshot.formula + ' ' + item.damageType + '; ' + (stats.magical ? 'magical' : 'nonmagical') + ' weapon. Critical hits double dice, not flat modifiers. Additional riders remain separate.');
   return true;
 }
 
@@ -40,7 +35,7 @@ export function validWeaponHitDamage(request = {}) {
   return Boolean(only(value, ['version', 'itemId', 'itemName', 'mode', 'ability', 'formula', 'dice', 'modifier', 'damageType', 'magical', 'heldWeaponEnchantmentId', 'reviewNote']) && Object.keys(value).length === 12 && value.version === 1 && id(value.itemId) && typeof value.itemName === 'string' && value.itemName.length <= 120 && ['one-hand', 'two-hand'].includes(value.mode) && ['str', 'dex', 'con', 'int', 'wis', 'cha'].includes(value.ability) && supportedDice(value.dice) && Number.isInteger(value.modifier) && Math.abs(value.modifier) <= 100 && value.formula === value.dice + (value.modifier > 0 ? '+' + value.modifier : value.modifier < 0 ? String(value.modifier) : '') && DAMAGE_TYPES.includes(value.damageType) && typeof value.magical === 'boolean' && (value.heldWeaponEnchantmentId === '' || id(value.heldWeaponEnchantmentId)) && note(value.reviewNote) && request.schemaVersion === 4 && request.capabilities?.length === 1 && request.capabilities[0] === 'weapon-hit-damage-v1' && request.attackCategory === 'weapon' && request.attack && !request.save && !request.rollOnly && !request.heldWeaponAttack && request.targets?.length === 1 && request.units?.length === 0 && request.damage?.length === 1 && component.formula === value.formula && component.damageType === value.damageType && validSavedSpellDiceRoll(component) && validSavedSpellDiceRoll(component.criticalRoll) && component.criticalRoll.formula === value.dice && component.criticalBonus === component.criticalRoll.total && request.healing?.length === 0 && !request.temporaryHp && request.conditions?.length === 0 && request.modifiers?.length === 0 && request.removesConditions?.length === 0 && !request.concentration && !request.riders && !request.repeatAction && !request.delayedDamage && !request.chargedProjectileUse && !request.areaPlacement && !request.conditionalDamage && !request.damagePool && !request.damageChoices && !request.targetFacts && !request.followUps && !request.forcedMovement && !request.entity && !request.recovery && !request.maximumHpDamage && !request.temporaryHpPool && !request.terrain && !request.movementDamage && !request.linkedTargets && !request.healingPool);
 }
 
-const signature = request => canonical([request.id, request.createdAtMillis, request.spellId, request.spellName, request.sourceTokenId, request.sourceCollection, request.mapId, request.sceneId, request.floorId, request.targets, request.attack, request.damage, request.weaponDamage]);
+const signature = request => canonical([request.id, request.createdAtMillis, request.spellId, request.spellName, request.sourceTokenId, request.sourceCollection, request.mapId, request.sceneId, request.floorId, request.targets, request.attack, request.damage, request.weaponDamage,...(request.weaponCantrip?['weapon-cantrip',request.weaponCantrip]:[])]);
 const receiptKey = (requestId, sourceActorKey) => sourceActorKey + ':' + requestId;
 export function readWeaponHitReceipts(room = {}) {
   const rows = room.weaponHitReceipts ?? [];
@@ -48,21 +43,23 @@ export function readWeaponHitReceipts(room = {}) {
   return rows;
 }
 export function saveWeaponHitReceipt(room, request, {sourceActorKey, unitId}) {
-  if (!request.weaponDamage) return null;
-  if (!validWeaponHitDamage(request)) throw Error('The saved weapon damage needs review.');
+  if (!request.weaponDamage&&!request.weaponCantrip) return null;
+  if (!validWeaponHitDamage(request)||!validWeaponCantripRequest(request)) throw Error('The saved weapon damage needs review.');
   const rows = cloneFirestoreData(readWeaponHitReceipts(room)), key = receiptKey(request.id, sourceActorKey);
   if (rows.some(row => row.key === key) || rows.length >= 128) throw Error('Retain and archive the existing weapon-hit history before adding another result.');
   rows.push({version: 1, key, sourceActorKey, requestId: request.id, unitId, signature: signature(request), rollSignature: reactionRollSignature(request.attackRolls?.[unitId])});
   if (new TextEncoder().encode(JSON.stringify(rows)).length > 250000) throw Error('Retain and archive the full weapon-hit history before adding another result.');
   return rows;
 }
-export function assertWeaponHitReceipt(room, request, {sourceActorKey}) {
-  if (!request.weaponDamage) {
+export function assertWeaponHitReceipt(room, request, {sourceActorKey,allowUnrolled=false}) {
+  if (!request.weaponDamage&&!request.weaponCantrip) {
     if (Array.isArray(room.weaponHitReceipts) && room.weaponHitReceipts.some(row => row.requestId === request.id && row.sourceActorKey === sourceActorKey)) throw Error('This recorded weapon damage cannot be stripped from its protected receipt.');
     return;
   }
+  if(request.weaponCantrip&&request.sourceActorKey!==sourceActorKey)throw Error('The recorded weapon-cantrip caster changed.');
   const row = readWeaponHitReceipts(room).find(row => row.requestId === request.id && row.sourceActorKey === sourceActorKey);
-  if (!row || !validWeaponHitDamage(request) || row.signature !== signature(request)) throw Error('The weapon target, item or saved damage changed after its recorded attack.');
+  if(!row&&allowUnrolled&&request.weaponCantrip&&validWeaponCantripRequest(request)&&request.sourceActorKey===sourceActorKey&&!Object.keys(request.attackRolls||{}).length)return;
+  if (!row || !validWeaponCantripRequest(request)||!validWeaponHitDamage(request) || row.signature !== signature(request)) throw Error('The weapon target, item or saved damage changed after its recorded attack.');
   const current = reactionRollSignature(request.attackRolls?.[row.unitId]), reachable = new Set([row.rollSignature]);
   // Legitimate DM reactions can revise an existing roll. Their protected room
   // records form a bounded chain; owner edits cannot invent an intermediate hit.
@@ -76,7 +73,7 @@ export function weaponDefenseReview(actor = {}, token = {}) {
   return {required: rows.length > 0, facts: canonical(rows), descriptions: rows.map(([field, value]) => field + ': ' + value)};
 }
 export function assertWeaponDefenseReview(request, actor, token, decision = {}) {
-  if (!request.weaponDamage) return '';
+  if (!request.weaponDamage&&!request.weaponCantrip) return '';
   const review = weaponDefenseReview(actor, token);
   if (!review.required) return '';
   if (decision.weaponDefenseReviewed !== true || decision.weaponDefenseFacts !== review.facts || !note(decision.weaponDefenseNote)) throw Error('Review this target’s current conditional weapon defenses and record the adjustment before applying damage.');

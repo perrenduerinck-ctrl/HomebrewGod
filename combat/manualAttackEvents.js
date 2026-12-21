@@ -1,3 +1,4 @@
+import {finishActivatedRider} from '../spells/spellRiderActivation.js';
 import {chargedProjectileAttackEffects} from '../spells/chargedProjectiles.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {getSpellTargetFactsState,recordSpellTargetFacts} from '../spells/spellTargetFacts.js';
@@ -32,6 +33,7 @@ export async function prepareManualAttackEvents(transaction,{db,doc,roomCode,use
   const charmReviewNote=assertCharmedHarmAllowed(info.charmRestriction,decisions[unit.id]?.conditionReview);
   if((info.consumeEffectIds.length||info.bonusDice.length)&&decisions[unit.id]?.acknowledgeModifiers!==true)throw new Error('Confirm that this external attack used its next-attack and extra-die effects, or record an attack roll first.');
   for(const effect of [...ownActive,...targetActive].filter(e=>info.consumeEffectIds.includes(e.id))){
+   finishActivatedRider(play(source),effect);
    used.add(effect.id);deletes.set(effect.id,doc(db,'rooms',roomCode,'effects',effect.id));
    const key=effect.spell?.targetActorKey;if(key&&!actors.has(key)){const split=key.indexOf(':'),kind=key.slice(0,split),id=key.slice(split+1);if(!['characters','monsters'].includes(kind)||!id)throw new Error('Invalid attack-effect owner.');const ref=doc(db,'rooms',roomCode,kind,id),snap=await transaction.get(ref);if(snap.exists())actors.set(key,{ref,value:cloneFirestoreData(snap.data()),kind,id,revision:Number(snap.data().revision)||0});}
    const owner=actors.get(key);if(owner){const state=play(owner);state.effectConditions={...(state.effectConditions||{})};delete state.effectConditions[effect.id];if(state.spellHealingBlocks)delete state.spellHealingBlocks[effect.id];}

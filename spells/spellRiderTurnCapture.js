@@ -1,9 +1,11 @@
+import {validRiderActivationRequest} from './spellRiderActivation.js';
 import {validSpellRiders} from './spellRiders.js';
 import {normalizePhysicalSpellTurns} from '../combat/physicalSpellTurns.js';
 const plain=value=>Boolean(value&&typeof value==='object'&&!Array.isArray(value));
 const integer=value=>Number.isSafeInteger(value)&&value>=0;
 const id=value=>typeof value==='string'&&value.length>0&&value.length<=180&&!value.includes('/');
 export function validSpellRiderTurnCapture(request={}){
+ if(!validRiderActivationRequest(request))return false;
  if(request.turnTimingVersion===undefined)return true;
  if(request.turnTimingVersion!==1||request.kind==='guided'||typeof request.sourceActorKey!=='string'||!/^(characters|monsters|token):[^/]{1,180}$/.test(request.sourceActorKey)||!Array.isArray(request.riders)||!request.riders.length||!validSpellRiders(request.riders)||!id(request.sourceTokenId)||!Array.isArray(request.targets)||request.targets.length>24||request.targets.some(target=>!plain(target)||!id(target.tokenId)||target.characterId!==undefined&&target.characterId!==''&&!id(target.characterId)||target.monsterId!==undefined&&target.monsterId!==''&&!id(target.monsterId)||target.characterId&&target.monsterId))return false;
  if(new Set(request.targets.map(target=>target.tokenId)).size!==request.targets.length)return false;

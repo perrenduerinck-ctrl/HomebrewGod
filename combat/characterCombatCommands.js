@@ -1,4 +1,5 @@
 import {assertSelfOnlyPayment} from '../spells/selfSpellTargets.js';
+import {assertWeaponCantripPayment} from '../spells/weaponCantrips.js';
 import {registerChargedProjectileCast} from '../spells/chargedProjectiles.js';
 import {registerHeldWeaponCast} from '../spells/heldWeaponEnchantments.js';
 import {assertOptionalBonusPayment} from '../spells/spellOptionalBonus.js';
@@ -463,6 +464,7 @@ export function applyConfirmedSpellCast(character = {}, spell = {}, selection = 
   }
   if(getSpellBehaviorSpec(spell).params?.heldWeapon!==undefined||selection.heldWeapon){const actual=getCharacterSpellSlotOptions(next,spell).find(option=>option.kind===selection.kind&&option.level===Number(selection.level)&&text(option.sourceId)===text(selection.sourceId)&&text(option.castingSourceId)===actualCastingSourceId);registerHeldWeaponCast(next,spell,actual,{...selection,heldWeapon:selection.heldWeapon?{...selection.heldWeapon,worldTime}:undefined},{privateCasting,worldTime});}
   if(getSpellBehaviorSpec(spell).params?.chargedProjectiles!==undefined||selection.chargedProjectiles){const actual=getCharacterSpellSlotOptions(next,spell).find(option=>option.kind===selection.kind&&option.level===Number(selection.level)&&text(option.sourceId)===text(selection.sourceId)&&text(option.castingSourceId)===actualCastingSourceId);registerChargedProjectileCast(next,spell,actual,selection,{worldTime,privateCasting});}
+  if(getSpellBehaviorSpec(spell).params?.weaponCantrip!==undefined||selection.outcomeRequest?.weaponCantrip){const actual=getCharacterSpellSlotOptions(next,spell).find(option=>option.kind===selection.kind&&option.level===Number(selection.level)&&text(option.sourceId)===text(selection.sourceId)&&text(option.castingSourceId)===actualCastingSourceId);assertWeaponCantripPayment(next,spell,actual,selection.outcomeRequest,{worldTime,privateCasting});}
   queueSpellOutcome(next, selection.outcomeRequest);
   registerRepeatAttackCast(next,selection.outcomeRequest?.id);
   return next;

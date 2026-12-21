@@ -669,6 +669,7 @@ export function createMovementSystem({
     }
     const command = Object.freeze({
       type: "confirm-movement",
+      movementCommandId:globalThis.crypto.randomUUID(),
       sceneId: String(token.sceneId || ""),
       floorId: String(token.floorId || ""),
       tokenId: pending.tokenId,

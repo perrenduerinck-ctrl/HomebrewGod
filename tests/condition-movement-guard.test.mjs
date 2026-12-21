@@ -1,3 +1,5 @@
+import {runActorTransaction} from '../combat/actorTransaction.js';
+import {prepareSpellMovementJournal} from '../combat/spellMovementJournal.js';
 import {getTerrainMovementRules,readSpellTerrainContext} from '../spells/spellTerrain.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -29,7 +31,7 @@ function fixture({unknown=false,expired=false,retry=null,userUid='dm'}={}){
   if(retry){await attempt(false);retry(store);}return attempt(true);
  };
  const deps={...movement,window:{},db:{},doc:(_, ...parts)=>parts.join('/'),serverTimestamp:()=>0,currentRoomCode:'ROOM',currentUser:{uid:userUid},currentRoomData:{},runTransaction,
-  normalizeInitiativeState,readCombatEffects,calculateEffectModifiers,getMovementCostRules,getTerrainMovementRules,readSpellTerrainContext,prepareConditionMovementGuard,
+  runActorTransaction,prepareSpellMovementJournal,normalizeInitiativeState,readCombatEffects,calculateEffectModifiers,getMovementCostRules,getTerrainMovementRules,readSpellTerrainContext,prepareConditionMovementGuard,
   spellOutcomePanelSystem:null,tokenSystem:{getRoomTokens:()=>[...store].filter(([path])=>path.includes('/tokens/')).map(([path,value])=>({...value,id:path.split('/').at(-1)}))}};
  const commit=Function(...Object.keys(deps),functionSource+'\nreturn commitMovementCommand;')(...Object.values(deps));
  return {store,state,writes:()=>writes,move:(value=command())=>commit({...value,turnKey:state.movementTurnKey},{})};

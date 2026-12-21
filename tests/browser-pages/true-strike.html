@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Next-turn attack benefit</title><link rel="stylesheet" href="../../assets/styles/app.css"></head><body data-test-status="running"><main style="padding:.5rem;max-width:100%;box-sizing:border-box"><button id="cast">Cast True Strike</button><button id="target-turn">Target turn</button><button id="caster-turn">Caster turn</button><button id="attack">Queue weapon attack</button><details id="results" open></details><p id="status" role="status"></p></main>
+<script type="module">
+import {activatedRiderMemory} from '../fixtures/activated-riders.mjs';
+import {cloneFirestoreData} from '../../shared/firestoreData.js';
+import {queueSpellOutcome} from '../../spells/spellOutcomes.js';
+import {createSpellOutcomePanel} from '../../spells/spellOutcomePanel.js';
+const f=activatedRiderMemory(),listeners=new Set();let attackId='';Math.random=()=>.5;
+function snapshot(path){const prefix=path+'/',collection=path.split('/').length%2===1;return {id:path.split('/').at(-1),metadata:{hasPendingWrites:false},exists:()=>f.store.has(path),data:()=>cloneFirestoreData(f.store.get(path)),docs:collection?[...f.store].filter(([key])=>key.startsWith(prefix)&&!key.slice(prefix.length).includes('/')).map(([key,value])=>({id:key.slice(prefix.length),data:()=>cloneFirestoreData(value)})):[]};}
+function publish(){for(const listener of [...listeners])listener.callback(snapshot(listener.path));}
+const onSnapshot=(path,...args)=>{const callback=args.find(v=>typeof v==='function'),listener={path,callback};listeners.add(listener);queueMicrotask(()=>{if(listeners.has(listener))callback(snapshot(path));});return ()=>listeners.delete(listener);};
+const tokens=()=>[...f.store].filter(([key])=>key.includes('/tokens/')).map(([,value])=>cloneFirestoreData(value));
+const transaction=async(db,fn)=>{const result=await f.deps.runTransaction(db,fn);publish();return result;};
+const panel=createSpellOutcomePanel({root:document.querySelector('#results'),...f.deps,runTransaction:transaction,collection:(_,...parts)=>parts.join('/'),onSnapshot,getRoomCode:()=>f.deps.roomCode,getUserUid:()=>f.deps.userUid,getIsDm:()=>true,getRoomData:()=>f.read(),getContext:()=>({worldTime:f.read().worldTime,initiative:f.read().initiativeState,spellTurns:f.read().spellTurns,mapId:'map'}),getTokens:tokens});panel.connect();
+document.querySelector('#cast').onclick=async()=>{try{await f.pay();publish();panel.refresh();panel.revealRequest('true-strike-cast');}catch(error){document.querySelector('#status').textContent=error.message;}};
+for(const [selector,id]of [['#target-turn','target-token'],['#caster-turn','caster-token']])document.querySelector(selector).onclick=()=>{f.nextTurn(id);publish();panel.refresh();};
+document.querySelector('#attack').onclick=()=>{const request={...cloneFirestoreData(f.request),id:'attack-'+crypto.randomUUID()};attackId=request.id;const actor=f.read('characters','caster');queueSpellOutcome(actor,request);actor.revision++;publish();panel.refresh();panel.revealRequest(request.id);};
+window.insightTest={read:(...path)=>cloneFirestoreData(f.read(...path)),effectId:f.effectId,getAttackId:()=>attackId};document.body.dataset.testStatus='passed';
+</script></body></html>

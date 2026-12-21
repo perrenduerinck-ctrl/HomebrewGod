@@ -1,0 +1,12 @@
+import {weaponDamageMemory} from './weapon-hit-damage.mjs';
+import {getDefaultSpellById} from '../../data/defaultSpells.js';
+import {getCharacterSpellSlotOptions,applyConfirmedSpellCast} from '../../combat/characterCombatCommands.js';
+import {createWeaponCantripRequest,weaponCantripItemSignature,prepareWeaponCantripCastingGuard} from '../../spells/weaponCantrips.js';
+import {mutateActorDocument} from '../../combat/actorDocumentMutation.js';
+export function weaponCantripMemory({kind='booming-blade',level=5,enchanted=false}={}){
+ const memory=weaponDamageMemory({enchanted}),source=memory.read('characters','caster'),spell=getDefaultSpellById(kind);source.level=level;source.classProgression={totalLevel:level};source.combat.spellOutcomes=[];source.magic.spellSources[1].selectedSpellIds.push(kind);source.magic.spellSources[1].spellStates[kind]={known:true,prepared:true};const casterToken=memory.read('tokens','caster-token'),targetToken=memory.read('tokens','target-token');targetToken.x=14;
+ const slot=getCharacterSpellSlotOptions(source,spell).find(slot=>slot.castingSourceId==='warlock'),choice={itemId:'staff',itemSignature:weaponCantripItemSignature(source.equipment.items[0]),mode:'one-hand',holdingConfirmed:true,valueConfirmed:true,reviewed:true,distanceFeet:5,reviewNote:'The actual held staff is worth at least one silver; the creature and clear five-foot melee path were reviewed.'};
+ const create=(extra={})=>createWeaponCantripRequest({id:'blade-'+kind,spell,character:source,slot,casterToken,targetToken,choice,context:{worldTime:100},mapId:'map',random:()=>.5,...extra});
+ async function pay(request=create(),extra={}){const selection={...slot,outcomeRequest:request,...extra};return memory.deps.runTransaction(memory.deps.db,async tx=>{const path='rooms/PROJECTILES/characters/caster',snap=await tx.get(path),room=await tx.get('rooms/PROJECTILES'),before=snap.data(),after=mutateActorDocument(before,{actorId:'caster',context:{room:room.data()},mutate:actor=>applyConfirmedSpellCast(actor,spell,selection,{worldTime:room.data().worldTime})});await prepareWeaponCantripCastingGuard(tx,{...memory.deps,before,after,sourceActorId:'caster',token:casterToken,room:room.data()});tx.update(path,after);return after;});}
+ return {...memory,source,spell,slot,choice,casterToken,targetToken,create,pay,rollDeps:{...memory.rollDeps,requestId:'blade-'+kind},applyDeps:{...memory.applyDeps,requestId:'blade-'+kind}};
+}

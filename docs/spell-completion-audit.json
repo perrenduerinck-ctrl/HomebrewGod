@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-12-17",
+  "reviewedAt": "2026-12-21",
   "reviewBasis": "Actual 368-spell catalog and current execution/guided profiles; individual cantrip rules reviewed, including saved target contracts and physical turn timing with recorded legacy review. Higher-level end-to-end acceptance remains queued in level order. All sixteen original requirements remain in scope.; catalog sweep audit and local shared cantrip area/mode batches; no new live completion claims; local optional Guidance/Resistance check and save integration, with incomplete specialized-entry and release gates retained",
   "currentLevel": 0,
   "total": 368,
   "counts": {
     "complete": 0,
-    "partial": 124,
+    "partial": 127,
     "dm-guided": 13,
-    "not-started": 231
+    "not-started": 228
   },
-  "supportedRecipes": 87,
+  "supportedRecipes": 88,
   "levels": [
     {
       "level": 0,
@@ -18,9 +18,9 @@
       "total": 45,
       "counts": {
         "complete": 0,
-        "partial": 34,
+        "partial": 37,
         "dm-guided": 3,
-        "not-started": 8
+        "not-started": 5
       },
       "ready": false,
       "spells": [
@@ -118,17 +118,32 @@
         {
           "id": "booming-blade",
           "level": 0,
-          "status": "not-started",
+          "status": "partial",
           "group": "weapon-rider",
-          "catalogFingerprint": "8f12c07da45305a95ceb2836ba19bb9aebd8e6dcbf781625946ff1cf1f05dc42",
+          "catalogFingerprint": "9f71b952629fd54c8fde1ae80dbd3f4337117bc41d9d9818caa2d71a18986916",
           "reviewDepth": "individual-rule-and-profile",
           "implemented": [
-            "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present."
+            "Dedicated casting selects the actual equipped held melee weapon, explicit weapon-value/grip/range review and class source before payment. Canonical payment verifies current source, weapon and enchanted statistics; fresh transaction reads bind the caster and one public creature to the reviewed map positions. Casting spends one spell action without creating an Extra Attack sequence.",
+            "Initial weapon and character-level on-hit thunder/fire damage reuse the shared weapon calculator, signed-modifier critical arithmetic, defenses and ordinary HP/temporary-HP/concentration handling. Weapon and spell packets use independent conditional-defense categories and DM adjustments. Protected DM receipts bind the recorded initial hit; the new cast remains interruptible before the attack.",
+            "Both initial paths have passing model and actual database permission/concurrency/native-value tests. Interface and saved notes identify handled mechanics and remaining manual facts. Cancellation/manual fallback preserves the existing guided declaration route.",
+            "New version-three casts retain 1/2/3/4d8 movement thunder at total character levels 1/5/11/17 before payment. Initial hits atomically create a durable protected follow-up. A DM records at least five feet of willing travel before expiry and the current original public body, queues one automatic thunder result, confirms expiry without an earlier trigger, or records manual resolution. Forced travel, teleportation and movement costs are explicitly excluded from the willing-distance review.",
+            "Source-next-start counters determine combat expiry, including character aliases. Outside combat the original six-second duration applies. Missing or rewound combat clocks require review; already-earned pre-expiry damage can be recorded after reconnect. Queued thunder survives later expiry, spends no new action/slot/attack and gains no critical dice. Saved results reuse ordinary defenses, HP, temporary HP and concentration. Resolution/dismissal/expiry/manual notes retain history; old version-one paid hits remain manual.",
+            "The protected follow-up survives owner pruning of recent primary results. Stale token/map/body reviews and unauthorized decisions fail without consuming it. Duplicate commands/applications cannot repeat damage. Overlapping pending copies cannot independently queue thunder without a recorded non-stacking decision. Green-Flame Blade and Booming Blade reuse one strict secondary-damage request builder/validator/signature rather than separate damage arithmetic.",
+            "Version-four casts opt into automatic normal-turn movement. Committed owner/DM moves atomically save actor-scoped, ordered physical-distance observations with original turn/world-time context and movement stamps. Two short segments and out-and-back travel accumulate; crawling/terrain costs do not become physical distance. Known ordinary spell pushes use excluded forced-movement observations in the real result handler.",
+            "The connected DM replays receipts and checkpoints acknowledged segments, then queues one saved thunder result or expires a verified quiet effect. Earlier pre-expiry triggers survive later caster turns/reconnects. Changed frames/stamps, free moves, missing/rewound/overflowed receipts, unknown clocks, aliases and overlap remain visible recorded review cases. Bounded journals retain unprocessed history and record overflow instead of silently trimming it. Separate monster bodies sharing a template do not borrow each other’s travel. Older paid version-three casts keep their manual semantics.",
+            "A genuine owner-movement/DM-HP revision race was reproduced in the real database emulator and fixed using opt-in ownership-verified revision recovery. Fresh revision/ownership/scope checks preserve the DM update; unchanged revisions, other owners, monster authority and ordinary permission failures do not gain player retries. The shared observer coalesces snapshots, retries failed synchronization explicitly and catches changes that arrived during in-flight processing."
           ],
           "missingMechanics": [
-            "Link the priced melee weapon, its normal attack/damage, separate level scaling and the once-only willing-movement trigger/expiry; do not apply damage simply on casting."
+            "Ordinary tracked turn movement now has automatic cumulative five-foot triggers and verified quiet expiry. Complete other movement paths and recovery: free/exploration movement needs explicit intent, teleport/map/floor/elevation edits and random/other movement handlers need consistent excluded or reviewed observations, character aliases need a canonical physical path, and overlapping copies need non-stacking trigger ordering. Existing gaps produce recorded DM review; magical compulsion/willingness remains a DM judgment where the action does not establish it.",
+            "Automate weapon price, grip/hands, range/geometry and environmental facts where mapped data is sufficient; the current bound review checks these explicitly. Private, monster, transformed and unlinked creature cases need equivalent handling. Additional class/feat hit riders, consumed/ammunition resources and special materials remain manual.",
+            "Finish desktop/phone full-app acceptance, reload/two-client cancellation/cleanup, animations and live release verification. The new browser test has not run because automatic approval review reported an account usage limit.",
+            "The protected movement-thunder history stops safely at 64 events / 250 KB. Actor journals retain at most 96 unprocessed observations / 180 KB and flag overflow for DM review. Complete retained session archival, recorded corrections, broader missed-event recovery and production browser/lifecycle verification."
           ],
-          "limitations": [],
+          "limitations": [
+            "Partial lifecycle coverage: initial hit and ordinary tracked willing-movement thunder now have automatic saved results and verified expiry. Other movement paths, overlapping/alias decisions and remaining shared/private/equipment/browser/live gates prevent Complete classification.",
+            "Rules checked against the official Sword Coast Adventurer’s Guide errata: https://media.wizards.com/2020/dnd/downloads/SCAG-Errata.pdf . The catalog matches these corrected legacy weapon-cantrip rules.",
+            "These dedicated manual-profile workflows do not increase the secondary generic-result-recipe count. Pending attack positions must still match their paid frame; changed positions require explicit DM resolution instead of inventing a replacement attack."
+          ],
           "sharedBlockers": [
             "Typed somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
             "Protected private-caster/target execution and records are not equivalent to the public path."
@@ -139,7 +154,38 @@
             "spells/spellBehaviorPresets.js",
             "spells/guidedSpellCasts.js",
             "spells/guidedSpellPanel.js",
-            "spells/guidedSpellPersistence.js"
+            "spells/guidedSpellPersistence.js",
+            "app.js",
+            "spells/weaponCantrips.js",
+            "spells/weaponCantripDialog.js",
+            "combat/weaponDamageCapture.js",
+            "combat/weaponStatistics.js",
+            "combat/weaponHitDamage.js",
+            "combat/characterCombatCommands.js",
+            "combat/attackRollPersistence.js",
+            "combat/castInterruptions.js",
+            "spells/spellOutcomes.js",
+            "spells/spellOutcomePanel.js",
+            "tests/weapon-cantrips.test.mjs",
+            "tests/weapon-cantrips-emulator.test.mjs",
+            "tests/weapon-cantrips.spec.mjs",
+            "spells/weaponCantripBoom.js",
+            "spells/weaponCantripBoomPersistence.js",
+            "spells/weaponCantripBoomPanel.js",
+            "spells/weaponCantripSecondaryDamage.js",
+            "spells/spellOutcomePersistence.js",
+            "combat/spellTurnClock.js",
+            "tests/weapon-cantrip-boom.test.mjs",
+            "tests/weapon-cantrip-boom-emulator.test.mjs",
+            "tests/weapon-cantrip-boom.spec.mjs",
+            "combat/spellMovementJournal.js",
+            "combat/movementSystem.js",
+            "combat/actorTransaction.js",
+            "spells/weaponCantripBoomMovement.js",
+            "spells/weaponCantripBoomMovementPersistence.js",
+            "spells/weaponCantripBoomObserver.js",
+            "tests/fixtures/booming-movement.mjs",
+            "tests/booming-movement.test.mjs"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Booming Blade",
@@ -438,7 +484,8 @@
           "catalogFingerprint": "5bc496d2143b83c672d23c6bcf1c3e3205a76f90c9f9e2b162b4614c4b71fba5",
           "reviewDepth": "individual-rule-and-profile",
           "implemented": [
-            "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present."
+            "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.",
+            "A shared bound-recipient Charisma-check reducer and serialized effect scope are implemented and tested. This foundation is not connected to Friends casting, authoritative saved checks or aftermath controls, so the spell remains Not started."
           ],
           "missingMechanics": [
             "Bind one nonhostile creature and qualifying Charisma checks; end concentration correctly and record the target’s awareness/hostility ruling without inventing its reaction."
@@ -454,7 +501,11 @@
             "spells/spellBehaviorPresets.js",
             "spells/guidedSpellCasts.js",
             "spells/guidedSpellPanel.js",
-            "spells/guidedSpellPersistence.js"
+            "spells/guidedSpellPersistence.js",
+            "spells/spellSocialInfluence.js",
+            "combat/abilityChecks.js",
+            "effects/effectModel.js",
+            "tests/social-check-scope.test.mjs"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Friends",
@@ -512,17 +563,28 @@
         {
           "id": "green-flame-blade",
           "level": 0,
-          "status": "not-started",
+          "status": "partial",
           "group": "weapon-rider",
-          "catalogFingerprint": "04e204765d7c8e7cf08235371ae987abf84cf2d1450ba02753fee5e133ee6248",
+          "catalogFingerprint": "3fa8d5dd14cddb9e3509d4e52efe940966269b90da45922a9a75fcf08bec6f0b",
           "reviewDepth": "individual-rule-and-profile",
           "implemented": [
-            "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present."
+            "Dedicated casting selects the actual equipped held melee weapon, explicit weapon-value/grip/range review and class source before payment. Canonical payment verifies current source, weapon and enchanted statistics; fresh transaction reads bind the caster and one public creature to the reviewed map positions. Casting spends one spell action without creating an Extra Attack sequence.",
+            "Initial weapon and character-level on-hit thunder/fire damage reuse the shared weapon calculator, signed-modifier critical arithmetic, defenses and ordinary HP/temporary-HP/concentration handling. Weapon and spell packets use independent conditional-defense categories and DM adjustments. Protected DM receipts bind the recorded initial hit; the new cast remains interruptible before the attack.",
+            "Both initial paths have passing model and actual database permission/concurrency/native-value tests. The interface and saved result notes identify handled mechanics and remaining manual facts. Cancellation/manual fallback preserves the old guided declaration route.",
+            "New version-two casts retain secondary fire dice and the original casting modifier before payment. A successful initial hit atomically creates one protected optional leap. The DM chooses a different visible public creature within five feet, declines, or records a manual resolution; review is bound to live original/secondary token positions. Approval queues one automatic fire result through the existing HP/temporary-HP/concentration flow without another attack/action/slot or critical dice. Duplicate commands cannot repeat the damage; resolution, dismissal and decline retain history.",
+            "The original caster can be the different secondary creature. Character aliases cannot count as a second creature. Source-bound charm restrictions apply to the optional harmful choice. Native saved timestamps, references, bytes and geography remain intact across competing DM clients. Already-paid version-one casts retain their manual follow-up instead of silently gaining mechanics.",
+            "The protected room event survives pruning of the caster’s short recent-result list, so a later owner save does not strand the pending leap. Weapon-cantrip profiles reject incompatible healing, conditions and damage types before payment, and protected initial-hit receipts reject a changed casting actor."
           ],
           "missingMechanics": [
-            "Link one qualifying weapon attack, primary weapon damage, the chosen adjacent secondary creature, original casting ability and independent scaling."
+            "The public secondary-target selection, original-modifier fire roll, optional decline and retained result cleanup now have implementations. Finish automatic sight, range/geometry and special footprint checks where map data supports them; current choices require an explicit bound DM review. Private/transformed/unlinked bodies use a recorded manual resolution without automatic HP changes.",
+            "Automate weapon price, grip/hands, range/geometry and environmental facts where mapped data is sufficient; the current bound review checks these explicitly. Private, monster, transformed and unlinked creature cases need equivalent handling. Additional class/feat hit riders, consumed/ammunition resources and special materials remain manual.",
+            "Finish desktop/phone full-app acceptance, real-app reload and broad lifecycle/animation/live release verification. Prepared browser tests have not run because automatic approval review reported an account usage limit. The protected leap history stops safely at 64 events / 250 KB; retained archival and recorded corrections remain unfinished."
           ],
-          "limitations": [],
+          "limitations": [
+            "Partial lifecycle coverage. Initial hit and public optional secondary fire now work through separate saved results; remaining equipment, private/context and release gates prevent a Complete claim. Narrative outcomes are not invented.",
+            "Rules checked against the official Sword Coast Adventurer’s Guide errata: https://media.wizards.com/2020/dnd/downloads/SCAG-Errata.pdf . The catalog matches these corrected legacy weapon-cantrip rules.",
+            "These dedicated manual-profile workflows do not increase the secondary generic-result-recipe count. Pending attack positions must still match their paid frame; changed positions require explicit DM resolution instead of inventing a replacement attack."
+          ],
           "sharedBlockers": [
             "Typed somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
             "Protected private-caster/target execution and records are not equivalent to the public path."
@@ -533,7 +595,28 @@
             "spells/spellBehaviorPresets.js",
             "spells/guidedSpellCasts.js",
             "spells/guidedSpellPanel.js",
-            "spells/guidedSpellPersistence.js"
+            "spells/guidedSpellPersistence.js",
+            "app.js",
+            "spells/weaponCantrips.js",
+            "spells/weaponCantripDialog.js",
+            "combat/weaponDamageCapture.js",
+            "combat/weaponStatistics.js",
+            "combat/weaponHitDamage.js",
+            "combat/characterCombatCommands.js",
+            "combat/attackRollPersistence.js",
+            "combat/castInterruptions.js",
+            "spells/spellOutcomes.js",
+            "spells/spellOutcomePanel.js",
+            "tests/weapon-cantrips.test.mjs",
+            "tests/weapon-cantrips-emulator.test.mjs",
+            "tests/weapon-cantrips.spec.mjs",
+            "spells/weaponCantripLeap.js",
+            "spells/weaponCantripLeapPersistence.js",
+            "spells/weaponCantripLeapPanel.js",
+            "tests/weapon-cantrip-leap.test.mjs",
+            "tests/weapon-cantrip-leap-emulator.test.mjs",
+            "tests/weapon-cantrip-leap.spec.mjs",
+            "spells/weaponCantripSecondaryDamage.js"
           ],
           "guidedJudgmentReviewed": false,
           "name": "Green-Flame Blade",
@@ -1369,14 +1452,15 @@
           "level": 0,
           "status": "partial",
           "group": "weapon-rider",
-          "catalogFingerprint": "1da32a926e22a53281dbf4ff7eda270f6df593eb6482ac92ce31d2b1b0fce18f",
+          "catalogFingerprint": "91bbc7374444997a6c450d10ef96d56d7024250880d25650b21cb219a9a94bf1",
           "reviewDepth": "individual-rule-and-profile",
           "implemented": [
             "A dedicated held-weapon casting dialog binds one equipped wooden club/quarterstaff, confirms holding/material and chooses the actual class source before payment. Cancellation spends nothing; changed items or sources fail before writes. Canonical casting registers original source/ability, one-minute timing and character-scoped history without rewriting inventory or using a spell slot/concentration.",
             "Shared weapon statistics supply the permitted higher ability, d8 and magical flag while retaining existing proficiency/magic contributions; ordinary saved weapon attacks identify the actual item and use fresh enchanted attack statistics. Versioned captures are rejected by older readers. Recasts retain ended receipts, release/unequip/removal is irreversible, expiry stops mechanics, and copied characters cannot inherit the active enchantment. Native saved Firestore values are preserved.",
             "The production draft-copy path now ends copied held-weapon enchantments while retaining history and native saved content. Invalid declared enchantment profiles cannot silently downgrade to a successful ordinary cast; explicit validated guided/private manual casts are preserved.",
             "The ordinary weapon queue preserves native database references after removing an unsafe extra structured clone; a real-permission regression covers the owned-actor queue.",
-            "The creator, sheet weapon list/actions and saved attacks now reuse one calculator for actual ability, proficiency, finesse, Monk dice, Rage and conditional class/feat bonuses. Explicit homebrew attack totals are retained. Opt-in base weapon damage is captured with the recorded hit, uses the actual enchanted die/modifier/magical flag, critical dice and weapon-category defenses, and applies through the ordinary HP/temporary-HP/concentration flow. Protected room receipts prevent changed targets, dice or rolls from borrowing the original hit; legitimate recorded DM reaction adjustments remain usable."
+            "The creator, sheet weapon list/actions and saved attacks now reuse one calculator for actual ability, proficiency, finesse, Monk dice, Rage and conditional class/feat bonuses. Explicit homebrew attack totals are retained. Opt-in base weapon damage is captured with the recorded hit, uses the actual enchanted die/modifier/magical flag, critical dice and weapon-category defenses, and applies through the ordinary HP/temporary-HP/concentration flow. Protected room receipts prevent changed targets, dice or rolls from borrowing the original hit; legitimate recorded DM reaction adjustments remain usable.",
+            "The casting dialog and recipe inventory now describe the existing opt-in base weapon-damage flow instead of retaining an outdated all-manual damage label."
           ],
           "missingMechanics": [
             "Base weapon damage now has an opt-in public-character path. Finish monster/private/current-form weapon damage, automatic ammunition/material and grip/hand checks, on-hit class/feat riders and reroll mechanics. Conditional or unparsed defenses require a fresh recorded DM adjustment; automatic magical/nonmagical/material distinctions remain unfinished.",
@@ -1667,17 +1751,25 @@
         {
           "id": "true-strike",
           "level": 0,
-          "status": "not-started",
+          "status": "partial",
           "group": "buff-defense",
-          "catalogFingerprint": "d4bfc4ff29f49e83f4a0df87f5ec8e2007847a69bf87a5716a61dc926f4043cb",
+          "catalogFingerprint": "327b829cf7234bfb5a5201e6fa263d7dc2fab04d2ae1bd351db99efc214d4172",
           "reviewDepth": "individual-rule-and-profile",
           "implemented": [
-            "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present."
+            "An isolated timed-rider recipe makes no attack or damage when cast, binds one target and the original class/source concentration, and negotiates versioned delayed activation. Canonical owner action payment uses fresh protected caster-turn history before any database write.",
+            "Only the original caster’s first attack against the chosen target during that caster’s next turn gains advantage. Casting-turn attacks, other targets and other attackers do not consume it. Character aliases share actor timing; monster casters use physical body counters. Missing or rewound activation data requires explicit review. A distinct modifier prevents older readers from treating the deferred benefit as ordinary immediate advantage.",
+            "Saved weapon/spell attacks and acknowledged external hits/misses share one-use consumption, including when disadvantage cancels advantage. Benefit use finishes its original concentration. End-of-next-caster-turn expiry removes indexes and ends the original concentration; replacement/loss cleanup never clears a newer concentration. Native database fields and concurrent DM commands have real-permission regressions.",
+            "An explicit special-target/untracked-timing guided alternative retains casting/resource selection, DM decision, outcome and cleanup without inventing an attack or advantage. Renamed homebrew copies retain activation metadata; older explicitly manual spell copies remain independent."
           ],
           "missingMechanics": [
-            "Bind the chosen target and next-turn activation; give advantage only on the caster’s first qualifying next-turn attack, then consume/end on concentration/expiry."
+            "Complete automatic range, visibility/path and special-footprint checks where map facts suffice. The chosen public target and fresh timing are bound; unmapped facts remain DM-reviewed. Object/untracked-turn cases have a declared guided mode, while private/transformed casting needs equivalent protected handling.",
+            "Finish desktop/phone full-app, reload/cancellation/animation and live-release acceptance. Three isolated results-panel browser checks are prepared but have not run under the existing automatic approval service account usage limit. Broader turn edits, delayed resolution, concentration cleanup and editor/migration acceptance remain part of the shared final sweep.",
+            "Integrate activation reanchoring with the general turn-edit/recovery controls. Existing end-turn review can end an uncertain effect, but cannot reconstruct a lost next-turn start anchor; use recorded DM resolution rather than inventing a replacement window."
           ],
-          "limitations": [],
+          "limitations": [
+            "Partial lifecycle coverage; result recipe support alone does not make True Strike Complete. Legacy 2014 next-turn behavior is retained, with the existing next-caster-turn ending profile. The one-use preset explicitly finishes the original concentration when spent.",
+            "Automatic next-turn handling requires tracked initiative. The declared guided alternative handles untracked timing or special targets with recorded DM decisions; no automatic attack, HP change or story outcome is invented."
+          ],
           "sharedBlockers": [
             "Typed somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
             "Protected private-caster/target execution and records are not equivalent to the public path."
@@ -1688,11 +1780,27 @@
             "spells/spellBehaviorPresets.js",
             "spells/guidedSpellCasts.js",
             "spells/guidedSpellPanel.js",
-            "spells/guidedSpellPersistence.js"
+            "spells/guidedSpellPersistence.js",
+            "spells/spellRiderActivation.js",
+            "spells/spellRiders.js",
+            "spells/spellRiderTurnCapture.js",
+            "combat/spellRiderTurnCasting.js",
+            "combat/spellTurnClock.js",
+            "combat/attackRolls.js",
+            "combat/attackRollPersistence.js",
+            "combat/manualAttackEvents.js",
+            "effects/effectModel.js",
+            "effects/spellTurnReviewModel.js",
+            "effects/conditionPersistence.js",
+            "spells/spellOutcomes.js",
+            "spells/spellOutcomePersistence.js",
+            "tests/true-strike.test.mjs",
+            "tests/true-strike-emulator.test.mjs",
+            "tests/true-strike.spec.mjs"
           ],
           "guidedJudgmentReviewed": false,
           "name": "True Strike",
-          "recipeSupported": false
+          "recipeSupported": true
         },
         {
           "id": "vicious-mockery",

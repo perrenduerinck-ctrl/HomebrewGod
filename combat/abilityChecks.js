@@ -1,12 +1,14 @@
+import {scopedAbilityCheckEffects} from '../spells/spellSocialInfluence.js';
 import {getAbilityCheckEffectContext,resolveNumericEffectValue} from '../effects/effectModifiers.js';
 import {getRollDiceModifiers,resolveRollDice,describeRecordedRollDice,validRecordedRollDice,recordedRollDiceTotal} from './rollDiceModifiers.js';
 import {optionalRollBonuses,optionalRollPreview,resolveOptionalRollChoice,validOptionalRollMetadata} from './optionalRollBonuses.js';
 const abilities=new Set(['str','dex','con','int','wis','cha']);
-export function getAbilityCheckContext({ability,bonus,effects=[],fearSourceVisible=null}={}){
+export function getAbilityCheckContext({ability,bonus,effects=[],fearSourceVisible=null,directedTarget=null}={}){
  if(!abilities.has(ability)||!Number.isInteger(bonus)||Math.abs(bonus)>100)throw Error('Choose the check ability and a whole-number bonus from -100 to 100, including any proficiency.');
+ const scoped=scopedAbilityCheckEffects(effects,ability,directedTarget);effects=scoped.effects;
  const mode=getAbilityCheckEffectContext({ability,effects,fearSourceVisible});if(mode.needsReview)throw Error('Confirm whether a fear source is visible for this ability check.');
  const total=resolveNumericEffectValue('ability-check',bonus,effects,{ability});if(!Number.isInteger(total)||Math.abs(total)>100)throw Error('Review the combined ability check bonus.');
- return {ability,bonus:total,rollMode:mode.rollMode,bonusDice:getRollDiceModifiers(effects,'ability-check-die',{ability}),optionalBonuses:optionalRollBonuses(effects,'ability-check'),notes:[]};
+ return {ability,bonus:total,rollMode:mode.rollMode,bonusDice:getRollDiceModifiers(effects,'ability-check-die',{ability}),optionalBonuses:optionalRollBonuses(effects,'ability-check'),notes:scoped.notes,...(scoped.applied.length?{scopedBenefits:scoped.applied}:{})};
 }
 export function resolveAbilityCheck({context,dice,dc=null,extraDice=[],optionalChoice=null}={}){
  if(dc!==null&&(!Number.isInteger(dc)||dc<1||dc>100))throw Error('Use a check DC from 1 to 100, or leave it unknown.');

@@ -1,3 +1,5 @@
+import {normalizeSocialCheckMetadata} from '../spells/spellSocialInfluence.js';
+import {normalizeRiderActivationMetadata} from '../spells/spellRiderActivation.js';
 import {validOptionalBonusProfile} from '../spells/spellOptionalBonus.js';
 import {normalizeSpellTurnReviewHistory} from './spellTurnReviewModel.js';
 import {normalizePhysicalTurnExpiryMetadata} from '../combat/physicalTurnExpiry.js';
@@ -26,7 +28,9 @@ export const EFFECT_MODIFIER_KINDS = Object.freeze([
   "saving-throw-die",
   "ability-check-die",
   "incoming-attack-roll",
+  "deferred-incoming-attack-roll",
   "ability-check",
+  "scoped-ability-check",
   "saving-throw",
   "damage-bonus",
   "damage-resistance",
@@ -163,6 +167,8 @@ export function normalizeEffectInstance(value = {}) {
     id,
     definitionId,
     ...(spell ? {spell: Object.freeze({
+      ...normalizeSocialCheckMetadata(spell),
+      ...normalizeRiderActivationMetadata(spell,text(value.sourceId,180)),
       ...normalizeTemporaryHpEffectMetadata(spell,value.duration),
       ...(spell.optionalBonus!==undefined||spell.optionalBonusNeedsReview?validOptionalBonusProfile(spell.optionalBonus)&&!spell.optionalBonusNeedsReview?{optionalBonus:{...spell.optionalBonus}}:{optionalBonus:null,optionalBonusNeedsReview:true}:{}),
       ...(Array.isArray(spell.wardTags)?{wardTags:[...new Set(spell.wardTags.filter(tag=>tag==='force-darts'))].slice(0,1)}:{}),
