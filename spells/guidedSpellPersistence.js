@@ -1,3 +1,4 @@
+import {prepareGuidedSocialEvent} from './socialInfluenceEvents.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {runActorTransaction} from '../combat/actorTransaction.js';
 import {assertCastInterruptionReleased,castInterruptionRows,finishCastInterruption} from '../combat/castInterruptions.js';
@@ -44,12 +45,12 @@ export async function recordGuidedSpellDecision(d){
   }
   const dismiss=d.sync===true||d.outcome==='cancelled',closed=finishCastInterruption(room,d.sourceKind,d.sourceActorId,request,{dismiss});
   const result=d.sync===true?stopGuidedSpellCast(request,decision):decideGuidedSpellCast(request,decision);
-  const next=result.record;if(closed.receipt)next.interruption=closed.receipt;
+  const next=result.record,socialRows=await prepareGuidedSocialEvent(tx,{db:d.db,doc:d.doc,roomCode:d.roomCode,room,request,next,userUid:d.userUid,commandId});if(closed.receipt)next.interruption=closed.receipt;
   if(next.guided.status!=='active'&&next.concentration)clearConcentrationForSpell(state,next.spellId,next.concentrationStartedAtMillis);
   state.spellOutcomes=activateGuidedSpellMode(state.spellOutcomes,index,next,{commandId,byUid:d.userUid,atMillis,worldTime:room.worldTime});assertScope();
   const revision=room.guidedSpellDecisionRevision??0;if(!Number.isSafeInteger(revision)||revision<0||revision>=Number.MAX_SAFE_INTEGER)throw Error('The room decision history needs DM review.');
   tx.update(sourceRef,{[d.sourceKind==='characters'?'combat':'spellcasting']:state,revision:(Number(sourceSnap.data().revision)||0)+1,updatedAtMillis:atMillis,updatedAt:d.serverTimestamp()});
-  tx.update(roomRef,{...(closed.receipt?{castInterruptions:closed.rows}:{}),guidedSpellDecisionRevision:revision+1,updatedAt:d.serverTimestamp()});
+  tx.update(roomRef,{...(socialRows?{socialInfluences:socialRows}:{}),...(closed.receipt?{castInterruptions:closed.rows}:{}),guidedSpellDecisionRevision:revision+1,updatedAt:d.serverTimestamp()});
   return {changed:true,record:copy(next)};
  });
 }

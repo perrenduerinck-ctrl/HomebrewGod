@@ -1,3 +1,4 @@
+import {CONTROLLED_CANTRIP_PROFILES} from '../spells/controlledCantripProfiles.js';
 // Catalog-backed modes. Environmental facts and narrative consequences remain
 // explicit DM questions; selecting a mode never changes map objects by itself.
 const instant={kind:'instantaneous',seconds:null,concentration:false,label:'Instantaneous'};
@@ -6,6 +7,7 @@ const mode=(id,label,instructions,duration=instant,prompts=[])=>({id,label,instr
 const profile=(maxActive,modes,recastEndsExisting=false)=>({version:1,maxActive,recastEndsExisting,modes});
 const hour=timed(3600,'1 hour'),minute=timed(60,'1 minute');
 export const CANTRIP_GUIDED_MODES=Object.freeze({
+ ...CONTROLLED_CANTRIP_PROFILES,
  'control-flames':profile(3,[
   mode('expand','Expand flame','Choose nonmagical flame inside a 5-foot cube and nearby fuel. The DM checks fuel, the permitted expansion and any resulting fire.'),
   mode('extinguish','Extinguish flame','Extinguish nonmagical flame inside the chosen 5-foot cube.'),

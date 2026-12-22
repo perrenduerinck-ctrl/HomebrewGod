@@ -11,7 +11,7 @@ import {getAbilityCheckContext,resolveAbilityCheck,validAbilityCheck} from '../c
 import {createRollDiceRecorder} from '../combat/rollDiceModifiers.js';
 import {createIndependentSpellCopy} from '../spells/spellCreator.js';
 import {validSpellOutcomeProtocol as publishedProtocol} from './fixtures/spell-outcome-protocol-pr115.mjs';
-import {resolveExternalOptionalCheck,validExternalOptionalCheck} from '../combat/externalOptionalChecks.js';
+import {resolveExternalOptionalCheck,validExternalOptionalCheck,getExternalDeathSaveContext} from '../combat/externalOptionalChecks.js';
 import {castInterruptionSignature} from '../combat/castInterruptions.js';
 import {createGuidedSpellCast,decideGuidedSpellCast,isGuidedSpellCast} from '../spells/guidedSpellCasts.js';
 
@@ -114,4 +114,15 @@ test('explicit older manual copies and already-paid declarations retain their or
  const saved=decideGuidedSpellCast(event,{commandId:'old-decision',byUid:'dm',outcome:'ongoing',summary:'The DM retained the original manual outcome.',reviewedRules:true}).record;
  assert(isGuidedSpellCast(saved));assert.equal(saved.guided.status,'active');assert.equal(saved.optionalBonus,undefined);assert.equal(event.guided.status,'awaiting-dm');
  assert.equal(getSpellBehavior(getDefaultSpellById('guidance')).supported,true);
+});
+
+for(const externalTotal of [1,9,20])test('Resistance adds a recorded d4 to death-save total '+externalTotal+' without inventing death outcomes',()=>{
+ const context=getExternalDeathSaveContext([bonusEffect()]),args={kind:'saving-throw',context,externalTotal,acknowledgeContext:true,acknowledgeDeathRules:true};
+ const preview=previewError(()=>resolveExternalOptionalCheck(args)),roll=resolveExternalOptionalCheck({...args,optionalChoice:choose(preview,{dice:[]})});
+ assert.equal(roll.total,externalTotal+3);assert.equal(roll.outcome,'unresolved');assert.equal(roll.externalVersion,3);assert.equal(roll.ability,'death');assert.equal(roll.natural,null);assert.deepEqual(roll.dice,[]);assert(validExternalOptionalCheck(roll,'saving-throw'));
+ assert(roll.notes.some(note=>note.includes('natural 1/20')));assert.equal(validExternalOptionalCheck({...roll,dc:10},'saving-throw'),false);assert.equal(validExternalOptionalCheck({...roll,outcome:'saved'},'saving-throw'),false);assert.equal(validExternalOptionalCheck({...roll,deathRulesAcknowledged:false},'saving-throw'),false);assert.equal(validExternalOptionalCheck(roll,'ability-check'),false);
+});
+test('death-save receipts require a reviewed external total, no ability DC, and DM natural-die handling',()=>{
+ const args={kind:'saving-throw',context:getExternalDeathSaveContext([bonusEffect()]),externalTotal:9,acknowledgeContext:true};
+ assert.throws(()=>resolveExternalOptionalCheck(args),/natural-1/);assert.throws(()=>resolveExternalOptionalCheck({...args,acknowledgeDeathRules:true,dc:10}),/leave the DC empty/);assert.throws(()=>resolveExternalOptionalCheck({...args,kind:'ability-check',acknowledgeDeathRules:true}),/death save/);
 });

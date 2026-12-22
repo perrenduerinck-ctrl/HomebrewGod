@@ -1,42 +1,50 @@
-# Spell completion by level
+# Spell playability by level
 
-Generated from the catalog and explicit implementation review by `pnpm audit:spell-completion`. The generator checks inventory, fingerprints and report consistency; it does not prove a spell works. Promotion to Complete requires an independent lifecycle review and live evidence.
+Generated from the existing catalog review by `pnpm audit:spell-completion`. The primary milestone is **Playable**, with reasonable recorded DM resolution where automation is unavailable. A valid result recipe alone is not acceptance evidence.
 
-Work order: **Cantrips → Level 1 → Levels 2–9 individually**. Finish the current level before implementing higher-level spells. Shared foundations needed for that level are allowed. Existing higher-level code, saved content and recipes are retained.
+Work order: **Cantrips → Level 1 → Levels 2–9 individually**. Advance when every spell at the current level is Playable or better. Preserve existing higher-level work and saved content.
 
-**Complete:** all applicable casting, resources, targeting, effects, duration and cleanup work and are verified. **Partial:** implemented behavior exists; exact missing mechanics remain. **DM-guided:** judgment-based effects have a declaration, reviewed decision, recorded outcome and cleanup path; limitations remain visible. **Not started:** spell-specific mechanics have no executable implementation; catalog entries, class access, animation and the generic declaration framework are preserved.
+**Not Started:** no meaningful spell-specific casting functionality. **Partial:** some core work exists, but essential playability or its evidence is incomplete. **Playable:** all applicable essential mechanics work, including reasonable DM-controlled resolution. **Advanced:** additional reviewed automation and complex interactions. **Complete:** all intended mechanics, optional features and polish are implemented and verified.
 
-DM-guided is a workflow classification, not an automatic milestone pass. Outstanding deterministic mechanics, shared blockers and missing level-specific runtime/release evidence must be resolved before clearing the level. Narrative answers, illusions and wishes remain DM decisions.
+DM-guided describes the resolution method, not a separate completion rank. Narrative answers and judgments remain genuine DM decisions.
 
-**Current milestone: Cantrips — 45 spells.**
+Catalog: **54/368 (14.7%) Playable or better**. Fully Complete: **0/368 (0.0%)**. 313 preserved higher-level profiles still need per-spell essential acceptance review when their level becomes current.
 
-| Milestone | Total | Complete | Partial | DM-guided | Not started | State |
-| --- | ---: | ---: | ---: | ---: | ---: | --- |
-| [Cantrips](spell-levels/00-cantrips.md) | 45 | 0 | 37 | 3 | 5 | Current — unfinished |
-| [Level 1](spell-levels/01-level-1.md) | 57 | 0 | 23 | 4 | 30 | Queued; existing work retained |
-| [Level 2](spell-levels/02-level-2.md) | 57 | 0 | 17 | 2 | 38 | Queued; existing work retained |
-| [Level 3](spell-levels/03-level-3.md) | 47 | 0 | 14 | 1 | 32 | Queued; existing work retained |
-| [Level 4](spell-levels/04-level-4.md) | 39 | 0 | 7 | 1 | 31 | Queued; existing work retained |
-| [Level 5](spell-levels/05-level-5.md) | 41 | 0 | 14 | 2 | 25 | Queued; existing work retained |
-| [Level 6](spell-levels/06-level-6.md) | 31 | 0 | 6 | 0 | 25 | Queued; existing work retained |
-| [Level 7](spell-levels/07-level-7.md) | 20 | 0 | 5 | 0 | 15 | Queued; existing work retained |
-| [Level 8](spell-levels/08-level-8.md) | 16 | 0 | 2 | 0 | 14 | Queued; existing work retained |
-| [Level 9](spell-levels/09-level-9.md) | 15 | 0 | 2 | 0 | 13 | Queued; existing work retained |
+**Current milestone: Cantrips — 44/45 (97.8%) Playable or better.**
 
-## Reporting after each batch
+| Milestone | Total | Not Started | Partial | Playable | Advanced | Complete | Playable or better | State |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| [Cantrips](spell-levels/00-cantrips.md) | 45 | 1 | 0 | 44 | 0 | 0 | 97.8% | Current |
+| [Level 1](spell-levels/01-level-1.md) | 57 | 30 | 23 | 4 | 0 | 0 | 7.0% | Queued; existing work retained |
+| [Level 2](spell-levels/02-level-2.md) | 57 | 38 | 17 | 2 | 0 | 0 | 3.5% | Queued; existing work retained |
+| [Level 3](spell-levels/03-level-3.md) | 47 | 32 | 14 | 1 | 0 | 0 | 2.1% | Queued; existing work retained |
+| [Level 4](spell-levels/04-level-4.md) | 39 | 31 | 7 | 1 | 0 | 0 | 2.6% | Queued; existing work retained |
+| [Level 5](spell-levels/05-level-5.md) | 41 | 25 | 14 | 2 | 0 | 0 | 4.9% | Queued; existing work retained |
+| [Level 6](spell-levels/06-level-6.md) | 31 | 25 | 6 | 0 | 0 | 0 | 0.0% | Queued; existing work retained |
+| [Level 7](spell-levels/07-level-7.md) | 20 | 15 | 5 | 0 | 0 | 0 | 0.0% | Queued; existing work retained |
+| [Level 8](spell-levels/08-level-8.md) | 16 | 14 | 2 | 0 | 0 | 0 | 0.0% | Queued; existing work retained |
+| [Level 9](spell-levels/09-level-9.md) | 15 | 13 | 2 | 0 | 0 | 0 | 0.0% | Queued; existing work retained |
 
-Report the current level and total; Complete / Partial / DM-guided / Not-started counts; the actual spells and shared mechanics improved; remaining blockers; and whether the change is local, pushed or confirmed live. Counts come from this review, not the result-recipe inventory. A test-only or documentation-only batch does not complete another spell.
+## Essential acceptance
 
-## Current blockers and reuse
+Review casting and targeting; applicable attacks/saves, damage/healing and effects; actual resources/upcasting and actions; concentration/duration and cleanup; reliable saving and multiplayer; and a usable recorded DM resolution path. Irrelevant mechanics require an explicit not-applicable reason. Missing or unreviewed essentials prevent Playable status. Security, data integrity and multiplayer protections remain mandatory.
 
-Finish cantrip target contracts, secondary effects, conditions and typed casting requirements; extend the optional one-use bonus flow to remaining check/save entry points; then finish attack/item riders, persistent lights/entities, movement and environmental modes. Reuse the current saved attack/save, movement, condition, duration and DM-decision engines. Maintain the [sixteen original requirements](SPELL_SYSTEM_ROADMAP.md); this changes sequencing and reporting, not scope.
+## Deferred optional enforcement and polish
 
-The cantrip rules and profiles were reviewed individually. Higher-level rows preserve the current catalog/profile baseline and inspected narrative branches; their full end-to-end acceptance review occurs when that level becomes current. No uncertain path is promoted to Complete.
+- Material ingredient tracking — planned campaign enforcement defaults to disabled.
+- Costly component consumption — planned campaign enforcement defaults to disabled.
+- Ammunition tracking — planned campaign enforcement defaults to disabled.
+- Equipment and free-hand enforcement.
+- Advanced verbal and somatic restrictions.
+- Custom spell animations and visual polish.
+- Rare or unusual interactions.
 
-Lifecycle completion is separate from result-recipe support. Existing implementations are retained and must meet their full per-spell acceptance gate before promotion. Shared components/campaign handling and protected private casting remain explicit blockers. Duration/mode limits, unsupported geometry and disconnected processing are listed where relevant.
+These do not block Playable. Preserve catalog data and implemented behavior; defer configurable campaign settings until Phase 4 and visual polish until Phase 5. Advanced automation such as automatic geometry, special senses and rare interaction handling can remain DM-reviewed during the breadth-first sweep.
 
-## Secondary catalog measures
+## Review and reporting
 
-0/368 spells are classified Complete. 88/368 (23.9%) have supported result recipes. These measure different things. The former rough overall roadmap estimate is historical; spell-level lifecycle counts are now the primary progress measure.
+After each batch, report the current level, five classification counts, Playable-or-better and fully Complete percentages, actual changes, essential blockers, deferred optional features, and local/pushed/confirmed-live status. Recipe support remains secondary: 88/368 (23.9%). A documentation-only reclassification does not claim new automation.
 
-Review date: 2026-12-21. Basis: Actual 368-spell catalog and current execution/guided profiles; individual cantrip rules reviewed, including saved target contracts and physical turn timing with recorded legacy review. Higher-level end-to-end acceptance remains queued in level order. All sixteen original requirements remain in scope.; catalog sweep audit and local shared cantrip area/mode batches; no new live completion claims; local optional Guidance/Resistance check and save integration, with incomplete specialized-entry and release gates retained. Release state must be taken from the verified release report; an audit file is not deployment evidence.
+The earlier strict audit is retained in `data/spellCompletionLegacyAudit.json`; historical batch reports and testing evidence are preserved. Higher-level generic profile support is not silently promoted without essential per-spell review. See [the roadmap](SPELL_SYSTEM_ROADMAP.md) and [current sweep](SPELL_SWEEP_PROGRESS.md).
+
+Review date: 2026-12-22. Basis: Preserved individual cantrip and narrative-workflow review plus C01–C14a release evidence; revised essential Playable acceptance with explicit DM resolution. Optional enforcement/advanced automation deferred. Higher-level generic profiles remain pending individual review. Local Friends work is separately identified; no new live release is claimed.. Release status comes from the verified release report.

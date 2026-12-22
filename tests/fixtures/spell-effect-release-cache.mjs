@@ -1,4 +1,4 @@
-export const SPELL_EFFECT_CACHE_VERSION="cantrip-social-scope-20261221";
+export const SPELL_EFFECT_CACHE_VERSION="playable-cantrips-20261222";
 export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
   "spells/spellSocialInfluence.js",
   "spells/spellRiderActivation.js",
@@ -147,6 +147,11 @@ export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
   "spells/spellTargetFacts.js",
   "combat/savingThrows.js",
   "combat/savingThrowCover.js",
-  "spells/spellSaveRules.js"
+  "spells/spellSaveRules.js",
+  "spells/socialInfluenceEvents.js",
+  "spells/socialInfluencePanel.js",
+  "spells/socialInfluencePersistence.js",
+  "spells/controlledCantripProfiles.js",
+  "spells/controlledCantripPersistence.js"
 ]);
 export function spellEffectCacheVersion(path,fallback){return SPELL_EFFECT_RELEASE_MODULES.includes(path.replace(/^\.\//,''))?SPELL_EFFECT_CACHE_VERSION:fallback;}

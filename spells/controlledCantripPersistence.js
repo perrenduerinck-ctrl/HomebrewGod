@@ -1,0 +1,47 @@
+import {cloneFirestoreData as clone} from '../shared/firestoreData.js';
+import {runActorTransaction} from '../combat/actorTransaction.js';
+import {isGuidedSpellCast,guidedSpellCastEnding,decideGuidedSpellCast} from './guidedSpellCasts.js';
+import {validControlledCantrip} from './controlledCantripProfiles.js';
+import {readCombatEffectContext} from '../effects/combatEffects.js';
+import {getCombatActionBlockReason} from '../effects/combatRules.js';
+import {clearConcentrationForSpell} from '../combat/concentrationChecks.js';
+import {optionalRollSignature} from '../combat/optionalRollBonuses.js';
+import {synchronizeActionEconomy,hydrateActorSpellTurnState,applyActionEconomyCommand,toActorSpellTurnState,toCombatTurnDocument} from '../combat/actionEconomy.js';
+const id=value=>typeof value==='string'&&value.length>0&&value.length<=180&&!value.includes('/');
+const linked=token=>token.linkedCharacterId?'characters:'+token.linkedCharacterId:token.linkedMonsterId||token.linkedMonster?.id?'monsters:'+(token.linkedMonsterId||token.linkedMonster.id):'';
+export function controlledCantripHistory(room={}){
+ const rows=room.controlledCantripEvents||[];
+ if(!Array.isArray(rows)||rows.length>128||new Set(rows.map(row=>row?.id)).size!==rows.length||rows.some(row=>!row||row.version!==1||!['id','requestId','sourceActorId','byUid'].every(key=>id(row[key]))||!['characters','monsters'].includes(row.sourceKind)||!id(row.operation)||typeof row.intent!=='string'||!row.intent||typeof row.summary!=='string'||!row.summary.trim()||row.summary.length>3000||!['free','action','bonus'].includes(row.cost)||!Number.isSafeInteger(row.atMillis)||row.atMillis<0))throw Error('The controlled spell history needs DM review.');
+ return rows;
+}
+export async function recordControlledCantripAction(d){
+ if(!['characters','monsters'].includes(d.sourceKind)||!['sourceActorId','requestId','commandId','operation'].every(key=>id(d[key]))||d.reviewedRules!==true||typeof d.summary!=='string'||!d.summary.trim()||d.summary.length>3000)throw Error('Review the spell limits and record its actual location, interaction or ending.');
+ const intent=optionalRollSignature({sourceKind:d.sourceKind,sourceActorId:d.sourceActorId,requestId:d.requestId,operation:d.operation,summary:d.summary.trim()});
+ return runActorTransaction(d,async(tx,capture)=>{
+  const scope=()=>{const now=d.getCurrentScope?.()||d;if(now.roomCode!==d.roomCode||now.userUid!==d.userUid)throw Error('The room or account changed.');};scope();
+  const roomRef=d.doc(d.db,'rooms',d.roomCode),sourceRef=d.doc(d.db,'rooms',d.roomCode,d.sourceKind,d.sourceActorId),[roomSnap,sourceSnap]=await Promise.all([tx.get(roomRef),tx.get(sourceRef)]);
+  if(!roomSnap.exists()||roomSnap.data().dmUid!==d.userUid)throw Error('Only the current room DM can approve controlled spell actions.');
+  const room=roomSnap.data(),rows=controlledCantripHistory(room),prior=rows.find(row=>row.id===d.commandId);
+  if(prior){if(prior.intent!==intent)throw Error('This spell action command belongs to another choice.');return {alreadyRecorded:true,receipt:clone(prior)};}
+  if(!sourceSnap.exists()||sourceSnap.data().visibility==='dm')throw Error('Use a current public caster for this shared control.');capture(sourceSnap);
+  const actor=clone(sourceSnap.data()),state=d.sourceKind==='characters'?(actor.combat||={}):(actor.spellcasting||={}),index=state.spellOutcomes?.findIndex(row=>row.id===d.requestId),request=index>=0?state.spellOutcomes[index]:null;
+  if(!isGuidedSpellCast(request)||request.sourceActorKey!==d.sourceKind+':'+d.sourceActorId||request.guided.context.roomCode!==d.roomCode||request.guided.status!=='active'||guidedSpellCastEnding(request,state,{worldTime:room.worldTime})||!validControlledCantrip(request.guided.mode?.mode.control))throw Error('This controlled spell ended or needs a current reviewed cast.');
+  const operation=request.guided.mode.mode.control.operations.find(row=>row.id===d.operation);if(!operation)throw Error('Choose an operation from the original spell profile.');
+  const tokenSnap=request.sourceTokenId?await tx.get(d.doc(d.db,'rooms',d.roomCode,'tokens',request.sourceTokenId)):null,token=tokenSnap?.data();
+  if(!tokenSnap?.exists()||token.visibility==='dm'||token.spellForm||linked(token)!==request.sourceActorKey||String(token.sceneId||'')!==request.sceneId||String(token.floorId||'')!==request.floorId||request.mapId&&String(room.currentMap?.id||room.currentMapId||'')!==request.mapId)throw Error('The caster or map changed. Resolve this spell through the recorded DM ending workflow.');
+  const context={worldTime:room.worldTime,initiative:room.initiativeState||{},spellTurns:room.spellTurns},effects=await readCombatEffectContext(tx,{db:d.db,doc:d.doc,roomCode:d.roomCode,token:{...token,id:request.sourceTokenId},context});
+  const blocked=getCombatActionBlockReason({actor,token,effects:effects.effects,inactiveEffectIds:effects.inactiveEffectIds,resource:operation.cost});if(blocked)throw Error(blocked);
+  let economy,economyRef;
+  if(operation.cost!=='free'&&context.initiative.combatActive){
+   if(context.initiative.currentCombatantId!==request.sourceTokenId)throw Error('Use this control during the actual caster’s turn.');
+   economyRef=d.doc(d.db,'rooms',d.roomCode,'combatTurns',request.sourceTokenId);const saved=await tx.get(economyRef),synced=synchronizeActionEconomy(saved.exists()?saved.data():{},context.initiative,request.sourceTokenId),hydrated=hydrateActorSpellTurnState(synced,state.spellTurnState,synced.turnKey);
+   economy=applyActionEconomyCommand(hydrated,{type:'controlled-spell',resource:operation.cost,actorUid:d.userUid});state.spellTurnState=toActorSpellTurnState(economy);
+  }
+  const atMillis=Date.now(),receipt={version:1,id:d.commandId,requestId:d.requestId,sourceKind:d.sourceKind,sourceActorId:d.sourceActorId,operation:d.operation,cost:operation.cost,intent,summary:d.summary.trim(),byUid:d.userUid,atMillis};
+  if(operation.ends){state.spellOutcomes[index]=decideGuidedSpellCast(request,{commandId:d.commandId,byUid:d.userUid,outcome:'end',summary:receipt.summary,reviewedRules:true,atMillis}).record;if(request.concentration)clearConcentrationForSpell(state,request.spellId,request.concentrationStartedAtMillis);}
+  const next=[...rows,receipt];if(next.length>128||new TextEncoder().encode(JSON.stringify(next)).length>250000)throw Error('Retain and archive the full controlled spell history before adding more actions.');scope();
+  tx.update(sourceRef,{[d.sourceKind==='characters'?'combat':'spellcasting']:state,revision:(Number(sourceSnap.data().revision)||0)+1,updatedAtMillis:atMillis,updatedAt:d.serverTimestamp()});
+  if(economy)tx.set(economyRef,{...toCombatTurnDocument(economy),updatedAt:d.serverTimestamp()});
+  tx.update(roomRef,{controlledCantripEvents:next,updatedAt:d.serverTimestamp()});return {alreadyRecorded:false,receipt};
+ });
+}

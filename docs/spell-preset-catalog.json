@@ -486,7 +486,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Needs bonuses/defenses, stacking, duration, and ending triggers.",
+      "remaining": "Supported listed results. Choose one public creature not hostile toward you; the DM reviews eligibility before activating the concentration spell. Charisma checks directed toward this creature can use the saved scoped-check flow. No charm condition, attitude change, attack or story outcome is applied automatically. When the spell ends, record the creature’s awareness of the influence and the DM’s attitude/consequence ruling. The current catalog leaves hostility to the DM. Private or unsupported bodies require private/manual resolution.",
       "warnings": []
     },
     {
