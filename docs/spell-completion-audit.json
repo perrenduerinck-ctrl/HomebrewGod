@@ -4,17 +4,17 @@
   "primaryMilestone": "playable",
   "reviewedAt": "2026-12-22",
   "reviewBasis": "Preserved individual cantrip and narrative-workflow review plus C01–C14a release evidence; revised essential Playable acceptance with explicit DM resolution. Optional enforcement/advanced automation deferred. Higher-level generic profiles remain pending individual review. Local Friends work is separately identified; no new live release is claimed.",
-  "currentLevel": 0,
+  "currentLevel": 1,
   "total": 368,
   "counts": {
-    "not-started": 224,
+    "not-started": 223,
     "partial": 90,
-    "playable": 54,
+    "playable": 55,
     "advanced": 0,
     "complete": 0
   },
-  "playableOrBetter": 54,
-  "playablePercent": 14.673913043478262,
+  "playableOrBetter": 55,
+  "playablePercent": 14.945652173913043,
   "completePercent": 0,
   "dmGuidedWorkflows": 13,
   "pendingEssentialReviews": 313,
@@ -25,16 +25,16 @@
       "label": "Cantrips",
       "total": 45,
       "counts": {
-        "not-started": 1,
+        "not-started": 0,
         "partial": 0,
-        "playable": 44,
+        "playable": 45,
         "advanced": 0,
         "complete": 0
       },
-      "playableOrBetter": 44,
-      "playablePercent": 97.77777777777777,
+      "playableOrBetter": 45,
+      "playablePercent": 100,
       "completePercent": 0,
-      "ready": false,
+      "ready": true,
       "spells": [
         {
           "id": "acid-splash",
@@ -2799,17 +2799,19 @@
         {
           "id": "produce-flame",
           "level": 0,
-          "status": "not-started",
+          "status": "playable",
           "group": "recurring-action",
-          "catalogFingerprint": "9eb94db5da75377d3107debc866e9fe423cbd3d4bbc080ac9774a9c6d7e2c165",
-          "reviewDepth": "individual-rule-and-profile",
+          "catalogFingerprint": "57f5b5e2b3288f9a6d44903c3a18a6687628a1fd165a438c1155671947d61be2",
+          "reviewDepth": "individual-rule-and-control-attack-workflow",
           "implemented": [
-            "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present."
+            "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.",
+            "Produce Flame now has named held-light and initial-hurl modes. Canonical payment captures the original class attack bonus and character-level damage. Initial hurl uses the paid casting action; later hurl spends an action, ends the held flame, and queues one protected ordinary ranged attack with scaling fire damage, critical dice, defenses, temporary HP and real HP processing. Recast, dismissal and duration use shared guided control/end history."
           ],
-          "missingMechanics": [
-            "No spell-specific playable casting/control/cleanup workflow yet."
+          "missingMechanics": [],
+          "limitations": [
+            "The DM manages the actual map light, records its current position, and removes it on hurl/end. Actual target, range/path and exceptional visibility are explicitly reviewed; public ordinary creature attacks use the shared saved result engine.",
+            "Unknown original monster caster level needs an explicit DM level before automatic damage. Private, transformed or unusual targets use recorded manual resolution and normal HP controls. Optional equipment/components/animations and retained-session archival remain deferred."
           ],
-          "limitations": [],
           "sharedBlockers": [],
           "reviewedCode": [
             "data/defaultSpells.js",
@@ -2818,66 +2820,73 @@
             "spells/guidedSpellCasts.js",
             "spells/guidedSpellPanel.js",
             "spells/guidedSpellPersistence.js",
-            "spells/spellOutcomes.js"
+            "spells/spellOutcomes.js",
+            "spells/controlledCantripProfiles.js",
+            "spells/controlledSpellAttacks.js",
+            "spells/controlledSpellAttackPersistence.js",
+            "spells/controlledCantripPersistence.js",
+            "combat/characterCombatCommands.js",
+            "combat/monsterSpellcasting.js",
+            "combat/attackRollPersistence.js",
+            "tests/produce-flame.test.mjs",
+            "tests/produce-flame-emulator.test.mjs",
+            "tests/produce-flame.spec.mjs"
           ],
           "guidedJudgmentReviewed": false,
           "previousClassification": "not-started",
           "playability": {
             "reviewState": "reviewed",
-            "resolutionMode": "none",
-            "essentialBlockers": [
-              "No spell-specific playable casting/control/cleanup workflow yet."
-            ],
+            "resolutionMode": "mixed",
+            "essentialBlockers": [],
             "deferredFeatures": [
-              "Track the held flame/light, optional initial or later ranged attack, 30-foot attack range and scaling; hurling, recasting, action dismissal or expiry must remove the flame.",
-              "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
-              "Protected private-caster/target execution and records are not equivalent to the public path."
+              "The DM manages the actual map light, records its current position, and removes it on hurl/end. Actual target, range/path and exceptional visibility are explicitly reviewed; public ordinary creature attacks use the shared saved result engine.",
+              "Unknown original monster caster level needs an explicit DM level before automatic damage. Private, transformed or unusual targets use recorded manual resolution and normal HP controls. Optional equipment/components/animations and retained-session archival remain deferred."
             ],
-            "executionPath": "spells/spellOutcomes.js",
+            "executionPath": "spells/controlledSpellAttackPersistence.js",
             "requirements": {
               "casting": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific casting is not implemented."
+                "state": "verified",
+                "evidence": "Named held-flame or initial-hurl declarations use canonical class payment. Real owner database payment verified original statistics/scaling capture; original paid legacy records remain supported."
               },
               "targeting": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific targeting is not implemented."
+                "state": "dm-guided",
+                "evidence": "Actual public creature selection, original map/floor and fresh links are checked. DM explicitly records distance within 30 feet and path review. Private/forms/objects cannot enter public automatic attacks."
               },
               "rolls": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific rolls is not implemented."
+                "state": "verified",
+                "evidence": "Original class ranged spell attack bonus uses the ordinary recorded attack engine. Initial/later hit, miss, critical and changed-target guards passed model/native/browser checks."
               },
               "damageHealing": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific damageHealing is not implemented."
+                "state": "verified",
+                "evidence": "Actual captured 1d8/2d8/3d8/4d8 fire damage at levels 1/5/11/17, critical dice, fire resistance, temporary HP and real HP changes were verified. No healing is claimed."
               },
               "effects": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific effects is not implemented."
+                "state": "dm-guided",
+                "evidence": "Held light has explicit bright-10/dim-additional-10 radii, duration and recorded caster location. DM applies/removes actual map lighting. Hurl ends the held flame even on a miss."
               },
               "resources": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific resources is not implemented."
+                "state": "verified",
+                "evidence": "Cantrip costs no slot and retains original class attack bonus and scaling at payment. Initial attack spends no second cast/slot; later hurl cannot cast or charge another slot."
               },
               "actionEconomy": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific actionEconomy is not implemented."
+                "state": "verified",
+                "evidence": "Initial hurl shares the original casting action. Later hurl/action dismissal pay ordinary action economy; conditions, actual caster turn, competing commands and idempotent receipts are checked."
               },
               "duration": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific duration is not implemented."
+                "state": "verified",
+                "evidence": "Ten-minute held flame is nonconcentration and blocks use at expiry. Instantaneous hurl mode leaves no active light. Original world time cannot be silently rewound."
               },
               "cleanup": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific cleanup is not implemented."
+                "state": "dm-guided",
+                "evidence": "Hurl, dismissal, recast replacement and expiration retain ending history. Shared source-queue pruning regression prevents overwriting other results or leaving the launched flame active. DM removes/restores the actual light marker."
               },
               "persistence": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific persistence is not implemented."
+                "state": "verified",
+                "evidence": "Real database native values, two-client launch/roll races, replay-safe damage, stripped/edited attack rejection and real owner permission checks passed. Protected receipt binds original flame and attack; fresh client reads retain saved results."
               },
               "dmResolution": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific dmResolution is not implemented."
+                "state": "dm-guided",
+                "evidence": "Desktop/phone controls expose original bonus/dice, actual target/range and explicit summary/review. Manual-hurl operation permits recorded exceptional resolution with normal HP controls, rather than fabricated outcomes."
               }
             }
           },

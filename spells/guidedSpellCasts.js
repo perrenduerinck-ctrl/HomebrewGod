@@ -146,7 +146,7 @@ export function activateGuidedSpellMode(outcomes,index,next,{commandId,byUid,atM
  const rows=[...outcomes],previous=rows[index];
  if(!isGuidedSpellCast(next)||!previous||previous.id!==next.id)throw Error('Review the guided cast before activation.');
  rows[index]=next;
- if(!next.guided.mode||next.guided.status!=='active'||previous.guided.status==='active')return rows;
+ if(!next.guided.mode||!(next.guided.status==='active'||next.guided.mode.mode.control?.attack?.initial===true&&next.guided.status==='completed'&&next.guided.decisions.at(-1)?.outcome==='resolved')||previous.guided.status==='active')return rows;
  const capture=next.guided.mode,active=[];
  for(let i=0;i<rows.length;i++){
   const row=rows[i];

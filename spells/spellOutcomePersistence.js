@@ -1,3 +1,4 @@
+import {assertControlledSpellAttackReceipt,controlledAttackPosition} from './controlledSpellAttacks.js';
 import {captureRiderActivation} from './spellRiderActivation.js';
 import {recordSpellMovement} from '../combat/spellMovementJournal.js';
 import {createWeaponCantripBoomEvent,appendWeaponCantripBoom,assertWeaponCantripBoomReceipt,settleWeaponCantripBoomResult} from './weaponCantripBoom.js';
@@ -104,6 +105,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   assertWeaponCantripBoomReceipt(roomSnap.data(),request,{sourceActorKey:sourceKind+':'+sourceActorId});
   assertWeaponCantripLeapReceipt(roomSnap.data(),request,{sourceActorKey:sourceKind+':'+sourceActorId});
   assertChargedProjectileReceipt(roomSnap.data(),request,{sourceActorKey:sourceKind+':'+sourceActorId});
+  assertControlledSpellAttackReceipt(roomSnap.data(),request,{sourceActorKey:sourceKind+':'+sourceActorId});
   assertLinkedTargetReview(request,decisions.$spell);
   const terrainRoom=request.terrain?await readSpellTerrainContext(transaction,{db,doc,roomCode,room:roomSnap.data()}):null;
   if(terrainRoom&&request.terrain.version===2)terrainRoom.terrainConcentrationByActor[request.sourceActorKey]=sourceState.concentration||null;

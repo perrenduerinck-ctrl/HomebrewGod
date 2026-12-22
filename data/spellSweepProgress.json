@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-22",
   "phase": 2,
   "phaseLabel": "Playable implementation sweep",
-  "releaseState": "Local only: revised benchmark/tracker, Friends, Resistance death saves, Dancing Lights, Light and Mage Hand. Published baseline remains confirmed live at 551b841; this batch is not pushed or live.",
+  "releaseState": "Release candidate prepared on ai/playable-spell-sweep-20261222: local cantrip milestone 45/45 Playable; production checks and deployment not yet confirmed. Last confirmed-live baseline: 551b841.",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -137,7 +137,7 @@
       "issue": "PR release run 50877011976 passed its 64-case second multiplayer shard after one retry: the phone target-fact flow saw a hidden result control on its first attempt (tests/spell-audit-multiplayer.spec.mjs near 1600). Review role/snapshot/panel-open ordering and keep the visibility assertion. This remains an explicit UI/reload acceptance concern, not a completed spell guarantee."
     }
   ],
-  "nextBatch": "Finish Produce Flame: retained held light, initial/later hurl, actual attack/damage, action use and one-time flame cleanup. It is the final unfinished cantrip; move to level 1 after verification.",
+  "nextBatch": "Level 1: review preserved implementations against essential acceptance, group direct damage/healing and common buffs, and implement each missing playable branch before advancing to level 2.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -292,8 +292,15 @@
       "summary": "Resistance gains a protected external death-save d4 receipt; DM retains natural-1/20, counters and HP decisions. Dancing Lights, Light and Mage Hand share named ongoing modes, reviewed operations, real action/bonus spending, durable location/result receipts, concentration/duration and ending history. DM applies actual map light/marker/object edits. A browser-detected saved-draft mismatch between consecutive operations was fixed without weakening assertions.",
       "validation": "19 optional-bonus model cases; 18 native Friends/optional-bonus cases; 13 desktop/phone Friends/optional-bonus browser cases. Shared light/hand controls: model and recast cases, 3 native permission/multiplayer cases and 7 desktop/phone browser cases passed. Broad local regression and catalog regeneration follow. Broad local checks passed: 2,006 reported unit cases, syntax (839 JS files), 6,816 import references, data validation, preset catalog and regenerated level/sweep audits. The two additional milestone/retention contract checks passed in the focused 11-case audit rerun. Final combined related-browser run: 21 passed (8 controls/history + 4 Friends + 9 optional-bonus cases); final mode/control/audit contract run: 60 passed. No assertions removed or live deployment claimed.",
       "releaseState": "Local only; published baseline remains 551b841."
+    },
+    {
+      "id": "P03",
+      "date": "2026-12-22",
+      "summary": "Produce Flame connects initial/later hurls to original statistics, level-scaled fire damage, saved ranged attacks, critical/defense/temporary-HP/HP handling, action costs, protected receipts, held-light endings and recast. Shared queue-index handling now remains correct after retained-history pruning. All 45 cantrips meet the revised Playable benchmark; manual map/light and unknown scene decisions remain explicit.",
+      "validation": "10 Produce Flame model cases; 5 native owner/DM/permission/multiplayer cases plus 3 shared control cases; 5 desktop/phone Produce Flame cases plus 8 shared control/history cases passed. Full cantrip milestone regression and catalog checks are being run before release preparation. Full milestone unit runner: 2,021 reported cases, zero failed commands; additional Produce Flame regression expansion 14/14 passed. Syntax/import/data/preset/level/sweep checks passed. Full database suite remains running; no live claim. Full spell database regression completed: 543 reported tests, zero failures. Produce Flame regression expansion now 15/15, including total multiclass level. No engine assertions weakened.",
+      "releaseState": "Local only. No new push or confirmed-live claim."
     }
   ],
   "benchmark": "playable-first-v1",
-  "currentBatch": "P01 — Playable-first reclassification, Friends, Resistance death saves and shared persistent light/hand controls."
+  "currentBatch": "P03 — finish Produce Flame and verify the Cantrips Playable milestone before level 1."
 }

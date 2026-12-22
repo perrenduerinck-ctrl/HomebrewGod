@@ -1,3 +1,4 @@
+import {prepareControlledSpellAttack} from './controlledSpellAttackPersistence.js';
 import {cloneFirestoreData as clone} from '../shared/firestoreData.js';
 import {runActorTransaction} from '../combat/actorTransaction.js';
 import {isGuidedSpellCast,guidedSpellCastEnding,decideGuidedSpellCast} from './guidedSpellCasts.js';
@@ -11,13 +12,15 @@ const id=value=>typeof value==='string'&&value.length>0&&value.length<=180&&!val
 const linked=token=>token.linkedCharacterId?'characters:'+token.linkedCharacterId:token.linkedMonsterId||token.linkedMonster?.id?'monsters:'+(token.linkedMonsterId||token.linkedMonster.id):'';
 export function controlledCantripHistory(room={}){
  const rows=room.controlledCantripEvents||[];
- if(!Array.isArray(rows)||rows.length>128||new Set(rows.map(row=>row?.id)).size!==rows.length||rows.some(row=>!row||row.version!==1||!['id','requestId','sourceActorId','byUid'].every(key=>id(row[key]))||!['characters','monsters'].includes(row.sourceKind)||!id(row.operation)||typeof row.intent!=='string'||!row.intent||typeof row.summary!=='string'||!row.summary.trim()||row.summary.length>3000||!['free','action','bonus'].includes(row.cost)||!Number.isSafeInteger(row.atMillis)||row.atMillis<0))throw Error('The controlled spell history needs DM review.');
+ if(!Array.isArray(rows)||rows.length>128||new Set(rows.map(row=>row?.id)).size!==rows.length||rows.some(row=>!row||row.version!==1||!['id','requestId','sourceActorId','byUid'].every(key=>id(row[key]))||!['characters','monsters'].includes(row.sourceKind)||!id(row.operation)||typeof row.intent!=='string'||!row.intent||typeof row.summary!=='string'||!row.summary.trim()||row.summary.length>3000||!['free','action','bonus'].includes(row.cost)||!Number.isSafeInteger(row.atMillis)||row.atMillis<0||(row.attackRequestId!==undefined||row.attackSignature!==undefined)&&(!id(row.attackRequestId)||typeof row.attackSignature!=='string'||!row.attackSignature||row.attackSignature.length>12000)))throw Error('The controlled spell history needs DM review.');
  return rows;
 }
 export async function recordControlledCantripAction(d){
  if(!['characters','monsters'].includes(d.sourceKind)||!['sourceActorId','requestId','commandId','operation'].every(key=>id(d[key]))||d.reviewedRules!==true||typeof d.summary!=='string'||!d.summary.trim()||d.summary.length>3000)throw Error('Review the spell limits and record its actual location, interaction or ending.');
- const intent=optionalRollSignature({sourceKind:d.sourceKind,sourceActorId:d.sourceActorId,requestId:d.requestId,operation:d.operation,summary:d.summary.trim()});
+ const intent=optionalRollSignature({sourceKind:d.sourceKind,sourceActorId:d.sourceActorId,requestId:d.requestId,operation:d.operation,summary:d.summary.trim(),...(d.operation==='hurl'?{targetTokenId:d.targetTokenId||'',reviewedDistanceFeet:d.reviewedDistanceFeet??null,reviewedCharacterLevel:d.reviewedCharacterLevel??null}:{})});
+ const randomValues=[];let cursor=0;const random=()=>randomValues[cursor]??(randomValues[cursor]=(d.random||Math.random)());
  return runActorTransaction(d,async(tx,capture)=>{
+  cursor=0;const draw=()=>{const value=random();cursor++;return value;};
   const scope=()=>{const now=d.getCurrentScope?.()||d;if(now.roomCode!==d.roomCode||now.userUid!==d.userUid)throw Error('The room or account changed.');};scope();
   const roomRef=d.doc(d.db,'rooms',d.roomCode),sourceRef=d.doc(d.db,'rooms',d.roomCode,d.sourceKind,d.sourceActorId),[roomSnap,sourceSnap]=await Promise.all([tx.get(roomRef),tx.get(sourceRef)]);
   if(!roomSnap.exists()||roomSnap.data().dmUid!==d.userUid)throw Error('Only the current room DM can approve controlled spell actions.');
@@ -37,8 +40,9 @@ export async function recordControlledCantripAction(d){
    economyRef=d.doc(d.db,'rooms',d.roomCode,'combatTurns',request.sourceTokenId);const saved=await tx.get(economyRef),synced=synchronizeActionEconomy(saved.exists()?saved.data():{},context.initiative,request.sourceTokenId),hydrated=hydrateActorSpellTurnState(synced,state.spellTurnState,synced.turnKey);
    economy=applyActionEconomyCommand(hydrated,{type:'controlled-spell',resource:operation.cost,actorUid:d.userUid});state.spellTurnState=toActorSpellTurnState(economy);
   }
-  const atMillis=Date.now(),receipt={version:1,id:d.commandId,requestId:d.requestId,sourceKind:d.sourceKind,sourceActorId:d.sourceActorId,operation:d.operation,cost:operation.cost,intent,summary:d.summary.trim(),byUid:d.userUid,atMillis};
-  if(operation.ends){state.spellOutcomes[index]=decideGuidedSpellCast(request,{commandId:d.commandId,byUid:d.userUid,outcome:'end',summary:receipt.summary,reviewedRules:true,atMillis}).record;if(request.concentration)clearConcentrationForSpell(state,request.spellId,request.concentrationStartedAtMillis);}
+  const launch=d.operation==='hurl'&&request.guided.mode.mode.control.attack?await prepareControlledSpellAttack(tx,{d,room,actor,request,commandId:d.commandId,capture,random:draw,sourceToken:{...token,id:request.sourceTokenId}}):null;
+  const atMillis=Date.now(),receipt={version:1,id:d.commandId,requestId:d.requestId,sourceKind:d.sourceKind,sourceActorId:d.sourceActorId,operation:d.operation,cost:operation.cost,intent,summary:d.summary.trim(),byUid:d.userUid,atMillis,...(launch?.receiptFields||{})};
+  if(operation.ends){state.spellOutcomes[state.spellOutcomes.findIndex(row=>row.id===request.id)]=decideGuidedSpellCast(request,{commandId:d.commandId,byUid:d.userUid,outcome:'end',summary:receipt.summary,reviewedRules:true,atMillis}).record;if(request.concentration)clearConcentrationForSpell(state,request.spellId,request.concentrationStartedAtMillis);}
   const next=[...rows,receipt];if(next.length>128||new TextEncoder().encode(JSON.stringify(next)).length>250000)throw Error('Retain and archive the full controlled spell history before adding more actions.');scope();
   tx.update(sourceRef,{[d.sourceKind==='characters'?'combat':'spellcasting']:state,revision:(Number(sourceSnap.data().revision)||0)+1,updatedAtMillis:atMillis,updatedAt:d.serverTimestamp()});
   if(economy)tx.set(economyRef,{...toCombatTurnDocument(economy),updatedAt:d.serverTimestamp()});

@@ -1,3 +1,4 @@
+import {assertControlledSpellAttackReceipt,controlledAttackPosition} from '../spells/controlledSpellAttacks.js';
 import {finishActivatedRider} from '../spells/spellRiderActivation.js';
 import {assertChargedProjectileReceipt,chargedProjectileAttackEffects,chargedProjectilePosition} from '../spells/chargedProjectiles.js';
 import {getSpellTargetFactsState,recordSpellTargetFacts} from '../spells/spellTargetFacts.js';
@@ -37,6 +38,7 @@ export async function recordAttackRoll({db,doc,runTransaction,serverTimestamp,ro
   if(!request||request.status!=='pending'||!isSpellOutcomeRequest(request)||!request.attack)throw new Error('This attack is no longer awaiting a roll.');
   await assertRepeatAttackUseReceipt(room.data(),request,{sourceActorKey:sourceKind+':'+sourceActorId});
   assertChargedProjectileReceipt(room.data(),request,{sourceActorKey:sourceKind+':'+sourceActorId});
+  assertControlledSpellAttackReceipt(room.data(),request,{sourceActorKey:sourceKind+':'+sourceActorId});
   assertWeaponHitReceipt(room.data(),request,{sourceActorKey:sourceKind+':'+sourceActorId,allowUnrolled:true});
   assertCastInterruptionReleased(castInterruptionRows(room.data()),sourceKind,sourceActorId,request);
   if(request.concentration&&(stateFor(source.value,sourceKind).concentration?.spellId!==request.spellId||stateFor(source.value,sourceKind).concentration?.startedAtMillis!==request.concentrationStartedAtMillis))throw new Error('The spell concentration has ended.');
@@ -47,6 +49,7 @@ export async function recordAttackRoll({db,doc,runTransaction,serverTimestamp,ro
   async function readToken(id){if(tokens.has(id))return tokens.get(id);const ref=doc(db,'rooms',roomCode,'tokens',id),snap=await tx.get(ref);if(!snap.exists())return null;const entry={ref,value:{...cloneFirestoreData(snap.data()),id}};tokens.set(id,entry);return entry;}
   const from=await readToken(request.sourceTokenId),to=await readToken(captured.tokenId);if(!from||!to||repeatAttackSourceKey(request,from.value)!==sourceKind+':'+sourceActorId||linkKey(to.value)!==(captured.characterId?'characters:'+captured.characterId:captured.monsterId?'monsters:'+captured.monsterId:''))throw new Error('An attack token was removed or relinked.');
   if([from.value,to.value].some(token=>token.visibility==='dm'))throw Error('Private attacks require private DM resolution.');
+  if(request.controlledAttackUse&&(controlledAttackPosition(from.value)!==request.controlledAttackUse.sourcePosition||controlledAttackPosition(to.value)!==request.controlledAttackUse.targetPosition))throw Error('The hurl positions changed. Record a DM adjustment for this launched attack instead of inventing a new target or range.');
   if(request.weaponCantrip&&(chargedProjectilePosition(from.value)!==request.weaponCantrip.sourcePosition||chargedProjectilePosition(to.value)!==request.weaponCantrip.targetPosition))throw Error('The weapon-cantrip attack positions changed after casting. Resolve this paid cast with the DM instead of inventing a new melee attack.');
   if((request.repeatAction?[to.value]:[from.value,to.value]).some(t=>String(t.sceneId||'')!==request.sceneId||String(t.floorId||'')!==request.floorId))throw new Error('An attack token changed map or floor.');
   if(request.mapId&&String(room.data().currentMap?.id||room.data().currentMapId||'')!==request.mapId)throw new Error('The current map changed.');

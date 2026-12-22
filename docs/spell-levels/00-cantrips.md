@@ -1,8 +1,8 @@
 # Cantrips playability checklist
 
-[All milestones](../SPELL_LEVEL_MILESTONES.md) · 45 spells · Not Started: 1 / Partial: 0 / Playable: 44 / Advanced: 0 / Complete: 0
+[All milestones](../SPELL_LEVEL_MILESTONES.md) · 45 spells · Not Started: 0 / Partial: 0 / Playable: 45 / Advanced: 0 / Complete: 0
 
-**Playable or better: 44/45 (97.8%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
+**Playable or better: 45/45 (100.0%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
 
 ## Immediate damage
 
@@ -708,33 +708,34 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 ## Repeated actions and delayed damage
 
-### Produce Flame — Not Started
+### Produce Flame — Playable
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
-- **Resolution:** none. Review: reviewed.
-- **Essential blockers:** No spell-specific playable casting/control/cleanup workflow yet.
-- **Deferred automation / optional features:** Track the held flame/light, optional initial or later ranged attack, 30-foot attack range and scaling; hurling, recasting, action dismissal or expiry must remove the flame. Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present. Produce Flame now has named held-light and initial-hurl modes. Canonical payment captures the original class attack bonus and character-level damage. Initial hurl uses the paid casting action; later hurl spends an action, ends the held flame, and queues one protected ordinary ranged attack with scaling fire damage, critical dice, defenses, temporary HP and real HP processing. Recast, dismissal and duration use shared guided control/end history.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** The DM manages the actual map light, records its current position, and removes it on hurl/end. Actual target, range/path and exceptional visibility are explicitly reviewed; public ordinary creature attacks use the shared saved result engine. Unknown original monster caster level needs an explicit DM level before automatic damage. Private, transformed or unusual targets use recorded manual resolution and normal HP controls. Optional equipment/components/animations and retained-session archival remain deferred.
+- **DM decisions and limits:** The DM manages the actual map light, records its current position, and removes it on hurl/end. Actual target, range/path and exceptional visibility are explicitly reviewed; public ordinary creature attacks use the shared saved result engine. Unknown original monster caster level needs an explicit DM level before automatic damage. Private, transformed or unusual targets use recorded manual resolution and normal HP controls. Optional equipment/components/animations and retained-session archival remain deferred.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Spell-specific casting is not implemented. |
-| targeting | unreviewed | Spell-specific targeting is not implemented. |
-| rolls | unreviewed | Spell-specific rolls is not implemented. |
-| damageHealing | unreviewed | Spell-specific damageHealing is not implemented. |
-| effects | unreviewed | Spell-specific effects is not implemented. |
-| resources | unreviewed | Spell-specific resources is not implemented. |
-| actionEconomy | unreviewed | Spell-specific actionEconomy is not implemented. |
-| duration | unreviewed | Spell-specific duration is not implemented. |
-| cleanup | unreviewed | Spell-specific cleanup is not implemented. |
-| persistence | unreviewed | Spell-specific persistence is not implemented. |
-| dmResolution | unreviewed | Spell-specific dmResolution is not implemented. |
+| casting | verified | Named held-flame or initial-hurl declarations use canonical class payment. Real owner database payment verified original statistics/scaling capture; original paid legacy records remain supported. |
+| targeting | dm-guided | Actual public creature selection, original map/floor and fresh links are checked. DM explicitly records distance within 30 feet and path review. Private/forms/objects cannot enter public automatic attacks. |
+| rolls | verified | Original class ranged spell attack bonus uses the ordinary recorded attack engine. Initial/later hit, miss, critical and changed-target guards passed model/native/browser checks. |
+| damageHealing | verified | Actual captured 1d8/2d8/3d8/4d8 fire damage at levels 1/5/11/17, critical dice, fire resistance, temporary HP and real HP changes were verified. No healing is claimed. |
+| effects | dm-guided | Held light has explicit bright-10/dim-additional-10 radii, duration and recorded caster location. DM applies/removes actual map lighting. Hurl ends the held flame even on a miss. |
+| resources | verified | Cantrip costs no slot and retains original class attack bonus and scaling at payment. Initial attack spends no second cast/slot; later hurl cannot cast or charge another slot. |
+| actionEconomy | verified | Initial hurl shares the original casting action. Later hurl/action dismissal pay ordinary action economy; conditions, actual caster turn, competing commands and idempotent receipts are checked. |
+| duration | verified | Ten-minute held flame is nonconcentration and blocks use at expiry. Instantaneous hurl mode leaves no active light. Original world time cannot be silently rewound. |
+| cleanup | dm-guided | Hurl, dismissal, recast replacement and expiration retain ending history. Shared source-queue pruning regression prevents overwriting other results or leaving the launched flame active. DM removes/restores the actual light marker. |
+| persistence | verified | Real database native values, two-client launch/roll races, replay-safe damage, stripped/edited attack rejection and real owner permission checks passed. Protected receipt binds original flame and attack; fresh client reads retain saved results. |
+| dmResolution | dm-guided | Desktop/phone controls expose original bonus/dice, actual target/range and explicit summary/review. Manual-hurl operation permits recorded exceptional resolution with normal HP controls, rather than fabricated outcomes. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("produce-flame")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/controlledCantripProfiles.js](../../spells/controlledCantripProfiles.js), [spells/controlledSpellAttacks.js](../../spells/controlledSpellAttacks.js), [spells/controlledSpellAttackPersistence.js](../../spells/controlledSpellAttackPersistence.js), [spells/controlledCantripPersistence.js](../../spells/controlledCantripPersistence.js), [combat/characterCombatCommands.js](../../combat/characterCombatCommands.js), [combat/monsterSpellcasting.js](../../combat/monsterSpellcasting.js), [combat/attackRollPersistence.js](../../combat/attackRollPersistence.js), [tests/produce-flame.test.mjs](../../tests/produce-flame.test.mjs), [tests/produce-flame-emulator.test.mjs](../../tests/produce-flame-emulator.test.mjs), [tests/produce-flame.spec.mjs](../../tests/produce-flame.spec.mjs). Catalog selector: `getDefaultSpellById("produce-flame")`.
 
 ## Healing and restoration
 
