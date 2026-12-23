@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Social spell workflow</title><link rel="stylesheet" href="../../assets/styles/app.css"><link rel="stylesheet" href="../../assets/styles/tokens.css"><link rel="stylesheet" href="../../assets/styles/foundation.css"><link rel="stylesheet" href="../../assets/styles/components.css"><link rel="stylesheet" href="../../assets/styles/responsive.css"></head><body data-test-status="running"><main style="padding:.5rem;max-width:100%;min-width:0;box-sizing:border-box"><p id="cast-status" role="status"></p><details id="results" open></details></main>
+<script type="module">
+import {controlledCantripMemory} from '../fixtures/controlled-cantrips.mjs';
+import {openGuidedSpellDeclaration} from '../../spells/guidedSpellDeclaration.js';
+import {createSpellOutcomePanel} from '../../spells/spellOutcomePanel.js';
+import {cloneFirestoreData} from '../../shared/firestoreData.js';
+Math.random=()=>.5;
+const query=new URLSearchParams(location.search),f=controlledCantripMemory(query.get('spell')||'mage-hand',{modeId:query.get('mode')||'',level:query.get('spell')==='produce-flame'?5:null}),listeners=new Set();let isDm=true;
+function snapshot(path){const prefix=path+'/',collection=path.split('/').length%2===1;return {id:path.split('/').at(-1),metadata:{hasPendingWrites:false},exists:()=>f.store.has(path),data:()=>cloneFirestoreData(f.store.get(path)),docs:collection?[...f.store].filter(([key])=>key.startsWith(prefix)&&!key.slice(prefix.length).includes('/')).map(([key,value])=>({id:key.slice(prefix.length),data:()=>cloneFirestoreData(value)})):[]};}
+function publish(){for(const listener of [...listeners])listener.callback(snapshot(listener.path));}
+const onSnapshot=(path,...args)=>{const callback=args.find(value=>typeof value==='function'),listener={path,callback};listeners.add(listener);queueMicrotask(()=>{if(listeners.has(listener))callback(snapshot(path));});return ()=>listeners.delete(listener);};
+const tokens=()=>[...f.store].filter(([key])=>key.startsWith('rooms/PROJECTILES/tokens/')).map(([,value])=>cloneFirestoreData(value));
+const transaction=async(db,fn)=>{const result=await f.deps.runTransaction(db,fn);publish();return result;};
+const panel=createSpellOutcomePanel({root:document.querySelector('#results'),...f.deps,runTransaction:transaction,collection:(_,...parts)=>parts.join('/'),onSnapshot,getRoomCode:()=>f.deps.roomCode,getUserUid:()=>isDm?'dm':'owner',getIsDm:()=>isDm,getRoomData:()=>f.read(),getContext:()=>({worldTime:f.read().worldTime,initiative:f.read().initiativeState,mapId:'map'}),getTokens:tokens});panel.connect();
+await f.pay();if(query.get('pending')!=='true')await f.activate();publish();panel.refresh();panel.revealRequest('controlled-cast');
+window.controlTest={remount(){panel.connect();},corruptHistory(){f.read().controlledCantripEvents=[null];publish();panel.refresh();},read:(...path)=>cloneFirestoreData(f.read(...path)),nextTurn(){f.nextTurn('target-token');f.nextTurn('caster-token');publish();panel.refresh();},setDM(value){isDm=value;panel.connect();}};
+document.body.dataset.testStatus='passed';
+</script></body></html>

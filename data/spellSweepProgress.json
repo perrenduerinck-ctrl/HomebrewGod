@@ -1,9 +1,9 @@
 {
-  "schemaVersion": 1,
-  "updatedAt": "2026-12-21",
+  "schemaVersion": 2,
+  "updatedAt": "2026-12-22",
   "phase": 2,
-  "phaseLabel": "Implementation sweep",
-  "releaseState": "R03 deployment candidate: spell implementation merged in PR 129; test-readiness correction awaits the latest production gates and live confirmation. Unfinished Friends work remains excluded.",
+  "phaseLabel": "Playable implementation sweep",
+  "releaseState": "Release candidate prepared on ai/playable-spell-sweep-20261222: local cantrip milestone 45/45 Playable; production checks and deployment not yet confirmed. Last confirmed-live baseline: 551b841.",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -78,9 +78,9 @@
     },
     {
       "id": "S04",
-      "priority": "Core foundation before lifecycle completion",
+      "priority": "Deferred Phase 4; optional enforcement does not block Playable",
       "scope": "All casting",
-      "issue": "Components, equipment, campaign rules and equivalent private automation remain explicit requirements. They do not justify reporting otherwise incomplete spells as Complete."
+      "issue": "Preserve existing components/equipment data. Optional campaign enforcement belongs to Phase 4; material and ammunition tracking default disabled. Private automation remains protected/manual without exposing hidden data."
     },
     {
       "id": "S05",
@@ -96,9 +96,9 @@
     },
     {
       "id": "S07",
-      "priority": "Implementation gaps before clearing cantrips",
+      "priority": "Deferred shared/advanced sweep",
       "scope": "Optional roll bonuses",
-      "issue": "Automatic touch/willing targeting before payment and fresh geometry are unfinished. Guidance specialized initiative/Counterspell/action checks use the explicit recorded external-total route; Resistance death-save and remaining saving-throw entry points are not connected. Standalone history stops safely at 128 entries / 250 KB; archiving, derived skill selection, private automation and disconnected cleanup remain."
+      "issue": "Resistance death saves now have an explicit protected external-d4 workflow with DM natural-die/counter handling. Automatic touch/willing geometry and specialized initiative/Counterspell/check entry points remain advanced automation; existing recorded DM/external-total paths are usable. Archiving, private automation and disconnected cleanup remain deferred."
     },
     {
       "id": "S08",
@@ -126,12 +126,18 @@
     },
     {
       "id": "S12",
-      "priority": "Fixed in R03; production verification pending",
+      "priority": "Resolved in R03; confirmed live at 551b841",
       "scope": "Browser test readiness",
       "issue": "The creator rules self-test previously requested 60 seconds of readiness inside a file-wide 30-second test limit. The animation debugger also read text as soon as its container appeared, before first-frame geometry was populated. Scoped timing and an assertion on actual ready text now retain every product check."
+    },
+    {
+      "id": "S13",
+      "priority": "Deferred UI reconnect reliability review",
+      "scope": "Phone Vicious Mockery target-fact result visibility",
+      "issue": "PR release run 50877011976 passed its 64-case second multiplayer shard after one retry: the phone target-fact flow saw a hidden result control on its first attempt (tests/spell-audit-multiplayer.spec.mjs near 1600). Review role/snapshot/panel-open ordering and keep the visibility assertion. This remains an explicit UI/reload acceptance concern, not a completed spell guarantee."
     }
   ],
-  "nextBatch": "Cantrips: connect Friends casting to one reviewed nonhostile recipient, authoritative scoped Charisma-check recording and a retained awareness/attitude aftermath decision after concentration or expiry. The shared ability-check scope is implemented, but Friends remains Not started until a usable spell-specific path exists. Then finish persistent lights/entities and all remaining cantrip acceptance before Level 1.",
+  "nextBatch": "Level 1: review preserved implementations against essential acceptance, group direct damage/healing and common buffs, and implement each missing playable branch before advancing to level 2.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -265,6 +271,36 @@
       "summary": "Current level: Cantrips, 45 spells. Complete 0 / Partial 37 / DM-guided 3 / Not started 5. Strict lifecycle completion remains 0/45 (0%). PR 129 is merged at 1922233. The production run passed six release groups, but its remaining browser group hit the creator rules test’s inconsistent 30-second overall limit, so deployment was skipped. Corrected only that test’s overall budget and the known first-frame animation-debugger readiness race, preserving every assertion. Spell behavior, saved content and completion classifications are unchanged. Secondary recipe support remains 88/368 (23.9%).",
       "validation": "Both focused checks pass without retries in pinned Chromium 149 (28.8 seconds total). The full 419-case website browser suite previously passed locally without retries; all seven PR release groups passed before merge, and the other six production groups passed at the merged spell implementation. Generated progress/audit, import/data and Pages build checks are run before this push. The latest production workflow must pass before a live claim. No workflow gate is skipped or weakened; no dependency version, production rule, Firebase configuration or saved data is changed.",
       "releaseState": "Deployment correction prepared for main. Latest production gates and live verification are required; not confirmed live. Remaining spell blockers stay in the cantrip checklist, including the five Not started spells and shared equipment/private/lifecycle limitations."
+    },
+    {
+      "id": "R04 — confirmed live release",
+      "date": "2026-12-22",
+      "summary": "Published baseline: Cantrips, 45 spells. Complete 0 / Partial 37 / DM-guided 3 / Not started 5; strict lifecycle completion 0/45 (0%). Live commit 551b841 includes C01–C14a: area/utility modes, Gust movement, Guidance/Resistance, Blade Ward defenses, Shillelagh and Magic Stone, shared weapon statistics/damage, Booming Blade movement thunder, Green-Flame Blade secondary fire and delayed True Strike advantage, plus stable native checkbox/radio controls. Friends has separate uncommitted work and is not in this deployment. Whole catalog: 368 spells, 0 Complete / 127 Partial / 13 DM-guided / 228 Not started. Secondary recipe support remains 88/368 (23.9%).",
+      "validation": "Production run 50925197071 completed successfully: all seven release gates passed, then GitHub Pages deployed its tested artifact and all 49 post-deployment browser checks passed. Independent live verification matched six selected published application files byte-for-byte to commit 551b841 and passed seven live smoke/module/creator checks without retries. Repository docs are intentionally outside the Pages build allowlist; the progress report is retained in GitHub. No production rules, Firebase configuration, dependency versions or saved content were changed.",
+      "releaseState": "Confirmed live: https://perrenduerinck-ctrl.github.io/HomebrewGod/. Successful deployment: https://github.com/perrenduerinck-ctrl/HomebrewGod/actions/runs/50925197071. Remaining blockers are per-spell component/equipment, private/special targeting and full lifecycle/animation acceptance, plus the five published Not started cantrips (Dancing Lights, Friends, Light, Mage Hand, Produce Flame). This confirmation record is local for the next normal batch; no additional deployment was triggered just to update status."
+    },
+    {
+      "id": "P01",
+      "date": "2026-12-22",
+      "summary": "Revised primary milestone to Playable, preserved the full strict audit, five classifications and five phases. Reused individual cantrip and narrative workflow evidence. Higher-level generic profiles remain conservative pending level-specific acceptance; no recipes were counted as proof by themselves.",
+      "validation": "Migration inventory and policy checks in progress; previous release/model/native/browser evidence preserved. Local Friends focus checks retained in the checkpoint document.",
+      "releaseState": "Local only; published baseline remains 551b841."
+    },
+    {
+      "id": "P02",
+      "date": "2026-12-22",
+      "summary": "Resistance gains a protected external death-save d4 receipt; DM retains natural-1/20, counters and HP decisions. Dancing Lights, Light and Mage Hand share named ongoing modes, reviewed operations, real action/bonus spending, durable location/result receipts, concentration/duration and ending history. DM applies actual map light/marker/object edits. A browser-detected saved-draft mismatch between consecutive operations was fixed without weakening assertions.",
+      "validation": "19 optional-bonus model cases; 18 native Friends/optional-bonus cases; 13 desktop/phone Friends/optional-bonus browser cases. Shared light/hand controls: model and recast cases, 3 native permission/multiplayer cases and 7 desktop/phone browser cases passed. Broad local regression and catalog regeneration follow. Broad local checks passed: 2,006 reported unit cases, syntax (839 JS files), 6,816 import references, data validation, preset catalog and regenerated level/sweep audits. The two additional milestone/retention contract checks passed in the focused 11-case audit rerun. Final combined related-browser run: 21 passed (8 controls/history + 4 Friends + 9 optional-bonus cases); final mode/control/audit contract run: 60 passed. No assertions removed or live deployment claimed.",
+      "releaseState": "Local only; published baseline remains 551b841."
+    },
+    {
+      "id": "P03",
+      "date": "2026-12-22",
+      "summary": "Produce Flame connects initial/later hurls to original statistics, level-scaled fire damage, saved ranged attacks, critical/defense/temporary-HP/HP handling, action costs, protected receipts, held-light endings and recast. Shared queue-index handling now remains correct after retained-history pruning. All 45 cantrips meet the revised Playable benchmark; manual map/light and unknown scene decisions remain explicit.",
+      "validation": "10 Produce Flame model cases; 5 native owner/DM/permission/multiplayer cases plus 3 shared control cases; 5 desktop/phone Produce Flame cases plus 8 shared control/history cases passed. Full cantrip milestone regression and catalog checks are being run before release preparation. Full milestone unit runner: 2,021 reported cases, zero failed commands; additional Produce Flame regression expansion 14/14 passed. Syntax/import/data/preset/level/sweep checks passed. Full database suite remains running; no live claim. Full spell database regression completed: 543 reported tests, zero failures. Produce Flame regression expansion now 15/15, including total multiclass level. No engine assertions weakened.",
+      "releaseState": "Local only. No new push or confirmed-live claim."
     }
-  ]
+  ],
+  "benchmark": "playable-first-v1",
+  "currentBatch": "P03 — finish Produce Flame and verify the Cantrips Playable milestone before level 1."
 }

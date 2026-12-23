@@ -1,11 +1,24 @@
-# Spell-system completion roadmap
+# Spell-system roadmap
 
-Current execution plan: [persistent catalog sweep](SPELL_SWEEP_PROGRESS.md). The major audit retained all 368 unique spells and prior work. Phase 2 implements shared batches at the lowest incomplete level; non-blocking bugs are queued for Phase 3, followed by full-catalog verification in Phase 4.
+Primary objective: make **all 368 catalog spells Playable** before advanced automation or polish. Work in order: **Cantrips → Level 1 → Levels 2–9 individually**, batching shared mechanics. Current totals and release status are generated in [the persistent tracker](SPELL_SWEEP_PROGRESS.md) and [level checklists](SPELL_LEVEL_MILESTONES.md).
 
-Current milestone: **Cantrips — 45 spells: 0 Complete / 37 Partial / 3 DM-guided / 5 Not started.** Strict lifecycle completion is **0/45 (0%)**. The R01 release candidate preserves the checked C01–C14a batches, including Booming Blade movement damage, Green-Flame Blade secondary fire and True Strike timing. Local package, native database and desktop/phone browser checks pass. [Release PR 129](https://github.com/perrenduerinck-ctrl/HomebrewGod/pull/129) is merged. R02 fixed native checkbox/radio movement. R03 corrects creator-test time budgeting and first-frame debugger readiness after the initial production run was blocked. Latest production gates and live verification are pending. Unfinished Friends casting and aftermath work is excluded. Exact remaining mechanics stay in [the cantrip checklist](spell-levels/00-cantrips.md). Overall result-recipe coverage is secondary at **88/368 (23.9%)**, not a completion percentage.
+The five ranks are **Not Started, Partial, Playable, Advanced, Complete**. DM-guided is a resolution method. Playable requires applicable casting/targets, rolls, damage/healing/effects, resources/upcasting, actions, concentration/duration, cleanup, reliable saving/multiplayer, and reasonable recorded DM resolution. Irrelevant mechanics need an explicit reason. Recipe support alone never establishes playability. Complete retains the stricter full intended-mechanics, optional-feature, polish and verification standard.
 
-The release sections below retain historical evidence; use the sweep report for the current phase, next batch, deferred bugs and release status.
+1. Reclassify existing evidence; preserve implementations, prior tests and the strict audit.
+2. Finish Playable essentials at each level before advancing; queue non-blocking work.
+3. Fix recorded shared bugs by underlying cause, with affected-spell regressions.
+4. Expand advanced automation and configurable campaign enforcement.
+5. Polish visuals/interface and verify the full catalog.
 
+Material/costly-component consumption, ammunition, equipment/free hands, advanced verbal/somatic restrictions, custom animations and rare edge cases **do not block Playable**. Preserve catalog information and existing functionality. Future material/ammunition campaign enforcement defaults to disabled; do not build optional enforcement during the current sweep. Security, data integrity and multiplayer protections remain mandatory.
+
+Run focused tests after each batch and broad regression at meaningful milestones. Report five ranks, Playable-or-better and fully Complete percentages, current level/batch, essential blockers, deferred work, spells changed, and local/pushed/confirmed-live state. Never weaken a test or invent narrative outcomes to raise a percentage.
+
+Published baseline: **551b841**, confirmed at [the live website](https://perrenduerinck-ctrl.github.io/HomebrewGod/) with all production gates and 49 deployment checks in [run 50925197071](https://github.com/perrenduerinck-ctrl/HomebrewGod/actions/runs/50925197071). The revised tracker and Friends workflow are currently **local only**. Reclassification does not claim new deployment or new automation.
+
+The remaining sections preserve the original sixteen requirements and historical implementation/release evidence. Their stricter full-completion gaps remain future work; optional features and advanced automation below do not override the Playable acceptance above. Original per-spell review is preserved in data/spellCompletionLegacyAudit.json.
+
+## Preserved requirements and history
 
 This checklist tracks the user's sixteen requirements. A checked item requires visible working behavior, regression coverage, and release verification. Existing partial implementations are retained; counts of supported recipes do not imply complete special rules.
 

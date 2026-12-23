@@ -185,3 +185,18 @@ test('a real damage-triggered Hideous Laughter save keeps advantage and consumes
  const nativeAfter=await read(['characters','hero'],db);assert(refEqual(nativeBefore.combat.nativeRef,nativeAfter.combat.nativeRef));assert(nativeBefore.combat.nativeTime.isEqual(nativeAfter.combat.nativeTime));
  assert.equal((await read(['characters','mage'],db)).combat.concentration,null);
 });
+
+test('Resistance death-save receipt consumes once, survives reload and leaves HP/counters for the DM',async()=>{
+ const effect=await seedAndApply('resistance'),db=client(),check={kind:'saving-throw',ability:'death',bonus:0,dc:null,description:'Death save using the actual external d20.',externalTotal:9,externalContextAcknowledged:true,deathRulesAcknowledged:true};
+ const args=checkDeps(db,{check});await assert.rejects(recordOptionalCheck(args),/zero-HP/);
+ await environment.withSecurityRulesDisabled(context=>updateDoc(doc(context.firestore(),'rooms',ROOM,'characters','hero'),{'combat.currentHp':0,'combat.deathSaves':{successes:0,failures:1}}));
+ await assert.rejects(recordOptionalCheck({...args,check:{...check,deathRulesAcknowledged:false}}),/Death saves/);
+ const context=await preview(()=>recordOptionalCheck(args)),selected=choice(context,{dice:[]});
+ await assert.rejects(recordOptionalCheck({...args,userUid:'bonus-owner',db:client('bonus-owner'),optionalChoice:selected}),/Only the current room DM/);
+ const results=await Promise.allSettled([recordOptionalCheck({...args,optionalChoice:selected}),recordOptionalCheck({...args,db:client(),commandId:'other-death-save',optionalChoice:selected})]);
+ assert.equal(results.filter(row=>row.status==='fulfilled').length,1);const saved=results.find(row=>row.status==='fulfilled').value;
+ assert.equal(saved.roll.total,12);assert.equal(saved.roll.outcome,'unresolved');assert.equal(saved.roll.ability,'death');assert.equal(saved.roll.externalVersion,3);
+ const hero=await read(['characters','hero']);assert.equal(hero.combat.currentHp,0);assert.deepEqual(hero.combat.deathSaves,{successes:0,failures:1});assert.equal((await read(['characters','mage'])).combat.concentration,null);assert.equal((await getDoc(doc(db,'rooms',ROOM,'effects',effect.id))).exists(),false);
+ const receipt=(await read([])).optionalRollEvents[0];assert.equal(receipt.roll.total,12);assert.equal(receipt.roll.deathRulesAcknowledged,true);
+ const replay=await recordOptionalCheck({...args,commandId:receipt.id,optionalChoice:selected});assert.equal(replay.alreadyRecorded,true);assert.equal((await read([])).optionalRollEvents.length,1);
+});

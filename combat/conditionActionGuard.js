@@ -1,3 +1,4 @@
+import {prepareSocialCastingGuard} from '../spells/spellSocialInfluence.js';
 import {isHarmfulGuidedAlternative} from '../spells/spellGuidedAlternatives.js';
 import {reviewCharmedHarm,assertCharmedHarmAllowed} from '../effects/conditionSourceRules.js';
 import {readCombatEffectContext} from '../effects/combatEffects.js';
@@ -22,6 +23,7 @@ export function harmfulOutcomeTargetIds(request){
 // mutator so character-sheet, action-bar and long-cast routes share the guard.
 export async function prepareConditionActionGuard(transaction,{db,doc,roomCode,token,before={},after={},actorKind='characters',context={}}){
  const state=value=>actorKind==='monsters'?value.spellcasting:value.combat;
+ await prepareSocialCastingGuard(transaction,{db,doc,roomCode,before,after,actorKind});
  const oldIds=new Set((state(before)?.spellOutcomes||[]).map(row=>row.id));
  const requests=(state(after)?.spellOutcomes||[]).filter(row=>!oldIds.has(row.id)&&(harmfulOutcomeTargetIds(row).length||isHarmfulGuidedAlternative(row)));
  if(!requests.length)return;

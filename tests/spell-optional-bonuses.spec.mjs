@@ -43,3 +43,11 @@ test('player controls cannot invoke an optional check or record its outcome',asy
  await page.evaluate(()=>window.optionalTest.setup({player:true}));const button=page.locator('[data-optional-bonus-use]');await expect(button).toBeDisabled();
  await button.evaluate(button=>{button.disabled=false;button.click();});await expect(page.locator('[data-optional-check]')).toHaveCount(0);expect((await page.evaluate(()=>window.optionalTest.read())).room.optionalRollEvents).toBeUndefined();
 });
+
+for(const width of [1440,390])test('Resistance records a death-save bonus while the DM retains counters at width '+width,async({page})=>{
+ await page.setViewportSize({width,height:900});await page.evaluate(()=>window.optionalTest.setup({spellId:'resistance',zeroHp:true}));await page.evaluate(()=>window.optionalTest.random());await page.locator('[data-optional-bonus-use]').click();
+ const form=page.locator('[data-optional-check]');await form.locator('[data-optional-check-description]').fill('Actual death saving throw; original natural die retained.');await form.locator('[data-optional-check-ability]').selectOption('death');await expect(form.locator('[data-optional-check-dc]')).toBeDisabled();
+ await form.locator('[data-optional-check-external]').fill('9');await form.locator('[data-optional-check-external-ack]').check();await form.locator('[data-optional-check-next]').click();await expect(page.locator('[data-optional-roll-preview]')).toHaveCount(0);
+ await form.locator('[data-optional-check-death-ack]').check();await form.locator('[data-optional-check-next]').click();const preview=page.locator('[data-optional-roll-preview]');await expect(preview).toContainText('External base total 9 + optional bonus 3 = 12');await preview.locator('[data-optional-roll-confirm]').click();await expect(form).toHaveCount(0);
+ const saved=await page.evaluate(()=>window.optionalTest.read());expect(saved.hero.combat.currentHp).toBe(0);expect(saved.hero.combat.deathSaves).toEqual({successes:0,failures:1});expect(saved.source.combat.concentration).toBeNull();expect(saved.room.optionalRollEvents[0].roll).toMatchObject({externalVersion:3,ability:'death',total:12,outcome:'unresolved',deathRulesAcknowledged:true});expect(saved.effects).toHaveLength(0);
+});

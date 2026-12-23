@@ -1,3 +1,4 @@
+import {registerControlledSpellAttack} from '../spells/controlledSpellAttacks.js';
 import {assertSelfOnlyPayment} from '../spells/selfSpellTargets.js';
 import {assertOptionalBonusPayment} from '../spells/spellOptionalBonus.js';
 import {assertSpellSaveRulesPayment} from '../spells/spellSaveRules.js';
@@ -147,6 +148,7 @@ export function applyConfirmedMonsterSpellCast(monster = {}, reference = {}, spe
   next.spellcasting = spellcasting;
   queueSpellOutcome(next, selection.outcomeRequest, "monsters");
   registerRepeatAttackCast(next,selection.outcomeRequest?.id,'monsters');
+  registerControlledSpellAttack(next,selection.outcomeRequest?.id,'monsters');
   return next;
 }
 

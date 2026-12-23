@@ -1,3 +1,4 @@
+import {registerControlledSpellAttack} from '../spells/controlledSpellAttacks.js';
 import {assertSelfOnlyPayment} from '../spells/selfSpellTargets.js';
 import {assertWeaponCantripPayment} from '../spells/weaponCantrips.js';
 import {registerChargedProjectileCast} from '../spells/chargedProjectiles.js';
@@ -467,6 +468,7 @@ export function applyConfirmedSpellCast(character = {}, spell = {}, selection = 
   if(getSpellBehaviorSpec(spell).params?.weaponCantrip!==undefined||selection.outcomeRequest?.weaponCantrip){const actual=getCharacterSpellSlotOptions(next,spell).find(option=>option.kind===selection.kind&&option.level===Number(selection.level)&&text(option.sourceId)===text(selection.sourceId)&&text(option.castingSourceId)===actualCastingSourceId);assertWeaponCantripPayment(next,spell,actual,selection.outcomeRequest,{worldTime,privateCasting});}
   queueSpellOutcome(next, selection.outcomeRequest);
   registerRepeatAttackCast(next,selection.outcomeRequest?.id);
+  registerControlledSpellAttack(next,selection.outcomeRequest?.id);
   return next;
 }
 

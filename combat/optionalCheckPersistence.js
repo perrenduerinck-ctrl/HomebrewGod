@@ -1,4 +1,4 @@
-import {resolveExternalOptionalCheck,validExternalOptionalCheck} from './externalOptionalChecks.js';
+import {resolveExternalOptionalCheck,validExternalOptionalCheck,getExternalDeathSaveContext} from './externalOptionalChecks.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {runActorTransaction} from './actorTransaction.js';
 import {getAbilityCheckContext,resolveAbilityCheck,validAbilityCheck} from './abilityChecks.js';
@@ -22,7 +22,7 @@ function history(room){
 }
 export async function recordOptionalCheck(deps){
  const {db,doc,serverTimestamp,roomCode,userUid,targetTokenId,targetActorKey,effectId,commandId,check,optionalChoice=null,random=Math.random,getCurrentScope=()=>({roomCode,userUid})}=deps;
- if(!id(targetTokenId)||!id(effectId)||!id(commandId)||!/^(characters|monsters):[^/]{1,180}$/.test(targetActorKey||'')||!check||typeof check!=='object'||Array.isArray(check)||Object.keys(check).some(key=>!['kind','description','ability','bonus','dc','fearSourceVisible','externalTotal','externalContextAcknowledged'].includes(key))||!['ability-check','saving-throw'].includes(check.kind)||typeof check.description!=='string'||!check.description.trim()||check.description.length>500||!Number.isInteger(check.bonus)||Math.abs(check.bonus)>100)throw Error('Identify the actual creature and check, with its full ability or saving throw bonus.');
+ if(!id(targetTokenId)||!id(effectId)||!id(commandId)||!/^(characters|monsters):[^/]{1,180}$/.test(targetActorKey||'')||!check||typeof check!=='object'||Array.isArray(check)||Object.keys(check).some(key=>!['kind','description','ability','bonus','dc','fearSourceVisible','externalTotal','externalContextAcknowledged','deathRulesAcknowledged'].includes(key))||!['ability-check','saving-throw'].includes(check.kind)||typeof check.description!=='string'||!check.description.trim()||check.description.length>500||!Number.isInteger(check.bonus)||Math.abs(check.bonus)>100)throw Error('Identify the actual creature and check, with its full ability or saving throw bonus.');
  const split=targetActorKey.indexOf(':'),kind=targetActorKey.slice(0,split),actorId=targetActorKey.slice(split+1);
  const intent=optionalRollSignature({targetTokenId,targetActorKey,effectId,check}),recordDice=createRollDiceRecorder(random);let dice=null;
  return runActorTransaction({...deps,sourceKind:kind,sourceActorId:actorId},async(tx,capture)=>{
@@ -36,10 +36,13 @@ export async function recordOptionalCheck(deps){
   const actor=cloneFirestoreData(actorSnap.data()),token={...cloneFirestoreData(tokenSnap.data()),id:targetTokenId},context={worldTime:Number(room.worldTime)||0,initiative:room.initiativeState||{},spellTurns:room.spellTurns};
   const {effects}=await readCombatEffectContext(tx,{db,doc,roomCode,token,context});
   const effect=effects.find(row=>row.id===effectId);if(!effect||effect.spell?.optionalBonus?.kind!==check.kind)throw Error('This one-use bonus expired, was consumed, or belongs to a different kind of roll.');
-  const rollContext=check.kind==='ability-check'?getAbilityCheckContext({ability:check.ability,bonus:check.bonus,effects,fearSourceVisible:check.fearSourceVisible??null}):getSavingThrowContext({ability:check.ability,bonus:check.bonus,effects,actor,token});
+  const death=check.ability==='death';
+  if(death&&(check.kind!=='saving-throw'||!Number.isInteger(check.externalTotal)||check.deathRulesAcknowledged!==true||check.dc!=null))throw Error('Death saves use an external total, no DC, and explicit manual natural-1/20 and counter review.');
+  if(death&&Number(kind==='characters'?actor.combat?.currentHp:token.currentHp??token.hp?.current)!==0)throw Error('A death-saving-throw bonus requires a current zero-HP creature.');
+  const rollContext=death?getExternalDeathSaveContext(effects):check.kind==='ability-check'?getAbilityCheckContext({ability:check.ability,bonus:check.bonus,effects,fearSourceVisible:check.fearSourceVisible??null}):getSavingThrowContext({ability:check.ability,bonus:check.bonus,effects,actor,token});
   if(!dice&&!rollContext.automaticFailure&&check.externalTotal==null)dice=[1+Math.floor(random()*20),1+Math.floor(random()*20)];
   const args={context:rollContext,dice:dice||[],dc:check.dc??null,extraDice:rollContext.automaticFailure||check.externalTotal!=null?[]:recordDice(rollContext.bonusDice),optionalChoice};
-  const roll=check.externalTotal!==undefined&&check.externalTotal!==null?resolveExternalOptionalCheck({kind:check.kind,context:rollContext,externalTotal:check.externalTotal,dc:check.dc??null,acknowledgeContext:check.externalContextAcknowledged===true,optionalChoice}):check.kind==='ability-check'?resolveAbilityCheck(args):resolveSavingThrow({...args,allowUnknownDc:true});
+  const roll=check.externalTotal!==undefined&&check.externalTotal!==null?resolveExternalOptionalCheck({kind:check.kind,context:rollContext,externalTotal:check.externalTotal,dc:check.dc??null,acknowledgeContext:check.externalContextAcknowledged===true,acknowledgeDeathRules:check.deathRulesAcknowledged===true,optionalChoice}):check.kind==='ability-check'?resolveAbilityCheck(args):resolveSavingThrow({...args,allowUnknownDc:true});
   if(!validRoll(roll,check.kind))throw Error('Review the recorded check before spending a one-use bonus.');
   const actors=new Map([[targetActorKey,{ref:actorRef,value:actor,kind,id:actorId,revision:Number(actorSnap.data().revision)||0,touched:false}]]),tokens=new Map([[targetTokenId,{ref:tokenRef,value:token,touched:false}]]);
   const consumption=await prepareSavingThrowConsumption(tx,{db,doc,roomCode,effects,ability:check.ability,actors,tokens,capture,optionalRoll:roll,rollKind:check.kind});
