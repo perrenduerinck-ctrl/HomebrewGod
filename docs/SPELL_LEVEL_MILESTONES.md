@@ -8,14 +8,14 @@ Work order: **Cantrips → Level 1 → Levels 2–9 individually**. Advance when
 
 DM-guided describes the resolution method, not a separate completion rank. Narrative answers and judgments remain genuine DM decisions.
 
-Catalog: **55/368 (14.9%) Playable or better**. Fully Complete: **0/368 (0.0%)**. 313 preserved higher-level profiles still need per-spell essential acceptance review when their level becomes current.
+Catalog: **71/368 (19.3%) Playable or better**. Fully Complete: **0/368 (0.0%)**. 297 preserved higher-level profiles still need per-spell essential acceptance review when their level becomes current.
 
-**Current milestone: Level 1 — 4/57 (7.0%) Playable or better.**
+**Current milestone: Level 1 — 20/57 (35.1%) Playable or better.**
 
 | Milestone | Total | Not Started | Partial | Playable | Advanced | Complete | Playable or better | State |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | [Cantrips](spell-levels/00-cantrips.md) | 45 | 0 | 0 | 45 | 0 | 0 | 100.0% | Playable milestone met |
-| [Level 1](spell-levels/01-level-1.md) | 57 | 30 | 23 | 4 | 0 | 0 | 7.0% | Current |
+| [Level 1](spell-levels/01-level-1.md) | 57 | 26 | 11 | 20 | 0 | 0 | 35.1% | Current |
 | [Level 2](spell-levels/02-level-2.md) | 57 | 38 | 17 | 2 | 0 | 0 | 3.5% | Queued; existing work retained |
 | [Level 3](spell-levels/03-level-3.md) | 47 | 32 | 14 | 1 | 0 | 0 | 2.1% | Queued; existing work retained |
 | [Level 4](spell-levels/04-level-4.md) | 39 | 31 | 7 | 1 | 0 | 0 | 2.6% | Queued; existing work retained |
@@ -47,4 +47,4 @@ After each batch, report the current level, five classification counts, Playable
 
 The earlier strict audit is retained in `data/spellCompletionLegacyAudit.json`; historical batch reports and testing evidence are preserved. Higher-level generic profile support is not silently promoted without essential per-spell review. See [the roadmap](SPELL_SYSTEM_ROADMAP.md) and [current sweep](SPELL_SWEEP_PROGRESS.md).
 
-Review date: 2026-12-22. Basis: Preserved individual cantrip and narrative-workflow review plus C01–C14a release evidence; revised essential Playable acceptance with explicit DM resolution. Optional enforcement/advanced automation deferred. Higher-level generic profiles remain pending individual review. Local Friends work is separately identified; no new live release is claimed.. Release status comes from the verified release report.
+Review date: 2026-12-22. Basis: Preserved individual cantrip and narrative-workflow review plus C01–C14a release evidence; revised essential Playable acceptance with explicit DM resolution. Optional enforcement/advanced automation deferred. Higher-level generic profiles remain pending individual review. Local Friends work is separately identified; no new live release is claimed. L1C reuses prior acceptance evidence and verifies three senses, four target-bound buffs and Alarm through actual focused native/model/browser checks; no higher-level re-audit or optional enforcement required.. Release status comes from the verified release report.

@@ -1,3 +1,4 @@
+import {getSpellBehaviorSpec} from '../spells/spellBehaviorPresets.js';
 import {runActorTransaction} from '../combat/actorTransaction.js';
 import {prepareSpellMovementJournal} from '../combat/spellMovementJournal.js';
 import {previewSpellTargetRecovery} from '../spells/spellRecoveryResolution.js';
@@ -30,7 +31,11 @@ after(async()=>{await environment?.cleanup();});beforeEach(async()=>{await envir
 const client=(uid='outcome-dm')=>environment.authenticatedContext(uid).firestore();
 const read=async(path,db=client())=>(await getDoc(doc(db,'rooms',ROOM,...path))).data();
 async function seed(id='fireball',extra={}){
- const request=createSpellOutcomeRequest({id:'outcome-test',spell:spell(id),slot:{level:Math.max(1,spell(id).level),spellcastingModifier:4,spellSaveDc:15,spellAttackBonus:7},target:{affectedTokens:[{id:'target'}]},casterToken:{id:'caster',linkedCharacterId:'source'},tokens:[{id:'target',name:'Target',linkedCharacterId:'victim'}],castingContext:{worldTime:100},random:()=>.5,...extra});
+ const {legacyTemporaryHp=false,...castOptions}=extra;let definition=spell(id);
+ // Reconstruct the original paid recipe for persisted legacy pool regressions.
+ // Current False Life casts below retain their new caster-only contract.
+ if(legacyTemporaryHp){const behavior=getSpellBehaviorSpec(definition);delete behavior.params.selfOnly;definition={...definition,behavior};}
+ const request=createSpellOutcomeRequest({id:'outcome-test',spell:definition,slot:{level:Math.max(1,spell(id).level),spellcastingModifier:4,spellSaveDc:15,spellAttackBonus:7},target:{affectedTokens:[{id:'target'}]},casterToken:{id:'caster',linkedCharacterId:'source'},tokens:[{id:'target',name:'Target',linkedCharacterId:'victim'}],castingContext:{worldTime:100},random:()=>.5,...castOptions});
  request.concentrationStartedAtMillis=request.concentration?1:0;
  await environment.withSecurityRulesDisabled(async context=>{const db=context.firestore();for(const [path,value] of [
   [[],{roomCode:ROOM,dmUid:'outcome-dm',...(request.recovery?{worldTime:100}:{})}],
@@ -451,15 +456,15 @@ test('a fresh room-clock proof rejects stale player damage before a character wr
  await runTransaction(db,async transaction=>{await verifyTemporaryHpRoomTime(transaction,{db,doc,roomCode:ROOM,expectedWorldTime:100.5});transaction.update(ref,{'combat.currentHp':35,revision:2});});assert.equal((await read(['characters','source'])).combat.currentHp,35);
 });
 
-test('temporary HP pools: two DM clients grant once and players cannot resolve another creature pool',async()=>{
- const request=await seed('false-life');await updateDoc(doc(client(),'rooms',ROOM),{worldTime:100});const {temporaryHpPoolFacts}=await import('../spells/spellTemporaryHp.js'),expected=temporaryHpPoolFacts((await read(['characters','victim'])).combat,{worldTime:100}).facts,options={decisions:{target:{outcome:'automatic',temporaryHpChoice:'replace',temporaryHpExpected:expected}}};
+test('legacy paid temporary HP pools: two DM clients grant once and players cannot resolve another creature pool',async()=>{
+ const request=await seed('false-life',{legacyTemporaryHp:true});await updateDoc(doc(client(),'rooms',ROOM),{worldTime:100});const {temporaryHpPoolFacts}=await import('../spells/spellTemporaryHp.js'),expected=temporaryHpPoolFacts((await read(['characters','victim'])).combat,{worldTime:100}).facts,options={decisions:{target:{outcome:'automatic',temporaryHpChoice:'replace',temporaryHpExpected:expected}}};
  await assert.rejects(apply(client('outcome-player'),{...options,userUid:'outcome-player'}),/Only the current room DM/);
  const results=await Promise.allSettled([apply(client(),options),apply(client(),options)]);assert.equal(results.filter(result=>result.status==='fulfilled'&&!result.value.alreadyApplied).length,1);for(const result of results)if(result.status==='rejected')assert.match(result.reason.message,/PERMISSION_DENIED|contention|ABORTED/i);
  const victim=await read(['characters','victim']);assert.equal(victim.combat.currentHp,40);assert.equal(victim.combat.temporaryHp,7);assert.equal(victim.combat.temporaryHpGrant.castId,request.id);assert.equal((await read(['effects',request.temporaryHpPool.effectId])).timing.spell.temporaryHpPool,true);await apply(client(),options);assert.equal((await read(['characters','victim'])).combat.temporaryHp,7);
 });
 
-test('temporary HP pools: stale choices reject before writes and concurrent expiry is harmless',async()=>{
- const request=await seed('false-life');const db=client();await updateDoc(doc(db,'rooms',ROOM),{worldTime:100});const {temporaryHpPoolFacts}=await import('../spells/spellTemporaryHp.js'),{endTemporaryHpEffect}=await import('../spells/spellTemporaryHpPersistence.js'),expected=temporaryHpPoolFacts((await read(['characters','victim'])).combat,{worldTime:100}).facts;
+test('legacy paid temporary HP pools: stale choices reject before writes and concurrent expiry is harmless',async()=>{
+ const request=await seed('false-life',{legacyTemporaryHp:true});const db=client();await updateDoc(doc(db,'rooms',ROOM),{worldTime:100});const {temporaryHpPoolFacts}=await import('../spells/spellTemporaryHp.js'),{endTemporaryHpEffect}=await import('../spells/spellTemporaryHpPersistence.js'),expected=temporaryHpPoolFacts((await read(['characters','victim'])).combat,{worldTime:100}).facts;
  await updateDoc(doc(db,'rooms',ROOM,'characters','victim'),{'combat.temporaryHp':6,revision:2});await assert.rejects(apply(db,{decisions:{target:{outcome:'automatic',temporaryHpChoice:'replace',temporaryHpExpected:expected}}}),/pool changed/);assert.equal((await read(['characters','source'])).combat.spellOutcomes[0].status,'pending');
  const fresh=temporaryHpPoolFacts((await read(['characters','victim'])).combat,{worldTime:100}).facts;await apply(db,{decisions:{target:{outcome:'automatic',temporaryHpChoice:'replace',temporaryHpExpected:fresh}}});await updateDoc(doc(db,'rooms',ROOM),{worldTime:3700});
  const end=(firestore=client(),extra={})=>endTemporaryHpEffect({db:firestore,doc,runTransaction,serverTimestamp,roomCode:ROOM,userUid:'outcome-dm',effectId:request.temporaryHpPool.effectId,...extra});await assert.rejects(end(client('outcome-player'),{userUid:'outcome-player'}),/Only the current room DM/);
@@ -474,12 +479,12 @@ for(const kind of ['characters','monsters'])test('temporary HP pools: '+kind+' o
 });
 
 for(const mode of ['normal','pact','free','at-will'])test('temporary HP pools: an actual player pays '+mode+' once and a DM resolution does not pay again',async()=>{
- await seed('false-life');const db=client('outcome-player'),ref=doc(db,'rooms',ROOM,'characters','source'),{getCharacterSpellSlotOptions}=await import('../combat/characterCombatCommands.js');
+ await seed('false-life',{target:{affectedTokens:[{id:'caster',linkedCharacterId:'source'}]},tokens:[{id:'caster',linkedCharacterId:'source'}]});const db=client('outcome-player'),ref=doc(db,'rooms',ROOM,'characters','source'),{getCharacterSpellSlotOptions}=await import('../combat/characterCombatCommands.js');
  const magic=mode==='normal'?{knownSpellIds:['false-life'],slots:{1:1}}:mode==='pact'?{knownSpellIds:['false-life'],pactMagic:{slots:1,slotLevel:1}}:{featSources:{gift:{sourceId:'gift',sourceType:'feat',selectedSpellIds:['false-life'],...(mode==='at-will'?{spellRecords:[{spellId:'false-life',atWill:true}]}:{freeCastUses:1,currentUses:1}),canUseSpellSlots:false}}};
  await environment.withSecurityRulesDisabled(async context=>{const admin=context.firestore(),actor=(await getDoc(doc(admin,'rooms',ROOM,'characters','source'))).data();await updateDoc(doc(admin,'rooms',ROOM),{worldTime:100});await updateDoc(doc(admin,'rooms',ROOM,'characters','source'),{magic,combat:{...actor.combat,temporaryHp:0,spellOutcomes:[]}});});
  const source=(await getDoc(ref)).data(),selection=getCharacterSpellSlotOptions(source,spell('false-life')).find(option=>option.kind===(['free','at-will'].includes(mode)?'special':mode));assert(selection,mode);
- const request=createSpellOutcomeRequest({id:'player-owned-pool',spell:spell('false-life'),slot:selection,casterToken:{id:'caster'},tokens:[{id:'caster',linkedCharacterId:'source'}],target:{affectedTokens:[{id:'caster'}]},castingContext:{worldTime:100},random:()=>.5});assert.equal(request.schemaVersion,2);
- await runTransaction(db,async tx=>{const actor=(await tx.get(ref)).data(),next=applyConfirmedSpellCast(actor,spell('false-life'),{...selection,outcomeRequest:request});tx.update(ref,{magic:next.magic,combat:next.combat,revision:actor.revision+1});});const paid=await read(['characters','source']);assert.equal(paid.combat.temporaryHp,0);assert.equal(paid.combat.spellOutcomes[0].status,'pending');if(mode!=='at-will')assert.throws(()=>applyConfirmedSpellCast(paid,spell('false-life'),selection),/no longer available/i);else assert.doesNotThrow(()=>applyConfirmedSpellCast(paid,spell('false-life'),selection));
+ const request=createSpellOutcomeRequest({id:'player-owned-pool',spell:spell('false-life'),slot:selection,casterToken:{id:'caster',linkedCharacterId:'source'},tokens:[{id:'caster',linkedCharacterId:'source'}],target:{affectedTokens:[{id:'caster'}]},castingContext:{worldTime:100},random:()=>.5});assert.equal(request.schemaVersion,2);
+ await runTransaction(db,async tx=>{const actor=(await tx.get(ref)).data(),next=mutateActorDocument(actor,{actorId:'source',mutate:current=>applyConfirmedSpellCast(current,spell('false-life'),{...selection,outcomeRequest:request})});tx.update(ref,{magic:next.magic,combat:next.combat,revision:actor.revision+1});});const paid=await read(['characters','source']);assert.equal(paid.combat.temporaryHp,0);assert.equal(paid.combat.spellOutcomes[0].status,'pending');if(mode!=='at-will')assert.throws(()=>applyConfirmedSpellCast(paid,spell('false-life'),selection),/no longer available/i);else assert.doesNotThrow(()=>applyConfirmedSpellCast(paid,spell('false-life'),selection));
  await apply(client(),{requestId:request.id,decisions:{caster:{outcome:'automatic'}}});const applied=await read(['characters','source']);assert.deepEqual(applied.magic,paid.magic);assert.equal(applied.combat.temporaryHp,7);assert.equal(applied.combat.temporaryHpGrant.castId,request.id);assert.equal(applied.combat.currentHp,40);
 });
 

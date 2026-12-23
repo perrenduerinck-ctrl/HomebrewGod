@@ -1,4 +1,5 @@
 import {validControlledCantrip} from './controlledCantripProfiles.js';
+import {MAX_SPELL_DURATION_SECONDS} from './spellDuration.js';
 // Typed deterministic choices surrounding a DM-reviewed environmental outcome.
 // These profiles do not claim to edit map objects, terrain, or creature senses.
 const plain=value=>value&&typeof value==='object'&&!Array.isArray(value);
@@ -10,7 +11,7 @@ export function validSpellGuidedMode(mode){
   Array.isArray(mode.prompts)&&mode.prompts.length>0&&mode.prompts.length<=8&&mode.prompts.every(value=>text(value,500))&&
   plain(mode.duration)&&keys(mode.duration,['kind','seconds','concentration','label'])&&
   ['instantaneous','timed','special'].includes(mode.duration.kind)&&typeof mode.duration.concentration==='boolean'&&(mode.control===undefined?mode.duration.concentration===false:validControlledCantrip(mode.control))&&text(mode.duration.label,120)&&
-  (mode.duration.kind==='timed'?Number.isInteger(mode.duration.seconds)&&mode.duration.seconds>0&&mode.duration.seconds<=7200:mode.duration.seconds===null));
+  (mode.duration.kind==='timed'?Number.isInteger(mode.duration.seconds)&&mode.duration.seconds>0&&mode.duration.seconds<=MAX_SPELL_DURATION_SECONDS:mode.duration.seconds===null));
 }
 export function validSpellGuidedModes(profile){
  return Boolean(plain(profile)&&keys(profile,['version','maxActive','recastEndsExisting','modes'])&&profile.version===1&&

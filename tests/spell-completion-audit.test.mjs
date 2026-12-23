@@ -30,13 +30,13 @@ test('Playable requires essential evidence, not a recipe support flag',()=>{
  ready.playability.requirements.persistence={state:'not-applicable',evidence:'No persistence claimed.'};assert.throws(()=>auditSpellCompletion(DEFAULT_SPELLS,changed),/cannot be irrelevant/);
 });
 test('optional enforcement does not block Playable; Complete retains strict gates',()=>{
- const copy=structuredClone(review),row=copy.spells.find(row=>row.id==='acid-splash');row.playability.deferredFeatures.push('Optional ammunition tracking, future setting disabled by default.');assert.equal(auditSpellCompletion(DEFAULT_SPELLS,copy).counts.playable,55);
+ const copy=structuredClone(review),row=copy.spells.find(row=>row.id==='acid-splash');row.playability.deferredFeatures.push('Optional ammunition tracking, future setting disabled by default.');assert.equal(auditSpellCompletion(DEFAULT_SPELLS,copy).counts.playable,71);
  row.status='complete';assert.throws(()=>auditSpellCompletion(DEFAULT_SPELLS,copy),/blocked/);
 });
 test('strict audit is preserved and DM-guided is a resolution method under five ranks',()=>{
  const legacy=JSON.parse(fs.readFileSync(new URL('../data/spellCompletionLegacyAudit.json',import.meta.url),'utf8'));
  assert.equal(legacy.schemaVersion,1);assert.equal(legacy.spells.length,368);assert.equal(legacy.spells.find(row=>row.id==='mending').status,'dm-guided');
- const audit=auditSpellCompletion(DEFAULT_SPELLS,review);assert.equal(audit.primaryMilestone,'playable');assert.equal(audit.playableOrBetter,55);assert.equal(audit.completePercent,0);assert.equal(audit.dmGuidedWorkflows,13);assert.equal(audit.pendingEssentialReviews,313);
+ const audit=auditSpellCompletion(DEFAULT_SPELLS,review);assert.equal(audit.primaryMilestone,'playable');assert.equal(audit.playableOrBetter,71);assert.equal(audit.completePercent,0);assert.equal(audit.dmGuidedWorkflows,17);assert.equal(audit.pendingEssentialReviews,297);
  assert.equal(review.spells.find(row=>row.id==='mending').status,'playable');assert.equal(review.spells.find(row=>row.id==='mending').playability.resolutionMode,'dm-guided');
  for(const row of review.spells)for(const code of row.reviewedCode)assert.ok(fs.existsSync(new URL('../'+code,import.meta.url)),row.id+': '+code);
 });

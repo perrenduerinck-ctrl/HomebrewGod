@@ -1526,7 +1526,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Needs stored trigger conditions, delayed outcomes, and dispelling/cleanup.",
+      "remaining": "Supported listed results. The saved fixed ward, notification kind, exemptions and eight-hour duration use DM-reviewed trigger records. Crossings and secret notifications are reviewed by the DM; map markers and sounds are not changed automatically.",
       "warnings": []
     },
     {
@@ -1940,7 +1940,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Needs targets, range, information/communication outcomes, and DM adjudication.",
+      "remaining": "Supported listed results. Actual range, barriers, secret facts and observations require the DM. The cast, resource, concentration, duration, action-costed aura inspection and safe shared decision history are retained.",
       "warnings": []
     },
     {
@@ -1975,7 +1975,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Needs targets, range, information/communication outcomes, and DM adjudication.",
+      "remaining": "Supported listed results. Actual range, barriers, secret facts and observations require the DM. The cast, resource, concentration, duration, action-costed aura inspection and safe shared decision history are retained.",
       "warnings": []
     },
     {
@@ -2006,7 +2006,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Needs targets, range, information/communication outcomes, and DM adjudication.",
+      "remaining": "Supported listed results. Actual range, barriers, secret facts and observations require the DM. The cast, resource, concentration, duration, action-costed aura inspection and safe shared decision history are retained.",
       "warnings": []
     },
     {

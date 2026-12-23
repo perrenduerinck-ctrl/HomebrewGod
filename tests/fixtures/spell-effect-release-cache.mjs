@@ -1,5 +1,6 @@
-export const SPELL_EFFECT_CACHE_VERSION="cantrips-playable-20261222";
+export const SPELL_EFFECT_CACHE_VERSION="level1-playable-20261222";
 export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
+  "data/levelOneGuidedModes.js",
   "spells/spellSocialInfluence.js",
   "spells/spellRiderActivation.js",
   "spells/weaponCantripBoomObserver.js",

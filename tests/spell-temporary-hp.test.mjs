@@ -103,7 +103,7 @@ test('temporary HP formulas and saved dice cannot overflow or forge their bounde
  const {validTemporaryHpFormula,validTemporaryHpCapture}=await import('../spells/spellTemporaryHp.js'),{createSpellOutcomeRequest}=await import('../spells/spellOutcomes.js'),{getDefaultSpellById}=await import('../data/defaultSpells.js');
  for(const value of ['100000 + 1','100d1000 + 1','-100000 - 1','1d4 + MOD'])assert.equal(validTemporaryHpFormula(value),false,value);
  assert.equal(validTemporaryHpFormula('100d1000'),true);assert.equal(validTemporaryHpFormula('1d4 - 9'),true);
- const request=createSpellOutcomeRequest({id:'bounded-pool',spell:getDefaultSpellById('false-life'),slot:{level:1},casterToken:{id:'caster'},tokens:[{id:'caster',linkedCharacterId:'hero'}],target:{affectedTokens:[{id:'caster'}]},castingContext:{worldTime:100},random:()=>.5});assert.equal(validTemporaryHpCapture(request),true);
+ const request=createSpellOutcomeRequest({id:'bounded-pool',spell:getDefaultSpellById('false-life'),slot:{level:1},casterToken:{id:'caster',linkedCharacterId:'hero'},tokens:[{id:'caster',linkedCharacterId:'hero'}],target:{affectedTokens:[{id:'caster'}]},castingContext:{worldTime:100},random:()=>.5});assert.equal(validTemporaryHpCapture(request),true);
  for(const mutate of [r=>r.temporaryHpRoll.rolls[0]=5,r=>r.temporaryHpRoll.rolls.push(1),r=>{r.temporaryHp=8;r.temporaryHpRoll.total=8;}]){const bad=structuredClone(request);mutate(bad);assert.equal(validTemporaryHpCapture(bad),false);}
 });
 
