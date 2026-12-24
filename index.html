@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="./assets/styles/tokens.css?v=ui-polish-20261004">
   <link rel="stylesheet" href="./assets/styles/foundation.css?v=ui-polish-20261004">
   <link rel="stylesheet" href="./assets/styles/components.css?v=ui-polish-20261004">
-  <link rel="stylesheet" href="./assets/styles/screens.css?v=battle-map-ui-20261016">
+  <link rel="stylesheet" href="./assets/styles/screens.css?v=level1-reactions-map-20261224">
   <link rel="stylesheet" href="./assets/styles/responsive.css?v=ui-polish-20261004">
 </head>
 
@@ -357,9 +357,11 @@
   <section id="battleTopBar">
     <div id="battleQuickActions" aria-label="Map actions">
       <button id="backToRoomButton" aria-label="Back To Room Dashboard" title="Back To Room Dashboard">Room</button>
+      <button id="puzzleBoardReturnButton" type="button" hidden title="Show the puzzle board for the party">Puzzle board</button>
+      <select id="puzzleTileFocusSelect" hidden aria-label="Focus puzzle tile" title="Focus a tile for the party"><option value="">Focus tile…</option></select>
 
       <button id="zoomOutButton" aria-label="Zoom Out" title="Zoom Out">−</button>
-      <button id="zoomResetButton" aria-label="Reset Zoom" title="Reset Zoom">Reset Zoom</button>
+      <button id="zoomResetButton" aria-label="Reset Zoom" title="Reset zoom and map position">Reset view</button>
       <button id="zoomInButton" aria-label="Zoom In" title="Zoom In">+</button>
       <button
         id="rulerToggleButton"
@@ -1733,6 +1735,9 @@
   "imports": {
     "./shared/roomPresenceRecovery.js": "./shared/roomPresenceRecovery.js?v=room-presence-recovery-20261203",
     "./data/spellReactionProfiles.js": "./data/spellReactionProfiles.js?v=reaction-windows-20261129",
+    "./battleMap/floorSystem.js": "./battleMap/floorSystem.js?v=level1-reactions-map-20261224",
+    "./battleMap/floorSystem.js?v=battle-game-feel-20261016": "./battleMap/floorSystem.js?v=level1-reactions-map-20261224",
+    "./battleMap/mapViewIntent.js": "./battleMap/mapViewIntent.js?v=level1-reactions-map-20261224",
     "./combat/reactionOpportunities.js": "./combat/reactionOpportunities.js?v=level1-reactions-20261224",
     "./combat/reactionOpportunities.js?v=repeat-attacks-20261209": "./combat/reactionOpportunities.js?v=level1-reactions-20261224",
     "./combat/reactionDefenses.js": "./combat/reactionDefenses.js?v=cast-interruptions-20261202",
@@ -1930,7 +1935,8 @@
     "./spells/spellCastingRules.js": "./spells/spellCastingRules.js?v=level1-reactions-20261224",
     "./combat/characterCombatCommands.js": "./combat/characterCombatCommands.js?v=level1-reactions-20261224",
     "./vfx/animationPreviewStage.js": "./vfx/animationPreviewStage.js?v=preview-world-placement-20261125",
-    "./app.js": "./app.js?v=level1-reactions-20261224",
+    "./app.js?v=level1-secondary-20261223": "./app.js?v=level1-reactions-map-20261224",
+    "./app.js": "./app.js?v=level1-reactions-map-20261224",
     "./battleMap/spellTemplates.js": "./battleMap/spellTemplates.js?v=repeat-attacks-20261209",
     "./battleMap/spellTemplates.js?v=status-sprites-20260831": "./battleMap/spellTemplates.js?v=repeat-attacks-20261209",
     "./battleMap/spellTemplates.js?v=map-single-target-20260829": "./battleMap/spellTemplates.js?v=repeat-attacks-20261209",
@@ -2016,7 +2022,7 @@
     "./effects/conditionRepeatSavePersistence.js": "./effects/conditionRepeatSavePersistence.js?v=level1-reactions-20261224",
     "./combat/savingThrowActors.js": "./combat/savingThrowActors.js?v=recorded-repeat-saves-20261206",
     "./combat/manualSavingThrowEvents.js": "./combat/manualSavingThrowEvents.js?v=level1-reactions-20261224",
-    "./app.js?v=maximum-hp-core-20261209": "./app.js?v=level1-reactions-20261224",
+    "./app.js?v=maximum-hp-core-20261209": "./app.js?v=level1-reactions-map-20261224",
     "./characterSheet/gameplayState.js?v=maximum-hp-core-20261209": "./characterSheet/gameplayState.js?v=level1-reactions-20261224",
     "./combat/actorDocumentMutation.js": "./combat/actorDocumentMutation.js?v=level1-reactions-20261224",
     "./combat/attackRollPersistence.js?v=repeat-attacks-20261209": "./combat/attackRollPersistence.js?v=level1-reactions-20261224",
@@ -2067,7 +2073,7 @@
     "./combat/concentrationSavePersistence.js?v=concentration-saves-20261206": "./combat/concentrationSavePersistence.js?v=level1-reactions-20261224",
     "./combat/savingThrowPersistence.js?v=linked-targets-20261206": "./combat/savingThrowPersistence.js?v=level1-reactions-20261224",
     "./combat/savingThrowConsumption.js?v=damage-save-consumption-20261206": "./combat/savingThrowConsumption.js?v=level1-reactions-20261224",
-    "./app.js?v=spell-effect-scope-20261211": "./app.js?v=level1-reactions-20261224",
+    "./app.js?v=spell-effect-scope-20261211": "./app.js?v=level1-reactions-map-20261224",
     "./characterSheet/gameplayState.js?v=spell-effect-scope-20261211": "./characterSheet/gameplayState.js?v=level1-reactions-20261224",
     "./combat/actorDocumentMutation.js?v=spell-effect-scope-20261211": "./combat/actorDocumentMutation.js?v=level1-reactions-20261224",
     "./combat/attackRollPersistence.js?v=spell-effect-scope-20261211": "./combat/attackRollPersistence.js?v=level1-reactions-20261224",
@@ -2116,7 +2122,7 @@
     "./tokens/index.js?v=spell-effect-scope-20261211": "./tokens/index.js?v=level1-reactions-20261224",
     "./tokens/tokenEditor.js?v=spell-effect-scope-20261211": "./tokens/tokenEditor.js?v=level1-reactions-20261224",
     "./tokens/tokenHp.js?v=spell-effect-scope-20261211": "./tokens/tokenHp.js?v=level1-reactions-20261224",
-    "./app.js?v=spell-delayed-damage-20261212": "./app.js?v=level1-reactions-20261224",
+    "./app.js?v=spell-delayed-damage-20261212": "./app.js?v=level1-reactions-map-20261224",
     "./spells/spellPresetInventory.js?v=random-movement-20261209": "./spells/spellPresetInventory.js?v=level1-reactions-20261224",
     "./spells/spellDelayedDamagePanel.js": "./spells/spellDelayedDamagePanel.js?v=level1-reactions-20261224",
     "./spells/spellDelayedDamagePersistence.js": "./spells/spellDelayedDamagePersistence.js?v=level1-reactions-20261224",
@@ -2228,7 +2234,7 @@
     "./tokens/index.js?v=spell-delayed-damage-20261212": "./tokens/index.js?v=level1-reactions-20261224",
     "./tokens/tokenEditor.js?v=spell-delayed-damage-20261212": "./tokens/tokenEditor.js?v=level1-reactions-20261224",
     "./tokens/tokenHp.js?v=spell-delayed-damage-20261212": "./tokens/tokenHp.js?v=level1-reactions-20261224",
-    "./app.js?v=spell-disease-recovery-20261212": "./app.js?v=level1-reactions-20261224",
+    "./app.js?v=spell-disease-recovery-20261212": "./app.js?v=level1-reactions-map-20261224",
     "./spells/spellMaximumHpRecovery.js?v=spell-disease-recovery-20261212": "./spells/spellMaximumHpRecovery.js?v=level1-reactions-20261224",
     "./spells/spellMaximumHpRecoveryTarget.js?v=spell-disease-recovery-20261212": "./spells/spellMaximumHpRecoveryTarget.js?v=level1-reactions-20261224",
     "./spells/spellRecovery.js?v=spell-disease-recovery-20261212": "./spells/spellRecovery.js?v=level1-reactions-20261224",
@@ -2295,7 +2301,7 @@
     "./characterSheet/index.js?v=spell-stabilization-20261205": "./characterSheet/index.js?v=level1-reactions-20261224",
     "./spells/spellCreator.js?v=random-movement-20261209": "./spells/spellCreator.js?v=level1-reactions-20261224",
     "./characterCreator/fieldLimits.js?v=creator-fix-pass-20260730": "./characterCreator/fieldLimits.js?v=level1-reactions-20261224",
-    "./app.js?v=spell-harm-casting-20261213": "./app.js?v=level1-reactions-20261224",
+    "./app.js?v=spell-harm-casting-20261213": "./app.js?v=level1-reactions-map-20261224",
     "./characterSheet/persistence.js": "./characterSheet/persistence.js?v=level1-reactions-20261224",
     "./characterCreator/persistence.js?v=spell-readiness-20261121": "./characterCreator/persistence.js?v=level1-reactions-20261224",
     "./characterCreator/persistence.base.js?v=maximum-hp-core-20261209": "./characterCreator/persistence.base.js?v=level1-reactions-20261224",
@@ -2369,7 +2375,7 @@
     "./characterCreator/persistence.base.js?source=priority8-20260728": "./characterCreator/persistence.base.js?v=level1-reactions-20261224",
     "./combat/longCasting.js?v=guided-special-20261203": "./combat/longCasting.js?v=level1-reactions-20261224",
     "./spells/guidedSpellPersistence.js?v=guided-dm-20261203": "./spells/guidedSpellPersistence.js?v=level1-reactions-20261224",
-    "./app.js?v=spell-draft-recovery-20261214": "./app.js?v=level1-reactions-20261224",
+    "./app.js?v=spell-draft-recovery-20261214": "./app.js?v=level1-reactions-map-20261224",
     "./combat/longCasting.js?v=spell-draft-recovery-20261214": "./combat/longCasting.js?v=level1-reactions-20261224",
     "./spells/guidedSpellPersistence.js?v=spell-draft-recovery-20261214": "./spells/guidedSpellPersistence.js?v=level1-reactions-20261224",
     "./characterSheet/persistence.js?v=spell-draft-recovery-20261214": "./characterSheet/persistence.js?v=level1-reactions-20261224",
@@ -2442,7 +2448,7 @@
     "./tokens/tokenHp.js?v=spell-draft-recovery-20261214": "./tokens/tokenHp.js?v=level1-reactions-20261224",
     "./spells/spellLinkedTargets.js?v=linked-targets-20261206": "./spells/spellLinkedTargets.js?v=level1-reactions-20261224",
     "./spells/spellTargetLimits.js": "./spells/spellTargetLimits.js?v=level1-reactions-20261224",
-    "./app.js?v=cantrip-targets-20261214": "./app.js?v=level1-reactions-20261224",
+    "./app.js?v=cantrip-targets-20261214": "./app.js?v=level1-reactions-map-20261224",
     "./spells/spellLinkedTargets.js?v=cantrip-targets-20261214": "./spells/spellLinkedTargets.js?v=level1-reactions-20261224",
     "./spells/spellTargetLimits.js?v=cantrip-targets-20261214": "./spells/spellTargetLimits.js?v=level1-reactions-20261224",
     "./combat/longCasting.js?v=cantrip-targets-20261214": "./combat/longCasting.js?v=level1-reactions-20261224",
@@ -2516,7 +2522,7 @@
     "./tokens/tokenEditor.js?v=cantrip-targets-20261214": "./tokens/tokenEditor.js?v=level1-reactions-20261224",
     "./tokens/tokenHp.js?v=cantrip-targets-20261214": "./tokens/tokenHp.js?v=level1-reactions-20261224",
     "./battleMap/castingSession.js?v=repeat-attacks-20261209": "./battleMap/castingSession.js?v=level1-reactions-20261224",
-    "./app.js?v=cantrip-targets-20261215": "./app.js?v=level1-reactions-20261224",
+    "./app.js?v=cantrip-targets-20261215": "./app.js?v=level1-reactions-map-20261224",
     "./battleMap/castingSession.js?v=cantrip-targets-20261215": "./battleMap/castingSession.js?v=level1-reactions-20261224",
     "./spells/spellLinkedTargets.js?v=cantrip-targets-20261215": "./spells/spellLinkedTargets.js?v=level1-reactions-20261224",
     "./spells/spellTargetLimits.js?v=cantrip-targets-20261215": "./spells/spellTargetLimits.js?v=level1-reactions-20261224",
@@ -2603,7 +2609,7 @@
     "./effects/spellTurnReviewModel.js": "./effects/spellTurnReviewModel.js?v=level1-reactions-20261224",
     "./effects/spellTurnReviewPersistence.js": "./effects/spellTurnReviewPersistence.js?v=level1-reactions-20261224",
     "./data/defaultSpells.js?v=spell-source-labels-20261128": "./data/defaultSpells.js?v=level1-reactions-20261224",
-    "./app.js?v=cantrip-turns-20261215": "./app.js?v=level1-reactions-20261224",
+    "./app.js?v=cantrip-turns-20261215": "./app.js?v=level1-reactions-map-20261224",
     "./battleMap/castingSession.js?v=cantrip-turns-20261215": "./battleMap/castingSession.js?v=level1-reactions-20261224",
     "./spells/spellLinkedTargets.js?v=cantrip-turns-20261215": "./spells/spellLinkedTargets.js?v=level1-reactions-20261224",
     "./spells/spellTargetLimits.js?v=cantrip-turns-20261215": "./spells/spellTargetLimits.js?v=level1-reactions-20261224",
@@ -2692,7 +2698,7 @@
     "./data/defaultSpells.js?v=cantrip-turns-20261215": "./data/defaultSpells.js?v=level1-reactions-20261224",
     "./effects/effectRuntime.js?v=condition-sources-20261203": "./effects/effectRuntime.js?v=level1-reactions-20261224",
     "./combat/manualSavingThrowEvents.js?v=external-save-results-20261206": "./combat/manualSavingThrowEvents.js?v=level1-reactions-20261224",
-    "./app.js?v=cantrip-facts-20261216": "./app.js?v=level1-reactions-20261224",
+    "./app.js?v=cantrip-facts-20261216": "./app.js?v=level1-reactions-map-20261224",
     "./battleMap/castingSession.js?v=cantrip-facts-20261216": "./battleMap/castingSession.js?v=level1-reactions-20261224",
     "./spells/spellLinkedTargets.js?v=cantrip-facts-20261216": "./spells/spellLinkedTargets.js?v=level1-reactions-20261224",
     "./spells/spellTargetLimits.js?v=cantrip-facts-20261216": "./spells/spellTargetLimits.js?v=level1-reactions-20261224",
@@ -2785,7 +2791,7 @@
     "./characterCreator/steps/equipmentStep.js": "./characterCreator/steps/equipmentStep.js?v=level1-reactions-20261224",
     "./combat/savingThrowPersistence.js?v=spell-save-data-20261211": "./combat/savingThrowPersistence.js?v=level1-reactions-20261224",
     "./spells/spellTargetFacts.js": "./spells/spellTargetFacts.js?v=level1-reactions-20261224",
-    "./app.js?v=cantrip-cover-20261216": "./app.js?v=level1-reactions-20261224",
+    "./app.js?v=cantrip-cover-20261216": "./app.js?v=level1-reactions-map-20261224",
     "./battleMap/castingSession.js?v=cantrip-cover-20261216": "./battleMap/castingSession.js?v=level1-reactions-20261224",
     "./spells/spellLinkedTargets.js?v=cantrip-cover-20261216": "./spells/spellLinkedTargets.js?v=level1-reactions-20261224",
     "./spells/spellTargetLimits.js?v=cantrip-cover-20261216": "./spells/spellTargetLimits.js?v=level1-reactions-20261224",
@@ -2929,7 +2935,7 @@
     "./characterCreator/persistence.base.js?v=cantrip-sweep-20261216": "./characterCreator/persistence.base.js?v=level1-reactions-20261224",
     "./battleMap/castingSession.js?v=cantrip-sweep-20261216": "./battleMap/castingSession.js?v=level1-reactions-20261224",
     "./combat/characterCombatCommands.js?v=cantrip-sweep-20261216": "./combat/characterCombatCommands.js?v=level1-reactions-20261224",
-    "./app.js?v=cantrip-sweep-20261216": "./app.js?v=level1-reactions-20261224",
+    "./app.js?v=cantrip-sweep-20261216": "./app.js?v=level1-reactions-map-20261224",
     "./spells/spellCreator.js?v=cantrip-sweep-20261216": "./spells/spellCreator.js?v=level1-reactions-20261224",
     "./spells/spellBehaviorPresets.js?v=cantrip-sweep-20261216": "./spells/spellBehaviorPresets.js?v=level1-reactions-20261224",
     "./spells/spellPresetInventory.js?v=cantrip-sweep-20261216": "./spells/spellPresetInventory.js?v=level1-reactions-20261224",
@@ -3053,7 +3059,7 @@
     "./characterCreator/persistence.base.js?v=cantrip-optional-bonuses-20261217": "./characterCreator/persistence.base.js?v=level1-reactions-20261224",
     "./battleMap/castingSession.js?v=cantrip-optional-bonuses-20261217": "./battleMap/castingSession.js?v=level1-reactions-20261224",
     "./combat/characterCombatCommands.js?v=cantrip-optional-bonuses-20261217": "./combat/characterCombatCommands.js?v=level1-reactions-20261224",
-    "./app.js?v=cantrip-optional-bonuses-20261217": "./app.js?v=level1-reactions-20261224",
+    "./app.js?v=cantrip-optional-bonuses-20261217": "./app.js?v=level1-reactions-map-20261224",
     "./spells/spellCreator.js?v=cantrip-optional-bonuses-20261217": "./spells/spellCreator.js?v=level1-reactions-20261224",
     "./spells/spellBehaviorPresets.js?v=cantrip-optional-bonuses-20261217": "./spells/spellBehaviorPresets.js?v=level1-reactions-20261224",
     "./spells/spellPresetInventory.js?v=cantrip-optional-bonuses-20261217": "./spells/spellPresetInventory.js?v=level1-reactions-20261224",
@@ -3170,7 +3176,7 @@
     "./characterCreator/persistence.base.js?v=cantrip-typed-damage-20261217": "./characterCreator/persistence.base.js?v=level1-reactions-20261224",
     "./battleMap/castingSession.js?v=cantrip-typed-damage-20261217": "./battleMap/castingSession.js?v=level1-reactions-20261224",
     "./combat/characterCombatCommands.js?v=cantrip-typed-damage-20261217": "./combat/characterCombatCommands.js?v=level1-reactions-20261224",
-    "./app.js?v=cantrip-typed-damage-20261217": "./app.js?v=level1-reactions-20261224",
+    "./app.js?v=cantrip-typed-damage-20261217": "./app.js?v=level1-reactions-map-20261224",
     "./spells/spellCreator.js?v=cantrip-typed-damage-20261217": "./spells/spellCreator.js?v=level1-reactions-20261224",
     "./spells/spellBehaviorPresets.js?v=cantrip-typed-damage-20261217": "./spells/spellBehaviorPresets.js?v=level1-reactions-20261224",
     "./spells/spellPresetInventory.js?v=cantrip-typed-damage-20261217": "./spells/spellPresetInventory.js?v=level1-reactions-20261224",
@@ -3288,7 +3294,7 @@
     "./characterCreator/persistence.base.js?v=cantrip-self-defense-20261217": "./characterCreator/persistence.base.js?v=level1-reactions-20261224",
     "./battleMap/castingSession.js?v=cantrip-self-defense-20261217": "./battleMap/castingSession.js?v=level1-reactions-20261224",
     "./combat/characterCombatCommands.js?v=cantrip-self-defense-20261217": "./combat/characterCombatCommands.js?v=level1-reactions-20261224",
-    "./app.js?v=cantrip-self-defense-20261217": "./app.js?v=level1-reactions-20261224",
+    "./app.js?v=cantrip-self-defense-20261217": "./app.js?v=level1-reactions-map-20261224",
     "./spells/spellCreator.js?v=cantrip-self-defense-20261217": "./spells/spellCreator.js?v=level1-reactions-20261224",
     "./spells/spellBehaviorPresets.js?v=cantrip-self-defense-20261217": "./spells/spellBehaviorPresets.js?v=level1-reactions-20261224",
     "./spells/spellPresetInventory.js?v=cantrip-self-defense-20261217": "./spells/spellPresetInventory.js?v=level1-reactions-20261224",
@@ -3407,7 +3413,7 @@
     "./characterCreator/persistence.base.js?v=cantrip-sheet-damage-20261217": "./characterCreator/persistence.base.js?v=level1-reactions-20261224",
     "./battleMap/castingSession.js?v=cantrip-sheet-damage-20261217": "./battleMap/castingSession.js?v=level1-reactions-20261224",
     "./combat/characterCombatCommands.js?v=cantrip-sheet-damage-20261217": "./combat/characterCombatCommands.js?v=level1-reactions-20261224",
-    "./app.js?v=cantrip-sheet-damage-20261217": "./app.js?v=level1-reactions-20261224",
+    "./app.js?v=cantrip-sheet-damage-20261217": "./app.js?v=level1-reactions-map-20261224",
     "./spells/spellCreator.js?v=cantrip-sheet-damage-20261217": "./spells/spellCreator.js?v=level1-reactions-20261224",
     "./spells/spellBehaviorPresets.js?v=cantrip-sheet-damage-20261217": "./spells/spellBehaviorPresets.js?v=level1-reactions-20261224",
     "./spells/spellPresetInventory.js?v=cantrip-sheet-damage-20261217": "./spells/spellPresetInventory.js?v=level1-reactions-20261224",
@@ -3531,7 +3537,7 @@
     "./characterCreator/persistence.base.js?v=cantrip-held-weapon-20261217": "./characterCreator/persistence.base.js?v=level1-reactions-20261224",
     "./battleMap/castingSession.js?v=cantrip-held-weapon-20261217": "./battleMap/castingSession.js?v=level1-reactions-20261224",
     "./combat/characterCombatCommands.js?v=cantrip-held-weapon-20261217": "./combat/characterCombatCommands.js?v=level1-reactions-20261224",
-    "./app.js?v=cantrip-held-weapon-20261217": "./app.js?v=level1-reactions-20261224",
+    "./app.js?v=cantrip-held-weapon-20261217": "./app.js?v=level1-reactions-map-20261224",
     "./spells/spellCreator.js?v=cantrip-held-weapon-20261217": "./spells/spellCreator.js?v=level1-reactions-20261224",
     "./spells/spellBehaviorPresets.js?v=cantrip-held-weapon-20261217": "./spells/spellBehaviorPresets.js?v=level1-reactions-20261224",
     "./spells/spellPresetInventory.js?v=cantrip-held-weapon-20261217": "./spells/spellPresetInventory.js?v=level1-reactions-20261224",
@@ -3661,7 +3667,7 @@
     "./characterCreator/persistence.base.js?v=cantrip-charged-projectiles-20261217": "./characterCreator/persistence.base.js?v=level1-reactions-20261224",
     "./battleMap/castingSession.js?v=cantrip-charged-projectiles-20261217": "./battleMap/castingSession.js?v=level1-reactions-20261224",
     "./combat/characterCombatCommands.js?v=cantrip-charged-projectiles-20261217": "./combat/characterCombatCommands.js?v=level1-reactions-20261224",
-    "./app.js?v=cantrip-charged-projectiles-20261217": "./app.js?v=level1-reactions-20261224",
+    "./app.js?v=cantrip-charged-projectiles-20261217": "./app.js?v=level1-reactions-map-20261224",
     "./spells/spellCreator.js?v=cantrip-charged-projectiles-20261217": "./spells/spellCreator.js?v=level1-reactions-20261224",
     "./spells/spellDice.js?v=cantrip-charged-projectiles-20261217": "./spells/spellDice.js?v=level1-reactions-20261224",
     "./spells/spellBehaviorPresets.js?v=cantrip-charged-projectiles-20261217": "./spells/spellBehaviorPresets.js?v=level1-reactions-20261224",
@@ -3795,7 +3801,7 @@
     "./characterCreator/persistence.base.js?v=cantrip-weapon-hits-20261217": "./characterCreator/persistence.base.js?v=level1-reactions-20261224",
     "./battleMap/castingSession.js?v=cantrip-weapon-hits-20261217": "./battleMap/castingSession.js?v=level1-reactions-20261224",
     "./combat/characterCombatCommands.js?v=cantrip-weapon-hits-20261217": "./combat/characterCombatCommands.js?v=level1-reactions-20261224",
-    "./app.js?v=cantrip-weapon-hits-20261217": "./app.js?v=level1-reactions-20261224",
+    "./app.js?v=cantrip-weapon-hits-20261217": "./app.js?v=level1-reactions-map-20261224",
     "./spells/spellCreator.js?v=cantrip-weapon-hits-20261217": "./spells/spellCreator.js?v=level1-reactions-20261224",
     "./spells/spellDice.js?v=cantrip-weapon-hits-20261217": "./spells/spellDice.js?v=level1-reactions-20261224",
     "./spells/spellBehaviorPresets.js?v=cantrip-weapon-hits-20261217": "./spells/spellBehaviorPresets.js?v=level1-reactions-20261224",
@@ -3931,7 +3937,7 @@
     "./characterCreator/persistence.base.js?v=cantrip-blade-casts-20261221": "./characterCreator/persistence.base.js?v=level1-reactions-20261224",
     "./battleMap/castingSession.js?v=cantrip-blade-casts-20261221": "./battleMap/castingSession.js?v=level1-reactions-20261224",
     "./combat/characterCombatCommands.js?v=cantrip-blade-casts-20261221": "./combat/characterCombatCommands.js?v=level1-reactions-20261224",
-    "./app.js?v=cantrip-blade-casts-20261221": "./app.js?v=level1-reactions-20261224",
+    "./app.js?v=cantrip-blade-casts-20261221": "./app.js?v=level1-reactions-map-20261224",
     "./spells/spellCreator.js?v=cantrip-blade-casts-20261221": "./spells/spellCreator.js?v=level1-reactions-20261224",
     "./spells/spellDice.js?v=cantrip-blade-casts-20261221": "./spells/spellDice.js?v=level1-reactions-20261224",
     "./spells/spellBehaviorPresets.js?v=cantrip-blade-casts-20261221": "./spells/spellBehaviorPresets.js?v=level1-reactions-20261224",
@@ -4070,7 +4076,7 @@
     "./characterCreator/persistence.base.js?v=cantrip-green-flame-leap-20261221": "./characterCreator/persistence.base.js?v=level1-reactions-20261224",
     "./battleMap/castingSession.js?v=cantrip-green-flame-leap-20261221": "./battleMap/castingSession.js?v=level1-reactions-20261224",
     "./combat/characterCombatCommands.js?v=cantrip-green-flame-leap-20261221": "./combat/characterCombatCommands.js?v=level1-reactions-20261224",
-    "./app.js?v=cantrip-green-flame-leap-20261221": "./app.js?v=level1-reactions-20261224",
+    "./app.js?v=cantrip-green-flame-leap-20261221": "./app.js?v=level1-reactions-map-20261224",
     "./spells/spellCreator.js?v=cantrip-green-flame-leap-20261221": "./spells/spellCreator.js?v=level1-reactions-20261224",
     "./spells/spellDice.js?v=cantrip-green-flame-leap-20261221": "./spells/spellDice.js?v=level1-reactions-20261224",
     "./spells/spellBehaviorPresets.js?v=cantrip-green-flame-leap-20261221": "./spells/spellBehaviorPresets.js?v=level1-reactions-20261224",
@@ -4214,7 +4220,7 @@
     "./characterCreator/persistence.base.js?v=cantrip-booming-followup-20261221": "./characterCreator/persistence.base.js?v=level1-reactions-20261224",
     "./battleMap/castingSession.js?v=cantrip-booming-followup-20261221": "./battleMap/castingSession.js?v=level1-reactions-20261224",
     "./combat/characterCombatCommands.js?v=cantrip-booming-followup-20261221": "./combat/characterCombatCommands.js?v=level1-reactions-20261224",
-    "./app.js?v=cantrip-booming-followup-20261221": "./app.js?v=level1-reactions-20261224",
+    "./app.js?v=cantrip-booming-followup-20261221": "./app.js?v=level1-reactions-map-20261224",
     "./spells/spellCreator.js?v=cantrip-booming-followup-20261221": "./spells/spellCreator.js?v=level1-reactions-20261224",
     "./spells/spellDice.js?v=cantrip-booming-followup-20261221": "./spells/spellDice.js?v=level1-reactions-20261224",
     "./spells/spellBehaviorPresets.js?v=cantrip-booming-followup-20261221": "./spells/spellBehaviorPresets.js?v=level1-reactions-20261224",
@@ -4366,7 +4372,7 @@
     "./characterCreator/persistence.base.js?v=cantrip-booming-movement-20261221": "./characterCreator/persistence.base.js?v=level1-reactions-20261224",
     "./battleMap/castingSession.js?v=cantrip-booming-movement-20261221": "./battleMap/castingSession.js?v=level1-reactions-20261224",
     "./combat/characterCombatCommands.js?v=cantrip-booming-movement-20261221": "./combat/characterCombatCommands.js?v=level1-reactions-20261224",
-    "./app.js?v=cantrip-booming-movement-20261221": "./app.js?v=level1-reactions-20261224",
+    "./app.js?v=cantrip-booming-movement-20261221": "./app.js?v=level1-reactions-map-20261224",
     "./spells/spellCreator.js?v=cantrip-booming-movement-20261221": "./spells/spellCreator.js?v=level1-reactions-20261224",
     "./spells/spellDice.js?v=cantrip-booming-movement-20261221": "./spells/spellDice.js?v=level1-reactions-20261224",
     "./spells/spellBehaviorPresets.js?v=cantrip-booming-movement-20261221": "./spells/spellBehaviorPresets.js?v=level1-reactions-20261224",
@@ -4514,7 +4520,7 @@
     "./characterCreator/persistence.base.js?v=cantrip-delayed-attack-20261221": "./characterCreator/persistence.base.js?v=level1-reactions-20261224",
     "./battleMap/castingSession.js?v=cantrip-delayed-attack-20261221": "./battleMap/castingSession.js?v=level1-reactions-20261224",
     "./combat/characterCombatCommands.js?v=cantrip-delayed-attack-20261221": "./combat/characterCombatCommands.js?v=level1-reactions-20261224",
-    "./app.js?v=cantrip-delayed-attack-20261221": "./app.js?v=level1-reactions-20261224",
+    "./app.js?v=cantrip-delayed-attack-20261221": "./app.js?v=level1-reactions-map-20261224",
     "./spells/spellCreator.js?v=cantrip-delayed-attack-20261221": "./spells/spellCreator.js?v=level1-reactions-20261224",
     "./spells/spellDice.js?v=cantrip-delayed-attack-20261221": "./spells/spellDice.js?v=level1-reactions-20261224",
     "./spells/spellBehaviorPresets.js?v=cantrip-delayed-attack-20261221": "./spells/spellBehaviorPresets.js?v=level1-reactions-20261224",
@@ -4678,7 +4684,7 @@
     "./data/cantripGuidedModes.js?v=cantrip-social-scope-20261221": "./data/cantripGuidedModes.js?v=level1-reactions-20261224",
     "./spells/spellGuidedModes.js?v=cantrip-social-scope-20261221": "./spells/spellGuidedModes.js?v=level1-reactions-20261224",
     "./spells/spellCasterExclusion.js?v=cantrip-social-scope-20261221": "./spells/spellCasterExclusion.js?v=level1-reactions-20261224",
-    "./app.js?v=cantrip-social-scope-20261221": "./app.js?v=level1-reactions-20261224",
+    "./app.js?v=cantrip-social-scope-20261221": "./app.js?v=level1-reactions-map-20261224",
     "./battleMap/castingSession.js?v=cantrip-social-scope-20261221": "./battleMap/castingSession.js?v=level1-reactions-20261224",
     "./spells/spellLinkedTargets.js?v=cantrip-social-scope-20261221": "./spells/spellLinkedTargets.js?v=level1-reactions-20261224",
     "./spells/spellTargetLimits.js?v=cantrip-social-scope-20261221": "./spells/spellTargetLimits.js?v=level1-reactions-20261224",
@@ -4836,7 +4842,7 @@
     "./data/cantripGuidedModes.js?v=playable-cantrips-20261222": "./data/cantripGuidedModes.js?v=level1-reactions-20261224",
     "./spells/spellGuidedModes.js?v=playable-cantrips-20261222": "./spells/spellGuidedModes.js?v=level1-reactions-20261224",
     "./spells/spellCasterExclusion.js?v=playable-cantrips-20261222": "./spells/spellCasterExclusion.js?v=level1-reactions-20261224",
-    "./app.js?v=playable-cantrips-20261222": "./app.js?v=level1-reactions-20261224",
+    "./app.js?v=playable-cantrips-20261222": "./app.js?v=level1-reactions-map-20261224",
     "./battleMap/castingSession.js?v=playable-cantrips-20261222": "./battleMap/castingSession.js?v=level1-reactions-20261224",
     "./spells/spellLinkedTargets.js?v=playable-cantrips-20261222": "./spells/spellLinkedTargets.js?v=level1-reactions-20261224",
     "./spells/spellTargetLimits.js?v=playable-cantrips-20261222": "./spells/spellTargetLimits.js?v=level1-reactions-20261224",
@@ -4995,7 +5001,7 @@
     "./data/cantripGuidedModes.js?v=cantrips-playable-20261222": "./data/cantripGuidedModes.js?v=level1-reactions-20261224",
     "./spells/spellGuidedModes.js?v=cantrips-playable-20261222": "./spells/spellGuidedModes.js?v=level1-reactions-20261224",
     "./spells/spellCasterExclusion.js?v=cantrips-playable-20261222": "./spells/spellCasterExclusion.js?v=level1-reactions-20261224",
-    "./app.js?v=level1-playable-20261222": "./app.js?v=level1-reactions-20261224",
+    "./app.js?v=level1-playable-20261222": "./app.js?v=level1-reactions-map-20261224",
     "./battleMap/castingSession.js?v=cantrips-playable-20261222": "./battleMap/castingSession.js?v=level1-reactions-20261224",
     "./spells/spellLinkedTargets.js?v=cantrips-playable-20261222": "./spells/spellLinkedTargets.js?v=level1-reactions-20261224",
     "./spells/spellTargetLimits.js?v=cantrips-playable-20261222": "./spells/spellTargetLimits.js?v=level1-reactions-20261224",
@@ -5098,7 +5104,7 @@
     "./spells/controlledCantripPersistence.js?v=cantrips-playable-20261222": "./spells/controlledCantripPersistence.js?v=level1-reactions-20261224",
     "./spells/controlledSpellAttacks.js?v=cantrips-playable-20261222": "./spells/controlledSpellAttacks.js?v=level1-reactions-20261224",
     "./spells/controlledSpellAttackPersistence.js?v=cantrips-playable-20261222": "./spells/controlledSpellAttackPersistence.js?v=level1-reactions-20261224",
-    "./app.js?v=cantrips-playable-20261222": "./app.js?v=level1-reactions-20261224",
+    "./app.js?v=cantrips-playable-20261222": "./app.js?v=level1-reactions-map-20261224",
     "./data/levelOneEnvironmentModes.js": "./data/levelOneEnvironmentModes.js?v=level1-reactions-20261224",
     "./data/levelOneEnvironmentModes.js?v=level1-playable-20261222": "./data/levelOneEnvironmentModes.js?v=level1-reactions-20261224",
     "./data/levelOneSecondaryProfiles.js": "./data/levelOneSecondaryProfiles.js?v=level1-reactions-20261224",
@@ -5326,7 +5332,6 @@
     "./data/cantripGuidedModes.js?v=level1-secondary-20261223": "./data/cantripGuidedModes.js?v=level1-reactions-20261224",
     "./spells/spellGuidedModes.js?v=level1-secondary-20261223": "./spells/spellGuidedModes.js?v=level1-reactions-20261224",
     "./spells/spellCasterExclusion.js?v=level1-secondary-20261223": "./spells/spellCasterExclusion.js?v=level1-reactions-20261224",
-    "./app.js?v=level1-secondary-20261223": "./app.js?v=level1-reactions-20261224",
     "./battleMap/castingSession.js?v=level1-secondary-20261223": "./battleMap/castingSession.js?v=level1-reactions-20261224",
     "./spells/spellLinkedTargets.js?v=level1-secondary-20261223": "./spells/spellLinkedTargets.js?v=level1-reactions-20261224",
     "./spells/spellTargetLimits.js?v=level1-secondary-20261223": "./spells/spellTargetLimits.js?v=level1-reactions-20261224",
@@ -5428,13 +5433,17 @@
     "./spells/controlledCantripProfiles.js?v=level1-secondary-20261223": "./spells/controlledCantripProfiles.js?v=level1-reactions-20261224",
     "./spells/controlledCantripPersistence.js?v=level1-secondary-20261223": "./spells/controlledCantripPersistence.js?v=level1-reactions-20261224",
     "./spells/controlledSpellAttacks.js?v=level1-secondary-20261223": "./spells/controlledSpellAttacks.js?v=level1-reactions-20261224",
-    "./spells/controlledSpellAttackPersistence.js?v=level1-secondary-20261223": "./spells/controlledSpellAttackPersistence.js?v=level1-reactions-20261224"
+    "./spells/controlledSpellAttackPersistence.js?v=level1-secondary-20261223": "./spells/controlledSpellAttackPersistence.js?v=level1-reactions-20261224",
+    "./app.js?v=puzzle-navigation-20261224": "./app.js?v=level1-reactions-map-20261224",
+    "./battleMap/floorSystem.js?v=puzzle-navigation-20261224": "./battleMap/floorSystem.js?v=level1-reactions-map-20261224",
+    "./battleMap/mapViewIntent.js?v=puzzle-navigation-20261224": "./battleMap/mapViewIntent.js?v=level1-reactions-map-20261224",
+    "./app.js?v=level1-reactions-20261224": "./app.js?v=level1-reactions-map-20261224"
   }
 }
-</script>
+  </script>
   <script
     type="module"
-    src="./app.js?v=level1-reactions-20261224"
+    src="./app.js?v=level1-reactions-map-20261224"
     onerror="window.__HOMEBREW_GOD_SMOKE__?.record('app.js or one of its module imports failed to load')"
   ></script>
   <dialog id="animationLibraryDialog" class="hg-animation-library" aria-labelledby="animationLibraryTitle"></dialog>

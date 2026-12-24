@@ -1,3 +1,4 @@
+import {roomMapViewFields} from './battleMap/mapViewIntent.js';
 import {prepareSpellMovementJournal} from './combat/spellMovementJournal.js';
 import {getWeaponCantripProfile,createWeaponCantripRequest,prepareWeaponCantripCastingGuard} from './spells/weaponCantrips.js';
 import {openWeaponCantripCastChoice} from './spells/weaponCantripDialog.js';
@@ -587,6 +588,8 @@ const E = {
   addTileEastButton: $("addTileEastButton"),
   addTileWestButton: $("addTileWestButton"),
   centerPuzzleBoardButton: $("centerPuzzleBoardButton"),
+  puzzleBoardReturnButton: $("puzzleBoardReturnButton"),
+  puzzleTileFocusSelect: $("puzzleTileFocusSelect"),
   puzzleMapStatus: $("puzzleMapStatus"),
   puzzleMapBoard: $("puzzleMapBoard"),
   puzzleMapEmptyText: $("puzzleMapEmptyText"),
@@ -5431,12 +5434,18 @@ async function setCurrentRoomMap(mapData) {
 
   const roomRef = doc(db, "rooms", currentRoomCode);
   const currentMap = normalizeCurrentMapData(mapData);
+  const viewFields = roomMapViewFields("single");
 
   await updateDoc(roomRef, {
     currentMap,
+    ...viewFields,
     ...legacyCurrentMapFieldDeletions(),
     updatedAt: serverTimestamp()
   });
+  currentRoomData = {...withoutLegacyCurrentMapFields(currentRoomData || {}, currentMap), ...viewFields};
+  floorSystem?.showRoomMap();
+  renderPuzzleBoard(currentRoomData);
+  resetBattleMapView();
 }
 
 async function useSavedMap(mapId) {
@@ -9662,6 +9671,7 @@ function ensureBattleManagerPolishStyles() {
 
     #puzzleMapBoard {
       --puzzle-tile-size: 320px;
+      justify-content: safe center;
     }
 
     #puzzleMapControls .battleEditorInner,
@@ -9753,20 +9763,13 @@ function ensureBattleManagerPolishStyles() {
       position: absolute;
       left: 8px;
       right: 8px;
-      top: 8px;
+      bottom: 38px;
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
-      opacity: 0;
-      transition: opacity 0.16s ease;
-      pointer-events: none;
-      z-index: 6;
-    }
-
-    .map-tile:hover .puzzle-tile-actions,
-    .map-tile.is-active .puzzle-tile-actions {
       opacity: 1;
       pointer-events: auto;
+      z-index: 6;
     }
 
     .puzzle-tile-actions button {
@@ -10244,8 +10247,7 @@ function buildPuzzleRoomStateFields(tiles, activeTile, viewMode, includeUpdatedA
   const activeMap = safeActiveTile ? puzzleTileToCurrentMap(safeActiveTile) : null;
 
   const fields = {
-    activePuzzleTileKey: safeActiveTile ? safeActiveTile.key : null,
-    puzzleViewMode: safeViewMode,
+    ...roomMapViewFields(safeViewMode, safeActiveTile?.key),
     currentMap: normalizeCurrentMapData(activeMap)
   };
 
@@ -10326,6 +10328,7 @@ async function updateRoomWithPuzzleTiles(mutatePuzzleState) {
     latestPuzzleTiles = finalResult.tiles;
     hasMigratedLegacyPuzzleTiles = true;
     currentRoomData = finalResult.room;
+    floorSystem?.showRoomMap();
   }
 
   return finalResult;
@@ -10426,7 +10429,14 @@ function renderPuzzleBoard(room) {
   const viewMode = getPuzzleViewMode(safeRoom);
   const activeTile = getActivePuzzleTile(safeRoom);
 
+  renderPuzzleNavigation(safeRoom);
   syncBattleManagerVisibility();
+  if (floorSystem?.getState?.().active) {
+    showSingleBattleMapView();
+    showSharedMap(buildMapForCurrentFloorOrRoom(safeRoom));
+    notifyExternalTokenSystem(safeRoom);
+    return;
+  }
 
   if (!E.puzzleMapBoard) {
     notifyExternalTokenSystem(safeRoom);
@@ -10435,6 +10445,7 @@ function renderPuzzleBoard(room) {
 
   if (tiles.length === 0) {
     E.puzzleMapBoard.innerHTML = "";
+    delete E.puzzleMapBoard.dataset.renderKey;
 
     if (E.puzzleMapEmptyText) {
       E.puzzleMapBoard.appendChild(E.puzzleMapEmptyText);
@@ -10462,25 +10473,29 @@ function renderPuzzleBoard(room) {
 
   showPuzzleBoardView();
 
-  E.puzzleMapBoard.innerHTML = "";
+  const renderKey = JSON.stringify([currentIsDM, activeTile?.key, tiles.map(tile => [tile.key, tile.x, tile.y, tile.url, tile.name])]);
+  if (E.puzzleMapBoard.dataset.renderKey !== renderKey) {
+    E.puzzleMapBoard.dataset.renderKey = renderKey;
+    E.puzzleMapBoard.innerHTML = "";
 
-  const bounds = getPuzzleBounds(tiles);
-  E.puzzleMapBoard.style.gridTemplateColumns =
-    "repeat(" +
-    (bounds.maxX - bounds.minX + 1) +
-    ", var(--puzzle-tile-size))";
+    const bounds = getPuzzleBounds(tiles);
+    E.puzzleMapBoard.style.gridTemplateColumns =
+      "repeat(" +
+      (bounds.maxX - bounds.minX + 1) +
+      ", var(--puzzle-tile-size))";
 
-  E.puzzleMapBoard.style.gridTemplateRows =
-    "repeat(" +
-    (bounds.maxY - bounds.minY + 1) +
-    ", var(--puzzle-tile-size))";
+    E.puzzleMapBoard.style.gridTemplateRows =
+      "repeat(" +
+      (bounds.maxY - bounds.minY + 1) +
+      ", var(--puzzle-tile-size))";
 
-  tiles.forEach(function (tile) {
-    const tileElement = createPuzzleTileElement(tile, activeTile);
-    tileElement.style.gridColumn = String(tile.x - bounds.minX + 1);
-    tileElement.style.gridRow = String(tile.y - bounds.minY + 1);
-    E.puzzleMapBoard.appendChild(tileElement);
-  });
+    tiles.forEach(function (tile) {
+      const tileElement = createPuzzleTileElement(tile, activeTile);
+      tileElement.style.gridColumn = String(tile.x - bounds.minX + 1);
+      tileElement.style.gridRow = String(tile.y - bounds.minY + 1);
+      E.puzzleMapBoard.appendChild(tileElement);
+    });
+  }
 
   keepTokenLayerReadyForExternalFile();
   notifyExternalTokenSystem(safeRoom);
@@ -10488,6 +10503,31 @@ function renderPuzzleBoard(room) {
   fogOfWarSystem?.syncContext();
   visionSystem?.syncContext();
   mapObjectSystem?.syncContext();
+}
+
+function renderPuzzleNavigation(room) {
+  const tiles = getPuzzleTiles(room);
+  const visible = currentIsDM && tiles.length > 0;
+  const select = E.puzzleTileFocusSelect;
+  if (E.puzzleBoardReturnButton) E.puzzleBoardReturnButton.hidden = !visible;
+  if (!select) return;
+  select.hidden = !visible;
+  if (!visible) return;
+  const signature = JSON.stringify(tiles.map(tile => [tile.key, tile.name]));
+  if (select.dataset.tiles !== signature) {
+    select.replaceChildren(new Option("Focus tile…", ""), ...tiles.map(tile => new Option((tile.name || "Tile") + " · " + tile.key, tile.key)));
+    select.dataset.tiles = signature;
+  }
+  select.value = !floorSystem?.getState?.().active && getPuzzleViewMode(room) === "focus" ? getActivePuzzleTile(room)?.key || "" : "";
+}
+
+function resetBattleMapView() {
+  battleZoom = 1;
+  applyBattleZoom();
+  if (E.battleMapViewer) E.battleMapViewer.scrollTo({left: 0, top: 0});
+  requestAnimationFrame(() => {
+    if (!E.puzzleMapBoard?.classList.contains("hidden")) centerPuzzleBoardNow();
+  });
 }
 
 function createPuzzleTileElement(tile, activeTile) {
@@ -10529,7 +10569,7 @@ function createPuzzleTileElement(tile, activeTile) {
   });
   actions.appendChild(deleteButton);
 
-  tileDiv.appendChild(actions);
+  if (currentIsDM) tileDiv.appendChild(actions);
 
   const label = document.createElement("div");
   label.className = "puzzle-tile-label";
@@ -10824,7 +10864,8 @@ async function focusPuzzleTile(tileKey) {
     showSharedMap(puzzleTileToCurrentMap(tile));
     renderPuzzleBoard(transactionResult.room);
 
-    text(E.puzzleMapStatus, "Focused on tile " + tile.key + ". Press Center Board to return.");
+    resetBattleMapView();
+    text(E.puzzleMapStatus, "Focused on tile " + tile.key + ". Use Puzzle board to return.");
   } catch (error) {
     alert(error.message);
   }
@@ -10851,24 +10892,20 @@ async function showFullPuzzleBoard() {
       const activeTileKey = activeTile ? activeTile.key : null;
 
       transaction.update(roomRef, {
-        puzzleViewMode: "board",
-        activePuzzleTileKey: activeTileKey,
+        ...roomMapViewFields("board", activeTileKey),
         updatedAt: serverTimestamp()
       });
 
       transactionRoomData = {
         ...latestRoom,
-        activePuzzleTileKey: activeTileKey,
-        puzzleViewMode: "board"
+        ...roomMapViewFields("board", activeTileKey)
       };
     });
 
     currentRoomData = transactionRoomData;
+    floorSystem?.showRoomMap();
     renderPuzzleBoard(currentRoomData);
-
-    setTimeout(function () {
-      centerPuzzleBoardNow();
-    }, 80);
+    resetBattleMapView();
 
     text(E.puzzleMapStatus, "Showing full puzzle board.");
   } catch (error) {
@@ -11469,7 +11506,9 @@ if (!floorSystem && E.floorSelectorPanel) {
         if (E.rulerStartElevationInput) E.rulerStartElevationInput.value = String(floorElevation);
         if (E.rulerEndElevationInput) E.rulerEndElevationInput.value = String(floorElevation);
       }
-      showSharedMap(buildMapForCurrentFloorOrRoom(currentRoomData));
+      if (state.active) showSharedMap(buildMapForCurrentFloorOrRoom(currentRoomData));
+      else renderPuzzleBoard(currentRoomData || {});
+      renderPuzzleNavigation(currentRoomData || {});
       tokenSystem?.render?.(currentRoomData || {});
       initiativePanelSystem?.render?.(initiativeSystem?.getState?.());
       mapDrawingSystem.syncContext();
@@ -13613,6 +13652,16 @@ if (E.backToRoomButton) {
   });
 }
 
+if (E.puzzleBoardReturnButton) {
+  E.puzzleBoardReturnButton.addEventListener("click", () => { void showFullPuzzleBoard(); });
+}
+if (E.puzzleTileFocusSelect) {
+  E.puzzleTileFocusSelect.addEventListener("change", () => {
+    const key = E.puzzleTileFocusSelect.value;
+    if (key) void focusPuzzleTile(key);
+  });
+}
+
 if (E.zoomOutButton) {
   E.zoomOutButton.addEventListener("click", function () {
     battleZoom -= 0.25;
@@ -13627,8 +13676,7 @@ if (E.zoomOutButton) {
 
 if (E.zoomResetButton) {
   E.zoomResetButton.addEventListener("click", function () {
-    battleZoom = 1;
-    applyBattleZoom();
+    resetBattleMapView();
   });
 }
 
