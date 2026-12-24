@@ -9671,6 +9671,7 @@ function ensureBattleManagerPolishStyles() {
 
     #puzzleMapBoard {
       --puzzle-tile-size: 320px;
+      justify-content: safe center;
     }
 
     #puzzleMapControls .battleEditorInner,
@@ -10905,10 +10906,6 @@ async function showFullPuzzleBoard() {
     floorSystem?.showRoomMap();
     renderPuzzleBoard(currentRoomData);
     resetBattleMapView();
-
-    setTimeout(function () {
-      centerPuzzleBoardNow();
-    }, 80);
 
     text(E.puzzleMapStatus, "Showing full puzzle board.");
   } catch (error) {

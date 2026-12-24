@@ -12,9 +12,11 @@ The user prioritized this repair before more spell implementation. This batch im
 
 ## Acceptance and publication
 
-Local implementation and regression verification: **complete**. Publication and independent live confirmation: **pending** in this source checkpoint.
+Local implementation and regression verification: **complete**. Candidate pushed in [PR 133](https://github.com/perrenduerinck-ctrl/HomebrewGod/pull/133); current-head release checks, publication and independent live confirmation remain **pending** in this source checkpoint.
 
 Validation: 46 browser tests passed across puzzle navigation, floors, fog, objects, puzzle interactions, map layout, game feel and performance. The final floor and authenticated navigation group passed 16/16 (including changing rooms without inheriting an old floor). Its three full authenticated journeys checked: actual images load, nonzero scrolling resets, room ticks retain the focused tile, saved floors can be revisited, ordinary maps survive reload, and a separate player follows board/tile/floor changes. Independent player floor browsing is covered separately. All 2,096 unit cases plus 8 puzzle and 8 object model cases passed, along with syntax, imports and catalog validation. The final focused map/cache group passed 7/7; its additional cache case was added after the full unit run.
+
+The final visual follow-up passes 13 map/layout checks, including the three authenticated journeys with actual phone picker and first-column Focus clicks. Missing screen-reader-only styling no longer expands the floor toolbar. Phones keep one scrolling toolbar row; safe grid alignment keeps oversized boards reachable, and returning to the board no longer triggers a second delayed recenter. Desktop and phone screenshots were reviewed.
 
 The new authenticated journeys are included in `test:stage8:browser`; they must run with Firestore and Auth emulators. Floor behavior and cache tests remain in the existing release gates. The new startup and floor imports invalidate older cached versions while retaining historical aliases and the existing spell module cohort.
 

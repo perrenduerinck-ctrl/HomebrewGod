@@ -138,6 +138,11 @@ test('DM and player stay in sync across board, tile, saved floor and reload; map
     await expect(player.locator('#puzzleMapBoard .map-tile')).toHaveCount(2);
     await expect(player.locator('.puzzle-tile-actions')).toHaveCount(0);
     await page.setViewportSize({width:390,height:760});
+    await page.keyboard.press('Escape');
+    await expect(page.locator('body')).not.toHaveClass(/hg-sidebar-mobile-open/);
+    expect((await page.locator('#battleTopBar').boundingBox()).height).toBeLessThanOrEqual(75);
+    await page.locator('#puzzleTileFocusSelect').click();
+    await page.keyboard.press('Escape');
     await page.locator('#puzzleTileFocusSelect').selectOption('1,0');
     await expect(page.locator('#battleMapImage')).toHaveAttribute('src',image('two'));
     await expect(player.locator('#battleMapImage')).toHaveAttribute('src',image('two'));
@@ -147,5 +152,13 @@ test('DM and player stay in sync across board, tile, saved floor and reload; map
     await page.locator('#puzzleBoardReturnButton').click();
     await expect(page.locator('#puzzleMapBoard')).toBeVisible();
     await expect(player.locator('#puzzleMapBoard')).toBeVisible();
+    // An oversized board must allow reaching its first column on a phone.
+    await page.locator('#puzzleMapBoard').evaluate(el => el.scrollTo({left:0,top:0}));
+    const boardBox = await page.locator('#puzzleMapBoard').boundingBox();
+    const firstTile = page.locator('.map-tile[data-tile-key="0,0"]');
+    expect((await firstTile.boundingBox()).x).toBeGreaterThanOrEqual(boardBox.x - 1);
+    await firstTile.getByRole('button',{name:'Focus',exact:true}).click();
+    await expect(page.locator('#battleMapImage')).toHaveAttribute('src',image('one'));
+    await expect(player.locator('#battleMapImage')).toHaveAttribute('src',image('one'));
   } finally { await playerContext.close(); }
 });
