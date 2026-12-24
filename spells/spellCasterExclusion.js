@@ -1,3 +1,4 @@
+import {validSpellFollowUpCapture} from './spellFollowUps.js';
 // Character aliases represent one creature. Monster tokens can share a template
 // while remaining separate creatures on the map.
 export function spellTargetIsCaster(target={},caster={}) {
@@ -14,7 +15,7 @@ const id=value=>typeof value==='string'&&value.length>0&&value.length<=180&&!val
 export function validSpellCasterExclusionCapture(request={}) {
   if(request.casterExclusionVersion===undefined)return true;
   if(request.casterExclusionVersion!==1||request.schemaVersion!==4||!sourceKey(request.sourceActorKey)||
-     !id(request.sourceTokenId)||!Array.isArray(request.targets)||!request.targets.length)return false;
+     !id(request.sourceTokenId)||!Array.isArray(request.targets)||!request.targets.length&&!(request.followUps?.version===1&&validSpellFollowUpCapture(request)))return false;
   const characterId=request.sourceActorKey.startsWith('characters:')?request.sourceActorKey.slice(11):'';
   return request.targets.every(target=>id(target?.tokenId)&&!spellTargetIsCaster(target,{tokenId:request.sourceTokenId,characterId}));
 }

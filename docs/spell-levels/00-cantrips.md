@@ -721,7 +721,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | verified | Named held-flame or initial-hurl declarations use canonical class payment. Real owner database payment verified original statistics/scaling capture; original paid legacy records remain supported. |
+| casting | verified | Named held-flame or initial-hurl declarations use canonical class payment. Real owner database payment verified original statistics/scaling capture; original paid legacy records remain supported. Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained. |
 | targeting | dm-guided | Actual public creature selection, original map/floor and fresh links are checked. DM explicitly records distance within 30 feet and path review. Private/forms/objects cannot enter public automatic attacks. |
 | rolls | verified | Original class ranged spell attack bonus uses the ordinary recorded attack engine. Initial/later hit, miss, critical and changed-target guards passed model/native/browser checks. |
 | damageHealing | verified | Actual captured 1d8/2d8/3d8/4d8 fire damage at levels 1/5/11/17, critical dice, fire resistance, temporary HP and real HP changes were verified. No healing is claimed. |
@@ -735,7 +735,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/controlledCantripProfiles.js](../../spells/controlledCantripProfiles.js), [spells/controlledSpellAttacks.js](../../spells/controlledSpellAttacks.js), [spells/controlledSpellAttackPersistence.js](../../spells/controlledSpellAttackPersistence.js), [spells/controlledCantripPersistence.js](../../spells/controlledCantripPersistence.js), [combat/characterCombatCommands.js](../../combat/characterCombatCommands.js), [combat/monsterSpellcasting.js](../../combat/monsterSpellcasting.js), [combat/attackRollPersistence.js](../../combat/attackRollPersistence.js), [tests/produce-flame.test.mjs](../../tests/produce-flame.test.mjs), [tests/produce-flame-emulator.test.mjs](../../tests/produce-flame-emulator.test.mjs), [tests/produce-flame.spec.mjs](../../tests/produce-flame.spec.mjs). Catalog selector: `getDefaultSpellById("produce-flame")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/controlledCantripProfiles.js](../../spells/controlledCantripProfiles.js), [spells/controlledSpellAttacks.js](../../spells/controlledSpellAttacks.js), [spells/controlledSpellAttackPersistence.js](../../spells/controlledSpellAttackPersistence.js), [spells/controlledCantripPersistence.js](../../spells/controlledCantripPersistence.js), [combat/characterCombatCommands.js](../../combat/characterCombatCommands.js), [combat/monsterSpellcasting.js](../../combat/monsterSpellcasting.js), [combat/attackRollPersistence.js](../../combat/attackRollPersistence.js), [tests/produce-flame.test.mjs](../../tests/produce-flame.test.mjs), [tests/produce-flame-emulator.test.mjs](../../tests/produce-flame-emulator.test.mjs), [tests/produce-flame.spec.mjs](../../tests/produce-flame.spec.mjs), [app.js](../../app.js), [spells/mappedGuidedDeclaration.js](../../spells/mappedGuidedDeclaration.js), [tests/mapped-guided-declaration.test.mjs](../../tests/mapped-guided-declaration.test.mjs). Catalog selector: `getDefaultSpellById("produce-flame")`.
 
 ## Healing and restoration
 
@@ -812,7 +812,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | verified | Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/socialInfluencePersistence.js. |
+| casting | verified | Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/socialInfluencePersistence.js. Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained. |
 | targeting | dm-guided | Saved chosen targets or a named scene/object declaration. DM checks facts the map cannot establish; public token identity is retained. No hidden target data is copied into public records. |
 | rolls | dm-guided | Dedicated scoped Charisma-check panel records rolls, disadvantage cancellation and optional Guidance without consuming the persistent Friends benefit. |
 | damageHealing | not-applicable | No direct damage/healing occurs when this spell is cast; later weapon attacks and damage defenses use their existing recorded paths. |
@@ -826,7 +826,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellSocialInfluence.js](../../spells/spellSocialInfluence.js), [combat/abilityChecks.js](../../combat/abilityChecks.js), [effects/effectModel.js](../../effects/effectModel.js), [tests/social-check-scope.test.mjs](../../tests/social-check-scope.test.mjs), [spells/socialInfluencePersistence.js](../../spells/socialInfluencePersistence.js), [spells/socialInfluenceEvents.js](../../spells/socialInfluenceEvents.js), [spells/socialInfluencePanel.js](../../spells/socialInfluencePanel.js), [tests/social-influences.test.mjs](../../tests/social-influences.test.mjs), [tests/social-influences-emulator.test.mjs](../../tests/social-influences-emulator.test.mjs), [tests/social-influences.spec.mjs](../../tests/social-influences.spec.mjs). Catalog selector: `getDefaultSpellById("friends")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellSocialInfluence.js](../../spells/spellSocialInfluence.js), [combat/abilityChecks.js](../../combat/abilityChecks.js), [effects/effectModel.js](../../effects/effectModel.js), [tests/social-check-scope.test.mjs](../../tests/social-check-scope.test.mjs), [spells/socialInfluencePersistence.js](../../spells/socialInfluencePersistence.js), [spells/socialInfluenceEvents.js](../../spells/socialInfluenceEvents.js), [spells/socialInfluencePanel.js](../../spells/socialInfluencePanel.js), [tests/social-influences.test.mjs](../../tests/social-influences.test.mjs), [tests/social-influences-emulator.test.mjs](../../tests/social-influences-emulator.test.mjs), [tests/social-influences.spec.mjs](../../tests/social-influences.spec.mjs), [app.js](../../app.js), [spells/mappedGuidedDeclaration.js](../../spells/mappedGuidedDeclaration.js), [tests/mapped-guided-declaration.test.mjs](../../tests/mapped-guided-declaration.test.mjs). Catalog selector: `getDefaultSpellById("friends")`.
 
 ### Guidance — Playable
 
@@ -961,7 +961,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | verified | Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js. |
+| casting | verified | Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js. Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained. |
 | targeting | dm-guided | Saved chosen targets or a named scene/object declaration. DM checks facts the map cannot establish; public token identity is retained. No hidden target data is copied into public records. |
 | rolls | not-applicable | This spell has no intrinsic attack/save; any examination or narrative contest is a recorded DM decision. |
 | damageHealing | not-applicable | No direct damage/healing occurs when this spell is cast; later weapon attacks and damage defenses use their existing recorded paths. |
@@ -975,7 +975,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [data/cantripGuidedModes.js](../../data/cantripGuidedModes.js), [spells/spellGuidedModes.js](../../spells/spellGuidedModes.js), [spells/guidedSpellDeclaration.js](../../spells/guidedSpellDeclaration.js), [tests/cantrip-guided-modes.test.mjs](../../tests/cantrip-guided-modes.test.mjs). Catalog selector: `getDefaultSpellById("minor-illusion")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [data/cantripGuidedModes.js](../../data/cantripGuidedModes.js), [spells/spellGuidedModes.js](../../spells/spellGuidedModes.js), [spells/guidedSpellDeclaration.js](../../spells/guidedSpellDeclaration.js), [tests/cantrip-guided-modes.test.mjs](../../tests/cantrip-guided-modes.test.mjs), [app.js](../../app.js), [spells/mappedGuidedDeclaration.js](../../spells/mappedGuidedDeclaration.js), [tests/mapped-guided-declaration.test.mjs](../../tests/mapped-guided-declaration.test.mjs). Catalog selector: `getDefaultSpellById("minor-illusion")`.
 
 ## Information and communication
 
@@ -1052,7 +1052,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | verified | Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js. |
+| casting | verified | Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js. Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained. |
 | targeting | dm-guided | Saved chosen targets or a named scene/object declaration. DM checks facts the map cannot establish; public token identity is retained. No hidden target data is copied into public records. |
 | rolls | not-applicable | This spell has no intrinsic attack/save; any examination or narrative contest is a recorded DM decision. |
 | damageHealing | not-applicable | No direct damage/healing occurs when this spell is cast; later weapon attacks and damage defenses use their existing recorded paths. |
@@ -1066,7 +1066,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [data/cantripGuidedModes.js](../../data/cantripGuidedModes.js), [spells/spellGuidedModes.js](../../spells/spellGuidedModes.js), [spells/guidedSpellDeclaration.js](../../spells/guidedSpellDeclaration.js), [tests/cantrip-guided-modes.test.mjs](../../tests/cantrip-guided-modes.test.mjs). Catalog selector: `getDefaultSpellById("control-flames")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [data/cantripGuidedModes.js](../../data/cantripGuidedModes.js), [spells/spellGuidedModes.js](../../spells/spellGuidedModes.js), [spells/guidedSpellDeclaration.js](../../spells/guidedSpellDeclaration.js), [tests/cantrip-guided-modes.test.mjs](../../tests/cantrip-guided-modes.test.mjs), [app.js](../../app.js), [spells/mappedGuidedDeclaration.js](../../spells/mappedGuidedDeclaration.js), [tests/mapped-guided-declaration.test.mjs](../../tests/mapped-guided-declaration.test.mjs). Catalog selector: `getDefaultSpellById("control-flames")`.
 
 ### Dancing Lights — Playable
 
@@ -1081,7 +1081,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | verified | Named mode and actual class-bound declaration use canonical paid casting. The 60-case guided/mode regression set passed locally, including existing paid declarations. |
+| casting | verified | Named mode and actual class-bound declaration use canonical paid casting. The 60-case guided/mode regression set passed locally, including existing paid declarations. Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained. |
 | targeting | dm-guided | Saved object/location and starting state identify the actual target. The DM checks spell-specific distance, object/weight/light-count/separation limits and applies real map controls; unknown scene facts are never guessed. |
 | rolls | not-applicable | This spell has no attack or saving throw. |
 | damageHealing | not-applicable | No damage or healing belongs to this spell. |
@@ -1095,7 +1095,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/controlledCantripProfiles.js](../../spells/controlledCantripProfiles.js), [spells/controlledCantripPersistence.js](../../spells/controlledCantripPersistence.js), [tests/controlled-cantrips.test.mjs](../../tests/controlled-cantrips.test.mjs), [tests/controlled-cantrips-emulator.test.mjs](../../tests/controlled-cantrips-emulator.test.mjs), [tests/controlled-cantrips.spec.mjs](../../tests/controlled-cantrips.spec.mjs). Catalog selector: `getDefaultSpellById("dancing-lights")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/controlledCantripProfiles.js](../../spells/controlledCantripProfiles.js), [spells/controlledCantripPersistence.js](../../spells/controlledCantripPersistence.js), [tests/controlled-cantrips.test.mjs](../../tests/controlled-cantrips.test.mjs), [tests/controlled-cantrips-emulator.test.mjs](../../tests/controlled-cantrips-emulator.test.mjs), [tests/controlled-cantrips.spec.mjs](../../tests/controlled-cantrips.spec.mjs), [app.js](../../app.js), [spells/mappedGuidedDeclaration.js](../../spells/mappedGuidedDeclaration.js), [tests/mapped-guided-declaration.test.mjs](../../tests/mapped-guided-declaration.test.mjs). Catalog selector: `getDefaultSpellById("dancing-lights")`.
 
 ### Druidcraft — Playable
 
@@ -1110,7 +1110,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | verified | Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js. |
+| casting | verified | Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js. Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained. |
 | targeting | dm-guided | Saved chosen targets or a named scene/object declaration. DM checks facts the map cannot establish; public token identity is retained. No hidden target data is copied into public records. |
 | rolls | not-applicable | This spell has no intrinsic attack/save; any examination or narrative contest is a recorded DM decision. |
 | damageHealing | not-applicable | No direct damage/healing occurs when this spell is cast; later weapon attacks and damage defenses use their existing recorded paths. |
@@ -1124,7 +1124,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [data/cantripGuidedModes.js](../../data/cantripGuidedModes.js), [spells/spellGuidedModes.js](../../spells/spellGuidedModes.js), [spells/guidedSpellDeclaration.js](../../spells/guidedSpellDeclaration.js), [tests/cantrip-guided-modes.test.mjs](../../tests/cantrip-guided-modes.test.mjs). Catalog selector: `getDefaultSpellById("druidcraft")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [data/cantripGuidedModes.js](../../data/cantripGuidedModes.js), [spells/spellGuidedModes.js](../../spells/spellGuidedModes.js), [spells/guidedSpellDeclaration.js](../../spells/guidedSpellDeclaration.js), [tests/cantrip-guided-modes.test.mjs](../../tests/cantrip-guided-modes.test.mjs), [app.js](../../app.js), [spells/mappedGuidedDeclaration.js](../../spells/mappedGuidedDeclaration.js), [tests/mapped-guided-declaration.test.mjs](../../tests/mapped-guided-declaration.test.mjs). Catalog selector: `getDefaultSpellById("druidcraft")`.
 
 ### Light — Playable
 
@@ -1139,7 +1139,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | verified | Named mode and actual class-bound declaration use canonical paid casting. The 60-case guided/mode regression set passed locally, including existing paid declarations. |
+| casting | verified | Named mode and actual class-bound declaration use canonical paid casting. The 60-case guided/mode regression set passed locally, including existing paid declarations. Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained. |
 | targeting | dm-guided | Saved object/location and starting state identify the actual target. The DM checks spell-specific distance, object/weight/light-count/separation limits and applies real map controls; unknown scene facts are never guessed. |
 | rolls | dm-guided | For a hostile holder, the DM resolves the required Dexterity save against the captured spell DC before choosing active or no-effect, then records the actual decision. |
 | damageHealing | not-applicable | No damage or healing belongs to this spell. |
@@ -1153,7 +1153,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/controlledCantripProfiles.js](../../spells/controlledCantripProfiles.js), [spells/controlledCantripPersistence.js](../../spells/controlledCantripPersistence.js), [tests/controlled-cantrips.test.mjs](../../tests/controlled-cantrips.test.mjs), [tests/controlled-cantrips-emulator.test.mjs](../../tests/controlled-cantrips-emulator.test.mjs), [tests/controlled-cantrips.spec.mjs](../../tests/controlled-cantrips.spec.mjs). Catalog selector: `getDefaultSpellById("light")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/controlledCantripProfiles.js](../../spells/controlledCantripProfiles.js), [spells/controlledCantripPersistence.js](../../spells/controlledCantripPersistence.js), [tests/controlled-cantrips.test.mjs](../../tests/controlled-cantrips.test.mjs), [tests/controlled-cantrips-emulator.test.mjs](../../tests/controlled-cantrips-emulator.test.mjs), [tests/controlled-cantrips.spec.mjs](../../tests/controlled-cantrips.spec.mjs), [app.js](../../app.js), [spells/mappedGuidedDeclaration.js](../../spells/mappedGuidedDeclaration.js), [tests/mapped-guided-declaration.test.mjs](../../tests/mapped-guided-declaration.test.mjs). Catalog selector: `getDefaultSpellById("light")`.
 
 ### Mage Hand — Playable
 
@@ -1168,7 +1168,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | verified | Named mode and actual class-bound declaration use canonical paid casting. The 60-case guided/mode regression set passed locally, including existing paid declarations. |
+| casting | verified | Named mode and actual class-bound declaration use canonical paid casting. The 60-case guided/mode regression set passed locally, including existing paid declarations. Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained. |
 | targeting | dm-guided | Saved object/location and starting state identify the actual target. The DM checks spell-specific distance, object/weight/light-count/separation limits and applies real map controls; unknown scene facts are never guessed. |
 | rolls | not-applicable | This spell has no attack or saving throw. |
 | damageHealing | not-applicable | No damage or healing belongs to this spell. |
@@ -1182,7 +1182,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/controlledCantripProfiles.js](../../spells/controlledCantripProfiles.js), [spells/controlledCantripPersistence.js](../../spells/controlledCantripPersistence.js), [tests/controlled-cantrips.test.mjs](../../tests/controlled-cantrips.test.mjs), [tests/controlled-cantrips-emulator.test.mjs](../../tests/controlled-cantrips-emulator.test.mjs), [tests/controlled-cantrips.spec.mjs](../../tests/controlled-cantrips.spec.mjs). Catalog selector: `getDefaultSpellById("mage-hand")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/controlledCantripProfiles.js](../../spells/controlledCantripProfiles.js), [spells/controlledCantripPersistence.js](../../spells/controlledCantripPersistence.js), [tests/controlled-cantrips.test.mjs](../../tests/controlled-cantrips.test.mjs), [tests/controlled-cantrips-emulator.test.mjs](../../tests/controlled-cantrips-emulator.test.mjs), [tests/controlled-cantrips.spec.mjs](../../tests/controlled-cantrips.spec.mjs), [app.js](../../app.js), [spells/mappedGuidedDeclaration.js](../../spells/mappedGuidedDeclaration.js), [tests/mapped-guided-declaration.test.mjs](../../tests/mapped-guided-declaration.test.mjs). Catalog selector: `getDefaultSpellById("mage-hand")`.
 
 ### Mending — Playable
 
@@ -1226,7 +1226,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | verified | Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js. |
+| casting | verified | Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js. Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained. |
 | targeting | dm-guided | Saved chosen targets or a named scene/object declaration. DM checks facts the map cannot establish; public token identity is retained. No hidden target data is copied into public records. |
 | rolls | not-applicable | This spell has no intrinsic attack/save; any examination or narrative contest is a recorded DM decision. |
 | damageHealing | not-applicable | No direct damage/healing occurs when this spell is cast; later weapon attacks and damage defenses use their existing recorded paths. |
@@ -1240,7 +1240,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [data/cantripGuidedModes.js](../../data/cantripGuidedModes.js), [spells/spellGuidedModes.js](../../spells/spellGuidedModes.js), [spells/guidedSpellDeclaration.js](../../spells/guidedSpellDeclaration.js), [tests/cantrip-guided-modes.test.mjs](../../tests/cantrip-guided-modes.test.mjs). Catalog selector: `getDefaultSpellById("mold-earth")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [data/cantripGuidedModes.js](../../data/cantripGuidedModes.js), [spells/spellGuidedModes.js](../../spells/spellGuidedModes.js), [spells/guidedSpellDeclaration.js](../../spells/guidedSpellDeclaration.js), [tests/cantrip-guided-modes.test.mjs](../../tests/cantrip-guided-modes.test.mjs), [app.js](../../app.js), [spells/mappedGuidedDeclaration.js](../../spells/mappedGuidedDeclaration.js), [tests/mapped-guided-declaration.test.mjs](../../tests/mapped-guided-declaration.test.mjs). Catalog selector: `getDefaultSpellById("mold-earth")`.
 
 ### Prestidigitation — Playable
 
@@ -1255,7 +1255,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | verified | Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js. |
+| casting | verified | Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js. Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained. |
 | targeting | dm-guided | Saved chosen targets or a named scene/object declaration. DM checks facts the map cannot establish; public token identity is retained. No hidden target data is copied into public records. |
 | rolls | not-applicable | This spell has no intrinsic attack/save; any examination or narrative contest is a recorded DM decision. |
 | damageHealing | not-applicable | No direct damage/healing occurs when this spell is cast; later weapon attacks and damage defenses use their existing recorded paths. |
@@ -1269,7 +1269,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [data/cantripGuidedModes.js](../../data/cantripGuidedModes.js), [spells/spellGuidedModes.js](../../spells/spellGuidedModes.js), [spells/guidedSpellDeclaration.js](../../spells/guidedSpellDeclaration.js), [tests/cantrip-guided-modes.test.mjs](../../tests/cantrip-guided-modes.test.mjs). Catalog selector: `getDefaultSpellById("prestidigitation")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [data/cantripGuidedModes.js](../../data/cantripGuidedModes.js), [spells/spellGuidedModes.js](../../spells/spellGuidedModes.js), [spells/guidedSpellDeclaration.js](../../spells/guidedSpellDeclaration.js), [tests/cantrip-guided-modes.test.mjs](../../tests/cantrip-guided-modes.test.mjs), [app.js](../../app.js), [spells/mappedGuidedDeclaration.js](../../spells/mappedGuidedDeclaration.js), [tests/mapped-guided-declaration.test.mjs](../../tests/mapped-guided-declaration.test.mjs). Catalog selector: `getDefaultSpellById("prestidigitation")`.
 
 ### Shape Water — Playable
 
@@ -1284,7 +1284,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | verified | Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js. |
+| casting | verified | Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js. Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained. |
 | targeting | dm-guided | Saved chosen targets or a named scene/object declaration. DM checks facts the map cannot establish; public token identity is retained. No hidden target data is copied into public records. |
 | rolls | not-applicable | This spell has no intrinsic attack/save; any examination or narrative contest is a recorded DM decision. |
 | damageHealing | not-applicable | No direct damage/healing occurs when this spell is cast; later weapon attacks and damage defenses use their existing recorded paths. |
@@ -1298,7 +1298,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [data/cantripGuidedModes.js](../../data/cantripGuidedModes.js), [spells/spellGuidedModes.js](../../spells/spellGuidedModes.js), [spells/guidedSpellDeclaration.js](../../spells/guidedSpellDeclaration.js), [tests/cantrip-guided-modes.test.mjs](../../tests/cantrip-guided-modes.test.mjs). Catalog selector: `getDefaultSpellById("shape-water")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [data/cantripGuidedModes.js](../../data/cantripGuidedModes.js), [spells/spellGuidedModes.js](../../spells/spellGuidedModes.js), [spells/guidedSpellDeclaration.js](../../spells/guidedSpellDeclaration.js), [tests/cantrip-guided-modes.test.mjs](../../tests/cantrip-guided-modes.test.mjs), [app.js](../../app.js), [spells/mappedGuidedDeclaration.js](../../spells/mappedGuidedDeclaration.js), [tests/mapped-guided-declaration.test.mjs](../../tests/mapped-guided-declaration.test.mjs). Catalog selector: `getDefaultSpellById("shape-water")`.
 
 ### Thaumaturgy — Playable
 
@@ -1313,7 +1313,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | verified | Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js. |
+| casting | verified | Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js. Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained. |
 | targeting | dm-guided | Saved chosen targets or a named scene/object declaration. DM checks facts the map cannot establish; public token identity is retained. No hidden target data is copied into public records. |
 | rolls | not-applicable | This spell has no intrinsic attack/save; any examination or narrative contest is a recorded DM decision. |
 | damageHealing | not-applicable | No direct damage/healing occurs when this spell is cast; later weapon attacks and damage defenses use their existing recorded paths. |
@@ -1327,5 +1327,5 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [data/cantripGuidedModes.js](../../data/cantripGuidedModes.js), [spells/spellGuidedModes.js](../../spells/spellGuidedModes.js), [spells/guidedSpellDeclaration.js](../../spells/guidedSpellDeclaration.js), [tests/cantrip-guided-modes.test.mjs](../../tests/cantrip-guided-modes.test.mjs). Catalog selector: `getDefaultSpellById("thaumaturgy")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [data/cantripGuidedModes.js](../../data/cantripGuidedModes.js), [spells/spellGuidedModes.js](../../spells/spellGuidedModes.js), [spells/guidedSpellDeclaration.js](../../spells/guidedSpellDeclaration.js), [tests/cantrip-guided-modes.test.mjs](../../tests/cantrip-guided-modes.test.mjs), [app.js](../../app.js), [spells/mappedGuidedDeclaration.js](../../spells/mappedGuidedDeclaration.js), [tests/mapped-guided-declaration.test.mjs](../../tests/mapped-guided-declaration.test.mjs). Catalog selector: `getDefaultSpellById("thaumaturgy")`.
 

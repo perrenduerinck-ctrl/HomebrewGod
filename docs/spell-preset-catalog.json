@@ -1526,7 +1526,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Needs stored trigger conditions, delayed outcomes, and dispelling/cleanup.",
+      "remaining": "Supported listed results. The saved fixed ward, notification kind, exemptions and eight-hour duration use DM-reviewed trigger records. Crossings and secret notifications are reviewed by the DM; map markers and sounds are not changed automatically.",
       "warnings": []
     },
     {
@@ -1685,6 +1685,7 @@
         "save"
       ],
       "outcomes": [
+        "saved-area secondary tasks: Ignite actual unworn flammable objects",
         "damage"
       ],
       "duration": "Instantaneous",
@@ -1700,7 +1701,7 @@
         "save-damage"
       ],
       "coverage": "supported-results",
-      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
+      "remaining": "Supported listed results. Creature damage and supported pushes use the ordinary saved result path. Original-area environmental rules use a retained DM task after the initial results; actual objects, fires, sound and secret listeners are reviewed and changed with normal DM controls.",
       "warnings": []
     },
     {
@@ -1878,7 +1879,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Needs object/terrain creation or manipulation and duration/persistence rules.",
+      "remaining": "Supported listed results. The original paid slot, named mode, actual point/container/contents, DM-reviewed before/after changes and instantaneous ending are retained. Inventory, terrain and secret facts are not invented or changed automatically.",
       "warnings": []
     },
     {
@@ -1940,7 +1941,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Needs targets, range, information/communication outcomes, and DM adjudication.",
+      "remaining": "Supported listed results. Actual range, barriers, secret facts and observations require the DM. The cast, resource, concentration, duration, action-costed aura inspection and safe shared decision history are retained.",
       "warnings": []
     },
     {
@@ -1975,7 +1976,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Needs targets, range, information/communication outcomes, and DM adjudication.",
+      "remaining": "Supported listed results. Actual range, barriers, secret facts and observations require the DM. The cast, resource, concentration, duration, action-costed aura inspection and safe shared decision history are retained.",
       "warnings": []
     },
     {
@@ -2006,7 +2007,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Needs targets, range, information/communication outcomes, and DM adjudication.",
+      "remaining": "Supported listed results. Actual range, barriers, secret facts and observations require the DM. The cast, resource, concentration, duration, action-costed aura inspection and safe shared decision history are retained.",
       "warnings": []
     },
     {
@@ -2863,7 +2864,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Needs object/terrain creation or manipulation and duration/persistence rules.",
+      "remaining": "Supported listed results. The original paid slot, named mode, actual point/container/contents, DM-reviewed before/after changes and instantaneous ending are retained. Inventory, terrain and secret facts are not invented or changed automatically.",
       "warnings": []
     },
     {
@@ -3114,6 +3115,7 @@
         "save"
       ],
       "outcomes": [
+        "saved-area secondary tasks: Move unsecured objects and record the boom",
         "forced movement",
         "damage"
       ],

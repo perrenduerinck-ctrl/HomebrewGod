@@ -1,3 +1,4 @@
+import {createTemplateGeometry} from '../battleMap/templateGeometry.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {getDefaultSpellById} from '../data/defaultSpells.js';
@@ -14,8 +15,8 @@ const other={id:'other',linkedMonsterId:'ogre'};
 const another={id:'another',linkedMonsterId:'ogre'};
 const make=(id,targets=[other],source=caster)=>createSpellOutcomeRequest({
   id:'cast-'+id,spell:getDefaultSpellById(id),slot:{kind:getDefaultSpellById(id).level?'normal':'cantrip',level:getDefaultSpellById(id).level,spellSaveDc:13},
-  casterToken:source,tokens:targets,target:{affectedTokens:targets},
-  areaMetrics:{width:1000,height:1000,pixelsPerSquare:50,feetPerSquare:5},random:()=>.5
+  casterToken:source,tokens:targets,target:{affectedTokens:targets,...(id==='thunderwave'?{geometry:createTemplateGeometry({shape:'cube',anchor:{x:400,y:500},pointer:{x:500,y:500},sizeFeet:15,directionalCube:true,pixelsPerSquare:50,feetPerSquare:5})}:{})},
+  areaMetrics:{width:1000,height:1000,tokenPixels:50,pixelsPerSquare:50,feetPerSquare:5},random:()=>.5
 });
 
 test('caster exclusion distinguishes character aliases and separate monster bodies',()=>{

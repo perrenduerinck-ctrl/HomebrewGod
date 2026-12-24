@@ -1,4 +1,7 @@
 import {normalizeMonsterSpellcasting} from '../monsters/spellcastingEditor.js';
+import {cloneFirestoreData} from '../shared/firestoreData.js';
+import {initializeApp,deleteApp} from 'firebase/app';
+import {getFirestore,doc,Timestamp} from 'firebase/firestore';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {getDefaultSpellById} from '../data/defaultSpells.js';
@@ -10,7 +13,7 @@ import {applySpellOutcome} from '../spells/spellOutcomePersistence.js';
 import {recordSpellFollowUp} from '../spells/spellFollowUpPersistence.js';
 import {validSpellFollowUps,validSpellFollowUpCapture,hasUnresolvedSpellFollowUps,decideSpellFollowUp} from '../spells/spellFollowUps.js';
 import {createCastInterruption,resolveCastFrame,assertCastInterruptionReleased,castInterruptionSignature} from '../combat/castInterruptions.js';
-const copy=value=>structuredClone(value);
+const copy=cloneFirestoreData;
 const geometry={shape:'sphere',anchor:{x:400,y:300},sizePixels:600,verticalBounds:{minFeet:0,maxFeet:120,heightFeet:120}};
 const metrics={width:1000,height:800,tokenPixels:50};
 const token={id:'caster',linkedCharacterId:'source',sceneId:'scene',floorId:'floor'};
@@ -35,7 +38,7 @@ test('profiles and captured protocols reject unknown semantics, injected fields 
  const profile=getSpellBehavior(getDefaultSpellById('sunburst')).followUps;
  for(const mutate of [p=>p.version=2,p=>p.tasks=[],p=>p.tasks.push(p.tasks[0]),p=>p.tasks[0].scope='creature',p=>p.tasks[0].extra=true,p=>p.tasks[0].prompts=[]]){const bad=copy(profile);mutate(bad);assert.equal(validSpellFollowUps(bad),false);}
  for(const mutate of [r=>r.schemaVersion=3,r=>r.capabilities.pop(),r=>r.followUps.area.radiusX=Infinity,r=>r.followUps.area.verticalBounds={minFeet:120,maxFeet:0},r=>r.followUpDecisions={invented:decision},r=>r.followUps.extra=true]){const bad=make();mutate(bad);assert.equal(isSpellOutcomeRequest(bad),false);}
- const bad=createIndependentSpellCopy(getDefaultSpellById('sunburst'));bad.targeting.area={shape:'cone',length:60};bad.areaOfEffect={type:'cone',size:60};assert(validateSpellBehavior(bad).length);
+ const bad=createIndependentSpellCopy(getDefaultSpellById('sunburst'));bad.targeting.area={shape:'pyramid',length:60};bad.areaOfEffect={type:'pyramid',size:60};assert(validateSpellBehavior(bad).length);
 });
 test('secondary definitions remain reaction-bound; separate DM receipts cannot rewrite that declaration',()=>{
  const r=make(),signature=castInterruptionSignature(r),stack=createCastInterruption({id:'stack',sourceKind:'characters',sourceActorId:'source',request:r,sourceToken:token,context:{mapId:'map'}}),released=resolveCastFrame(stack,{frameId:'stack'}).stack;
@@ -70,4 +73,12 @@ test('prototype-named task identifiers remain pending until their own explicit r
 
 test('monster normalization preserves old unresolved secondary effects alongside active and pending casts',()=>{
  const unresolved={...make(),status:'applied'},pending={...make({spell:getDefaultSpellById('fireball')}),id:'pending'},active={id:'guided-active',kind:'guided',status:'applied',guided:{status:'active'}},history=Array.from({length:40},(_value,index)=>({id:'old-'+index,status:'applied'})),normalized=normalizeMonsterSpellcasting({spellOutcomes:[unresolved,pending,active,...history]});assert.equal(normalized.spellOutcomes.length,32);for(const id of [unresolved.id,pending.id,active.id])assert(normalized.spellOutcomes.some(row=>row.id===id));const many=normalizeMonsterSpellcasting({spellOutcomes:Array.from({length:40},(_value,index)=>({...pending,id:'live-'+index}))});assert.equal(many.spellOutcomes.length,40);
+});
+
+// The shared handler is also the foundation for lower-level environmental
+// secondaries; unrelated native actor fields must remain valid database values.
+test('secondary decisions preserve real native actor timestamps and document references',async()=>{
+ const app=initializeApp({projectId:'demo-homebrew-god'},'follow-up-sdk-'+Date.now());
+ try{const db=getFirestore(app),f=fixture(),source=f.store.get('rooms/TEST/characters/source');source.combat.nativeTime=Timestamp.fromMillis(123);source.combat.nativeRef=doc(db,'rooms','TEST');await f.apply();await f.record();const saved=f.store.get('rooms/TEST/characters/source');assert.equal(saved.combat.nativeTime.toMillis(),123);assert.equal(saved.combat.nativeRef.path,'rooms/TEST');assert.equal(f.saved().followUpDecisions['spell-darkness'].summary,decision.summary);}
+ finally{await deleteApp(app);}
 });

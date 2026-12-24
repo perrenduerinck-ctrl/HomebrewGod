@@ -410,6 +410,17 @@ test(
 test(
   "Character Creator wizard uses the full desktop workspace",
   async ({ page }) => {
+    const startupFailures = [];
+    page.on("requestfailed", request => {
+      if (request.resourceType() === "script") startupFailures.push({
+        url: request.url(), error: request.failure()?.errorText
+      });
+    });
+    page.on("response", response => {
+      if (response.request().resourceType() === "script" && response.status() >= 400)
+        startupFailures.push({ url: response.url(), status: response.status() });
+    });
+    page.on("pageerror", error => startupFailures.push({ error: error.message }));
     await page.setViewportSize({
       width: 1600,
       height: 900
@@ -422,14 +433,22 @@ test(
       }
     );
 
-    await expect(
+    try { await expect(
       page.locator("#homebrewGodSmokeResult")
     ).toContainText(
       "SMOKE TEST PASS",
       {
         timeout: 30000
       }
-    );
+    ); } catch (error) {
+      // Keep the original failure and assertions; expose the specific failed
+      // module/response instead of repeatedly retrying an unexplained load.
+      console.error("CREATOR STARTUP FAILURES", JSON.stringify(startupFailures));
+      await test.info().attach("creator-startup-failures", {
+        body: JSON.stringify(startupFailures, null, 2), contentType: "application/json"
+      });
+      throw error;
+    }
 
     await page.evaluate(() => {
       return window

@@ -17,6 +17,17 @@ export function captureSpellArea(geometry, metrics) {
   return isValidSpellArea(area) ? area : null;
 }
 
+// Secondary environmental decisions need the actual placed cone or rotated
+// self cube, without granting those shapes recurring-area automation support.
+export function captureSpellFollowUpArea(geometry,metrics){
+  if(geometry?.shape!=='cone'&&!(geometry?.shape==='cube'&&geometry.directionalCube===true))return captureSpellArea(geometry,metrics);
+  if(!(Number.isFinite(metrics?.width)&&metrics.width>0&&Number.isFinite(metrics?.height)&&metrics.height>0&&Number.isFinite(metrics.tokenPixels)&&metrics.tokenPixels>=0&&Number.isFinite(geometry.anchor?.x)&&Number.isFinite(geometry.anchor?.y)&&geometry.sizePixels>0&&geometry.sizeFeet>0&&geometry.sizeFeet<=1000&&Number.isFinite(geometry.directionRadians)&&Math.abs(geometry.directionRadians)<=Math.PI&&Number.isFinite(geometry.angleDegrees)))return null;
+  if(geometry.shape==='cone'&&!(geometry.angleDegrees>0&&geometry.angleDegrees<=360)||geometry.shape==='cube'&&geometry.angleDegrees!==0)return null;
+  const half=geometry.shape==='cube'?geometry.sizePixels/2:geometry.sizePixels;
+  const area={shape:geometry.shape==='cone'?'cone':'oriented-box',x:geometry.anchor.x/metrics.width*100,y:geometry.anchor.y/metrics.height*100,radiusX:half/metrics.width*100,radiusY:half/metrics.height*100,halfTokenX:metrics.tokenPixels/metrics.width*50,halfTokenY:metrics.tokenPixels/metrics.height*50,verticalBounds:geometry.verticalBounds?{minFeet:geometry.verticalBounds.minFeet,maxFeet:geometry.verticalBounds.maxFeet}:null,directionRadians:geometry.directionRadians,angleDegrees:geometry.angleDegrees,lengthFeet:geometry.sizeFeet};
+  return area;
+}
+
 export function isValidSpellArea(area) {
   return Boolean(area && (!area.shape||['ellipse','box'].includes(area.shape)) && ['x','y','radiusX','radiusY','halfTokenX','halfTokenY'].every(k=>Number.isFinite(area[k]))
     && area.x>=-1000 && area.x<=1100 && area.y>=-1000 && area.y<=1100

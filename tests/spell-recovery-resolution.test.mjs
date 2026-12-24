@@ -28,6 +28,25 @@ function fixture({id='heal',kind='characters',hp=40,reduction=30,self=false,retr
  return {store,request,decision,apply,getActor,getToken,block,actorId,kind};
 }
 
+// Model an optimistic transaction reading the pending source just before another
+// DM commits, then observing that DM's newer target facts before its own write.
+function mixedRecoveryRead(f,staleSource,{afterFailure=()=>{}}={}){
+ let sourceReads=0,writes=0;
+ const runTransaction=async(_db,body)=>{
+  const tx={get:async path=>{const value=path===base+'/characters/source'&&++sourceReads===1?staleSource:f.store.get(path);return {exists:()=>value!==undefined,data:()=>clone(value)};},update:()=>{writes++;throw Error('A settled recovery must not write again.');},set:()=>{writes++;throw Error('A settled recovery must not write again.');},delete:()=>{writes++;throw Error('A settled recovery must not write again.');}};
+  try{return await body(tx);}catch(error){afterFailure(error);throw error;}
+ };
+ return {runTransaction,sourceReads:()=>sourceReads,writes:()=>writes};
+}
+
+test('a mixed-read recovery race returns the already committed result without bypassing review or writing twice',async()=>{
+ const f=fixture(),choice=f.decision(),stale=clone(f.store.get(base+'/characters/source'));await f.apply(choice);const before=clone([...f.store]),mixed=mixedRecoveryRead(f,stale),result=await f.apply(choice,{runTransaction:mixed.runTransaction});assert.equal(result.alreadyApplied,true);assert.equal(result.results[0].healingApplied,60);assert(mixed.sourceReads()>=2);assert.equal(mixed.writes(),0);assert.deepEqual([...f.store],before);
+});
+
+test('settled-result recovery still requires a changed source revision, current DM and unchanged scope',async()=>{
+ for(const variation of ['same-revision','authority','scope']){const f=fixture(),choice=f.decision(),stale=clone(f.store.get(base+'/characters/source'));await f.apply(choice);let moved=false;const mixed=mixedRecoveryRead(f,stale,{afterFailure(){if(variation==='same-revision')f.store.get(base+'/characters/source').revision=stale.revision;if(variation==='authority')f.store.get(base).dmUid='another-dm';if(variation==='scope')moved=true;}});await assert.rejects(f.apply(choice,{runTransaction:mixed.runTransaction,getCurrentScope:()=>({roomCode:moved?'OTHER':'RECOVERY',userUid:'dm'})}),/changed|review|account|DM/);assert.equal(mixed.writes(),0);assert.equal(f.getActor().combat.currentHp,100);assert.equal(f.getActor().combat.spellMaximumHp.history.length,1);}
+});
+
 test('Heal restores the maximum before healing, clears its conditions and mirrors actual HP',async()=>{
  const f=fixture({retry:true}),result=await f.apply();assert.equal(f.getActor().combat.maxHp,100);assert.equal(f.getActor().combat.currentHp,100);assert.equal(result.results[0].healingApplied,60);assert.equal(result.results[0].recovery.restoredMaximum,30);assert.equal(result.results[0].recovery.status,'applied');assert.deepEqual(f.getActor().combat.conditions,['poisoned']);assert.deepEqual(f.getToken().conditions,['poisoned']);assert.equal(f.store.get(base+'/tokens/alias').maxHp,100);assert.equal(f.store.get(base+'/tokens/alias').currentHp,100);assert.equal(f.store.get(base+'/characters/source').magic.slotUsage.normal[6],1);
  const again=await f.apply();assert.equal(again.alreadyApplied,true);assert.equal(f.getActor().combat.spellMaximumHp.history.length,1);

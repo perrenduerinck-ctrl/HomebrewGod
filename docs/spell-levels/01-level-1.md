@@ -1,66 +1,67 @@
 # Level 1 playability checklist
 
-[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 30 / Partial: 23 / Playable: 4 / Advanced: 0 / Complete: 0
+[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 24 / Partial: 9 / Playable: 24 / Advanced: 0 / Complete: 0
 
-**Playable or better: 4/57 (7.0%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
+**Playable or better: 24/57 (42.1%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
 
 ## Immediate damage
 
-### Arms of Hadar — Partial
+### Arms of Hadar — Playable
 
-- **Present:** An executable save-damage result recipe is present in the shared public casting/result engine.
-- **Resolution:** mixed. Review: pending-level-review.
-- **Essential blockers:** Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient.
-- **Deferred automation / optional features:** Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path. Durable turn/event/expiry processing after all DM clients disconnect is unfinished.
-
-<details>
-<summary>Essential gameplay evidence</summary>
-
-| Requirement | State | Evidence / not-applicable reason |
-| --- | --- | --- |
-| casting | unreviewed | Existing implementation retained; casting needs level-specific acceptance review. |
-| targeting | unreviewed | Existing implementation retained; targeting needs level-specific acceptance review. |
-| rolls | unreviewed | Existing implementation retained; rolls needs level-specific acceptance review. |
-| damageHealing | unreviewed | Existing implementation retained; damageHealing needs level-specific acceptance review. |
-| effects | unreviewed | Existing implementation retained; effects needs level-specific acceptance review. |
-| resources | unreviewed | Existing implementation retained; resources needs level-specific acceptance review. |
-| actionEconomy | unreviewed | Existing implementation retained; actionEconomy needs level-specific acceptance review. |
-| duration | unreviewed | Existing implementation retained; duration needs level-specific acceptance review. |
-| cleanup | unreviewed | Existing implementation retained; cleanup needs level-specific acceptance review. |
-| persistence | unreviewed | Existing implementation retained; persistence needs level-specific acceptance review. |
-| dmResolution | unreviewed | Existing implementation retained; dmResolution needs level-specific acceptance review. |
-
-</details>
-
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js). Catalog selector: `getDefaultSpellById("arms-of-hadar")`.
-
-### Burning Hands — Partial
-
-- **Present:** An executable save-damage result recipe is present in the shared public casting/result engine.
-- **Resolution:** mixed. Review: pending-level-review.
-- **Essential blockers:** Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient.
-- **Deferred automation / optional features:** Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **Present:** An executable save-damage result recipe is present in the shared public casting/result engine. L1B local essential review: Failed save deals full damage and denies reactions until the target starts; a successful save takes half and gets no reaction lock. Canonical class/slot/action, base/upcast damage or defense, retained outcomes and concurrency were verified beyond the recipe flag.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Automatic unknown geometry/sight and rare turn-edit/alias/private/form interactions remain future work; the normal public path and recorded DM fact review are retained.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Existing implementation retained; casting needs level-specific acceptance review. |
-| targeting | unreviewed | Existing implementation retained; targeting needs level-specific acceptance review. |
-| rolls | unreviewed | Existing implementation retained; rolls needs level-specific acceptance review. |
-| damageHealing | unreviewed | Existing implementation retained; damageHealing needs level-specific acceptance review. |
-| effects | unreviewed | Existing implementation retained; effects needs level-specific acceptance review. |
-| resources | unreviewed | Existing implementation retained; resources needs level-specific acceptance review. |
-| actionEconomy | unreviewed | Existing implementation retained; actionEconomy needs level-specific acceptance review. |
-| duration | unreviewed | Existing implementation retained; duration needs level-specific acceptance review. |
-| cleanup | unreviewed | Existing implementation retained; cleanup needs level-specific acceptance review. |
-| persistence | unreviewed | Existing implementation retained; persistence needs level-specific acceptance review. |
-| dmResolution | unreviewed | Existing implementation retained; dmResolution needs level-specific acceptance review. |
+| casting | verified | Actual class source and canonical slot payment were exercised in level1-playability fixtures and protected native public results; base casts/upcasts preserve original statistics. |
+| targeting | dm-guided | Saved actual public target and source scope are retained; DM/map casting checks applicable range, sight and unknown scene facts. Private and unusual targets keep manual resolution. |
+| rolls | verified | Real recorded Strength save with a reviewed target bonus is retained in native results; failed and successful save outcomes were checked. |
+| damageHealing | verified | Actual scaled necrotic damage applies once through defenses, temporary HP and HP; source upcast and two-client native outcomes are covered. |
+| effects | verified | Failed save deals full damage and denies reactions until the target starts; a successful save takes half and gets no reaction lock. |
+| resources | verified | Normal class-owned slots are consumed exactly once at the selected level; DM result application and secondary effects do not spend another cast or slot. |
+| actionEconomy | verified | Canonical original spell action is paid once; saved rolls and later timed benefits/restrictions do not add casting actions. |
+| duration | verified | Original source/target turn timing is retained. Ordinary next-turn/end-turn boundary cases passed per-spell secondary-effect tests. |
+| cleanup | verified | One-use or timed expiry ends the actual rider/condition; source/target indexes, no-effect saves and misses were verified. |
+| persistence | verified | Seven Level 1 native cases include these three spells: two DM clients apply a class-paid upcast once, deny owners result authority and preserve timestamps/references. |
+| dmResolution | dm-guided | Normal result controls retain the DM-selected facts and actual outcome. Unknown visibility/geometry and story consequences are never invented. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js). Catalog selector: `getDefaultSpellById("burning-hands")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [combat/characterCombatCommands.js](../../combat/characterCombatCommands.js), [combat/attackRollPersistence.js](../../combat/attackRollPersistence.js), [combat/spellRiderTurnCasting.js](../../combat/spellRiderTurnCasting.js), [effects/effectDuration.js](../../effects/effectDuration.js), [tests/level1-riders.test.mjs](../../tests/level1-riders.test.mjs), [tests/level1-buffs.test.mjs](../../tests/level1-buffs.test.mjs), [tests/level1-playability-emulator.test.mjs](../../tests/level1-playability-emulator.test.mjs), [tests/spell-outcomes-emulator.test.mjs](../../tests/spell-outcomes-emulator.test.mjs). Catalog selector: `getDefaultSpellById("arms-of-hadar")`.
+
+### Burning Hands — Playable
+
+- **Present:** An executable save-damage result recipe is present in the shared public casting/result engine. Local secondary-effect implementation retains the original cone or rotated cube and a protected DM environmental task after saved creature damage/pushes. Eight focused level-one/two damage/save/cancellation/empty-area model cases pass.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Automatic object ignition/movement, hearing discovery and exceptional geometry remain advanced work; actual outcomes use retained DM decisions. Optional components/equipment enforcement remains deferred.
+- **DM decisions and limits:** Actual environmental objects, flammability/security, full area inclusion and secret listeners are reviewed by the DM, applied with normal world controls and retained in the original-area decision. Extra incidental damage or story consequences are not invented.
+
+<details>
+<summary>Essential gameplay evidence</summary>
+
+| Requirement | State | Evidence / not-applicable reason |
+| --- | --- | --- |
+| casting | verified | Actual Wizard-source canonical owner payment binds the original level-one/two spell and immutable saved area. Altered or missing shape semantics cannot be read as an older result. |
+| targeting | dm-guided | The actual placed fifteen-foot cone retains origin, direction, opening, map/scene/floor and size for creature selection and environmental review. |
+| rolls | verified | Native actual Dexterity saving throws and failed/saved decisions are retained with original class DC. |
+| damageHealing | verified | Base/upcast actual HP and temporary HP, successful-save half damage, replay-safe native application and cancellation are tested; no secondary task causes another damage application. |
+| effects | verified | Flammable objects not worn or carried receive an explicit post-result ignition task with actual DM changes and retained outcome. |
+| resources | verified | Actual owner upcast payment spends the original slot once. Competing DM damage and environmental decisions do not charge again. |
+| actionEconomy | verified | One actual casting action is spent; the subsequent DM environmental decision costs no new attack, action, save or slot. Forced pushes do not spend target turn movement. |
+| duration | not-applicable | Instantaneous spell damage and movement have no lasting spell duration or concentration; actual environmental changes remain world state. |
+| cleanup | verified | Applied/cancelled states and once-only secondary receipts retain history; cancellation never opens a task or refunds payment. Actual fires/objects are not reset when an instantaneous cast ends. |
+| persistence | verified | Two per-spell actual-owner/native DM race cases plus the 117-case shared result suite pass (119 total). Source Timestamp/Reference data, target HP and original shape are preserved. |
+| dmResolution | dm-guided | Four desktop/phone Chromium 149 checks exercise actual rule checkboxes, original area details, retained environmental outcomes and unchanged post-result HP/resources. |
+
+</details>
+
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [data/levelOneSecondaryProfiles.js](../../data/levelOneSecondaryProfiles.js), [spells/spellFollowUps.js](../../spells/spellFollowUps.js), [spells/spellAreas.js](../../spells/spellAreas.js), [spells/spellFollowUpPersistence.js](../../spells/spellFollowUpPersistence.js), [tests/level1-secondary-effects.test.mjs](../../tests/level1-secondary-effects.test.mjs), [tests/level1-secondary-shapes.test.mjs](../../tests/level1-secondary-shapes.test.mjs), [spells/spellFollowUpPanel.js](../../spells/spellFollowUpPanel.js), [tests/level1-secondary-effects-emulator.test.mjs](../../tests/level1-secondary-effects-emulator.test.mjs), [tests/level1-secondary-effects.spec.mjs](../../tests/level1-secondary-effects.spec.mjs). Catalog selector: `getDefaultSpellById("burning-hands")`.
 
 ### Dissonant Whispers — Partial
 
@@ -91,33 +92,33 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js). Catalog selector: `getDefaultSpellById("dissonant-whispers")`.
 
-### Guiding Bolt — Partial
+### Guiding Bolt — Playable
 
-- **Present:** An executable attack-damage result recipe is present in the shared public casting/result engine.
-- **Resolution:** mixed. Review: pending-level-review.
-- **Essential blockers:** Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient.
-- **Deferred automation / optional features:** Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path. Durable turn/event/expiry processing after all DM clients disconnect is unfinished.
+- **Present:** An executable attack-damage result recipe is present in the shared public casting/result engine. L1B local essential review: On-hit next incoming attack has advantage, is consumed even on a miss, and expires after the next caster turn. Canonical class/slot/action, base/upcast damage or defense, retained outcomes and concurrency were verified beyond the recipe flag.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Automatic unknown geometry/sight and rare turn-edit/alias/private/form interactions remain future work; the normal public path and recorded DM fact review are retained.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Existing implementation retained; casting needs level-specific acceptance review. |
-| targeting | unreviewed | Existing implementation retained; targeting needs level-specific acceptance review. |
-| rolls | unreviewed | Existing implementation retained; rolls needs level-specific acceptance review. |
-| damageHealing | unreviewed | Existing implementation retained; damageHealing needs level-specific acceptance review. |
-| effects | unreviewed | Existing implementation retained; effects needs level-specific acceptance review. |
-| resources | unreviewed | Existing implementation retained; resources needs level-specific acceptance review. |
-| actionEconomy | unreviewed | Existing implementation retained; actionEconomy needs level-specific acceptance review. |
-| duration | unreviewed | Existing implementation retained; duration needs level-specific acceptance review. |
-| cleanup | unreviewed | Existing implementation retained; cleanup needs level-specific acceptance review. |
-| persistence | unreviewed | Existing implementation retained; persistence needs level-specific acceptance review. |
-| dmResolution | unreviewed | Existing implementation retained; dmResolution needs level-specific acceptance review. |
+| casting | verified | Actual class source and canonical slot payment were exercised in level1-playability fixtures and protected native public results; base casts/upcasts preserve original statistics. |
+| targeting | dm-guided | Saved actual public target and source scope are retained; DM/map casting checks applicable range, sight and unknown scene facts. Private and unusual targets keep manual resolution. |
+| rolls | verified | Ordinary saved spell attack resolves before damage and secondary effect. Miss/hit handling and native roll application are covered. |
+| damageHealing | verified | Actual scaled radiant damage applies once through defenses, temporary HP and HP; source upcast and two-client native outcomes are covered. |
+| effects | verified | On-hit next incoming attack has advantage, is consumed even on a miss, and expires after the next caster turn. |
+| resources | verified | Normal class-owned slots are consumed exactly once at the selected level; DM result application and secondary effects do not spend another cast or slot. |
+| actionEconomy | verified | Canonical original spell action is paid once; saved rolls and later timed benefits/restrictions do not add casting actions. |
+| duration | verified | Original source/target turn timing is retained. Ordinary next-turn/end-turn boundary cases passed per-spell secondary-effect tests. |
+| cleanup | verified | One-use or timed expiry ends the actual rider/condition; source/target indexes, no-effect saves and misses were verified. |
+| persistence | verified | Seven Level 1 native cases include these three spells: two DM clients apply a class-paid upcast once, deny owners result authority and preserve timestamps/references. |
+| dmResolution | dm-guided | Normal result controls retain the DM-selected facts and actual outcome. Unknown visibility/geometry and story consequences are never invented. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js). Catalog selector: `getDefaultSpellById("guiding-bolt")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [combat/characterCombatCommands.js](../../combat/characterCombatCommands.js), [combat/attackRollPersistence.js](../../combat/attackRollPersistence.js), [combat/spellRiderTurnCasting.js](../../combat/spellRiderTurnCasting.js), [effects/effectDuration.js](../../effects/effectDuration.js), [tests/level1-riders.test.mjs](../../tests/level1-riders.test.mjs), [tests/level1-buffs.test.mjs](../../tests/level1-buffs.test.mjs), [tests/level1-playability-emulator.test.mjs](../../tests/level1-playability-emulator.test.mjs), [tests/spell-outcomes-emulator.test.mjs](../../tests/spell-outcomes-emulator.test.mjs). Catalog selector: `getDefaultSpellById("guiding-bolt")`.
 
 ### Hellish Rebuke — Partial
 
@@ -147,118 +148,119 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js). Catalog selector: `getDefaultSpellById("hellish-rebuke")`.
 
-### Inflict Wounds — Partial
+### Inflict Wounds — Playable
 
-- **Present:** An executable attack-damage result recipe is present in the shared public casting/result engine.
-- **Resolution:** mixed. Review: pending-level-review.
-- **Essential blockers:** Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient.
-- **Deferred automation / optional features:** Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
-
-<details>
-<summary>Essential gameplay evidence</summary>
-
-| Requirement | State | Evidence / not-applicable reason |
-| --- | --- | --- |
-| casting | unreviewed | Existing implementation retained; casting needs level-specific acceptance review. |
-| targeting | unreviewed | Existing implementation retained; targeting needs level-specific acceptance review. |
-| rolls | unreviewed | Existing implementation retained; rolls needs level-specific acceptance review. |
-| damageHealing | unreviewed | Existing implementation retained; damageHealing needs level-specific acceptance review. |
-| effects | unreviewed | Existing implementation retained; effects needs level-specific acceptance review. |
-| resources | unreviewed | Existing implementation retained; resources needs level-specific acceptance review. |
-| actionEconomy | unreviewed | Existing implementation retained; actionEconomy needs level-specific acceptance review. |
-| duration | unreviewed | Existing implementation retained; duration needs level-specific acceptance review. |
-| cleanup | unreviewed | Existing implementation retained; cleanup needs level-specific acceptance review. |
-| persistence | unreviewed | Existing implementation retained; persistence needs level-specific acceptance review. |
-| dmResolution | unreviewed | Existing implementation retained; dmResolution needs level-specific acceptance review. |
-
-</details>
-
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js). Catalog selector: `getDefaultSpellById("inflict-wounds")`.
-
-### Magic Missile — Partial
-
-- **Present:** An executable projectile-automatic result recipe is present in the shared public casting/result engine.
-- **Resolution:** mixed. Review: pending-level-review.
-- **Essential blockers:** Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient.
-- **Deferred automation / optional features:** Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **Present:** An executable attack-damage result recipe is present in the shared public casting/result engine. L1A local acceptance: actual Cleric/Wizard casting-source payment, level-one/two slots, action or Healing Word bonus action, saved outcomes and replay-safe HP verified. Native two-DM upcast application and owner rejection preserve source SDK data. Saved melee attack and necrotic HP outcome use the ordinary attack/result engine.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Automatic unknown sight/path/touch geometry, private/transformed/unusual-target automation, optional components/equipment, broader rare class interactions and polish remain deferred; actual scene facts use DM review.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Existing implementation retained; casting needs level-specific acceptance review. |
-| targeting | unreviewed | Existing implementation retained; targeting needs level-specific acceptance review. |
-| rolls | unreviewed | Existing implementation retained; rolls needs level-specific acceptance review. |
-| damageHealing | unreviewed | Existing implementation retained; damageHealing needs level-specific acceptance review. |
-| effects | unreviewed | Existing implementation retained; effects needs level-specific acceptance review. |
-| resources | unreviewed | Existing implementation retained; resources needs level-specific acceptance review. |
-| actionEconomy | unreviewed | Existing implementation retained; actionEconomy needs level-specific acceptance review. |
-| duration | unreviewed | Existing implementation retained; duration needs level-specific acceptance review. |
-| cleanup | unreviewed | Existing implementation retained; cleanup needs level-specific acceptance review. |
-| persistence | unreviewed | Existing implementation retained; persistence needs level-specific acceptance review. |
-| dmResolution | unreviewed | Existing implementation retained; dmResolution needs level-specific acceptance review. |
+| casting | verified | Actual Cleric spell source, class modifier and canonical payment exercised through createSpellOutcomeRequest and applyConfirmedSpellCast, not just recipe flags. |
+| targeting | dm-guided | Actual selected public creature IDs and source map/floor are captured. Normal map casting and DM review handle touch/range/sight facts; private/unknown eligibility uses explicit manual review rather than guessing. |
+| rolls | verified | Ordinary saved melee spell attack resolves before HP; base/upcast model and native paths passed. |
+| damageHealing | verified | Base 3d10 and level-two 4d10 necrotic damage use captured spell dice and ordinary critical/defense/temporary-HP/HP pipeline; saved hit and native once-only HP passed. |
+| effects | verified | Instantaneous damage has no separately maintained buff or concentration effect. Outcome and actual creature changes are retained. |
+| resources | verified | Actual normal slot at the selected level is spent once through class-owned canonical resources. Replay and cancellation cannot refund or pay twice; base and upcast source ledgers were checked. |
+| actionEconomy | verified | Verified original spell action spent once; result application does not spend another action. |
+| duration | not-applicable | Instantaneous: no ongoing duration or concentration applies. Existing unrelated concentration remains subject to ordinary cast rules. |
+| cleanup | verified | Applying or cancelling settles the saved request; recent history is retained and repeated application returns alreadyApplied without another HP/resource change. No ongoing effect requires removal. |
+| persistence | verified | Four real-permission level-one native cases verified two DM clients applying one class-paid upcast, owner rejection, saved slot usage and preserved timestamps/references. Shared native/release evidence is retained, with fresh per-spell model sequences. |
+| dmResolution | dm-guided | Normal result controls allow DM review of actual target facts and saved outcomes; explicit unknown healing-type/living-state choices are preserved. Geometry and story facts remain human decisions where necessary. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js). Catalog selector: `getDefaultSpellById("magic-missile")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [combat/characterCombatCommands.js](../../combat/characterCombatCommands.js), [combat/actionEconomy.js](../../combat/actionEconomy.js), [combat/attackRollPersistence.js](../../combat/attackRollPersistence.js), [spells/spellHealingEligibility.js](../../spells/spellHealingEligibility.js), [tests/level1-playability.test.mjs](../../tests/level1-playability.test.mjs), [tests/level1-playability-emulator.test.mjs](../../tests/level1-playability-emulator.test.mjs), [tests/spell-outcomes.test.mjs](../../tests/spell-outcomes.test.mjs), [tests/spell-outcomes-emulator.test.mjs](../../tests/spell-outcomes-emulator.test.mjs). Catalog selector: `getDefaultSpellById("inflict-wounds")`.
 
-### Ray of Sickness — Partial
+### Magic Missile — Playable
 
-- **Present:** An executable attack-damage + condition-on-hit result recipe is present in the shared public casting/result engine.
-- **Resolution:** mixed. Review: pending-level-review.
-- **Essential blockers:** Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient.
-- **Deferred automation / optional features:** Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path. Durable turn/event/expiry processing after all DM clients disconnect is unfinished.
+- **Present:** An executable projectile-automatic result recipe is present in the shared public casting/result engine. L1A local acceptance: actual Cleric/Wizard casting-source payment, level-one/two slots, action or Healing Word bonus action, saved outcomes and replay-safe HP verified. Native two-DM upcast application and owner rejection preserve source SDK data. Shared dart roll, scaled projectile count and active Shield ward against every dart are verified.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Automatic unknown sight/path/touch geometry, private/transformed/unusual-target automation, optional components/equipment, broader rare class interactions and polish remain deferred; actual scene facts use DM review.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Existing implementation retained; casting needs level-specific acceptance review. |
-| targeting | unreviewed | Existing implementation retained; targeting needs level-specific acceptance review. |
-| rolls | unreviewed | Existing implementation retained; rolls needs level-specific acceptance review. |
-| damageHealing | unreviewed | Existing implementation retained; damageHealing needs level-specific acceptance review. |
-| effects | unreviewed | Existing implementation retained; effects needs level-specific acceptance review. |
-| resources | unreviewed | Existing implementation retained; resources needs level-specific acceptance review. |
-| actionEconomy | unreviewed | Existing implementation retained; actionEconomy needs level-specific acceptance review. |
-| duration | unreviewed | Existing implementation retained; duration needs level-specific acceptance review. |
-| cleanup | unreviewed | Existing implementation retained; cleanup needs level-specific acceptance review. |
-| persistence | unreviewed | Existing implementation retained; persistence needs level-specific acceptance review. |
-| dmResolution | unreviewed | Existing implementation retained; dmResolution needs level-specific acceptance review. |
+| casting | verified | Actual Wizard spell source, class modifier and canonical payment exercised through createSpellOutcomeRequest and applyConfirmedSpellCast, not just recipe flags. |
+| targeting | dm-guided | Actual selected public creature IDs and source map/floor are captured. Normal map casting and DM review handle touch/range/sight facts; private/unknown eligibility uses explicit manual review rather than guessing. |
+| rolls | verified | Darts hit automatically without attack/save. All darts share the configured roll; Shield force-dart ward suppresses every dart against the protected target. |
+| damageHealing | verified | Three base darts and four level-two darts, shared 1d4+1 force roll, defenses/Shield and real temporary-HP/HP outcome were verified. |
+| effects | verified | Instantaneous damage has no separately maintained buff or concentration effect. Outcome and actual creature changes are retained. |
+| resources | verified | Actual normal slot at the selected level is spent once through class-owned canonical resources. Replay and cancellation cannot refund or pay twice; base and upcast source ledgers were checked. |
+| actionEconomy | verified | Verified original spell action spent once; result application does not spend another action. |
+| duration | not-applicable | Instantaneous: no ongoing duration or concentration applies. Existing unrelated concentration remains subject to ordinary cast rules. |
+| cleanup | verified | Applying or cancelling settles the saved request; recent history is retained and repeated application returns alreadyApplied without another HP/resource change. No ongoing effect requires removal. |
+| persistence | verified | Four real-permission level-one native cases verified two DM clients applying one class-paid upcast, owner rejection, saved slot usage and preserved timestamps/references. Shared native/release evidence is retained, with fresh per-spell model sequences. |
+| dmResolution | dm-guided | Normal result controls allow DM review of actual target facts and saved outcomes; explicit unknown healing-type/living-state choices are preserved. Geometry and story facts remain human decisions where necessary. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js). Catalog selector: `getDefaultSpellById("ray-of-sickness")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [combat/characterCombatCommands.js](../../combat/characterCombatCommands.js), [combat/actionEconomy.js](../../combat/actionEconomy.js), [combat/attackRollPersistence.js](../../combat/attackRollPersistence.js), [spells/spellHealingEligibility.js](../../spells/spellHealingEligibility.js), [tests/level1-playability.test.mjs](../../tests/level1-playability.test.mjs), [tests/level1-playability-emulator.test.mjs](../../tests/level1-playability-emulator.test.mjs), [tests/spell-outcomes.test.mjs](../../tests/spell-outcomes.test.mjs), [tests/spell-outcomes-emulator.test.mjs](../../tests/spell-outcomes-emulator.test.mjs). Catalog selector: `getDefaultSpellById("magic-missile")`.
 
-### Thunderwave — Partial
+### Ray of Sickness — Playable
 
-- **Present:** An executable save-damage result recipe is present in the shared public casting/result engine.
-- **Resolution:** mixed. Review: pending-level-review.
-- **Essential blockers:** Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient.
-- **Deferred automation / optional features:** Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
-- **DM decisions and limits:** Unattended-object movement and the audible boom remain DM adjudication.
+- **Present:** An executable attack-damage + condition-on-hit result recipe is present in the shared public casting/result engine. L1B local essential review: Catalog poison-on-hit rule applies poisoned disadvantages, respects condition immunity, and ends after the next caster turn. Canonical class/slot/action, base/upcast damage or defense, retained outcomes and concurrency were verified beyond the recipe flag.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Automatic unknown geometry/sight and rare turn-edit/alias/private/form interactions remain future work; the normal public path and recorded DM fact review are retained.
+- **DM decisions and limits:** The current catalog intentionally describes poison on hit without a separate Constitution save; this review preserves that existing behavior rather than silently changing edition/house rules.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Existing implementation retained; casting needs level-specific acceptance review. |
-| targeting | unreviewed | Existing implementation retained; targeting needs level-specific acceptance review. |
-| rolls | unreviewed | Existing implementation retained; rolls needs level-specific acceptance review. |
-| damageHealing | unreviewed | Existing implementation retained; damageHealing needs level-specific acceptance review. |
-| effects | unreviewed | Existing implementation retained; effects needs level-specific acceptance review. |
-| resources | unreviewed | Existing implementation retained; resources needs level-specific acceptance review. |
-| actionEconomy | unreviewed | Existing implementation retained; actionEconomy needs level-specific acceptance review. |
-| duration | unreviewed | Existing implementation retained; duration needs level-specific acceptance review. |
-| cleanup | unreviewed | Existing implementation retained; cleanup needs level-specific acceptance review. |
-| persistence | unreviewed | Existing implementation retained; persistence needs level-specific acceptance review. |
-| dmResolution | unreviewed | Existing implementation retained; dmResolution needs level-specific acceptance review. |
+| casting | verified | Actual class source and canonical slot payment were exercised in level1-playability fixtures and protected native public results; base casts/upcasts preserve original statistics. |
+| targeting | dm-guided | Saved actual public target and source scope are retained; DM/map casting checks applicable range, sight and unknown scene facts. Private and unusual targets keep manual resolution. |
+| rolls | verified | Ordinary saved spell attack resolves before damage and secondary effect. Miss/hit handling and native roll application are covered. |
+| damageHealing | verified | Actual scaled poison damage applies once through defenses, temporary HP and HP; source upcast and two-client native outcomes are covered. |
+| effects | verified | Catalog poison-on-hit rule applies poisoned disadvantages, respects condition immunity, and ends after the next caster turn. |
+| resources | verified | Normal class-owned slots are consumed exactly once at the selected level; DM result application and secondary effects do not spend another cast or slot. |
+| actionEconomy | verified | Canonical original spell action is paid once; saved rolls and later timed benefits/restrictions do not add casting actions. |
+| duration | verified | Original source/target turn timing is retained. Ordinary next-turn/end-turn boundary cases passed per-spell secondary-effect tests. |
+| cleanup | verified | One-use or timed expiry ends the actual rider/condition; source/target indexes, no-effect saves and misses were verified. |
+| persistence | verified | Seven Level 1 native cases include these three spells: two DM clients apply a class-paid upcast once, deny owners result authority and preserve timestamps/references. |
+| dmResolution | dm-guided | Normal result controls retain the DM-selected facts and actual outcome. Unknown visibility/geometry and story consequences are never invented. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js). Catalog selector: `getDefaultSpellById("thunderwave")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [combat/characterCombatCommands.js](../../combat/characterCombatCommands.js), [combat/attackRollPersistence.js](../../combat/attackRollPersistence.js), [combat/spellRiderTurnCasting.js](../../combat/spellRiderTurnCasting.js), [effects/effectDuration.js](../../effects/effectDuration.js), [tests/level1-riders.test.mjs](../../tests/level1-riders.test.mjs), [tests/level1-buffs.test.mjs](../../tests/level1-buffs.test.mjs), [tests/level1-playability-emulator.test.mjs](../../tests/level1-playability-emulator.test.mjs), [tests/spell-outcomes-emulator.test.mjs](../../tests/spell-outcomes-emulator.test.mjs). Catalog selector: `getDefaultSpellById("ray-of-sickness")`.
+
+### Thunderwave — Playable
+
+- **Present:** An executable save-damage result recipe is present in the shared public casting/result engine. Local secondary-effect implementation retains the original cone or rotated cube and a protected DM environmental task after saved creature damage/pushes. Eight focused level-one/two damage/save/cancellation/empty-area model cases pass.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Automatic object ignition/movement, hearing discovery and exceptional geometry remain advanced work; actual outcomes use retained DM decisions. Optional components/equipment enforcement remains deferred.
+- **DM decisions and limits:** Actual environmental objects, flammability/security, full area inclusion and secret listeners are reviewed by the DM, applied with normal world controls and retained in the original-area decision. Extra incidental damage or story consequences are not invented.
+
+<details>
+<summary>Essential gameplay evidence</summary>
+
+| Requirement | State | Evidence / not-applicable reason |
+| --- | --- | --- |
+| casting | verified | Actual Wizard-source canonical owner payment binds the original level-one/two spell and immutable saved area. Altered or missing shape semantics cannot be read as an older result. |
+| targeting | dm-guided | The actual directional fifteen-foot cube retains original caster-facing orientation and center/size. Caster exclusion distinguishes aliases; objects require complete inclusion review. |
+| rolls | verified | Native actual Constitution saving throws and failed/saved decisions are retained with original class DC. |
+| damageHealing | verified | Base/upcast actual HP and temporary HP, successful-save half damage, replay-safe native application and cancellation are tested; no secondary task causes another damage application. |
+| effects | verified | Failed saves push the actual creature ten feet through the shared reviewed movement path; success does not push. Unsecured object movement and the 300-foot audible boom have a retained original-cube task. |
+| resources | verified | Actual owner upcast payment spends the original slot once. Competing DM damage and environmental decisions do not charge again. |
+| actionEconomy | verified | One actual casting action is spent; the subsequent DM environmental decision costs no new attack, action, save or slot. Forced pushes do not spend target turn movement. |
+| duration | not-applicable | Instantaneous spell damage and movement have no lasting spell duration or concentration; actual environmental changes remain world state. |
+| cleanup | verified | Applied/cancelled states and once-only secondary receipts retain history; cancellation never opens a task or refunds payment. Actual fires/objects are not reset when an instantaneous cast ends. |
+| persistence | verified | Two per-spell actual-owner/native DM race cases plus the 117-case shared result suite pass (119 total). Source Timestamp/Reference data, target HP and original shape are preserved. |
+| dmResolution | dm-guided | Four desktop/phone Chromium 149 checks exercise actual rule checkboxes, original area details, retained environmental outcomes and unchanged post-result HP/resources. |
+
+</details>
+
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [data/levelOneSecondaryProfiles.js](../../data/levelOneSecondaryProfiles.js), [spells/spellFollowUps.js](../../spells/spellFollowUps.js), [spells/spellAreas.js](../../spells/spellAreas.js), [spells/spellFollowUpPersistence.js](../../spells/spellFollowUpPersistence.js), [tests/level1-secondary-effects.test.mjs](../../tests/level1-secondary-effects.test.mjs), [tests/level1-secondary-shapes.test.mjs](../../tests/level1-secondary-shapes.test.mjs), [spells/spellFollowUpPanel.js](../../spells/spellFollowUpPanel.js), [tests/level1-secondary-effects-emulator.test.mjs](../../tests/level1-secondary-effects-emulator.test.mjs), [tests/level1-secondary-effects.spec.mjs](../../tests/level1-secondary-effects.spec.mjs). Catalog selector: `getDefaultSpellById("thunderwave")`.
 
 ## Weapon and hit riders
 
@@ -464,33 +466,33 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 ## Healing and restoration
 
-### Cure Wounds — Partial
+### Cure Wounds — Playable
 
-- **Present:** An executable healing result recipe is present in the shared public casting/result engine.
-- **Resolution:** mixed. Review: pending-level-review.
-- **Essential blockers:** Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient.
-- **Deferred automation / optional features:** Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **Present:** An executable healing result recipe is present in the shared public casting/result engine. L1A local acceptance: actual Cleric/Wizard casting-source payment, level-one/two slots, action or Healing Word bonus action, saved outcomes and replay-safe HP verified. Native two-DM upcast application and owner rejection preserve source SDK data. Excluded undead/construct targets, living zero-HP recovery/death-save reset and cancelled-without-refund outcomes are covered.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Automatic unknown sight/path/touch geometry, private/transformed/unusual-target automation, optional components/equipment, broader rare class interactions and polish remain deferred; actual scene facts use DM review.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Existing implementation retained; casting needs level-specific acceptance review. |
-| targeting | unreviewed | Existing implementation retained; targeting needs level-specific acceptance review. |
-| rolls | unreviewed | Existing implementation retained; rolls needs level-specific acceptance review. |
-| damageHealing | unreviewed | Existing implementation retained; damageHealing needs level-specific acceptance review. |
-| effects | unreviewed | Existing implementation retained; effects needs level-specific acceptance review. |
-| resources | unreviewed | Existing implementation retained; resources needs level-specific acceptance review. |
-| actionEconomy | unreviewed | Existing implementation retained; actionEconomy needs level-specific acceptance review. |
-| duration | unreviewed | Existing implementation retained; duration needs level-specific acceptance review. |
-| cleanup | unreviewed | Existing implementation retained; cleanup needs level-specific acceptance review. |
-| persistence | unreviewed | Existing implementation retained; persistence needs level-specific acceptance review. |
-| dmResolution | unreviewed | Existing implementation retained; dmResolution needs level-specific acceptance review. |
+| casting | verified | Actual Cleric spell source, class modifier and canonical payment exercised through createSpellOutcomeRequest and applyConfirmedSpellCast, not just recipe flags. |
+| targeting | dm-guided | Actual selected public creature IDs and source map/floor are captured. Normal map casting and DM review handle touch/range/sight facts; private/unknown eligibility uses explicit manual review rather than guessing. |
+| rolls | not-applicable | No attack or saving throw is part of this healing spell. |
+| damageHealing | verified | Actual healing, max-HP clamp and excluded undead/construct rules use spellHealingEligibility and ordinary HP recovery. Living zero-HP/death-save reset and native concurrent healing passed; dead targets remain excluded. |
+| effects | verified | Instantaneous HP recovery has no separately maintained buff or concentration effect. Outcome and actual creature changes are retained. |
+| resources | verified | Actual normal slot at the selected level is spent once through class-owned canonical resources. Replay and cancellation cannot refund or pay twice; base and upcast source ledgers were checked. |
+| actionEconomy | verified | Verified original spell action spent once; result application does not spend another action. |
+| duration | not-applicable | Instantaneous: no ongoing duration or concentration applies. Existing unrelated concentration remains subject to ordinary cast rules. |
+| cleanup | verified | Applying or cancelling settles the saved request; recent history is retained and repeated application returns alreadyApplied without another HP/resource change. No ongoing effect requires removal. |
+| persistence | verified | Four real-permission level-one native cases verified two DM clients applying one class-paid upcast, owner rejection, saved slot usage and preserved timestamps/references. Shared native/release evidence is retained, with fresh per-spell model sequences. |
+| dmResolution | dm-guided | Normal result controls allow DM review of actual target facts and saved outcomes; explicit unknown healing-type/living-state choices are preserved. Geometry and story facts remain human decisions where necessary. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js). Catalog selector: `getDefaultSpellById("cure-wounds")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [combat/characterCombatCommands.js](../../combat/characterCombatCommands.js), [combat/actionEconomy.js](../../combat/actionEconomy.js), [combat/attackRollPersistence.js](../../combat/attackRollPersistence.js), [spells/spellHealingEligibility.js](../../spells/spellHealingEligibility.js), [tests/level1-playability.test.mjs](../../tests/level1-playability.test.mjs), [tests/level1-playability-emulator.test.mjs](../../tests/level1-playability-emulator.test.mjs), [tests/spell-outcomes.test.mjs](../../tests/spell-outcomes.test.mjs), [tests/spell-outcomes-emulator.test.mjs](../../tests/spell-outcomes-emulator.test.mjs). Catalog selector: `getDefaultSpellById("cure-wounds")`.
 
 ### Goodberry — Not Started
 
@@ -520,33 +522,33 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("goodberry")`.
 
-### Healing Word — Partial
+### Healing Word — Playable
 
-- **Present:** An executable healing result recipe is present in the shared public casting/result engine.
-- **Resolution:** mixed. Review: pending-level-review.
-- **Essential blockers:** Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient.
-- **Deferred automation / optional features:** Typed verbal component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **Present:** An executable healing result recipe is present in the shared public casting/result engine. L1A local acceptance: actual Cleric/Wizard casting-source payment, level-one/two slots, action or Healing Word bonus action, saved outcomes and replay-safe HP verified. Native two-DM upcast application and owner rejection preserve source SDK data. Excluded undead/construct targets, living zero-HP recovery/death-save reset and cancelled-without-refund outcomes are covered.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Automatic unknown sight/path/touch geometry, private/transformed/unusual-target automation, optional components/equipment, broader rare class interactions and polish remain deferred; actual scene facts use DM review.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Existing implementation retained; casting needs level-specific acceptance review. |
-| targeting | unreviewed | Existing implementation retained; targeting needs level-specific acceptance review. |
-| rolls | unreviewed | Existing implementation retained; rolls needs level-specific acceptance review. |
-| damageHealing | unreviewed | Existing implementation retained; damageHealing needs level-specific acceptance review. |
-| effects | unreviewed | Existing implementation retained; effects needs level-specific acceptance review. |
-| resources | unreviewed | Existing implementation retained; resources needs level-specific acceptance review. |
-| actionEconomy | unreviewed | Existing implementation retained; actionEconomy needs level-specific acceptance review. |
-| duration | unreviewed | Existing implementation retained; duration needs level-specific acceptance review. |
-| cleanup | unreviewed | Existing implementation retained; cleanup needs level-specific acceptance review. |
-| persistence | unreviewed | Existing implementation retained; persistence needs level-specific acceptance review. |
-| dmResolution | unreviewed | Existing implementation retained; dmResolution needs level-specific acceptance review. |
+| casting | verified | Actual Cleric spell source, class modifier and canonical payment exercised through createSpellOutcomeRequest and applyConfirmedSpellCast, not just recipe flags. |
+| targeting | dm-guided | Actual selected public creature IDs and source map/floor are captured. Normal map casting and DM review handle touch/range/sight facts; private/unknown eligibility uses explicit manual review rather than guessing. |
+| rolls | not-applicable | No attack or saving throw is part of this healing spell. |
+| damageHealing | verified | Actual healing, max-HP clamp and excluded undead/construct rules use spellHealingEligibility and ordinary HP recovery. Living zero-HP/death-save reset and native concurrent healing passed; dead targets remain excluded. |
+| effects | verified | Instantaneous HP recovery has no separately maintained buff or concentration effect. Outcome and actual creature changes are retained. |
+| resources | verified | Actual normal slot at the selected level is spent once through class-owned canonical resources. Replay and cancellation cannot refund or pay twice; base and upcast source ledgers were checked. |
+| actionEconomy | verified | Verified one bonus action spent while the normal action remains available; original spell-turn restrictions and class resources use shared canonical economy. |
+| duration | not-applicable | Instantaneous: no ongoing duration or concentration applies. Existing unrelated concentration remains subject to ordinary cast rules. |
+| cleanup | verified | Applying or cancelling settles the saved request; recent history is retained and repeated application returns alreadyApplied without another HP/resource change. No ongoing effect requires removal. |
+| persistence | verified | Four real-permission level-one native cases verified two DM clients applying one class-paid upcast, owner rejection, saved slot usage and preserved timestamps/references. Shared native/release evidence is retained, with fresh per-spell model sequences. |
+| dmResolution | dm-guided | Normal result controls allow DM review of actual target facts and saved outcomes; explicit unknown healing-type/living-state choices are preserved. Geometry and story facts remain human decisions where necessary. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js). Catalog selector: `getDefaultSpellById("healing-word")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [combat/characterCombatCommands.js](../../combat/characterCombatCommands.js), [combat/actionEconomy.js](../../combat/actionEconomy.js), [combat/attackRollPersistence.js](../../combat/attackRollPersistence.js), [spells/spellHealingEligibility.js](../../spells/spellHealingEligibility.js), [tests/level1-playability.test.mjs](../../tests/level1-playability.test.mjs), [tests/level1-playability-emulator.test.mjs](../../tests/level1-playability-emulator.test.mjs), [tests/spell-outcomes.test.mjs](../../tests/spell-outcomes.test.mjs), [tests/spell-outcomes-emulator.test.mjs](../../tests/spell-outcomes-emulator.test.mjs). Catalog selector: `getDefaultSpellById("healing-word")`.
 
 ## Temporary and maximum HP
 
@@ -578,11 +580,11 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("armor-of-agathys")`.
 
-### False Life — Partial
+### False Life — Playable
 
-- **Present:** An executable temporary-hp result recipe is present in the shared public casting/result engine.
-- **Resolution:** mixed. Review: pending-level-review.
-- **Essential blockers:** Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient.
+- **Present:** An executable temporary-hp result recipe is present in the shared public casting/result engine. Local: self-only targeting is now bound before payment using the existing caster identity contract. Specialized temporary-HP packets keep their version-two pool schema and negotiate self-only/physical-body capabilities; older paid pools remain readable. L1C: real owner payment binds the actual upcast target count or original self-only caster. Four native contract cases pass, including forged-request rejection before payment and competing-DM False Life application; seven buff model cases and 57 target/pool/legacy protocol regressions pass.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
 - **Deferred automation / optional features:** Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
 - **DM decisions and limits:** Temporary HP does not stack. The DM confirms keep or replace. New grants to active forms, private and unlinked targets require manual resolution.
 
@@ -591,21 +593,21 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Existing implementation retained; casting needs level-specific acceptance review. |
-| targeting | unreviewed | Existing implementation retained; targeting needs level-specific acceptance review. |
-| rolls | unreviewed | Existing implementation retained; rolls needs level-specific acceptance review. |
-| damageHealing | unreviewed | Existing implementation retained; damageHealing needs level-specific acceptance review. |
-| effects | unreviewed | Existing implementation retained; effects needs level-specific acceptance review. |
-| resources | unreviewed | Existing implementation retained; resources needs level-specific acceptance review. |
-| actionEconomy | unreviewed | Existing implementation retained; actionEconomy needs level-specific acceptance review. |
-| duration | unreviewed | Existing implementation retained; duration needs level-specific acceptance review. |
-| cleanup | unreviewed | Existing implementation retained; cleanup needs level-specific acceptance review. |
-| persistence | unreviewed | Existing implementation retained; persistence needs level-specific acceptance review. |
-| dmResolution | unreviewed | Existing implementation retained; dmResolution needs level-specific acceptance review. |
+| casting | verified | Actual class source and canonical create/pay path are exercised in model checks and native owner transactions. |
+| targeting | verified | Actual original caster is bound before payment. Character aliases share one creature; separate monster bodies cannot borrow another self-only target. |
+| rolls | verified | Original slot-scaled temporary HP dice are captured before payment and retained through resolution. |
+| damageHealing | verified | Actual keep/replace temporary-HP pool does not stack, absorbs damage and expires with its own grant. Native competing DMs apply the level-two 12-HP grant once. |
+| effects | verified | Actual temporary-HP grant identity is preserved. |
+| resources | verified | Canonical actual-source slot payment and upcasting pass; invalid target scope fails without spending a slot. Existing paid legacy packets remain readable. |
+| actionEconomy | verified | The model fixture and native owner transaction spend one actual casting action with the actor-bound spell-turn ledger. |
+| duration | verified | Original one-hour nonconcentration duration is checked; newer concentration remains intact. |
+| cleanup | verified | Damage absorption and exact owned-grant expiration remove remaining temporary HP; keeping another pool never overwrites it. |
+| persistence | verified | New native target-contract tests pass alongside existing shared result/effect/pool persistence checks; owner permissions and exact once-only False Life application are retained. |
+| dmResolution | dm-guided | Normal saved result controls require an explicit keep/replace choice when an existing pool makes that necessary. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js). Catalog selector: `getDefaultSpellById("false-life")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [tests/level1-buffs.test.mjs](../../tests/level1-buffs.test.mjs), [spells/selfSpellTargets.js](../../spells/selfSpellTargets.js), [spells/spellTargetLimits.js](../../spells/spellTargetLimits.js), [spells/spellOutcomeProtocol.js](../../spells/spellOutcomeProtocol.js), [tests/level1-target-contracts-emulator.test.mjs](../../tests/level1-target-contracts-emulator.test.mjs). Catalog selector: `getDefaultSpellById("false-life")`.
 
 ### Heroism — Not Started
 
@@ -837,11 +839,11 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 ## Bonuses and defenses
 
-### Bane — Partial
+### Bane — Playable
 
-- **Present:** An executable debuff-on-save result recipe is present in the shared public casting/result engine.
-- **Resolution:** mixed. Review: pending-level-review.
-- **Essential blockers:** Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient.
+- **Present:** An executable debuff-on-save result recipe is present in the shared public casting/result engine. Local: versioned shared target-count contract now validates the actual selected creature count against the chosen upcast before payment, rather than relying on the picker count. L1C: real owner payment binds the actual upcast target count or original self-only caster. Four native contract cases pass, including forged-request rejection before payment and competing-DM False Life application; seven buff model cases and 57 target/pool/legacy protocol regressions pass.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
 - **Deferred automation / optional features:** Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
 
 <details>
@@ -849,27 +851,27 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Existing implementation retained; casting needs level-specific acceptance review. |
-| targeting | unreviewed | Existing implementation retained; targeting needs level-specific acceptance review. |
-| rolls | unreviewed | Existing implementation retained; rolls needs level-specific acceptance review. |
-| damageHealing | unreviewed | Existing implementation retained; damageHealing needs level-specific acceptance review. |
-| effects | unreviewed | Existing implementation retained; effects needs level-specific acceptance review. |
-| resources | unreviewed | Existing implementation retained; resources needs level-specific acceptance review. |
-| actionEconomy | unreviewed | Existing implementation retained; actionEconomy needs level-specific acceptance review. |
-| duration | unreviewed | Existing implementation retained; duration needs level-specific acceptance review. |
-| cleanup | unreviewed | Existing implementation retained; cleanup needs level-specific acceptance review. |
-| persistence | unreviewed | Existing implementation retained; persistence needs level-specific acceptance review. |
-| dmResolution | unreviewed | Existing implementation retained; dmResolution needs level-specific acceptance review. |
+| casting | verified | Actual class source and canonical create/pay path are exercised in model checks and native owner transactions. |
+| targeting | verified | Actual base/upcast count is bound before dice/payment; inflated saved packet bounds are rejected by canonical native payment. |
+| rolls | verified | Actual ordinary attack and saving-throw modifiers roll the saved d4 bonus or penalty; same-spell copies do not stack. |
+| damageHealing | not-applicable | This buff/debuff does not deal damage or restore HP. |
+| effects | verified | Bless/Bane change real attack and save calculations. Bane successful saves apply no penalty. |
+| resources | verified | Canonical actual-source slot payment and upcasting pass; invalid target scope fails without spending a slot. Existing paid legacy packets remain readable. |
+| actionEconomy | verified | The model fixture and native owner transaction spend one actual casting action with the actor-bound spell-turn ledger. |
+| duration | verified | Original one-minute concentration and replaced/expired concentration are checked. |
+| cleanup | verified | Shared effect timing/removal filters expire the modifier and remove indexed copies; native shared buff removal evidence is retained. |
+| persistence | verified | New native target-contract tests pass alongside existing shared result/effect/pool persistence checks; owner permissions and exact once-only False Life application are retained. |
+| dmResolution | dm-guided | Normal saved results retain actual DM-selected targets and Bane saving-throw outcomes. Unknown scene facts remain reviewed choices. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js). Catalog selector: `getDefaultSpellById("bane")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [tests/level1-buffs.test.mjs](../../tests/level1-buffs.test.mjs), [spells/selfSpellTargets.js](../../spells/selfSpellTargets.js), [spells/spellTargetLimits.js](../../spells/spellTargetLimits.js), [spells/spellOutcomeProtocol.js](../../spells/spellOutcomeProtocol.js), [tests/level1-target-contracts-emulator.test.mjs](../../tests/level1-target-contracts-emulator.test.mjs). Catalog selector: `getDefaultSpellById("bane")`.
 
-### Bless — Partial
+### Bless — Playable
 
-- **Present:** An executable buff result recipe is present in the shared public casting/result engine.
-- **Resolution:** mixed. Review: pending-level-review.
-- **Essential blockers:** Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient.
+- **Present:** An executable buff result recipe is present in the shared public casting/result engine. Local: versioned shared target-count contract now validates the actual selected creature count against the chosen upcast before payment, rather than relying on the picker count. L1C: real owner payment binds the actual upcast target count or original self-only caster. Four native contract cases pass, including forged-request rejection before payment and competing-DM False Life application; seven buff model cases and 57 target/pool/legacy protocol regressions pass.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
 - **Deferred automation / optional features:** Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
 
 <details>
@@ -877,21 +879,21 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Existing implementation retained; casting needs level-specific acceptance review. |
-| targeting | unreviewed | Existing implementation retained; targeting needs level-specific acceptance review. |
-| rolls | unreviewed | Existing implementation retained; rolls needs level-specific acceptance review. |
-| damageHealing | unreviewed | Existing implementation retained; damageHealing needs level-specific acceptance review. |
-| effects | unreviewed | Existing implementation retained; effects needs level-specific acceptance review. |
-| resources | unreviewed | Existing implementation retained; resources needs level-specific acceptance review. |
-| actionEconomy | unreviewed | Existing implementation retained; actionEconomy needs level-specific acceptance review. |
-| duration | unreviewed | Existing implementation retained; duration needs level-specific acceptance review. |
-| cleanup | unreviewed | Existing implementation retained; cleanup needs level-specific acceptance review. |
-| persistence | unreviewed | Existing implementation retained; persistence needs level-specific acceptance review. |
-| dmResolution | unreviewed | Existing implementation retained; dmResolution needs level-specific acceptance review. |
+| casting | verified | Actual class source and canonical create/pay path are exercised in model checks and native owner transactions. |
+| targeting | verified | Actual base/upcast count is bound before dice/payment; inflated saved packet bounds are rejected by canonical native payment. |
+| rolls | verified | Actual ordinary attack and saving-throw modifiers roll the saved d4 bonus or penalty; same-spell copies do not stack. |
+| damageHealing | not-applicable | This buff/debuff does not deal damage or restore HP. |
+| effects | verified | Bless/Bane change real attack and save calculations. Bane successful saves apply no penalty. |
+| resources | verified | Canonical actual-source slot payment and upcasting pass; invalid target scope fails without spending a slot. Existing paid legacy packets remain readable. |
+| actionEconomy | verified | The model fixture and native owner transaction spend one actual casting action with the actor-bound spell-turn ledger. |
+| duration | verified | Original one-minute concentration and replaced/expired concentration are checked. |
+| cleanup | verified | Shared effect timing/removal filters expire the modifier and remove indexed copies; native shared buff removal evidence is retained. |
+| persistence | verified | New native target-contract tests pass alongside existing shared result/effect/pool persistence checks; owner permissions and exact once-only False Life application are retained. |
+| dmResolution | dm-guided | Normal saved results retain actual DM-selected targets and Bane saving-throw outcomes. Unknown scene facts remain reviewed choices. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js). Catalog selector: `getDefaultSpellById("bless")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [tests/level1-buffs.test.mjs](../../tests/level1-buffs.test.mjs), [spells/selfSpellTargets.js](../../spells/selfSpellTargets.js), [spells/spellTargetLimits.js](../../spells/spellTargetLimits.js), [spells/spellOutcomeProtocol.js](../../spells/spellOutcomeProtocol.js), [tests/level1-target-contracts-emulator.test.mjs](../../tests/level1-target-contracts-emulator.test.mjs). Catalog selector: `getDefaultSpellById("bless")`.
 
 ### Faerie Fire — Not Started
 
@@ -1061,33 +1063,33 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js). Catalog selector: `getDefaultSpellById("shield")`.
 
-### Shield of Faith — Partial
+### Shield of Faith — Playable
 
-- **Present:** An executable buff result recipe is present in the shared public casting/result engine.
-- **Resolution:** mixed. Review: pending-level-review.
-- **Essential blockers:** Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient.
-- **Deferred automation / optional features:** Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **Present:** An executable buff result recipe is present in the shared public casting/result engine. L1B local essential review: Actual +2 AC uses shared combat modifiers, exact source concentration, ten-minute duration and protected actor/effect-index cleanup. Canonical class/slot/action, base/upcast damage or defense, retained outcomes and concurrency were verified beyond the recipe flag.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Automatic unknown geometry/sight and rare turn-edit/alias/private/form interactions remain future work; the normal public path and recorded DM fact review are retained.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Existing implementation retained; casting needs level-specific acceptance review. |
-| targeting | unreviewed | Existing implementation retained; targeting needs level-specific acceptance review. |
-| rolls | unreviewed | Existing implementation retained; rolls needs level-specific acceptance review. |
-| damageHealing | unreviewed | Existing implementation retained; damageHealing needs level-specific acceptance review. |
-| effects | unreviewed | Existing implementation retained; effects needs level-specific acceptance review. |
-| resources | unreviewed | Existing implementation retained; resources needs level-specific acceptance review. |
-| actionEconomy | unreviewed | Existing implementation retained; actionEconomy needs level-specific acceptance review. |
-| duration | unreviewed | Existing implementation retained; duration needs level-specific acceptance review. |
-| cleanup | unreviewed | Existing implementation retained; cleanup needs level-specific acceptance review. |
-| persistence | unreviewed | Existing implementation retained; persistence needs level-specific acceptance review. |
-| dmResolution | unreviewed | Existing implementation retained; dmResolution needs level-specific acceptance review. |
+| casting | verified | Actual class source and canonical slot payment were exercised in level1-playability fixtures and protected native public results; base casts/upcasts preserve original statistics. |
+| targeting | dm-guided | Saved actual public target and source scope are retained; DM/map casting checks applicable range, sight and unknown scene facts. Private and unusual targets keep manual resolution. |
+| rolls | not-applicable | No attack or saving throw is required by this defensive buff. |
+| damageHealing | not-applicable | No damage or healing belongs to Shield of Faith. |
+| effects | verified | Actual +2 AC uses shared combat modifiers, exact source concentration, ten-minute duration and protected actor/effect-index cleanup. |
+| resources | verified | Normal class-owned slots are consumed exactly once at the selected level; DM result application and secondary effects do not spend another cast or slot. |
+| actionEconomy | verified | Canonical bonus-action spell economy and later read-only AC bonus use the shared source/action path. |
+| duration | verified | Ten-minute concentration expiration and exact source replacement were checked. |
+| cleanup | verified | Existing real-permission buff persistence/removal regression removes the actual actor/token effect indexes without changing HP. |
+| persistence | verified | The existing exact Shield of Faith native buff persistence/removal case passed in the 543-test cantrip regression. New per-spell AC/concentration/duration model checks supplement it. |
+| dmResolution | dm-guided | Normal result controls retain the DM-selected facts and actual outcome. Unknown visibility/geometry and story consequences are never invented. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js). Catalog selector: `getDefaultSpellById("shield-of-faith")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [combat/characterCombatCommands.js](../../combat/characterCombatCommands.js), [combat/attackRollPersistence.js](../../combat/attackRollPersistence.js), [combat/spellRiderTurnCasting.js](../../combat/spellRiderTurnCasting.js), [effects/effectDuration.js](../../effects/effectDuration.js), [tests/level1-riders.test.mjs](../../tests/level1-riders.test.mjs), [tests/level1-buffs.test.mjs](../../tests/level1-buffs.test.mjs), [tests/level1-playability-emulator.test.mjs](../../tests/level1-playability-emulator.test.mjs), [tests/spell-outcomes-emulator.test.mjs](../../tests/spell-outcomes-emulator.test.mjs). Catalog selector: `getDefaultSpellById("shield-of-faith")`.
 
 ## Movement and teleportation
 
@@ -1147,11 +1149,11 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("jump")`.
 
-### Longstrider — Partial
+### Longstrider — Playable
 
-- **Present:** An executable buff result recipe is present in the shared public casting/result engine.
-- **Resolution:** mixed. Review: pending-level-review.
-- **Essential blockers:** Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient.
+- **Present:** An executable buff result recipe is present in the shared public casting/result engine. Local: versioned shared target-count contract now validates the actual selected creature count against the chosen upcast before payment, rather than relying on the picker count. L1C: real owner payment binds the actual upcast target count or original self-only caster. Four native contract cases pass, including forged-request rejection before payment and competing-DM False Life application; seven buff model cases and 57 target/pool/legacy protocol regressions pass.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
 - **Deferred automation / optional features:** Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
 
 <details>
@@ -1159,21 +1161,21 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Existing implementation retained; casting needs level-specific acceptance review. |
-| targeting | unreviewed | Existing implementation retained; targeting needs level-specific acceptance review. |
-| rolls | unreviewed | Existing implementation retained; rolls needs level-specific acceptance review. |
-| damageHealing | unreviewed | Existing implementation retained; damageHealing needs level-specific acceptance review. |
-| effects | unreviewed | Existing implementation retained; effects needs level-specific acceptance review. |
-| resources | unreviewed | Existing implementation retained; resources needs level-specific acceptance review. |
-| actionEconomy | unreviewed | Existing implementation retained; actionEconomy needs level-specific acceptance review. |
-| duration | unreviewed | Existing implementation retained; duration needs level-specific acceptance review. |
-| cleanup | unreviewed | Existing implementation retained; cleanup needs level-specific acceptance review. |
-| persistence | unreviewed | Existing implementation retained; persistence needs level-specific acceptance review. |
-| dmResolution | unreviewed | Existing implementation retained; dmResolution needs level-specific acceptance review. |
+| casting | verified | Actual class source and canonical create/pay path are exercised in model checks and native owner transactions. |
+| targeting | verified | Actual base/upcast count is bound before dice/payment; inflated saved packet bounds are rejected by canonical native payment. |
+| rolls | not-applicable | Longstrider requires no attack or saving throw. |
+| damageHealing | not-applicable | This buff/debuff does not deal damage or restore HP. |
+| effects | verified | Actual walking speed gains 10 feet without changing unrelated statistics. |
+| resources | verified | Canonical actual-source slot payment and upcasting pass; invalid target scope fails without spending a slot. Existing paid legacy packets remain readable. |
+| actionEconomy | verified | The model fixture and native owner transaction spend one actual casting action with the actor-bound spell-turn ledger. |
+| duration | verified | Original one-hour nonconcentration duration is checked; newer concentration remains intact. |
+| cleanup | verified | Shared effect timing/removal filters expire the modifier and remove indexed copies; native shared buff removal evidence is retained. |
+| persistence | verified | New native target-contract tests pass alongside existing shared result/effect/pool persistence checks; owner permissions and exact once-only False Life application are retained. |
+| dmResolution | dm-guided | Normal saved results retain actual DM-selected targets and Bane saving-throw outcomes. Unknown scene facts remain reviewed choices. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js). Catalog selector: `getDefaultSpellById("longstrider")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [tests/level1-buffs.test.mjs](../../tests/level1-buffs.test.mjs), [spells/selfSpellTargets.js](../../spells/selfSpellTargets.js), [spells/spellTargetLimits.js](../../spells/spellTargetLimits.js), [spells/spellOutcomeProtocol.js](../../spells/spellOutcomeProtocol.js), [tests/level1-target-contracts-emulator.test.mjs](../../tests/level1-target-contracts-emulator.test.mjs). Catalog selector: `getDefaultSpellById("longstrider")`.
 
 ## Summons and companions
 
@@ -1351,89 +1353,92 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js). Catalog selector: `getDefaultSpellById("comprehend-languages")`.
 
-### Detect Evil and Good — Not Started
+### Detect Evil and Good — Playable
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
-- **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** No spell-specific playable casting/control/cleanup workflow yet.
-- **Deferred automation / optional features:** Implement the specified sensing/eligibility/ongoing mechanics; keep unknown world information as DM decisions. Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
-
-<details>
-<summary>Essential gameplay evidence</summary>
-
-| Requirement | State | Evidence / not-applicable reason |
-| --- | --- | --- |
-| casting | unreviewed | Spell-specific casting is not implemented. |
-| targeting | unreviewed | Spell-specific targeting is not implemented. |
-| rolls | unreviewed | Spell-specific rolls is not implemented. |
-| damageHealing | unreviewed | Spell-specific damageHealing is not implemented. |
-| effects | unreviewed | Spell-specific effects is not implemented. |
-| resources | unreviewed | Spell-specific resources is not implemented. |
-| actionEconomy | unreviewed | Spell-specific actionEconomy is not implemented. |
-| duration | unreviewed | Spell-specific duration is not implemented. |
-| cleanup | unreviewed | Spell-specific cleanup is not implemented. |
-| persistence | unreviewed | Spell-specific persistence is not implemented. |
-| dmResolution | unreviewed | Spell-specific dmResolution is not implemented. |
-
-</details>
-
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("detect-evil-and-good")`.
-
-### Detect Magic — Not Started
-
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
-- **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** No spell-specific playable casting/control/cleanup workflow yet.
-- **Deferred automation / optional features:** Implement the specified sensing/eligibility/ongoing mechanics; keep unknown world information as DM decisions. Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **Present:** Local named sensing profile with original class resource/concentration/duration, protected safe DM observation history, actual Detect Magic aura action cost, explicit changed-location review and ritual timing. Model and native role/replay/privacy checks pass; seven desktop/phone observation/aura/cleanup and owner-view browser checks now pass.
+- **Resolution:** dm-guided. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Automatic discovery of magic/creature/poison/disease facts and map barrier/sense enforcement are future automation; actual observations remain DM decisions.
+- **DM decisions and limits:** The DM supplies real range/barrier, presence and kind/school decisions. Secret details stay in the normal private game conversation; the shared log never reads hidden tokens or private statistics.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Spell-specific casting is not implemented. |
-| targeting | unreviewed | Spell-specific targeting is not implemented. |
-| rolls | unreviewed | Spell-specific rolls is not implemented. |
-| damageHealing | unreviewed | Spell-specific damageHealing is not implemented. |
-| effects | unreviewed | Spell-specific effects is not implemented. |
-| resources | unreviewed | Spell-specific resources is not implemented. |
-| actionEconomy | unreviewed | Spell-specific actionEconomy is not implemented. |
-| duration | unreviewed | Spell-specific duration is not implemented. |
-| cleanup | unreviewed | Spell-specific cleanup is not implemented. |
-| persistence | unreviewed | Spell-specific persistence is not implemented. |
-| dmResolution | unreviewed | Spell-specific dmResolution is not implemented. |
+| casting | verified | Three actual class-bound slot casts and explicit named-mode declarations passed canonical model/native activation. Detect Magic and Detect Poison and Disease also passed full 606-second ritual progression, reload and no-slot completion tests. Actual authenticated map casting now passes in tests/mapped-level1-spells.spec.mjs (11/11, output-mapped-level1-validated.log), covering all three named senses, all four water modes with level-2 payment, purification normal/606-second ritual, and mental/audible Alarm with 60/660-second casting, original mode/source/point, exactly one saved declaration, correct slot cost and panel cleanup. Unchanged original creator/multiclass/reopen/rest journeys also pass 9/9 (output-mapped-all-journeys-validated.log). Prior per-effect/DM/native/cleanup evidence is retained. |
+| targeting | dm-guided | Actual public caster and its 30-foot surroundings are declared. The DM checks listed barriers; a changed/off-map location needs an explicit protected context review. Private or relinked sources cannot be overridden by a note. |
+| rolls | not-applicable | These sensing spells have no intrinsic attack or saving throw. |
+| damageHealing | not-applicable | These sensing spells cause no damage or healing and do not edit creature statistics. |
+| effects | dm-guided | Real DM observations use a durable shared control log; no secret aura, creature, location or disease is invented or copied from hidden data. |
+| resources | verified | Original class source and slot are consumed once; replaying observations does not pay another spell slot. Rituals spend no slot and only start the effect after casting completes. |
+| actionEconomy | verified | Presence/ordinary sensing costs no extra action. Detect Magic visible aura inspection spends one actual action; a second use fails without another action. |
+| duration | verified | Original ten-minute concentration duration is retained. Expiry at the exact campaign-time boundary blocks controls, and replacing concentration stops the old sense. |
+| cleanup | verified | Native/model end and expiry paths retain history and clear only original concentration, leaving a newer concentrating spell intact. |
+| persistence | verified | Four real native tests checked permission, two-client replay, SDK values, privacy and expiration; no target HP or other hidden records are edited. |
+| dmResolution | dm-guided | Actual desktop/phone controls retain observations, aura action cost, owner read-only history and exact expiration. Seven Chromium 149 browser checks passed in output-level1-guided-browser.log; model/native privacy and replay evidence is retained. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("detect-magic")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/levelOneGuidedModes.js](../../data/levelOneGuidedModes.js), [spells/controlledCantripPersistence.js](../../spells/controlledCantripPersistence.js), [tests/level1-senses.test.mjs](../../tests/level1-senses.test.mjs), [tests/level1-senses-emulator.test.mjs](../../tests/level1-senses-emulator.test.mjs), [tests/level1-senses.spec.mjs](../../tests/level1-senses.spec.mjs), [app.js](../../app.js), [spells/mappedGuidedDeclaration.js](../../spells/mappedGuidedDeclaration.js), [tests/mapped-guided-declaration.test.mjs](../../tests/mapped-guided-declaration.test.mjs). Catalog selector: `getDefaultSpellById("detect-evil-and-good")`.
 
-### Detect Poison and Disease — Not Started
+### Detect Magic — Playable
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
-- **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** No spell-specific playable casting/control/cleanup workflow yet.
-- **Deferred automation / optional features:** Implement the specified sensing/eligibility/ongoing mechanics; keep unknown world information as DM decisions. Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **Present:** Local named sensing profile with original class resource/concentration/duration, protected safe DM observation history, actual Detect Magic aura action cost, explicit changed-location review and ritual timing. Model and native role/replay/privacy checks pass; seven desktop/phone observation/aura/cleanup and owner-view browser checks now pass.
+- **Resolution:** dm-guided. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Automatic discovery of magic/creature/poison/disease facts and map barrier/sense enforcement are future automation; actual observations remain DM decisions.
+- **DM decisions and limits:** The DM supplies real range/barrier, presence and kind/school decisions. Secret details stay in the normal private game conversation; the shared log never reads hidden tokens or private statistics.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Spell-specific casting is not implemented. |
-| targeting | unreviewed | Spell-specific targeting is not implemented. |
-| rolls | unreviewed | Spell-specific rolls is not implemented. |
-| damageHealing | unreviewed | Spell-specific damageHealing is not implemented. |
-| effects | unreviewed | Spell-specific effects is not implemented. |
-| resources | unreviewed | Spell-specific resources is not implemented. |
-| actionEconomy | unreviewed | Spell-specific actionEconomy is not implemented. |
-| duration | unreviewed | Spell-specific duration is not implemented. |
-| cleanup | unreviewed | Spell-specific cleanup is not implemented. |
-| persistence | unreviewed | Spell-specific persistence is not implemented. |
-| dmResolution | unreviewed | Spell-specific dmResolution is not implemented. |
+| casting | verified | Three actual class-bound slot casts and explicit named-mode declarations passed canonical model/native activation. Detect Magic and Detect Poison and Disease also passed full 606-second ritual progression, reload and no-slot completion tests. Actual authenticated map casting now passes in tests/mapped-level1-spells.spec.mjs (11/11, output-mapped-level1-validated.log), covering all three named senses, all four water modes with level-2 payment, purification normal/606-second ritual, and mental/audible Alarm with 60/660-second casting, original mode/source/point, exactly one saved declaration, correct slot cost and panel cleanup. Unchanged original creator/multiclass/reopen/rest journeys also pass 9/9 (output-mapped-all-journeys-validated.log). Prior per-effect/DM/native/cleanup evidence is retained. |
+| targeting | dm-guided | Actual public caster and its 30-foot surroundings are declared. The DM checks listed barriers; a changed/off-map location needs an explicit protected context review. Private or relinked sources cannot be overridden by a note. |
+| rolls | not-applicable | These sensing spells have no intrinsic attack or saving throw. |
+| damageHealing | not-applicable | These sensing spells cause no damage or healing and do not edit creature statistics. |
+| effects | dm-guided | Real DM observations use a durable shared control log; no secret aura, creature, location or disease is invented or copied from hidden data. |
+| resources | verified | Original class source and slot are consumed once; replaying observations does not pay another spell slot. Rituals spend no slot and only start the effect after casting completes. |
+| actionEconomy | verified | Presence/ordinary sensing costs no extra action. Detect Magic visible aura inspection spends one actual action; a second use fails without another action. |
+| duration | verified | Original ten-minute concentration duration is retained. Expiry at the exact campaign-time boundary blocks controls, and replacing concentration stops the old sense. |
+| cleanup | verified | Native/model end and expiry paths retain history and clear only original concentration, leaving a newer concentrating spell intact. |
+| persistence | verified | Four real native tests checked permission, two-client replay, SDK values, privacy and expiration; no target HP or other hidden records are edited. |
+| dmResolution | dm-guided | Actual desktop/phone controls retain observations, aura action cost, owner read-only history and exact expiration. Seven Chromium 149 browser checks passed in output-level1-guided-browser.log; model/native privacy and replay evidence is retained. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("detect-poison-and-disease")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/levelOneGuidedModes.js](../../data/levelOneGuidedModes.js), [spells/controlledCantripPersistence.js](../../spells/controlledCantripPersistence.js), [tests/level1-senses.test.mjs](../../tests/level1-senses.test.mjs), [tests/level1-senses-emulator.test.mjs](../../tests/level1-senses-emulator.test.mjs), [tests/level1-senses.spec.mjs](../../tests/level1-senses.spec.mjs), [app.js](../../app.js), [spells/mappedGuidedDeclaration.js](../../spells/mappedGuidedDeclaration.js), [tests/mapped-guided-declaration.test.mjs](../../tests/mapped-guided-declaration.test.mjs). Catalog selector: `getDefaultSpellById("detect-magic")`.
+
+### Detect Poison and Disease — Playable
+
+- **Present:** Local named sensing profile with original class resource/concentration/duration, protected safe DM observation history, actual Detect Magic aura action cost, explicit changed-location review and ritual timing. Model and native role/replay/privacy checks pass; seven desktop/phone observation/aura/cleanup and owner-view browser checks now pass.
+- **Resolution:** dm-guided. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Automatic discovery of magic/creature/poison/disease facts and map barrier/sense enforcement are future automation; actual observations remain DM decisions.
+- **DM decisions and limits:** The DM supplies real range/barrier, presence and kind/school decisions. Secret details stay in the normal private game conversation; the shared log never reads hidden tokens or private statistics.
+
+<details>
+<summary>Essential gameplay evidence</summary>
+
+| Requirement | State | Evidence / not-applicable reason |
+| --- | --- | --- |
+| casting | verified | Three actual class-bound slot casts and explicit named-mode declarations passed canonical model/native activation. Detect Magic and Detect Poison and Disease also passed full 606-second ritual progression, reload and no-slot completion tests. Actual authenticated map casting now passes in tests/mapped-level1-spells.spec.mjs (11/11, output-mapped-level1-validated.log), covering all three named senses, all four water modes with level-2 payment, purification normal/606-second ritual, and mental/audible Alarm with 60/660-second casting, original mode/source/point, exactly one saved declaration, correct slot cost and panel cleanup. Unchanged original creator/multiclass/reopen/rest journeys also pass 9/9 (output-mapped-all-journeys-validated.log). Prior per-effect/DM/native/cleanup evidence is retained. |
+| targeting | dm-guided | Actual public caster and its 30-foot surroundings are declared. The DM checks listed barriers; a changed/off-map location needs an explicit protected context review. Private or relinked sources cannot be overridden by a note. |
+| rolls | not-applicable | These sensing spells have no intrinsic attack or saving throw. |
+| damageHealing | not-applicable | These sensing spells cause no damage or healing and do not edit creature statistics. |
+| effects | dm-guided | Real DM observations use a durable shared control log; no secret aura, creature, location or disease is invented or copied from hidden data. |
+| resources | verified | Original class source and slot are consumed once; replaying observations does not pay another spell slot. Rituals spend no slot and only start the effect after casting completes. |
+| actionEconomy | verified | Presence/ordinary sensing costs no extra action. Detect Magic visible aura inspection spends one actual action; a second use fails without another action. |
+| duration | verified | Original ten-minute concentration duration is retained. Expiry at the exact campaign-time boundary blocks controls, and replacing concentration stops the old sense. |
+| cleanup | verified | Native/model end and expiry paths retain history and clear only original concentration, leaving a newer concentrating spell intact. |
+| persistence | verified | Four real native tests checked permission, two-client replay, SDK values, privacy and expiration; no target HP or other hidden records are edited. |
+| dmResolution | dm-guided | Actual desktop/phone controls retain observations, aura action cost, owner read-only history and exact expiration. Seven Chromium 149 browser checks passed in output-level1-guided-browser.log; model/native privacy and replay evidence is retained. |
+
+</details>
+
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/levelOneGuidedModes.js](../../data/levelOneGuidedModes.js), [spells/controlledCantripPersistence.js](../../spells/controlledCantripPersistence.js), [tests/level1-senses.test.mjs](../../tests/level1-senses.test.mjs), [tests/level1-senses-emulator.test.mjs](../../tests/level1-senses-emulator.test.mjs), [tests/level1-senses.spec.mjs](../../tests/level1-senses.spec.mjs), [app.js](../../app.js), [spells/mappedGuidedDeclaration.js](../../spells/mappedGuidedDeclaration.js), [tests/mapped-guided-declaration.test.mjs](../../tests/mapped-guided-declaration.test.mjs). Catalog selector: `getDefaultSpellById("detect-poison-and-disease")`.
 
 ### Identify — Playable
 
@@ -1495,33 +1500,34 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 ## Objects, terrain, and creation
 
-### Create or Destroy Water — Not Started
+### Create or Destroy Water — Playable
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
-- **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** No spell-specific playable casting/control/cleanup workflow yet.
-- **Deferred automation / optional features:** Implement the actual objects/terrain/light, mode limits, persistence and cleanup. Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **Present:** Four separately declared water modes preserve paid slot scaling, actual point/container and permanent DM-reviewed before/after changes.
+- **Resolution:** dm-guided. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Automatic inventory quantities, fog/terrain editing, secret observations and optional components/equipment remain deferred. Actual changes use the retained DM workflow.
+- **DM decisions and limits:** Actual contents, geometry, poison/disease and secret facts are reviewed by the DM. Actual inventory/environment changes use normal DM controls or session records; no creature damage, cure or hidden facts are invented.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Spell-specific casting is not implemented. |
-| targeting | unreviewed | Spell-specific targeting is not implemented. |
-| rolls | unreviewed | Spell-specific rolls is not implemented. |
-| damageHealing | unreviewed | Spell-specific damageHealing is not implemented. |
-| effects | unreviewed | Spell-specific effects is not implemented. |
-| resources | unreviewed | Spell-specific resources is not implemented. |
-| actionEconomy | unreviewed | Spell-specific actionEconomy is not implemented. |
-| duration | unreviewed | Spell-specific duration is not implemented. |
-| cleanup | unreviewed | Spell-specific cleanup is not implemented. |
-| persistence | unreviewed | Spell-specific persistence is not implemented. |
-| dmResolution | unreviewed | Spell-specific dmResolution is not implemented. |
+| casting | verified | Canonical actual Cleric-source slot/action payment and selected mode are tested; altered rules reject before payment. Actual authenticated map casting now passes in tests/mapped-level1-spells.spec.mjs (11/11, output-mapped-level1-validated.log), covering all three named senses, all four water modes with level-2 payment, purification normal/606-second ritual, and mental/audible Alarm with 60/660-second casting, original mode/source/point, exactly one saved declaration, correct slot cost and panel cleanup. Unchanged original creator/multiclass/reopen/rest journeys also pass 9/9 (output-mapped-all-journeys-validated.log). Prior per-effect/DM/native/cleanup evidence is retained. |
+| targeting | dm-guided | Actual open container or bounded point/cube within thirty feet is recorded with its original map/floor/point. Creature bodies are not containers. |
+| rolls | not-applicable | These environment spells require no attack or saving throw. |
+| damageHealing | not-applicable | No creature damage or healing is applied. |
+| effects | dm-guided | Four paid modes retain actual water/container/rain/fog scope. The DM applies and records the original-slot gallon/cube changes. |
+| resources | verified | Five native owner level-two payments and eight level-one/two water model cases preserve the actual slot and do not charge again on DM replay. Purify ritual pays no slot. |
+| actionEconomy | verified | Normal casting spends one real action. Purify ritual cannot complete before 606 seconds and survives a reloaded attempt. |
+| duration | verified | Instantaneous outcomes cannot remain active; permanent changes are retained after time advances. |
+| cleanup | verified | Resolved/no-effect records complete once, retain payment/history and leave no temporary effect to expire. Unrelated concentration remains intact. |
+| persistence | verified | Five native cases verify owner payment, two-DM exact-once decisions, owner denial, room history and native Timestamp/Reference preservation. |
+| dmResolution | dm-guided | Ten Chromium 149 desktop/phone cases verify all five modes, actual DM outcome controls, original paid slot and saved history without creature HP changes. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("create-or-destroy-water")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/levelOneEnvironmentModes.js](../../data/levelOneEnvironmentModes.js), [combat/longCasting.js](../../combat/longCasting.js), [tests/level1-environment.test.mjs](../../tests/level1-environment.test.mjs), [tests/level1-environment-emulator.test.mjs](../../tests/level1-environment-emulator.test.mjs), [tests/level1-environment.spec.mjs](../../tests/level1-environment.spec.mjs), [app.js](../../app.js), [spells/mappedGuidedDeclaration.js](../../spells/mappedGuidedDeclaration.js), [tests/mapped-guided-declaration.test.mjs](../../tests/mapped-guided-declaration.test.mjs). Catalog selector: `getDefaultSpellById("create-or-destroy-water")`.
 
 ### Floating Disk — Not Started
 
@@ -1579,61 +1585,63 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("fog-cloud")`.
 
-### Purify Food and Drink — Not Started
+### Purify Food and Drink — Playable
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
-- **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** No spell-specific playable casting/control/cleanup workflow yet.
-- **Deferred automation / optional features:** Implement the actual objects/terrain/light, mode limits, persistence and cleanup. Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **Present:** Actual nonmagical food/drink purification preserves its paid source/slot or 606-second ritual and permanent reviewed result.
+- **Resolution:** dm-guided. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Automatic inventory quantities, fog/terrain editing, secret observations and optional components/equipment remain deferred. Actual changes use the retained DM workflow.
+- **DM decisions and limits:** Actual contents, geometry, poison/disease and secret facts are reviewed by the DM. Actual inventory/environment changes use normal DM controls or session records; no creature damage, cure or hidden facts are invented.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Spell-specific casting is not implemented. |
-| targeting | unreviewed | Spell-specific targeting is not implemented. |
-| rolls | unreviewed | Spell-specific rolls is not implemented. |
-| damageHealing | unreviewed | Spell-specific damageHealing is not implemented. |
-| effects | unreviewed | Spell-specific effects is not implemented. |
-| resources | unreviewed | Spell-specific resources is not implemented. |
-| actionEconomy | unreviewed | Spell-specific actionEconomy is not implemented. |
-| duration | unreviewed | Spell-specific duration is not implemented. |
-| cleanup | unreviewed | Spell-specific cleanup is not implemented. |
-| persistence | unreviewed | Spell-specific persistence is not implemented. |
-| dmResolution | unreviewed | Spell-specific dmResolution is not implemented. |
+| casting | verified | Canonical actual Cleric-source slot/action payment and selected mode are tested; altered rules reject before payment. Actual authenticated map casting now passes in tests/mapped-level1-spells.spec.mjs (11/11, output-mapped-level1-validated.log), covering all three named senses, all four water modes with level-2 payment, purification normal/606-second ritual, and mental/audible Alarm with 60/660-second casting, original mode/source/point, exactly one saved declaration, correct slot cost and panel cleanup. Unchanged original creator/multiclass/reopen/rest journeys also pass 9/9 (output-mapped-all-journeys-validated.log). Prior per-effect/DM/native/cleanup evidence is retained. |
+| targeting | dm-guided | Actual point within ten feet and five-foot-radius sphere are reviewed; only real nonmagical food/drink is purified. |
+| rolls | not-applicable | These environment spells require no attack or saving throw. |
+| damageHealing | not-applicable | No creature damage or healing is applied. |
+| effects | dm-guided | Actual poison/disease is removed from appropriate nonmagical food/drink through a recorded DM decision; magical items and creatures are not changed. |
+| resources | verified | Five native owner level-two payments and eight level-one/two water model cases preserve the actual slot and do not charge again on DM replay. Purify ritual pays no slot. |
+| actionEconomy | verified | Normal casting spends one real action. Purify ritual cannot complete before 606 seconds and survives a reloaded attempt. |
+| duration | verified | Instantaneous outcomes cannot remain active; permanent changes are retained after time advances. |
+| cleanup | verified | Resolved/no-effect records complete once, retain payment/history and leave no temporary effect to expire. Unrelated concentration remains intact. |
+| persistence | verified | Five native cases verify owner payment, two-DM exact-once decisions, owner denial, room history and native Timestamp/Reference preservation. |
+| dmResolution | dm-guided | Ten Chromium 149 desktop/phone cases verify all five modes, actual DM outcome controls, original paid slot and saved history without creature HP changes. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("purify-food-and-drink")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/levelOneEnvironmentModes.js](../../data/levelOneEnvironmentModes.js), [combat/longCasting.js](../../combat/longCasting.js), [tests/level1-environment.test.mjs](../../tests/level1-environment.test.mjs), [tests/level1-environment-emulator.test.mjs](../../tests/level1-environment-emulator.test.mjs), [tests/level1-environment.spec.mjs](../../tests/level1-environment.spec.mjs), [app.js](../../app.js), [spells/mappedGuidedDeclaration.js](../../spells/mappedGuidedDeclaration.js), [tests/mapped-guided-declaration.test.mjs](../../tests/mapped-guided-declaration.test.mjs). Catalog selector: `getDefaultSpellById("purify-food-and-drink")`.
 
 ## Wards and delayed triggers
 
-### Alarm — Not Started
+### Alarm — Playable
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
-- **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** No spell-specific playable casting/control/cleanup workflow yet.
-- **Deferred automation / optional features:** Implement stored trigger conditions, event evaluation, repeat/one-shot effects and end/dispelling cleanup. Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **Present:** Two explicit mental/audible ward modes capture actual fixed location, designated exemptions and original paid slot or ritual. Real 60/660-second casting precedes the eight-hour nonconcentration duration. Protected repeatable DM trigger decisions, multiple independent wards, exact expiry and recorded dispelling preserve history.
+- **Resolution:** dm-guided. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Automatic crossing/exemption geometry, secret notifications, sound playback and map marker mutations are deferred; their actual results use retained DM decisions. Optional materials/equipment enforcement remains deferred.
+- **DM decisions and limits:** Actual door/window/area, size, touching/entry, exemptions, mental one-mile/audible sixty-foot notifications and marker edits are DM-reviewed; no secret observations or sound/listener outcomes are invented.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Spell-specific casting is not implemented. |
-| targeting | unreviewed | Spell-specific targeting is not implemented. |
-| rolls | unreviewed | Spell-specific rolls is not implemented. |
-| damageHealing | unreviewed | Spell-specific damageHealing is not implemented. |
-| effects | unreviewed | Spell-specific effects is not implemented. |
-| resources | unreviewed | Spell-specific resources is not implemented. |
-| actionEconomy | unreviewed | Spell-specific actionEconomy is not implemented. |
-| duration | unreviewed | Spell-specific duration is not implemented. |
-| cleanup | unreviewed | Spell-specific cleanup is not implemented. |
-| persistence | unreviewed | Spell-specific persistence is not implemented. |
-| dmResolution | unreviewed | Spell-specific dmResolution is not implemented. |
+| casting | verified | Canonical actual-class long-casting completion and reloaded attempt are tested; interrupted or premature casting never produces a ward or spends a slot. Actual authenticated map casting now passes in tests/mapped-level1-spells.spec.mjs (11/11, output-mapped-level1-validated.log), covering all three named senses, all four water modes with level-2 payment, purification normal/606-second ritual, and mental/audible Alarm with 60/660-second casting, original mode/source/point, exactly one saved declaration, correct slot cost and panel cleanup. Unchanged original creator/multiclass/reopen/rest journeys also pass 9/9 (output-mapped-all-journeys-validated.log). Prior per-effect/DM/native/cleanup evidence is retained. |
+| targeting | dm-guided | Original door/window or bounded twenty-foot cube within thirty feet and exempt creatures are recorded with original map/floor/point; it does not move with the caster. |
+| rolls | not-applicable | Alarm has no attack or saving throw. |
+| damageHealing | not-applicable | Alarm causes no damage or healing. |
+| effects | dm-guided | Separate mental and audible profiles retain applicable ranges, sleeping wake-up, ten-second bell and repeatable touch/entry review. Multiple wards coexist. |
+| resources | verified | Normal casts spend one level-one slot on completion; the 660-second ritual spends no slot. Control replay spends no resource. |
+| actionEconomy | verified | Tracked long casting requires its actual elapsed minute (or eleven-minute ritual). Passive notifications do not borrow the caster’s current action or turn. |
+| duration | verified | Eight-hour duration begins after actual completion; sleep, caster movement/body changes, recast and unrelated concentration do not end it. |
+| cleanup | verified | Exact expiry disables controls and retains the expired record. DM dispelling records actual marker cleanup and preserves another ward/newer concentration. |
+| persistence | verified | Three native tests pass for real role denial, concurrent exact-once receipts, native Timestamp/Reference preservation, passive ward privacy and expiry. |
+| dmResolution | dm-guided | Four Chromium 149 desktop/phone browser cases pass for both notification modes, actual shared controls/recorded history and exact eight-hour cleanup. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("alarm")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/levelOneGuidedModes.js](../../data/levelOneGuidedModes.js), [spells/spellGuidedModes.js](../../spells/spellGuidedModes.js), [spells/controlledCantripPersistence.js](../../spells/controlledCantripPersistence.js), [combat/longCasting.js](../../combat/longCasting.js), [tests/level1-wards.test.mjs](../../tests/level1-wards.test.mjs), [tests/level1-wards-emulator.test.mjs](../../tests/level1-wards-emulator.test.mjs), [tests/level1-wards.spec.mjs](../../tests/level1-wards.spec.mjs), [app.js](../../app.js), [spells/mappedGuidedDeclaration.js](../../spells/mappedGuidedDeclaration.js), [tests/mapped-guided-declaration.test.mjs](../../tests/mapped-guided-declaration.test.mjs). Catalog selector: `getDefaultSpellById("alarm")`.
 
