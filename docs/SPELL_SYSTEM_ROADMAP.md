@@ -43,7 +43,7 @@ This checklist tracks the user's sixteen requirements. A checked item requires v
 
 Current work order: **Cantrips, then Level 1, then Levels 2–9 one level at a time.** Finish the current level before starting higher-level spell implementation. Group work by shared mechanics within each level; shared foundations needed for that level are allowed. Existing higher-level work and saved content remain intact. The sixteen requirements above remain acceptance requirements, with genuinely narrative outcomes handled through dependable DM-guided decisions, records and cleanup.
 
-The primary checklist is [Spell completion by level](SPELL_LEVEL_MILESTONES.md), with an explicit record for every one of the 368 catalog spells. Current milestone: **Cantrips — 45 spells: 0 Complete / 37 Partial / 3 DM-guided / 5 Not started.** Twenty-six cantrips now have supported result recipes; they remain Partial under the full lifecycle standard. This is a stricter audit of preserved work, not a reset of the implementation.
+The primary checklist is [Spell completion by level](SPELL_LEVEL_MILESTONES.md). Current Playable milestone: **Level 1 — 57 spells: 24 Playable / 9 Partial / 24 Not started (42.1%)** in the released base. Cantrips are **45/45 Playable**; the strict Complete rank remains **0**. See the generated tracker for current release and acceptance evidence. The user-prioritized [map navigation repair](MAP_NAVIGATION_RELEASE.md) is being released before continuing the spell sweep; it does not promote any spells.
 
 Constraints: preserve saved characters, monsters and custom spells; keep plain JavaScript/Firebase/GitHub Pages. No production Firestore-rule or production-data changes without explicit approval. No new system dependencies without approval.
 

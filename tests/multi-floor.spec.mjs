@@ -24,6 +24,34 @@ test("floor selector switches maps without moving tokens and broadcasts the DM v
   expect(tokenBefore.token).toEqual({ id: "hero", floorId: "ground", x: 20, y: 30 });
 });
 
+test('DM room-map intent leaves a floor, while unrelated room ticks preserve floor navigation', async ({page}) => {
+  await page.locator('[data-floor-jump]').selectOption('second');
+  await page.evaluate(() => window.fixture.floorSystem.applyRoomSnapshot({activeSceneId:'house',activeFloorId:'ground',updatedAt:99}));
+  await expect(page.locator('[data-floor-jump]')).toHaveValue('second');
+  await page.evaluate(() => window.fixture.floorSystem.applyRoomSnapshot({activeSceneId:'',activeFloorId:'',puzzleViewMode:'board',activePuzzleTileKey:'0,0'}));
+  await expect(page.locator('[data-floor-jump]')).toHaveValue('');
+  expect(await page.evaluate(() => window.fixture.floorSystem.getState().active)).toBe(false);
+  expect(await page.evaluate(() => window.fixture.broadcasts)).toEqual([{sceneId:'house',floorId:'second'}]);
+});
+
+test('a player exploring independently keeps their floor when the DM selects a puzzle board', async ({page}) => {
+  await page.goto('tests/browser-pages/multi-floor-self-test.html?role=player');
+  await page.locator("body[data-ready='true']").waitFor();
+  await page.locator('[data-floor-manage-toggle]').click();
+  await page.locator('[data-floor-follow]').uncheck();
+  await page.locator('[data-floor-jump]').selectOption('second');
+  await page.evaluate(() => window.fixture.floorSystem.applyRoomSnapshot({activeSceneId:'',activeFloorId:'',puzzleViewMode:'board'}));
+  await expect(page.locator('[data-floor-jump]')).toHaveValue('second');
+  expect(await page.evaluate(() => window.fixture.broadcasts)).toEqual([]);
+});
+
+test('changing rooms without a snapshot does not carry the previous room floor selection', async ({page}) => {
+  await page.locator('[data-floor-jump]').selectOption('second');
+  await page.evaluate(() => window.fixture.floorSystem.setContext({roomCode:'ROOM-2',userId:'dm-1',isDm:true}));
+  await expect(page.locator('[data-floor-jump]')).toHaveValue('');
+  expect(await page.evaluate(() => window.fixture.floorSystem.getState().active)).toBe(false);
+});
+
 test("compact navigation switches three floors and the drawer closes with Escape", async ({ page }) => {
   await expect(page.locator("[data-floor-drawer]")).toHaveAttribute("aria-hidden", "true");
   await page.locator('[data-floor-jump]').selectOption("basement");

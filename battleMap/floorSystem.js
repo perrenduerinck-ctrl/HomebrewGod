@@ -12,6 +12,7 @@ import {
   validateFloorConnectionUse
 } from "./floorConnectionMarkers.js";
 import { createFloorConnectionEditor } from "./floorConnectionEditor.js";
+import { changedToSharedRoomMap } from "./mapViewIntent.js";
 
 const cleanText = (value) => String(value ?? "").trim();
 
@@ -874,10 +875,10 @@ export function createFloorSystem({
       cancelActivePlacement?.();
       connectionEditor.cancel();
     }
-    roomSnapshot = context.room || roomSnapshot || {};
+    const nextRoomSnapshot = context.room || (roomChanged ? {} : roomSnapshot) || {};
     isDm = context.isDm === true;
     if (!roomChanged) {
-      applyRoomSnapshot(roomSnapshot);
+      applyRoomSnapshot(nextRoomSnapshot);
       render();
       return;
     }
@@ -885,7 +886,7 @@ export function createFloorSystem({
     roomCode = nextRoomCode;
     userId = cleanText(context.userId);
     isDm = context.isDm === true;
-    roomSnapshot = context.room || {};
+    roomSnapshot = nextRoomSnapshot;
     const preference = readPreference();
     followDm = isDm || preference?.followDm !== false;
     viewSceneId = followDm
@@ -916,8 +917,15 @@ export function createFloorSystem({
   }
 
   function applyRoomSnapshot(room = {}) {
+    const previousRoom = roomSnapshot;
     roomSnapshot = room || {};
-    if (!followDm || isDm) return;
+    if (!followDm) return;
+    if (isDm) {
+      if (viewSceneId && changedToSharedRoomMap(previousRoom, roomSnapshot)) {
+        selectScene("", { reason: "room-map-selected", broadcast: false });
+      }
+      return;
+    }
     const nextSceneId = cleanText(roomSnapshot.activeSceneId);
     const nextFloorId = cleanText(roomSnapshot.activeFloorId);
     if (nextSceneId !== viewSceneId) {
@@ -958,6 +966,9 @@ export function createFloorSystem({
       connectionEditor.destroy();
     },
     getState,
+    showRoomMap() {
+      selectScene("", { reason: "room-map-selected", broadcast: false });
+    },
     subscribe(subscriber) {
       if (typeof subscriber !== "function") return () => {};
       subscribers.add(subscriber);
