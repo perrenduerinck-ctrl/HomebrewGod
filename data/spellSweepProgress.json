@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-24",
   "phase": 2,
   "phaseLabel": "Playable implementation sweep",
-  "releaseState": "Release correction prepared for PR 131 after its six failed Detect Magic journeys at 7569dfe. Local verification passes: 2,094 reported unit cases, full native suite 569/569, all nine unchanged creator/multiclass journeys, 23 new actual named-map cases, 42 focused control checks and the unchanged desktop creator assertion with added diagnostics. Cantrips 45/45 and Level 1 24/57 Playable locally. New correction is not yet merged or confirmed live. Prior live 84eaddf retains its independent 49-site/four-source checks within that scope, but misses named-map declaration data; prior deployment workflow stays red (S05).",
+  "releaseState": "PR 131 correction 999496a is pushed; workflow 51474124369 has five successful groups and two spell-journey groups still running, not merged/live. Separate local L1F is checked: Shield and recorded Hellish Rebuke trigger/target/reaction workflows bring Level 1 to 26/57 and catalog to 77/368 Playable. Final verification passes 2,102 reported unit cases/zero failed commands, 571 native, 13 related desktop/phone cases and three actual reaction/map journeys, plus static/cache/data checks. No new reaction push/merge/live claim. Base 84eaddf remains served with documented map gap and deployment diagnostics issue.",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -139,7 +139,7 @@
       "issue": "PR release run 50877011976 passed its 64-case second multiplayer shard after one retry: the phone target-fact flow saw a hidden result control on its first attempt (tests/spell-audit-multiplayer.spec.mjs near 1600). Review role/snapshot/panel-open ordering and keep the visibility assertion. This remains an explicit UI/reload acceptance concern, not a completed spell guarantee."
     }
   ],
-  "nextBatch": "Track the corrected PR 131 production gates and verify the exact merged deployment. Continue remaining Level 1 reaction/movement, defenses/control and summons using shared handlers; 33 Level 1 spells remain below Playable. Do not begin a higher-level batch.",
+  "nextBatch": "Track unchanged pushed candidate 999496a to its exact production result. Finish this local reaction batch’s broader/cache gates. Then implement Dissonant Whispers required reaction/safe movement and other unfinished Level 1 mechanics; no higher-level batch.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -368,8 +368,22 @@
       "summary": "Shared actual map declaration correction verified for 12 named cantrips and six named Level 1 spells. Cantrips: 45/45 Playable (100%). Level 1: 57 total; 24 Playable / 9 Partial / 24 Not Started / 0 Advanced / 0 Complete (42.1%). Catalog: 75 Playable / 76 Partial / 217 Not Started (20.4%).",
       "validation": "Final verification: 2,094 reported unit cases with zero failed commands; 569 full native database cases, zero failures/exit 0; 12 authenticated cantrip map cases; 11 Level 1 map cases (all three senses, four upcast water modes, purification normal/ritual and both timed Alarm modes); all nine unchanged creator/multiclass/casting/reopen/rest journeys; 42 desktop/phone control cases; unchanged desktop creator workspace assertion with extra startup diagnostics. Syntax/import/data/cache/preset/audit/progress checks pass. Earlier per-effect/control/native/cleanup evidence is retained. New map suites are required authenticated production gates; previously focused cantrip/Level 1 control suites are now included in ordinary browser release gates.",
       "releaseState": "Checked local correction prepared for PR 131. No new merged/live claim; observe exact new candidate workflow after push."
+    },
+    {
+      "id": "L1F — Shield existing-work acceptance",
+      "date": "2026-12-24",
+      "summary": "Shield meets Playable essentials through its existing actual reaction engine. Level 1: 57 total; 25 Playable / 8 Partial / 24 Not Started / 0 Advanced / 0 Complete (43.9%). Catalog: 76 Playable / 75 Partial / 217 Not Started (20.7%). No new runtime rewrite, production rule or content migration.",
+      "validation": "Reused checked 569-case native release evidence, existing defense/ward/expiry/SDK models and current real owner/DM reaction journeys: both unchanged tests pass (output-level1f-reaction-journeys.log). Includes prepared Wizard sheet routing after reload, one slot/reaction, all darts negated only at the protected recipient and player/DM approval separation. Per-axis reviewed code/evidence retained in the audit; recipe support alone is not used.",
+      "releaseState": "Local acceptance/documentation only in separate ai/level1-reactions-20261224 checkout. Pushed PR 131 stays at 999496a and its 24/57 milestone until its gates finish."
+    },
+    {
+      "id": "L1F — damage-trigger reaction",
+      "date": "2026-12-24",
+      "summary": "Hellish Rebuke now retains one actual damaging creature and an explicit protected DM trigger fact before saves/results. Invalid triggers deal no damage; valid casts pay one reaction/slot and use the ordinary upcast fire-save/HP path. Level 1: 57 total; 26 Playable / 7 Partial / 24 Not Started / 0 Advanced / 0 Complete (45.6%). Catalog: 77 Playable / 74 Partial / 217 Not Started (20.9%).",
+      "validation": "31 focused model cases (8 new/23 retained); 10 actual-permission native cases (2 new/8 retained), including real owner reaction/upcast and two-DM settlement; 13 desktop/phone cases (5 new/8 retained); one actual map/class reaction/trigger/result/reload journey. New packets negotiate target-trigger-facts-v1; older paid packets stay readable. Broad final checks/cache validation remain next. Final broader verification PASSES: 2,102 reported unit cases/zero failed commands (output-level1f-full-unit-validated.log), 571 native cases/zero failures/exit 0 (output-level1f-full-native.log), syntax/import/data/cache/preset/audit/progress checks (output-level1f-full-static-validated.log), and focused actual UI/native/map evidence above. The first broad run correctly rejected the stale reviewed recipe fingerprint and the general recipe fixture’s omitted trigger choice; the exact reviewed Hellish fingerprint and valid fixture declaration were updated without removing assertions. Both affected suites pass 161 cases; the complete unit rerun passes.",
+      "releaseState": "Local only in ai/level1-reactions-20261224. No new push, merge or live claim; PR 131 candidate 999496a stays unchanged during its production checks."
     }
   ],
   "benchmark": "playable-first-v1",
-  "currentBatch": "R05 — checked mapped-declaration and Level 1 environment/secondary release correction"
+  "currentBatch": "L1F — checked local Shield and Hellish Rebuke reaction batch; await exact earlier release gates before its next push"
 }

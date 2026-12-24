@@ -76,6 +76,7 @@ export function getSpellReactionTrigger(spell = {}) {
   const detailed = castingTime.match(/reaction\s*,?\s*(?:which you take\s*)?(.*)$/i)?.[1];
   if (text(detailed)) return text(detailed);
   const known = {
+    "hellish-rebuke": "when a creature you can see within 60 feet damages you",
     shield: "when you are hit by an attack or targeted by magic missile",
     counterspell: "when you see a creature within 60 feet casting a spell",
     "feather-fall": "when you or a creature within 60 feet falls"

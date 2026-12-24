@@ -8,16 +8,16 @@
   "total": 368,
   "counts": {
     "not-started": 217,
-    "partial": 76,
-    "playable": 75,
+    "partial": 74,
+    "playable": 77,
     "advanced": 0,
     "complete": 0
   },
-  "playableOrBetter": 75,
-  "playablePercent": 20.380434782608695,
+  "playableOrBetter": 77,
+  "playablePercent": 20.92391304347826,
   "completePercent": 0,
   "dmGuidedWorkflows": 19,
-  "pendingEssentialReviews": 293,
+  "pendingEssentialReviews": 291,
   "supportedRecipes": 88,
   "levels": [
     {
@@ -4514,13 +4514,13 @@
       "total": 57,
       "counts": {
         "not-started": 24,
-        "partial": 9,
-        "playable": 24,
+        "partial": 7,
+        "playable": 26,
         "advanced": 0,
         "complete": 0
       },
-      "playableOrBetter": 24,
-      "playablePercent": 42.10526315789474,
+      "playableOrBetter": 26,
+      "playablePercent": 45.6140350877193,
       "completePercent": 0,
       "ready": false,
       "spells": [
@@ -7504,33 +7504,46 @@
         {
           "id": "hellish-rebuke",
           "level": 1,
-          "status": "partial",
+          "status": "playable",
           "group": "direct-damage",
-          "catalogFingerprint": "a00423dbe2b566d3c94ee8f036e95304824222fe77d60fdb77cd436c96f3a1bb",
-          "reviewDepth": "catalog/profile baseline plus narrative-branch review",
+          "catalogFingerprint": "078f172adec76c753c0521b2b8e8543990851520cde378fb7312753ee7bd48a7",
+          "reviewDepth": "individual class reaction, actual trigger/target and saved fire-result acceptance",
           "implemented": [
-            "An executable save-damage result recipe is present in the shared public casting/result engine."
+            "An executable save-damage result recipe is present in the shared public casting/result engine.",
+            "One original public creature, canonical class/monster resource, a recorded DM damage-trigger fact and explicit reaction confirmation are retained. Unknown trigger facts block saves/results; an invalid trigger records no effect without refunding payment.",
+            "Dexterity-save fire damage, half on success, original-slot upcasting, immunity/temporary HP, action/reaction payment, dismissal and saved replay handling use shared engines. New versioned target-trigger-facts-v1 packets are rejected by older clients."
           ],
-          "missingMechanics": [
-            "Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient."
+          "missingMechanics": [],
+          "limitations": [
+            "The DM confirms the actual immediate damage trigger, visibility and range using a retained public eligibility decision. Damage-event discovery is not automatic; private facts are not exposed. Legacy already-paid packets retain their original semantics."
           ],
-          "limitations": [],
           "sharedBlockers": [],
           "reviewedCode": [
             "data/defaultSpells.js",
             "data/spellExecutionRecipes.js",
             "spells/spellBehaviorPresets.js",
             "spells/spellOutcomes.js",
-            "spells/spellOutcomePersistence.js"
+            "spells/spellOutcomePersistence.js",
+            "spells/spellTargetFacts.js",
+            "spells/spellTargetLimits.js",
+            "spells/spellOutcomeProtocol.js",
+            "spells/spellOutcomePanel.js",
+            "spells/spellCastingRules.js",
+            "combat/characterCombatCommands.js",
+            "combat/monsterSpellcasting.js",
+            "combat/actionEconomy.js",
+            "combat/savingThrowPersistence.js",
+            "tests/level1-reaction-damage.test.mjs",
+            "tests/level1-reaction-damage-emulator.test.mjs",
+            "tests/level1-reaction-damage.spec.mjs",
+            "tests/mapped-reaction-damage.spec.mjs"
           ],
           "guidedJudgmentReviewed": false,
           "previousClassification": "partial",
           "playability": {
-            "reviewState": "pending-level-review",
+            "reviewState": "reviewed",
             "resolutionMode": "mixed",
-            "essentialBlockers": [
-              "Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient."
-            ],
+            "essentialBlockers": [],
             "deferredFeatures": [
               "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
               "Protected private-caster/target execution and records are not equivalent to the public path."
@@ -7538,51 +7551,52 @@
             "executionPath": "spells/spellOutcomes.js",
             "requirements": {
               "casting": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; casting needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Actual mapped Warlock level-2 reaction cast passes through trigger confirmation, selected resource, final DM result and reload in tests/mapped-reaction-damage.spec.mjs (output-level1f-reaction-mapped.log)."
               },
               "targeting": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; targeting needs level-specific acceptance review."
+                "state": "dm-guided",
+                "evidence": "One actual public creature is selected and retained. Target-limit-v1 rejects multiple-target packets before payment. The DM records that this visible creature just caused the damage while within 60 feet; unknown or invalid trigger facts cannot silently apply damage."
               },
               "rolls": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; rolls needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Shared Dexterity-save engine records the version-2 DM trigger receipt with its roll; unknown eligibility rejects before rolling or consuming a one-use effect. Model and native regressions cover both valid/invalid decisions and saved results."
               },
               "damageHealing": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; damageHealing needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Base 2d10 fire and one extra d10 per higher slot use original captured dice. Failed/successful save damage, half rounding, fire immunity, temporary HP, replay and no-effect trigger decision pass focused model/native checks."
               },
               "effects": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; effects needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "This spell has no lasting condition or concentration. The actual damage trigger is a retained DM decision; invalid triggers record no effect, valid ones use the ordinary HP result."
               },
               "resources": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; resources needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Actual owner native payment uses the canonical Warlock class source and one selected level-two slot. Replays/dismissal do not spend another resource. Native values on source and target survive."
               },
               "actionEconomy": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; actionEconomy needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "The actual mapped reaction and real native owner command spend one Reaction in the same cast transaction, preserving the Action. Existing action guards and canonical source/economy validation remain in force."
               },
               "duration": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; duration needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Instantaneous fire damage; no recurring schedule or concentration is invented."
               },
               "cleanup": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; cleanup needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Saved results become applied or dismissed, retain their decisions and do not leave active effects; replay does not repeat HP or resource use. Existing paid profiles stay readable."
               },
               "persistence": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; persistence needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Eight new model cases plus 23 existing target-fact cases pass (31 total); two new native/8 existing facts cases pass (10 total), including two competing DM clients, owner-forgery rejection and SDK preservation. Actual map test reload preserves result/payment."
               },
               "dmResolution": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; dmResolution needs level-specific acceptance review."
+                "state": "dm-guided",
+                "evidence": "Desktop/phone controls require an explicit true/false DM trigger decision with retained reason and executor/time. The player can read but cannot force a decision. Five new and eight existing UI cases pass (13 total)."
               }
             }
           },
+          "previousCatalogFingerprint": "a00423dbe2b566d3c94ee8f036e95304824222fe77d60fdb77cd436c96f3a1bb",
           "name": "Hellish Rebuke",
           "recipeSupported": true
         },
@@ -8919,82 +8933,96 @@
         {
           "id": "shield",
           "level": 1,
-          "status": "partial",
+          "status": "playable",
           "group": "buff-defense",
           "catalogFingerprint": "0aca6c6129d921150db16444fd5ec81ec31adf4d0cea58313f947e0e53d94c72",
-          "reviewDepth": "catalog/profile baseline plus narrative-branch review",
+          "reviewDepth": "individual existing reaction workflow, saved source/payment and real owner/DM acceptance review",
           "implemented": [
-            "An executable reaction-defense result recipe is present in the shared public casting/result engine."
+            "An executable reaction-defense result recipe is present in the shared public casting/result engine.",
+            "The existing real reaction window pauses the actual hit or Magic Missile, accepts an owner request after reload and requires the DM to approve the canonical class/monster resource. One slot/use and reaction are paid atomically; original dice are retained while AC is recalculated or all force darts at this creature are negated.",
+            "The +5 AC and force-dart ward remain on the actual reacting creature until its next start, without concentration. Original physical-body timing, alias bindings, expiry cleanup, restrictions, withdrawal and replay guards are retained."
           ],
-          "missingMechanics": [
-            "Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient."
+          "missingMechanics": [],
+          "limitations": [
+            "Integrated reaction windows require active initiative and a supported public tracked hit/force-dart event. External/unknown facts use the recorded DM adjustment/pass path; unsupported private contexts remain private DM resolution."
           ],
-          "limitations": [],
           "sharedBlockers": [],
           "reviewedCode": [
             "data/defaultSpells.js",
             "data/spellExecutionRecipes.js",
             "spells/spellBehaviorPresets.js",
             "spells/spellOutcomes.js",
-            "spells/spellOutcomePersistence.js"
+            "spells/spellOutcomePersistence.js",
+            "combat/reactionSpellOptions.js",
+            "combat/reactionDefenses.js",
+            "combat/reactionDefensePersistence.js",
+            "combat/reactionOpportunities.js",
+            "combat/reactionWindowPersistence.js",
+            "combat/reactionWindows.js",
+            "combat/reactionPanel.js",
+            "combat/spellTurnClock.js",
+            "effects/effectDuration.js",
+            "effects/effectPersistence.js",
+            "tests/spell-outcomes.test.mjs",
+            "tests/spell-outcomes-emulator.test.mjs",
+            "tests/published-turn-expiry-compat.test.mjs",
+            "tests/spell-audit-multiplayer.spec.mjs"
           ],
           "guidedJudgmentReviewed": false,
           "previousClassification": "partial",
           "playability": {
-            "reviewState": "pending-level-review",
+            "reviewState": "reviewed",
             "resolutionMode": "mixed",
-            "essentialBlockers": [
-              "Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient."
-            ],
+            "essentialBlockers": [],
             "deferredFeatures": [
               "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
               "Protected private-caster/target execution and records are not equivalent to the public path."
             ],
-            "executionPath": "spells/spellOutcomes.js",
+            "executionPath": "combat/reactionDefensePersistence.js",
             "requirements": {
               "casting": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; casting needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Actual prepared Wizard Shield is chosen from the player character sheet into an existing saved defensive reaction after reload. tests/spell-audit-multiplayer.spec.mjs reaction wards passes unchanged in output-level1f-reaction-journeys.log (2/2 actual two-client journeys)."
               },
               "targeting": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; targeting needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Defense targets the actual reacting creature in the saved triggering attack or force-dart packet; source/target identities, current map, floor and original event signatures are re-read. Character aliases share one creature; separate monster bodies keep their own timing."
               },
               "rolls": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; rolls needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "No new Shield attack/save is invented. Existing model/native tests retain each original attack die and total, then recalculate the outcome against +5 AC. Critical rules and external DM adjustments remain explicit."
               },
               "damageHealing": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; damageHealing needs level-specific acceptance review."
+                "state": "not-applicable",
+                "evidence": "Shield causes no damage or healing. It changes the original incoming result; all Magic Missile darts targeting the protected creature deal zero damage while other recipients remain affected."
               },
               "effects": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; effects needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Reaction defense effect applies +5 AC and a force-dart ward to the actual reactor. Current conditions, changing AC, slots, ownership, initiative and original event identity are checked before payment."
               },
               "resources": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; resources needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "getReactionSpellOptions and payReactionSpell reuse the canonical class-aware character or monster command. Existing native two-DM races spend one selected slot/use; withdrawn or invalid requests spend nothing. The actual prepared Wizard owner flow verifies one level-one slot."
               },
               "actionEconomy": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; actionEconomy needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Reaction spent in the same transaction as the defense and saved revised result. Spent reactions/incapacitation/turn changes reject atomically. Casting is not repeated as an ordinary action and no second slot is paid when the attack resumes."
               },
               "duration": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; duration needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Existing Shield effect captures until-start-source-turn with a physical body anchor and no concentration. Existing model expiry covers character next start; published-turn-expiry-compat.test.mjs covers monster reordering and older connected-client interpretation."
               },
               "cleanup": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; cleanup needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Existing effect expiry/removal clears the defensive modifier/ward and indexes, without modifying the original protected dice/payment/history. Withdrawal, repeated approval and existing settled outcomes remain idempotent."
               },
               "persistence": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; persistence needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Prior checked release full native suite output-mapped-final-native.log passed 569/569 including real two-DM Shield/force-dart and native SDK preservation regressions. Unchanged actual owner/DM reaction and ward journeys now pass 2/2 in this checkout with reload and saved payment assertions."
               },
               "dmResolution": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; dmResolution needs level-specific acceptance review."
+                "state": "dm-guided",
+                "evidence": "Owner requests do not authorize a defense. The current DM approves the chosen resource or records an external adjustment/pass. Public saved decisions retain the original event and reviewed result; private unsupported contexts remain explicit DM resolution."
               }
             }
           },

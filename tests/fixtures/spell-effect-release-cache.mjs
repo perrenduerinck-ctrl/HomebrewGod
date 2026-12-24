@@ -1,5 +1,6 @@
-export const SPELL_EFFECT_CACHE_VERSION="level1-secondary-20261223";
+export const SPELL_EFFECT_CACHE_VERSION="level1-reactions-20261224";
 export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
+  "spells/spellCastingRules.js",
   "spells/settledSpellOutcome.js",
   "data/levelOneEnvironmentModes.js",
   "data/levelOneSecondaryProfiles.js",

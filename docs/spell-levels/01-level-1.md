@@ -1,8 +1,8 @@
 # Level 1 playability checklist
 
-[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 24 / Partial: 9 / Playable: 24 / Advanced: 0 / Complete: 0
+[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 24 / Partial: 7 / Playable: 26 / Advanced: 0 / Complete: 0
 
-**Playable or better: 24/57 (42.1%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
+**Playable or better: 26/57 (45.6%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
 
 ## Immediate damage
 
@@ -120,33 +120,34 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [combat/characterCombatCommands.js](../../combat/characterCombatCommands.js), [combat/attackRollPersistence.js](../../combat/attackRollPersistence.js), [combat/spellRiderTurnCasting.js](../../combat/spellRiderTurnCasting.js), [effects/effectDuration.js](../../effects/effectDuration.js), [tests/level1-riders.test.mjs](../../tests/level1-riders.test.mjs), [tests/level1-buffs.test.mjs](../../tests/level1-buffs.test.mjs), [tests/level1-playability-emulator.test.mjs](../../tests/level1-playability-emulator.test.mjs), [tests/spell-outcomes-emulator.test.mjs](../../tests/spell-outcomes-emulator.test.mjs). Catalog selector: `getDefaultSpellById("guiding-bolt")`.
 
-### Hellish Rebuke — Partial
+### Hellish Rebuke — Playable
 
-- **Present:** An executable save-damage result recipe is present in the shared public casting/result engine.
-- **Resolution:** mixed. Review: pending-level-review.
-- **Essential blockers:** Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient.
+- **Present:** An executable save-damage result recipe is present in the shared public casting/result engine. One original public creature, canonical class/monster resource, a recorded DM damage-trigger fact and explicit reaction confirmation are retained. Unknown trigger facts block saves/results; an invalid trigger records no effect without refunding payment. Dexterity-save fire damage, half on success, original-slot upcasting, immunity/temporary HP, action/reaction payment, dismissal and saved replay handling use shared engines. New versioned target-trigger-facts-v1 packets are rejected by older clients.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
 - **Deferred automation / optional features:** Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **DM decisions and limits:** The DM confirms the actual immediate damage trigger, visibility and range using a retained public eligibility decision. Damage-event discovery is not automatic; private facts are not exposed. Legacy already-paid packets retain their original semantics.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Existing implementation retained; casting needs level-specific acceptance review. |
-| targeting | unreviewed | Existing implementation retained; targeting needs level-specific acceptance review. |
-| rolls | unreviewed | Existing implementation retained; rolls needs level-specific acceptance review. |
-| damageHealing | unreviewed | Existing implementation retained; damageHealing needs level-specific acceptance review. |
-| effects | unreviewed | Existing implementation retained; effects needs level-specific acceptance review. |
-| resources | unreviewed | Existing implementation retained; resources needs level-specific acceptance review. |
-| actionEconomy | unreviewed | Existing implementation retained; actionEconomy needs level-specific acceptance review. |
-| duration | unreviewed | Existing implementation retained; duration needs level-specific acceptance review. |
-| cleanup | unreviewed | Existing implementation retained; cleanup needs level-specific acceptance review. |
-| persistence | unreviewed | Existing implementation retained; persistence needs level-specific acceptance review. |
-| dmResolution | unreviewed | Existing implementation retained; dmResolution needs level-specific acceptance review. |
+| casting | verified | Actual mapped Warlock level-2 reaction cast passes through trigger confirmation, selected resource, final DM result and reload in tests/mapped-reaction-damage.spec.mjs (output-level1f-reaction-mapped.log). |
+| targeting | dm-guided | One actual public creature is selected and retained. Target-limit-v1 rejects multiple-target packets before payment. The DM records that this visible creature just caused the damage while within 60 feet; unknown or invalid trigger facts cannot silently apply damage. |
+| rolls | verified | Shared Dexterity-save engine records the version-2 DM trigger receipt with its roll; unknown eligibility rejects before rolling or consuming a one-use effect. Model and native regressions cover both valid/invalid decisions and saved results. |
+| damageHealing | verified | Base 2d10 fire and one extra d10 per higher slot use original captured dice. Failed/successful save damage, half rounding, fire immunity, temporary HP, replay and no-effect trigger decision pass focused model/native checks. |
+| effects | verified | This spell has no lasting condition or concentration. The actual damage trigger is a retained DM decision; invalid triggers record no effect, valid ones use the ordinary HP result. |
+| resources | verified | Actual owner native payment uses the canonical Warlock class source and one selected level-two slot. Replays/dismissal do not spend another resource. Native values on source and target survive. |
+| actionEconomy | verified | The actual mapped reaction and real native owner command spend one Reaction in the same cast transaction, preserving the Action. Existing action guards and canonical source/economy validation remain in force. |
+| duration | verified | Instantaneous fire damage; no recurring schedule or concentration is invented. |
+| cleanup | verified | Saved results become applied or dismissed, retain their decisions and do not leave active effects; replay does not repeat HP or resource use. Existing paid profiles stay readable. |
+| persistence | verified | Eight new model cases plus 23 existing target-fact cases pass (31 total); two new native/8 existing facts cases pass (10 total), including two competing DM clients, owner-forgery rejection and SDK preservation. Actual map test reload preserves result/payment. |
+| dmResolution | dm-guided | Desktop/phone controls require an explicit true/false DM trigger decision with retained reason and executor/time. The player can read but cannot force a decision. Five new and eight existing UI cases pass (13 total). |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js). Catalog selector: `getDefaultSpellById("hellish-rebuke")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [spells/spellTargetFacts.js](../../spells/spellTargetFacts.js), [spells/spellTargetLimits.js](../../spells/spellTargetLimits.js), [spells/spellOutcomeProtocol.js](../../spells/spellOutcomeProtocol.js), [spells/spellOutcomePanel.js](../../spells/spellOutcomePanel.js), [spells/spellCastingRules.js](../../spells/spellCastingRules.js), [combat/characterCombatCommands.js](../../combat/characterCombatCommands.js), [combat/monsterSpellcasting.js](../../combat/monsterSpellcasting.js), [combat/actionEconomy.js](../../combat/actionEconomy.js), [combat/savingThrowPersistence.js](../../combat/savingThrowPersistence.js), [tests/level1-reaction-damage.test.mjs](../../tests/level1-reaction-damage.test.mjs), [tests/level1-reaction-damage-emulator.test.mjs](../../tests/level1-reaction-damage-emulator.test.mjs), [tests/level1-reaction-damage.spec.mjs](../../tests/level1-reaction-damage.spec.mjs), [tests/mapped-reaction-damage.spec.mjs](../../tests/mapped-reaction-damage.spec.mjs). Catalog selector: `getDefaultSpellById("hellish-rebuke")`.
 
 ### Inflict Wounds — Playable
 
@@ -1035,33 +1036,34 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("sanctuary")`.
 
-### Shield — Partial
+### Shield — Playable
 
-- **Present:** An executable reaction-defense result recipe is present in the shared public casting/result engine.
-- **Resolution:** mixed. Review: pending-level-review.
-- **Essential blockers:** Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient.
+- **Present:** An executable reaction-defense result recipe is present in the shared public casting/result engine. The existing real reaction window pauses the actual hit or Magic Missile, accepts an owner request after reload and requires the DM to approve the canonical class/monster resource. One slot/use and reaction are paid atomically; original dice are retained while AC is recalculated or all force darts at this creature are negated. The +5 AC and force-dart ward remain on the actual reacting creature until its next start, without concentration. Original physical-body timing, alias bindings, expiry cleanup, restrictions, withdrawal and replay guards are retained.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
 - **Deferred automation / optional features:** Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **DM decisions and limits:** Integrated reaction windows require active initiative and a supported public tracked hit/force-dart event. External/unknown facts use the recorded DM adjustment/pass path; unsupported private contexts remain private DM resolution.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Existing implementation retained; casting needs level-specific acceptance review. |
-| targeting | unreviewed | Existing implementation retained; targeting needs level-specific acceptance review. |
-| rolls | unreviewed | Existing implementation retained; rolls needs level-specific acceptance review. |
-| damageHealing | unreviewed | Existing implementation retained; damageHealing needs level-specific acceptance review. |
-| effects | unreviewed | Existing implementation retained; effects needs level-specific acceptance review. |
-| resources | unreviewed | Existing implementation retained; resources needs level-specific acceptance review. |
-| actionEconomy | unreviewed | Existing implementation retained; actionEconomy needs level-specific acceptance review. |
-| duration | unreviewed | Existing implementation retained; duration needs level-specific acceptance review. |
-| cleanup | unreviewed | Existing implementation retained; cleanup needs level-specific acceptance review. |
-| persistence | unreviewed | Existing implementation retained; persistence needs level-specific acceptance review. |
-| dmResolution | unreviewed | Existing implementation retained; dmResolution needs level-specific acceptance review. |
+| casting | verified | Actual prepared Wizard Shield is chosen from the player character sheet into an existing saved defensive reaction after reload. tests/spell-audit-multiplayer.spec.mjs reaction wards passes unchanged in output-level1f-reaction-journeys.log (2/2 actual two-client journeys). |
+| targeting | verified | Defense targets the actual reacting creature in the saved triggering attack or force-dart packet; source/target identities, current map, floor and original event signatures are re-read. Character aliases share one creature; separate monster bodies keep their own timing. |
+| rolls | verified | No new Shield attack/save is invented. Existing model/native tests retain each original attack die and total, then recalculate the outcome against +5 AC. Critical rules and external DM adjustments remain explicit. |
+| damageHealing | not-applicable | Shield causes no damage or healing. It changes the original incoming result; all Magic Missile darts targeting the protected creature deal zero damage while other recipients remain affected. |
+| effects | verified | Reaction defense effect applies +5 AC and a force-dart ward to the actual reactor. Current conditions, changing AC, slots, ownership, initiative and original event identity are checked before payment. |
+| resources | verified | getReactionSpellOptions and payReactionSpell reuse the canonical class-aware character or monster command. Existing native two-DM races spend one selected slot/use; withdrawn or invalid requests spend nothing. The actual prepared Wizard owner flow verifies one level-one slot. |
+| actionEconomy | verified | Reaction spent in the same transaction as the defense and saved revised result. Spent reactions/incapacitation/turn changes reject atomically. Casting is not repeated as an ordinary action and no second slot is paid when the attack resumes. |
+| duration | verified | Existing Shield effect captures until-start-source-turn with a physical body anchor and no concentration. Existing model expiry covers character next start; published-turn-expiry-compat.test.mjs covers monster reordering and older connected-client interpretation. |
+| cleanup | verified | Existing effect expiry/removal clears the defensive modifier/ward and indexes, without modifying the original protected dice/payment/history. Withdrawal, repeated approval and existing settled outcomes remain idempotent. |
+| persistence | verified | Prior checked release full native suite output-mapped-final-native.log passed 569/569 including real two-DM Shield/force-dart and native SDK preservation regressions. Unchanged actual owner/DM reaction and ward journeys now pass 2/2 in this checkout with reload and saved payment assertions. |
+| dmResolution | dm-guided | Owner requests do not authorize a defense. The current DM approves the chosen resource or records an external adjustment/pass. Public saved decisions retain the original event and reviewed result; private unsupported contexts remain explicit DM resolution. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js). Catalog selector: `getDefaultSpellById("shield")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [combat/reactionSpellOptions.js](../../combat/reactionSpellOptions.js), [combat/reactionDefenses.js](../../combat/reactionDefenses.js), [combat/reactionDefensePersistence.js](../../combat/reactionDefensePersistence.js), [combat/reactionOpportunities.js](../../combat/reactionOpportunities.js), [combat/reactionWindowPersistence.js](../../combat/reactionWindowPersistence.js), [combat/reactionWindows.js](../../combat/reactionWindows.js), [combat/reactionPanel.js](../../combat/reactionPanel.js), [combat/spellTurnClock.js](../../combat/spellTurnClock.js), [effects/effectDuration.js](../../effects/effectDuration.js), [effects/effectPersistence.js](../../effects/effectPersistence.js), [tests/spell-outcomes.test.mjs](../../tests/spell-outcomes.test.mjs), [tests/spell-outcomes-emulator.test.mjs](../../tests/spell-outcomes-emulator.test.mjs), [tests/published-turn-expiry-compat.test.mjs](../../tests/published-turn-expiry-compat.test.mjs), [tests/spell-audit-multiplayer.spec.mjs](../../tests/spell-audit-multiplayer.spec.mjs). Catalog selector: `getDefaultSpellById("shield")`.
 
 ### Shield of Faith — Playable
 
