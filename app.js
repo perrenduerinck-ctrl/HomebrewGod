@@ -23,6 +23,7 @@ import {previewConditionMovement,prepareConditionMovementGuard} from './combat/c
 import {prepareConditionActionGuard} from './combat/conditionActionGuard.js';
 import {conditionActorKey,findConditionTargetToken,conditionEffectMatchesToken} from './effects/conditionSourceRules.js';
 import {openSpellGuidedAlternativeChoice,openGuidedSpellDeclaration} from './spells/guidedSpellDeclaration.js';
+import {buildMappedGuidedDeclaration,createMappedGuidedDeclarationControls} from './spells/mappedGuidedDeclaration.js';
 import {getPresetSpellDuration} from './spells/spellBehaviorPresets.js';
 import {isPublicGuidedSpellContext,canDeclareGuidedSpell,createGuidedSpellCast} from './spells/guidedSpellCasts.js';
 import {recoverRoomPresence} from './shared/roomPresenceRecovery.js';
@@ -869,6 +870,7 @@ let spellPreviewRangeLine = null;
 let lastSpellPreviewVfxEvent = null;
 let lastSpellPreviewVfxResult = null;
 let activeGuidedSpellDeclaration = null;
+let activeMappedGuidedDeclarationControls = null;
 let activeSpellCastingSession = null;
 let activeSpellCastingCasterPoint = null;
 let activeSpellCastingCasterElevationFeet = 0;
@@ -6608,6 +6610,8 @@ function renderSpellCastingPanel() {
   if (!visible) return;
   if(E.spellCastingAimToggle){const aiming=E.spellCastingPanel.classList.contains('is-aiming');E.spellCastingAimToggle.textContent=aiming?'Show casting controls':'Choose targets on map';E.spellCastingAimToggle.setAttribute('aria-expanded',String(!aiming));}
   const behavior=getSpellOutcomeSupport(sessionState.spell),guided=behavior.errors.length===0&&!behavior.supported&&behavior.presets.length===1&&behavior.presets[0]==='manual';
+  const guidedReady=!guided||activeMappedGuidedDeclarationControls?.ready()!==false;
+  activeMappedGuidedDeclarationControls?.setDisabled(['confirming','confirmed'].includes(sessionState.phase));
   if(E.spellCastingIntentLabel){E.spellCastingIntentLabel.hidden=!guided;const publicIntent=isPublicGuidedSpellContext({sourceToken:sessionState.casterToken,targets:(sessionState.target?.affectedTokens||[]).map(token=>(tokenSystem?.getRoomTokens?.()||[]).find(row=>row.id===token.id)).filter(Boolean)});text(E.spellCastingIntentLabel.querySelector('span'),publicIntent?'Intended effect, shared with the room (optional)':'DM note for this private cast (not recorded)');}
   if(E.spellCastingIntentInput)E.spellCastingIntentInput.disabled=['confirming','confirmed'].includes(sessionState.phase);
 
@@ -6682,7 +6686,7 @@ function renderSpellCastingPanel() {
   }
 
   const durationLine=document.getElementById('spellCastingDuration');
-  if(durationLine){try{const duration=getPresetSpellDuration(sessionState.spell,decodeSpellSlotOption(E.spellCastingSlotSelect?.value)?.level??sessionState.spell.level);durationLine.textContent=duration.label+(duration.concentration?' · Concentration required':' · No concentration required');}catch(error){durationLine.textContent=error.message;}}
+  if(durationLine){try{const duration=activeMappedGuidedDeclarationControls?.duration()||getPresetSpellDuration(sessionState.spell,decodeSpellSlotOption(E.spellCastingSlotSelect?.value)?.level??sessionState.spell.level);durationLine.textContent=duration.label+(duration.concentration?' · Concentration required':' · No concentration required');}catch(error){durationLine.textContent=error.message;}}
   const castPreview = sessionState.resolution || activeSpellCastingSession?.preview?.(decodeSpellSlotOption(E.spellCastingSlotSelect?.value));
   renderSpellProjectileTargets(sessionState, castPreview);
   const affectedTokens =
@@ -6745,8 +6749,9 @@ function renderSpellCastingPanel() {
   }
 
   if (E.confirmSpellCastButton) {
+    if(!guidedReady&&!['confirming','confirmed'].includes(sessionState.phase))text(E.spellCastingInstructions,activeMappedGuidedDeclarationControls.reason());
     E.confirmSpellCastButton.disabled =
-      !sessionState.canConfirm || castPreview?.targetSelection?.valid===false || castPreview?.projectiles?.some((entry) => !entry.valid) ||
+      !sessionState.canConfirm || !guidedReady || castPreview?.targetSelection?.valid===false || castPreview?.projectiles?.some((entry) => !entry.valid) ||
       sessionState.phase === "confirming";
     E.confirmSpellCastButton.textContent =
       sessionState.phase === "confirmed"
@@ -6908,6 +6913,7 @@ function cancelActiveSpellCasting({
   lifecycleMessage = "Spell targeting cancelled."
 } = {}) {
   activeGuidedSpellDeclaration?.cancel();activeGuidedSpellDeclaration=null;
+  activeMappedGuidedDeclarationControls?.dispose();activeMappedGuidedDeclarationControls=null;
   const sessionState =
     activeSpellCastingSession?.getState();
 
@@ -8576,6 +8582,7 @@ async function beginCharacterSpellTargeting({
   activeSpellOutcomeRequestId = "";
   E.spellCastingPanel?.classList.remove("is-aiming");
   if(E.spellCastingIntentInput)E.spellCastingIntentInput.value="";
+  if(isPublicGuidedSpellContext({source:character,sourceToken:linkedToken}))activeMappedGuidedDeclarationControls=createMappedGuidedDeclarationControls({root:E.spellCastingPanel,intentInput:E.spellCastingIntentInput,spell,getTokens:()=>tokenSystem?.getRoomTokens?.()||[],onChange:renderSpellCastingPanel});
   spellOutcomePanelSystem?.collapse();
   activeSpellCastingSession =
     createSpellCastingSession({
@@ -8593,13 +8600,15 @@ async function beginCharacterSpellTargeting({
         const behavior=getSpellOutcomeSupport(spell);
         if(currentRoomCode&&currentUser?.uid&&!behavior.supported&&behavior.errors.length===0&&behavior.presets.length===1&&behavior.presets[0]==='manual'){
           const actualCaster=tokenSystem?.getRoomTokens?.().find(token=>token.id===casterToken?.id)||casterToken,allTokens=tokenSystem?.getRoomTokens?.()||[];
-          const declaredTokenTargets=['illusion','environment','information','special'].includes(behavior.family)?[]:(target.affectedTokens||[]);
-          const targets=declaredTokenTargets.map(captured=>{const token=allTokens.find(row=>row.id===captured.id);if(!token)throw new Error('A declared spell target no longer exists.');return token;});
+          const selectedTokens=(target.affectedTokens||[]).map(captured=>{const token=allTokens.find(row=>row.id===captured.id);if(!token)throw new Error('A declared spell target no longer exists.');return token;});
           const source=actualCaster?.linkedCharacterId?{kind:'characters',id:actualCaster.linkedCharacterId}:{kind:'monsters',id:actualCaster?.linkedMonsterId||actualCaster?.linkedMonster?.id};
           const bounds=battleMapTemplates?.getOverlayElement()?.getBoundingClientRect(),anchor=target.geometry?.anchor,point=anchor&&bounds?.width&&bounds?.height?{x:anchor.x/bounds.width*100,y:anchor.y/bounds.height*100,elevation:activeSpellCastingCasterElevationFeet}:null;
-          outcomeRequest=isPublicGuidedSpellContext({source:character,sourceToken:actualCaster,targets:(target.affectedTokens||[]).map(captured=>allTokens.find(row=>row.id===captured.id)).filter(Boolean)})?createGuidedSpellCast({id:outcomeRequestId,spell,source,sourceToken:{...actualCaster,...(source.kind==='monsters'?{linkedMonsterId:source.id}:{})},targets,resourceSelection:slot,requesterUid:currentUser.uid,
+          const shared=isPublicGuidedSpellContext({source:character,sourceToken:actualCaster,targets:selectedTokens});
+          const options={spell,sourceToken:actualCaster,selectedTokens,tokens:allTokens,point,intent:E.spellCastingIntentInput?.value?.trim()||''};
+          const prepared=shared?(activeMappedGuidedDeclarationControls?.build(options)||buildMappedGuidedDeclaration(options)):null;
+          outcomeRequest=shared?createGuidedSpellCast({id:outcomeRequestId,spell,source,sourceToken:{...actualCaster,...(source.kind==='monsters'?{linkedMonsterId:source.id}:{})},targets:prepared.targets,resourceSelection:slot,requesterUid:currentUser.uid,
             castingStats:{ability:slot.spellcastingAbility||(source.kind==='monsters'?String(character?.spellcasting?.ability||'int').toLowerCase():''),modifier:slot.spellcastingModifier??null,saveDc:slot.spellSaveDc??null,attackBonus:slot.spellAttackBonus??null},
-            declaration:{intent:E.spellCastingIntentInput?.value?.trim()||'Cast '+spell.name+' using its listed spell rules.',targets:targets.map(token=>token.name||'Creature').join(', '),point},
+            declaration:prepared.declaration,
             context:{roomCode:currentRoomCode,mapId:currentMapId,sceneId:actualCaster?.sceneId||'',floorId:actualCaster?.floorId||''},castingContext:gameplayEffectContext()}):null;
         }
         activeSpellOutcomeRequestId = outcomeRequest?.id || "";

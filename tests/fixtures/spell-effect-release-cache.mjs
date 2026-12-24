@@ -1,5 +1,12 @@
-export const SPELL_EFFECT_CACHE_VERSION="level1-playable-20261222";
+export const SPELL_EFFECT_CACHE_VERSION="level1-secondary-20261223";
 export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
+  "spells/settledSpellOutcome.js",
+  "data/levelOneEnvironmentModes.js",
+  "data/levelOneSecondaryProfiles.js",
+  "spells/spellAreas.js",
+  "spells/spellFollowUps.js",
+  "spells/spellFollowUpPersistence.js",
+  "spells/spellFollowUpPanel.js",
   "data/levelOneGuidedModes.js",
   "spells/spellSocialInfluence.js",
   "spells/spellRiderActivation.js",
@@ -49,6 +56,7 @@ export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
   "spells/spellOptionalBonus.js",
   "spells/guidedSpellPanel.js",
   "spells/guidedSpellDeclaration.js",
+  "spells/mappedGuidedDeclaration.js",
   "spells/guidedSpellCasts.js",
   "data/cantripGuidedModes.js",
   "spells/spellGuidedModes.js",

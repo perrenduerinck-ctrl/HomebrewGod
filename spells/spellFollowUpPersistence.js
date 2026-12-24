@@ -1,3 +1,4 @@
+import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {runActorTransaction} from '../combat/actorTransaction.js';
 import {isSpellOutcomeRequest} from './spellOutcomes.js';
 import {decideSpellFollowUp,spellFollowUpSignature} from './spellFollowUps.js';
@@ -13,7 +14,7 @@ export async function recordSpellFollowUp(d){
   const [roomSnap,actorSnap]=await Promise.all([tx.get(roomRef),tx.get(actorRef)]);
   if(!roomSnap.exists()||roomSnap.data().dmUid!==d.userUid)throw Error('Only the current room DM can record secondary effects.');
   if(!actorSnap.exists()||actorSnap.data().visibility==='dm')throw Error('This public casting creature needs DM review.');
-  captureRevision(actorSnap);const actor=structuredClone(actorSnap.data()),field=d.sourceKind==='characters'?'combat':'spellcasting',state=actor[field],request=state?.spellOutcomes?.find(row=>row?.id===d.requestId);
+  captureRevision(actorSnap);const actor=cloneFirestoreData(actorSnap.data()),field=d.sourceKind==='characters'?'combat':'spellcasting',state=actor[field],request=state?.spellOutcomes?.find(row=>row?.id===d.requestId);
   if(!isSpellOutcomeRequest(request)||request.sourceCollection!=='tokens'||!request.followUps||spellFollowUpSignature(d.expectedFollowUps)!==spellFollowUpSignature(request.followUps))throw Error('The saved secondary rules changed. Refresh and review them again.');
   if(request.followUps.version===2){let changed=false;for(const target of request.followUps.targets){const current=await tx.get(d.doc(d.db,'rooms',d.roomCode,'tokens',target.tokenId));const token=current.exists()?current.data():null;if(!token||token.visibility==='dm'||String(token.linkedCharacterId||'')!==target.characterId||String(token.linkedMonsterId||token.linkedMonster?.id||'')!==target.monsterId||String(token.sceneId||'')!==target.sceneId||String(token.floorId||'')!==target.floorId)changed=true;}if(changed&&!String(d.contextReview||'').trim())throw Error('The affected target or body changed. Record the current facts in a DM context review.');}
   const result=decideSpellFollowUp(request,{taskId:d.taskId,commandId,byUid:d.userUid,outcome:d.outcome,summary:d.summary,reviewedRules:d.reviewedRules,contextReview:d.contextReview||'',atMillis,method:d.method,worldTime:roomSnap.data().worldTime});

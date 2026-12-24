@@ -1685,6 +1685,7 @@
         "save"
       ],
       "outcomes": [
+        "saved-area secondary tasks: Ignite actual unworn flammable objects",
         "damage"
       ],
       "duration": "Instantaneous",
@@ -1700,7 +1701,7 @@
         "save-damage"
       ],
       "coverage": "supported-results",
-      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
+      "remaining": "Supported listed results. Creature damage and supported pushes use the ordinary saved result path. Original-area environmental rules use a retained DM task after the initial results; actual objects, fires, sound and secret listeners are reviewed and changed with normal DM controls.",
       "warnings": []
     },
     {
@@ -1878,7 +1879,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Needs object/terrain creation or manipulation and duration/persistence rules.",
+      "remaining": "Supported listed results. The original paid slot, named mode, actual point/container/contents, DM-reviewed before/after changes and instantaneous ending are retained. Inventory, terrain and secret facts are not invented or changed automatically.",
       "warnings": []
     },
     {
@@ -2863,7 +2864,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Needs object/terrain creation or manipulation and duration/persistence rules.",
+      "remaining": "Supported listed results. The original paid slot, named mode, actual point/container/contents, DM-reviewed before/after changes and instantaneous ending are retained. Inventory, terrain and secret facts are not invented or changed automatically.",
       "warnings": []
     },
     {
@@ -3114,6 +3115,7 @@
         "save"
       ],
       "outcomes": [
+        "saved-area secondary tasks: Move unsecured objects and record the boom",
         "forced movement",
         "damage"
       ],

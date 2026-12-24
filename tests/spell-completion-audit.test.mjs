@@ -30,22 +30,22 @@ test('Playable requires essential evidence, not a recipe support flag',()=>{
  ready.playability.requirements.persistence={state:'not-applicable',evidence:'No persistence claimed.'};assert.throws(()=>auditSpellCompletion(DEFAULT_SPELLS,changed),/cannot be irrelevant/);
 });
 test('optional enforcement does not block Playable; Complete retains strict gates',()=>{
- const copy=structuredClone(review),row=copy.spells.find(row=>row.id==='acid-splash');row.playability.deferredFeatures.push('Optional ammunition tracking, future setting disabled by default.');assert.equal(auditSpellCompletion(DEFAULT_SPELLS,copy).counts.playable,71);
+ const copy=structuredClone(review),row=copy.spells.find(row=>row.id==='acid-splash');row.playability.deferredFeatures.push('Optional ammunition tracking, future setting disabled by default.');assert.equal(auditSpellCompletion(DEFAULT_SPELLS,copy).counts.playable,75);
  row.status='complete';assert.throws(()=>auditSpellCompletion(DEFAULT_SPELLS,copy),/blocked/);
 });
 test('strict audit is preserved and DM-guided is a resolution method under five ranks',()=>{
  const legacy=JSON.parse(fs.readFileSync(new URL('../data/spellCompletionLegacyAudit.json',import.meta.url),'utf8'));
  assert.equal(legacy.schemaVersion,1);assert.equal(legacy.spells.length,368);assert.equal(legacy.spells.find(row=>row.id==='mending').status,'dm-guided');
- const audit=auditSpellCompletion(DEFAULT_SPELLS,review);assert.equal(audit.primaryMilestone,'playable');assert.equal(audit.playableOrBetter,71);assert.equal(audit.completePercent,0);assert.equal(audit.dmGuidedWorkflows,17);assert.equal(audit.pendingEssentialReviews,297);
+ const audit=auditSpellCompletion(DEFAULT_SPELLS,review);assert.equal(audit.primaryMilestone,'playable');assert.equal(audit.playableOrBetter,75);assert.equal(audit.completePercent,0);assert.equal(audit.dmGuidedWorkflows,19);assert.equal(audit.pendingEssentialReviews,293);
  assert.equal(review.spells.find(row=>row.id==='mending').status,'playable');assert.equal(review.spells.find(row=>row.id==='mending').playability.resolutionMode,'dm-guided');
  for(const row of review.spells)for(const code of row.reviewedCode)assert.ok(fs.existsSync(new URL('../'+code,import.meta.url)),row.id+': '+code);
 });
 
 test('the next level opens at Playable even when optional work and Complete remain unfinished',()=>{
- const future=structuredClone(review),row=future.spells.find(row=>row.id==='produce-flame');row.status='playable';row.missingMechanics=[];row.playability.essentialBlockers=[];row.playability.resolutionMode='mixed';
+ const future=structuredClone(review);
  // Synthetic future evidence tests milestone logic, not the current implementation.
- for(const axis of Object.keys(row.playability.requirements))row.playability.requirements[axis]={state:'verified',evidence:'Synthetic future essential evidence for '+axis};
- row.playability.executionPath='spells/guidedSpellCasts.js';const audit=auditSpellCompletion(DEFAULT_SPELLS,future);assert.equal(audit.currentLevel,1);assert.equal(audit.levels[0].ready,true);assert.equal(audit.counts.complete,0);assert(audit.levels[0].spells.some(row=>row.playability.deferredFeatures.length));
+ for(const row of future.spells.filter(row=>row.level===0)){row.status='playable';row.missingMechanics=[];row.playability.essentialBlockers=[];for(const axis of Object.keys(row.playability.requirements))row.playability.requirements[axis]={state:'verified',evidence:'Synthetic future essential evidence for '+axis};}
+ const audit=auditSpellCompletion(DEFAULT_SPELLS,future);assert.equal(audit.currentLevel,1);assert.equal(audit.levels[0].ready,true);assert.equal(audit.counts.complete,0);assert(audit.levels[0].spells.some(row=>row.playability.deferredFeatures.length));
 });
 test('dedicated controls cannot be erased and Advanced requires its own evidence',()=>{
  const erased=structuredClone(review);erased.spells.find(row=>row.id==='mage-hand').status='not-started';assert.throws(()=>auditSpellCompletion(DEFAULT_SPELLS,erased),/Retain existing executable work/);

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-22",
+  "updatedAt": "2026-12-24",
   "phase": 2,
   "phaseLabel": "Playable implementation sweep",
-  "releaseState": "Cantrip PR 130 merged as 84eaddf after seven successful production gates. The Pages deployment completed but its final live checks failed on a module fetch. Exact desktop-workspace and Bard 10 / Cleric 10 paths both passed on the public site in output-cantrip-live-recheck.log. Only the failed deployment job is being retried in workflow 51260678455; live release remains unconfirmed pending the full live suite. Level-1 batch remains local on ai/level1-playable-20261222.",
+  "releaseState": "Release correction prepared for PR 131 after its six failed Detect Magic journeys at 7569dfe. Local verification passes: 2,094 reported unit cases, full native suite 569/569, all nine unchanged creator/multiclass journeys, 23 new actual named-map cases, 42 focused control checks and the unchanged desktop creator assertion with added diagnostics. Cantrips 45/45 and Level 1 24/57 Playable locally. New correction is not yet merged or confirmed live. Prior live 84eaddf retains its independent 49-site/four-source checks within that scope, but misses named-map declaration data; prior deployment workflow stays red (S05).",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -55,7 +55,9 @@
     "Local, uncommitted: real owner movement racing a DM HP write reproduced permission-denied before optimistic retry. Opt-in owned-character revision recovery rereads current data and authority before retrying; native values and the DM HP change survive. Default DM-only recovery stays unchanged. The movement observer no longer loses updates arriving during an in-flight drain.",
     "Local, uncommitted: True Strike adds versioned delayed activation to shared timed riders. One chosen target, original caster next-turn timing, physical monster bodies, source-bound advantage, hit/miss/cancellation consumption, guarded original-concentration completion and expiry cleanup reuse actual attack/result/effect pipelines. Untracked timing and special targets have an explicit recorded guided alternative. Existing independent manual copies are preserved.",
     "Local, uncommitted foundation for Friends: the existing ability-check engine can apply a versioned Charisma advantage only toward a bound public creature. Character aliases share a recipient; separate monster bodies do not. Ordinary disadvantage cancels it, checks do not consume the persistent benefit, and corrupt/unknown scope requires review. Effect serialization preserves scope. Casting, authoritative check controls and aftermath recording are not connected yet; Friends remains Not started.",
-    "R03: the creator rules self-test keeps its 60-second readiness assertion inside a scoped 120-second test budget, including setup. The animation debugger waits for its actual first-frame text before snapshotting geometry; every product assertion remains."
+    "R03: the creator rules self-test keeps its 60-second readiness assertion inside a scoped 120-second test budget, including setup. The animation debugger waits for its actual first-frame text before snapshotting geometry; every product assertion remains.",
+    "L1D local: shared secondary-decision actor copying now preserves native Firestore values. A real Timestamp/Reference model regression fails with DataCloneError before the correction and passes afterward; 20 shared/target follow-up model cases pass. Focused native verification now passes 4/4, and the final related native suite passes 119/119 including actual new level-one secondary flows.",
+    "L1E release regression: an optimistic mixed source/target read could report stale maximum-HP recovery facts after another DM settled the same cast. A typed review failure now permits only a read-only settled-result lookup with a genuinely changed source revision, matching source/cast, current DM and unchanged scope; pending/stale facts are never accepted and no second write occurs. Deterministic model regression is red-before/green-after; 72 recovery model and 27 native cases, including a controlled two-DM interleaving, pass. Original concurrent native test and stale-fact protections remain intact."
   ],
   "knownBugs": [
     {
@@ -86,7 +88,7 @@
       "id": "S05",
       "priority": "Later shared sweep",
       "scope": "Release tests",
-      "issue": "Previously observed creator loading and SDK reconnect flakes have successful repeat evidence but no established root-cause fix."
+      "issue": "Previously observed creator loading and SDK reconnect flakes have successful repeat evidence but no established root-cause fix. Release 84eaddf reproduced the desktop creator smoke/module-fetch failure in two GitHub deployment attempts. Independent complete public-site suite (49/49) and exact served-source comparison pass. Keep this CI/CDN-region loading issue open; do not repeatedly retry without new diagnostic evidence. The next candidate retains the same desktop assertion and adds failed script URL/HTTP/page-error attachments, so a recurrence has specific diagnostics rather than another blind retry."
     },
     {
       "id": "S06",
@@ -137,7 +139,7 @@
       "issue": "PR release run 50877011976 passed its 64-case second multiplayer shard after one retry: the phone target-fact flow saw a hidden result control on its first attempt (tests/spell-audit-multiplayer.spec.mjs near 1600). Review role/snapshot/panel-open ordering and keep the visibility assertion. This remains an explicit UI/reload acceptance concern, not a completed spell guarantee."
     }
   ],
-  "nextBatch": "Continue unfinished Level 1 environment utilities and common gameplay effects; do not start Level 2 until all 57 Level 1 spells are Playable. Publish checked batches with explicit local/pushed/live state.",
+  "nextBatch": "Track the corrected PR 131 production gates and verify the exact merged deployment. Continue remaining Level 1 reaction/movement, defenses/control and summons using shared handlers; 33 Level 1 spells remain below Playable. Do not begin a higher-level batch.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -319,9 +321,55 @@
       "date": "2026-12-22",
       "summary": "Detect Magic, Detect Evil and Good, Detect Poison and Disease, Bless, Bane, Longstrider, False Life and Alarm meet essential Playable acceptance. Alarm adds actual fixed mental/audible wards, long/ritual casting, independent eight-hour lifecycle and protected DM trigger history. Current level 1: 57 total, 20 Playable / 11 Partial / 26 Not Started / 0 Advanced / 0 Complete (35.1%). Catalog: 71/368 Playable (19.3%).",
       "validation": "Full local regression: 2,064 reported unit cases with zero failed commands; 561 native database cases, zero failures and terminal exit 0 in output-level1-final-native-validated.log; 19 Chromium 149 desktop/phone controls checks; static syntax/import/data/preset/level/sweep/cache checks pass. Native fixtures preserve actual older paid temporary-HP recipe shapes separately from current linked caster-only normal/pact/free/at-will payment. Current action/HP/replay assertions remain intact. Earlier denied browser attempt did not run; normal approval retry after its stated retry time passed.",
-      "releaseState": "Checked local level-1 candidate on ai/level1-playable-20261222, being prepared for its own push/PR. Cantrip release 84eaddf is deployed but full live verification is pending the deployment-only retry of workflow 51260678455."
+      "releaseState": "Pushed as 7569dfe in PR 131; awaiting production gates. No level-1 live claim."
+    },
+    {
+      "id": "L1D",
+      "date": "2026-12-22",
+      "summary": "Four original-slot water modes and nonmagical food/drink purification now have actual retained DM outcomes. Level 1: 57 total, 22 Playable / 11 Partial / 24 Not Started / 0 Advanced / 0 Complete (38.6%). Catalog: 73 Playable / 78 Partial / 217 Not Started (19.8%).",
+      "validation": "12 focused model cases, five native owner/two-DM cases and ten desktop/phone checks pass. Actual environmental changes remain recorded DM decisions.",
+      "releaseState": "Local only; excluded from pushed PR 131 candidate 7569dfe. Cantrip live verification remains failed and under diagnosis."
+    },
+    {
+      "id": "L1E",
+      "date": "2026-12-23",
+      "summary": "Burning Hands retains actual cone fire-object review; Thunderwave retains rotated cube, actual creature pushes, unsecured objects and the 300-foot boom. Native-safe DM secondary records preserve SDK values. Level 1: 57 total, 24 Playable / 9 Partial / 24 Not Started / 0 Advanced / 0 Complete (42.1%). Catalog: 75 Playable / 76 Partial / 217 Not Started (20.4%).",
+      "validation": "Eight per-spell base/upcast/save/cancellation/empty-area model cases, four shape/compatibility cases, 177 related model cases, 119 native cases including two actual-owner/DM races, four desktop/phone cases, plus red-before/green-after native-value regression. New cone/rotated-box payloads negotiate area-follow-up-shape-v1; ordinary recurring areas retain their existing sphere/cylinder/cube restriction. Broader unit runner passes 2,089 reported cases; static syntax/import/data/audit/cache checks passed before the newly found recovery race fix. Broad native run stopped on the old race; its isolated fix passes 72 model and 27 native cases. Repeat the broad gates for the final recovery correction before push.",
+      "releaseState": "Local only and excluded from pushed PR 131 at 7569dfe; broader/cache verification remains required before its next release batch."
+    },
+    {
+      "id": "R04 — reopened mapped casting acceptance",
+      "date": "2026-12-23",
+      "summary": "The six failed production journeys exposed omission of named effect / social choice data in app.js map confirmation. Reopen exactly 12 cantrips and six Level 1 named workflows until actual map tests pass; preserve all effect/control implementations and evidence. Current audit is 57 Playable / 94 Partial / 217 Not Started (15.5%). Current level returns to Cantrips: 33 Playable / 12 Partial / 0 Not Started; Level 1: 18 Playable / 15 Partial / 24 Not Started.",
+      "validation": "Unchanged real Bard 3 / Cleric 3 creation/casting/reload/ritual journey reproduces the failure, then passes with shared mapped declarations. Three pure declaration cases pass; full named-cantrip map and remaining multiclass checks are pending. Tests are not weakened to bypass the missing declaration.",
+      "releaseState": "Local correction; PR 131 remains unmerged and failed. No new live claim."
+    },
+    {
+      "id": "R05",
+      "spells": [
+        "control-flames",
+        "dancing-lights",
+        "druidcraft",
+        "friends",
+        "light",
+        "mage-hand",
+        "minor-illusion",
+        "mold-earth",
+        "prestidigitation",
+        "produce-flame",
+        "shape-water",
+        "thaumaturgy"
+      ],
+      "changes": [
+        "Public map casting now retains selected named modes, actual social recipient/nonhostile confirmation, original point and canonical class source. Single modes are preselected; multiple modes require an explicit choice.",
+        "All 12 reopened actual cantrip map-casting tests pass. Their prior effect, DM-decision, persistence, duration and cleanup evidence remains retained. Six Level 1 mapped acceptances remain Partial until their actual paths pass."
+      ],
+      "date": "2026-12-24",
+      "summary": "Shared actual map declaration correction verified for 12 named cantrips and six named Level 1 spells. Cantrips: 45/45 Playable (100%). Level 1: 57 total; 24 Playable / 9 Partial / 24 Not Started / 0 Advanced / 0 Complete (42.1%). Catalog: 75 Playable / 76 Partial / 217 Not Started (20.4%).",
+      "validation": "Final verification: 2,094 reported unit cases with zero failed commands; 569 full native database cases, zero failures/exit 0; 12 authenticated cantrip map cases; 11 Level 1 map cases (all three senses, four upcast water modes, purification normal/ritual and both timed Alarm modes); all nine unchanged creator/multiclass/casting/reopen/rest journeys; 42 desktop/phone control cases; unchanged desktop creator workspace assertion with extra startup diagnostics. Syntax/import/data/cache/preset/audit/progress checks pass. Earlier per-effect/control/native/cleanup evidence is retained. New map suites are required authenticated production gates; previously focused cantrip/Level 1 control suites are now included in ordinary browser release gates.",
+      "releaseState": "Checked local correction prepared for PR 131. No new merged/live claim; observe exact new candidate workflow after push."
     }
   ],
   "benchmark": "playable-first-v1",
-  "currentBatch": "L1C — sensing, target-bound buffs and fixed wards verified. Current level 1: 20/57 Playable (35.1%); overall 71/368 (19.3%)."
+  "currentBatch": "R05 — checked mapped-declaration and Level 1 environment/secondary release correction"
 }

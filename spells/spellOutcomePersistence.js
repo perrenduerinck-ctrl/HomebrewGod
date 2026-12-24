@@ -1,3 +1,4 @@
+import {readSettledSpellOutcome} from './settledSpellOutcome.js';
 import {assertControlledSpellAttackReceipt,controlledAttackPosition} from './controlledSpellAttacks.js';
 import {captureRiderActivation} from './spellRiderActivation.js';
 import {recordSpellMovement} from '../combat/spellMovementJournal.js';
@@ -83,13 +84,13 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
  const assertScope=()=>{const now=getCurrentScope();if(now.roomCode!==roomCode||now.userUid!==userUid)throw new Error('The room or account changed. Spell results were not applied.');};
  decisions=clone(decisions);
  if(!dismiss){const offered=await offerAvailableDefenseWindows({db,doc,runTransaction,serverTimestamp,roomCode,userUid,sourceKind,sourceActorId,requestId,getCurrentScope,decisions});if(offered.opened)throw new Error('This attack is paused for a defensive reaction. Resolve or pass it before applying results.');}
- let committed;const randomMovementDice=new Map(),maximumHpEffectIds=new Map();
- await runActorTransaction({db,doc,runTransaction,roomCode,userUid,sourceKind,sourceActorId,getCurrentScope},async(transaction,capture)=>{
+ let committed,observedSourceRevision=null;const randomMovementDice=new Map(),maximumHpEffectIds=new Map();
+ try{await runActorTransaction({db,doc,runTransaction,roomCode,userUid,sourceKind,sourceActorId,getCurrentScope},async(transaction,capture)=>{
   assertScope();
   const roomRef=doc(db,'rooms',roomCode),sourceRef=doc(db,'rooms',roomCode,sourceKind,sourceActorId);
   const [roomSnap,sourceSnap]=await Promise.all([transaction.get(roomRef),transaction.get(sourceRef)]);
   if(!roomSnap.exists()||roomSnap.data().dmUid!==userUid)throw new Error('Only the current room DM can apply spell results.');
-  if(!sourceSnap.exists())throw new Error('The spellcaster no longer exists.');capture(sourceSnap);
+  if(!sourceSnap.exists())throw new Error('The spellcaster no longer exists.');capture(sourceSnap);observedSourceRevision=Number(sourceSnap.data().revision)||0;
   const source=clone(sourceSnap.data()),sourceState=stateFor(source,sourceKind);
   const request=(Array.isArray(sourceState.spellOutcomes)?sourceState.spellOutcomes:[]).find(r=>r?.id===requestId);
   if(!request)throw new Error('This spell result is no longer pending.');
@@ -322,6 +323,10 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   for(const ref of deletes.values())transaction.delete(ref);
   for(const entry of writes)transaction.set(entry.ref,entry.value);
   committed={alreadyApplied:false,...(completedRequest.terrainResult?{terrainResult:completedRequest.terrainResult}:{}),actors:[...actors.values()].map(a=>({kind:a.kind,id:a.id,value:a.value})),results};
- });
+ });}catch(error){
+  if(error.code!=='spell-recovery-review-stale'||observedSourceRevision===null)throw error;
+  assertScope();const settled=await readSettledSpellOutcome({db,doc,runTransaction,roomCode,userUid,sourceKind,sourceActorId,requestId,expectedRevision:observedSourceRevision,getCurrentScope});
+  if(!settled)throw error;assertScope();committed=settled;
+ }
  return committed;
 }

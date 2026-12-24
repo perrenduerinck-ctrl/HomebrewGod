@@ -24,7 +24,7 @@ export function previewSpellTargetRecovery(request,targetId,actor={},token={},co
  return {expected:{version:1,kind:'tracked',facts:preview.facts},actor:candidateActor,token:candidateToken,recoveredEffectIds:projected.recoveredEffectIds,restoredMaximum:projected.restoredMaximum,maximum:projected.maximum,currentHp:projected.currentHp};
 }
 export function assertSpellTargetRecoveryReview(preview,decision={}){
- if(!record(decision.recoveryExpected)||canonical(decision.recoveryExpected)!==canonical(preview.expected))throw Error('The recovery target’s maximum-HP effects changed or were not reviewed. Refresh the target’s recovery choices before applying results.');
+ if(!record(decision.recoveryExpected)||canonical(decision.recoveryExpected)!==canonical(preview.expected))throw Object.assign(Error('The recovery target’s maximum-HP effects changed or were not reviewed. Refresh the target’s recovery choices before applying results.'),{code:'spell-recovery-review-stale'});
 }
 export function applySpellTargetRecovery(request,targetId,decision,actor,token,context={},aliases=[]){
  const args=options(request,targetId,actor,token,context),preview=previewSpellTargetRecovery(request,targetId,actor,token,context,decision);

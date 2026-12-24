@@ -2,22 +2,22 @@
   "schemaVersion": 2,
   "benchmark": "playable-first-v1",
   "primaryMilestone": "playable",
-  "reviewedAt": "2026-12-22",
-  "reviewBasis": "Preserved individual cantrip and narrative-workflow review plus C01–C14a release evidence; revised essential Playable acceptance with explicit DM resolution. Optional enforcement/advanced automation deferred. Higher-level generic profiles remain pending individual review. Local Friends work is separately identified; no new live release is claimed. L1C reuses prior acceptance evidence and verifies three senses, four target-bound buffs and Alarm through actual focused native/model/browser checks; no higher-level re-audit or optional enforcement required.",
+  "reviewedAt": "2026-12-24",
+  "reviewBasis": "Preserved individual cantrip and narrative-workflow review plus C01–C14a release evidence; revised essential Playable acceptance with explicit DM resolution. Optional enforcement/advanced automation deferred. Higher-level generic profiles remain pending individual review. Local Friends work is separately identified; no new live release is claimed. L1C reuses prior acceptance evidence and verifies three senses, four target-bound buffs and Alarm through actual focused native/model/browser checks; no higher-level re-audit or optional enforcement required. L1D environment utilities accepted through 12 model, 5 native and 10 desktop/phone cases. L1E verifies Burning Hands and Thunderwave damage plus original-area environmental tasks; bounded cone/directional-cube capture and safe native secondary actor copies are tested. Actual authenticated named-map acceptance: 12 cantrip casts, 11 Level 1 casts/modes/rituals and all nine unchanged creator/multiclass journeys now pass, retaining their prior effects/duration/cleanup evidence.",
   "currentLevel": 1,
   "total": 368,
   "counts": {
-    "not-started": 219,
-    "partial": 78,
-    "playable": 71,
+    "not-started": 217,
+    "partial": 76,
+    "playable": 75,
     "advanced": 0,
     "complete": 0
   },
-  "playableOrBetter": 71,
-  "playablePercent": 19.293478260869566,
+  "playableOrBetter": 75,
+  "playablePercent": 20.380434782608695,
   "completePercent": 0,
-  "dmGuidedWorkflows": 17,
-  "pendingEssentialReviews": 297,
+  "dmGuidedWorkflows": 19,
+  "pendingEssentialReviews": 293,
   "supportedRecipes": 88,
   "levels": [
     {
@@ -491,7 +491,10 @@
             "data/cantripGuidedModes.js",
             "spells/spellGuidedModes.js",
             "spells/guidedSpellDeclaration.js",
-            "tests/cantrip-guided-modes.test.mjs"
+            "tests/cantrip-guided-modes.test.mjs",
+            "app.js",
+            "spells/mappedGuidedDeclaration.js",
+            "tests/mapped-guided-declaration.test.mjs"
           ],
           "guidedJudgmentReviewed": false,
           "previousClassification": "partial",
@@ -509,7 +512,7 @@
             "requirements": {
               "casting": {
                 "state": "verified",
-                "evidence": "Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js."
+                "evidence": "Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js. Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained."
               },
               "targeting": {
                 "state": "dm-guided",
@@ -552,6 +555,15 @@
                 "evidence": "DM reviews unknown eligibility/geometry or story consequences before applying the result, records the actual resolution, and can end/cancel the effect. Manual map/HP adjustments use existing controls; no fabricated narrative outcome."
               }
             }
+          },
+          "mappedCastReview": {
+            "previousStatus": "playable",
+            "previousCasting": {
+              "state": "verified",
+              "evidence": "Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js."
+            },
+            "reason": "The map confirmation path omitted named mode / social declaration data; real Detect Magic journeys reproduced the failure. Shared mapped controls are implemented locally, with full mapped casting acceptance now pending.",
+            "resolved": "Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained."
           },
           "name": "Control Flames",
           "recipeSupported": false
@@ -672,7 +684,10 @@
             "spells/controlledCantripPersistence.js",
             "tests/controlled-cantrips.test.mjs",
             "tests/controlled-cantrips-emulator.test.mjs",
-            "tests/controlled-cantrips.spec.mjs"
+            "tests/controlled-cantrips.spec.mjs",
+            "app.js",
+            "spells/mappedGuidedDeclaration.js",
+            "tests/mapped-guided-declaration.test.mjs"
           ],
           "guidedJudgmentReviewed": false,
           "previousClassification": "not-started",
@@ -688,7 +703,7 @@
             "requirements": {
               "casting": {
                 "state": "verified",
-                "evidence": "Named mode and actual class-bound declaration use canonical paid casting. The 60-case guided/mode regression set passed locally, including existing paid declarations."
+                "evidence": "Named mode and actual class-bound declaration use canonical paid casting. The 60-case guided/mode regression set passed locally, including existing paid declarations. Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained."
               },
               "targeting": {
                 "state": "dm-guided",
@@ -732,6 +747,15 @@
               }
             }
           },
+          "mappedCastReview": {
+            "previousStatus": "playable",
+            "previousCasting": {
+              "state": "verified",
+              "evidence": "Named mode and actual class-bound declaration use canonical paid casting. The 60-case guided/mode regression set passed locally, including existing paid declarations."
+            },
+            "reason": "The map confirmation path omitted named mode / social declaration data; real Detect Magic journeys reproduced the failure. Shared mapped controls are implemented locally, with full mapped casting acceptance now pending.",
+            "resolved": "Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained."
+          },
           "name": "Dancing Lights",
           "recipeSupported": false
         },
@@ -761,7 +785,10 @@
             "data/cantripGuidedModes.js",
             "spells/spellGuidedModes.js",
             "spells/guidedSpellDeclaration.js",
-            "tests/cantrip-guided-modes.test.mjs"
+            "tests/cantrip-guided-modes.test.mjs",
+            "app.js",
+            "spells/mappedGuidedDeclaration.js",
+            "tests/mapped-guided-declaration.test.mjs"
           ],
           "guidedJudgmentReviewed": false,
           "previousClassification": "partial",
@@ -778,7 +805,7 @@
             "requirements": {
               "casting": {
                 "state": "verified",
-                "evidence": "Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js."
+                "evidence": "Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js. Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained."
               },
               "targeting": {
                 "state": "dm-guided",
@@ -821,6 +848,15 @@
                 "evidence": "DM reviews unknown eligibility/geometry or story consequences before applying the result, records the actual resolution, and can end/cancel the effect. Manual map/HP adjustments use existing controls; no fabricated narrative outcome."
               }
             }
+          },
+          "mappedCastReview": {
+            "previousStatus": "playable",
+            "previousCasting": {
+              "state": "verified",
+              "evidence": "Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js."
+            },
+            "reason": "The map confirmation path omitted named mode / social declaration data; real Detect Magic journeys reproduced the failure. Shared mapped controls are implemented locally, with full mapped casting acceptance now pending.",
+            "resolved": "Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained."
           },
           "name": "Druidcraft",
           "recipeSupported": false
@@ -1117,7 +1153,10 @@
             "spells/socialInfluencePanel.js",
             "tests/social-influences.test.mjs",
             "tests/social-influences-emulator.test.mjs",
-            "tests/social-influences.spec.mjs"
+            "tests/social-influences.spec.mjs",
+            "app.js",
+            "spells/mappedGuidedDeclaration.js",
+            "tests/mapped-guided-declaration.test.mjs"
           ],
           "guidedJudgmentReviewed": false,
           "previousClassification": "not-started",
@@ -1134,7 +1173,7 @@
             "requirements": {
               "casting": {
                 "state": "verified",
-                "evidence": "Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/socialInfluencePersistence.js."
+                "evidence": "Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/socialInfluencePersistence.js. Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained."
               },
               "targeting": {
                 "state": "dm-guided",
@@ -1177,6 +1216,15 @@
                 "evidence": "DM reviews unknown eligibility/geometry or story consequences before applying the result, records the actual resolution, and can end/cancel the effect. Manual map/HP adjustments use existing controls; no fabricated narrative outcome."
               }
             }
+          },
+          "mappedCastReview": {
+            "previousStatus": "playable",
+            "previousCasting": {
+              "state": "verified",
+              "evidence": "Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/socialInfluencePersistence.js."
+            },
+            "reason": "The map confirmation path omitted named mode / social declaration data; real Detect Magic journeys reproduced the failure. Shared mapped controls are implemented locally, with full mapped casting acceptance now pending.",
+            "resolved": "Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained."
           },
           "name": "Friends",
           "recipeSupported": false
@@ -1715,7 +1763,10 @@
             "spells/controlledCantripPersistence.js",
             "tests/controlled-cantrips.test.mjs",
             "tests/controlled-cantrips-emulator.test.mjs",
-            "tests/controlled-cantrips.spec.mjs"
+            "tests/controlled-cantrips.spec.mjs",
+            "app.js",
+            "spells/mappedGuidedDeclaration.js",
+            "tests/mapped-guided-declaration.test.mjs"
           ],
           "guidedJudgmentReviewed": false,
           "previousClassification": "not-started",
@@ -1731,7 +1782,7 @@
             "requirements": {
               "casting": {
                 "state": "verified",
-                "evidence": "Named mode and actual class-bound declaration use canonical paid casting. The 60-case guided/mode regression set passed locally, including existing paid declarations."
+                "evidence": "Named mode and actual class-bound declaration use canonical paid casting. The 60-case guided/mode regression set passed locally, including existing paid declarations. Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained."
               },
               "targeting": {
                 "state": "dm-guided",
@@ -1774,6 +1825,15 @@
                 "evidence": "Dedicated operation selection, explicit rules review, current location/interaction summary and recorded endings are available in desktop/phone results panels. Seven browser cases passed, including consecutive control/dismiss and player read-only access."
               }
             }
+          },
+          "mappedCastReview": {
+            "previousStatus": "playable",
+            "previousCasting": {
+              "state": "verified",
+              "evidence": "Named mode and actual class-bound declaration use canonical paid casting. The 60-case guided/mode regression set passed locally, including existing paid declarations."
+            },
+            "reason": "The map confirmation path omitted named mode / social declaration data; real Detect Magic journeys reproduced the failure. Shared mapped controls are implemented locally, with full mapped casting acceptance now pending.",
+            "resolved": "Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained."
           },
           "name": "Light",
           "recipeSupported": false
@@ -1898,7 +1958,10 @@
             "spells/controlledCantripPersistence.js",
             "tests/controlled-cantrips.test.mjs",
             "tests/controlled-cantrips-emulator.test.mjs",
-            "tests/controlled-cantrips.spec.mjs"
+            "tests/controlled-cantrips.spec.mjs",
+            "app.js",
+            "spells/mappedGuidedDeclaration.js",
+            "tests/mapped-guided-declaration.test.mjs"
           ],
           "guidedJudgmentReviewed": false,
           "previousClassification": "not-started",
@@ -1914,7 +1977,7 @@
             "requirements": {
               "casting": {
                 "state": "verified",
-                "evidence": "Named mode and actual class-bound declaration use canonical paid casting. The 60-case guided/mode regression set passed locally, including existing paid declarations."
+                "evidence": "Named mode and actual class-bound declaration use canonical paid casting. The 60-case guided/mode regression set passed locally, including existing paid declarations. Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained."
               },
               "targeting": {
                 "state": "dm-guided",
@@ -1957,6 +2020,15 @@
                 "evidence": "Dedicated operation selection, explicit rules review, current location/interaction summary and recorded endings are available in desktop/phone results panels. Seven browser cases passed, including consecutive control/dismiss and player read-only access."
               }
             }
+          },
+          "mappedCastReview": {
+            "previousStatus": "playable",
+            "previousCasting": {
+              "state": "verified",
+              "evidence": "Named mode and actual class-bound declaration use canonical paid casting. The 60-case guided/mode regression set passed locally, including existing paid declarations."
+            },
+            "reason": "The map confirmation path omitted named mode / social declaration data; real Detect Magic journeys reproduced the failure. Shared mapped controls are implemented locally, with full mapped casting acceptance now pending.",
+            "resolved": "Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained."
           },
           "name": "Mage Hand",
           "recipeSupported": false
@@ -2369,7 +2441,10 @@
             "data/cantripGuidedModes.js",
             "spells/spellGuidedModes.js",
             "spells/guidedSpellDeclaration.js",
-            "tests/cantrip-guided-modes.test.mjs"
+            "tests/cantrip-guided-modes.test.mjs",
+            "app.js",
+            "spells/mappedGuidedDeclaration.js",
+            "tests/mapped-guided-declaration.test.mjs"
           ],
           "guidedJudgmentReviewed": false,
           "previousClassification": "partial",
@@ -2387,7 +2462,7 @@
             "requirements": {
               "casting": {
                 "state": "verified",
-                "evidence": "Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js."
+                "evidence": "Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js. Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained."
               },
               "targeting": {
                 "state": "dm-guided",
@@ -2431,6 +2506,15 @@
               }
             }
           },
+          "mappedCastReview": {
+            "previousStatus": "playable",
+            "previousCasting": {
+              "state": "verified",
+              "evidence": "Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js."
+            },
+            "reason": "The map confirmation path omitted named mode / social declaration data; real Detect Magic journeys reproduced the failure. Shared mapped controls are implemented locally, with full mapped casting acceptance now pending.",
+            "resolved": "Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained."
+          },
           "name": "Minor Illusion",
           "recipeSupported": false
         },
@@ -2460,7 +2544,10 @@
             "data/cantripGuidedModes.js",
             "spells/spellGuidedModes.js",
             "spells/guidedSpellDeclaration.js",
-            "tests/cantrip-guided-modes.test.mjs"
+            "tests/cantrip-guided-modes.test.mjs",
+            "app.js",
+            "spells/mappedGuidedDeclaration.js",
+            "tests/mapped-guided-declaration.test.mjs"
           ],
           "guidedJudgmentReviewed": false,
           "previousClassification": "partial",
@@ -2478,7 +2565,7 @@
             "requirements": {
               "casting": {
                 "state": "verified",
-                "evidence": "Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js."
+                "evidence": "Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js. Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained."
               },
               "targeting": {
                 "state": "dm-guided",
@@ -2521,6 +2608,15 @@
                 "evidence": "DM reviews unknown eligibility/geometry or story consequences before applying the result, records the actual resolution, and can end/cancel the effect. Manual map/HP adjustments use existing controls; no fabricated narrative outcome."
               }
             }
+          },
+          "mappedCastReview": {
+            "previousStatus": "playable",
+            "previousCasting": {
+              "state": "verified",
+              "evidence": "Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js."
+            },
+            "reason": "The map confirmation path omitted named mode / social declaration data; real Detect Magic journeys reproduced the failure. Shared mapped controls are implemented locally, with full mapped casting acceptance now pending.",
+            "resolved": "Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained."
           },
           "name": "Mold Earth",
           "recipeSupported": false
@@ -2641,7 +2737,10 @@
             "data/cantripGuidedModes.js",
             "spells/spellGuidedModes.js",
             "spells/guidedSpellDeclaration.js",
-            "tests/cantrip-guided-modes.test.mjs"
+            "tests/cantrip-guided-modes.test.mjs",
+            "app.js",
+            "spells/mappedGuidedDeclaration.js",
+            "tests/mapped-guided-declaration.test.mjs"
           ],
           "guidedJudgmentReviewed": false,
           "previousClassification": "partial",
@@ -2659,7 +2758,7 @@
             "requirements": {
               "casting": {
                 "state": "verified",
-                "evidence": "Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js."
+                "evidence": "Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js. Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained."
               },
               "targeting": {
                 "state": "dm-guided",
@@ -2702,6 +2801,15 @@
                 "evidence": "DM reviews unknown eligibility/geometry or story consequences before applying the result, records the actual resolution, and can end/cancel the effect. Manual map/HP adjustments use existing controls; no fabricated narrative outcome."
               }
             }
+          },
+          "mappedCastReview": {
+            "previousStatus": "playable",
+            "previousCasting": {
+              "state": "verified",
+              "evidence": "Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js."
+            },
+            "reason": "The map confirmation path omitted named mode / social declaration data; real Detect Magic journeys reproduced the failure. Shared mapped controls are implemented locally, with full mapped casting acceptance now pending.",
+            "resolved": "Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained."
           },
           "name": "Prestidigitation",
           "recipeSupported": false
@@ -2830,7 +2938,10 @@
             "combat/attackRollPersistence.js",
             "tests/produce-flame.test.mjs",
             "tests/produce-flame-emulator.test.mjs",
-            "tests/produce-flame.spec.mjs"
+            "tests/produce-flame.spec.mjs",
+            "app.js",
+            "spells/mappedGuidedDeclaration.js",
+            "tests/mapped-guided-declaration.test.mjs"
           ],
           "guidedJudgmentReviewed": false,
           "previousClassification": "not-started",
@@ -2846,7 +2957,7 @@
             "requirements": {
               "casting": {
                 "state": "verified",
-                "evidence": "Named held-flame or initial-hurl declarations use canonical class payment. Real owner database payment verified original statistics/scaling capture; original paid legacy records remain supported."
+                "evidence": "Named held-flame or initial-hurl declarations use canonical class payment. Real owner database payment verified original statistics/scaling capture; original paid legacy records remain supported. Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained."
               },
               "targeting": {
                 "state": "dm-guided",
@@ -2889,6 +3000,15 @@
                 "evidence": "Desktop/phone controls expose original bonus/dice, actual target/range and explicit summary/review. Manual-hurl operation permits recorded exceptional resolution with normal HP controls, rather than fabricated outcomes."
               }
             }
+          },
+          "mappedCastReview": {
+            "previousStatus": "playable",
+            "previousCasting": {
+              "state": "verified",
+              "evidence": "Named held-flame or initial-hurl declarations use canonical class payment. Real owner database payment verified original statistics/scaling capture; original paid legacy records remain supported."
+            },
+            "reason": "The map confirmation path omitted named mode / social declaration data; real Detect Magic journeys reproduced the failure. Shared mapped controls are implemented locally, with full mapped casting acceptance now pending.",
+            "resolved": "Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained."
           },
           "name": "Produce Flame",
           "recipeSupported": false
@@ -3317,7 +3437,10 @@
             "data/cantripGuidedModes.js",
             "spells/spellGuidedModes.js",
             "spells/guidedSpellDeclaration.js",
-            "tests/cantrip-guided-modes.test.mjs"
+            "tests/cantrip-guided-modes.test.mjs",
+            "app.js",
+            "spells/mappedGuidedDeclaration.js",
+            "tests/mapped-guided-declaration.test.mjs"
           ],
           "guidedJudgmentReviewed": false,
           "previousClassification": "partial",
@@ -3335,7 +3458,7 @@
             "requirements": {
               "casting": {
                 "state": "verified",
-                "evidence": "Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js."
+                "evidence": "Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js. Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained."
               },
               "targeting": {
                 "state": "dm-guided",
@@ -3378,6 +3501,15 @@
                 "evidence": "DM reviews unknown eligibility/geometry or story consequences before applying the result, records the actual resolution, and can end/cancel the effect. Manual map/HP adjustments use existing controls; no fabricated narrative outcome."
               }
             }
+          },
+          "mappedCastReview": {
+            "previousStatus": "playable",
+            "previousCasting": {
+              "state": "verified",
+              "evidence": "Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js."
+            },
+            "reason": "The map confirmation path omitted named mode / social declaration data; real Detect Magic journeys reproduced the failure. Shared mapped controls are implemented locally, with full mapped casting acceptance now pending.",
+            "resolved": "Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained."
           },
           "name": "Shape Water",
           "recipeSupported": false
@@ -3814,7 +3946,10 @@
             "data/cantripGuidedModes.js",
             "spells/spellGuidedModes.js",
             "spells/guidedSpellDeclaration.js",
-            "tests/cantrip-guided-modes.test.mjs"
+            "tests/cantrip-guided-modes.test.mjs",
+            "app.js",
+            "spells/mappedGuidedDeclaration.js",
+            "tests/mapped-guided-declaration.test.mjs"
           ],
           "guidedJudgmentReviewed": false,
           "previousClassification": "partial",
@@ -3831,7 +3966,7 @@
             "requirements": {
               "casting": {
                 "state": "verified",
-                "evidence": "Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js."
+                "evidence": "Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js. Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained."
               },
               "targeting": {
                 "state": "dm-guided",
@@ -3874,6 +4009,15 @@
                 "evidence": "DM reviews unknown eligibility/geometry or story consequences before applying the result, records the actual resolution, and can end/cancel the effect. Manual map/HP adjustments use existing controls; no fabricated narrative outcome."
               }
             }
+          },
+          "mappedCastReview": {
+            "previousStatus": "playable",
+            "previousCasting": {
+              "state": "verified",
+              "evidence": "Actual spell declaration/cast is persisted through canonical character or monster payment; reviewed path: spells/guidedSpellCasts.js."
+            },
+            "reason": "The map confirmation path omitted named mode / social declaration data; real Detect Magic journeys reproduced the failure. Shared mapped controls are implemented locally, with full mapped casting acceptance now pending.",
+            "resolved": "Actual authenticated map casting passes in tests/mapped-named-spells.spec.mjs (12/12; output-mapped-cantrips-validated.log), including effect selection, canonical class source, original mapped point, paid declaration, no slot charge and panel cleanup. Prior effect/DM/duration/native evidence is retained."
           },
           "name": "Thaumaturgy",
           "recipeSupported": false
@@ -4369,14 +4513,14 @@
       "label": "Level 1",
       "total": 57,
       "counts": {
-        "not-started": 26,
-        "partial": 11,
-        "playable": 20,
+        "not-started": 24,
+        "partial": 9,
+        "playable": 24,
         "advanced": 0,
         "complete": 0
       },
-      "playableOrBetter": 20,
-      "playablePercent": 35.08771929824562,
+      "playableOrBetter": 24,
+      "playablePercent": 42.10526315789474,
       "completePercent": 0,
       "ready": false,
       "spells": [
@@ -4409,7 +4553,10 @@
             "combat/longCasting.js",
             "tests/level1-wards.test.mjs",
             "tests/level1-wards-emulator.test.mjs",
-            "tests/level1-wards.spec.mjs"
+            "tests/level1-wards.spec.mjs",
+            "app.js",
+            "spells/mappedGuidedDeclaration.js",
+            "tests/mapped-guided-declaration.test.mjs"
           ],
           "guidedJudgmentReviewed": true,
           "previousClassification": "not-started",
@@ -4424,7 +4571,7 @@
             "requirements": {
               "casting": {
                 "state": "verified",
-                "evidence": "Canonical actual-class long-casting completion and reloaded attempt are tested; interrupted or premature casting never produces a ward or spends a slot."
+                "evidence": "Canonical actual-class long-casting completion and reloaded attempt are tested; interrupted or premature casting never produces a ward or spends a slot. Actual authenticated map casting now passes in tests/mapped-level1-spells.spec.mjs (11/11, output-mapped-level1-validated.log), covering all three named senses, all four water modes with level-2 payment, purification normal/606-second ritual, and mental/audible Alarm with 60/660-second casting, original mode/source/point, exactly one saved declaration, correct slot cost and panel cleanup. Unchanged original creator/multiclass/reopen/rest journeys also pass 9/9 (output-mapped-all-journeys-validated.log). Prior per-effect/DM/native/cleanup evidence is retained."
               },
               "targeting": {
                 "state": "dm-guided",
@@ -4467,6 +4614,15 @@
                 "evidence": "Four Chromium 149 desktop/phone browser cases pass for both notification modes, actual shared controls/recorded history and exact eight-hour cleanup."
               }
             }
+          },
+          "mappedCastReview": {
+            "previousStatus": "playable",
+            "previousCasting": {
+              "state": "verified",
+              "evidence": "Canonical actual-class long-casting completion and reloaded attempt are tested; interrupted or premature casting never produces a ward or spends a slot."
+            },
+            "reason": "The map confirmation path omitted named mode / social declaration data; real Detect Magic journeys reproduced the failure. Shared mapped controls are implemented locally, with full mapped casting acceptance now pending.",
+            "resolved": "Actual authenticated map casting now passes in tests/mapped-level1-spells.spec.mjs (11/11, output-mapped-level1-validated.log), covering all three named senses, all four water modes with level-2 payment, purification normal/606-second ritual, and mental/audible Alarm with 60/660-second casting, original mode/source/point, exactly one saved declaration, correct slot cost and panel cleanup. Unchanged original creator/multiclass/reopen/rest journeys also pass 9/9 (output-mapped-all-journeys-validated.log). Prior per-effect/DM/native/cleanup evidence is retained."
           },
           "name": "Alarm",
           "recipeSupported": false
@@ -4915,82 +5071,89 @@
         {
           "id": "burning-hands",
           "level": 1,
-          "status": "partial",
+          "status": "playable",
           "group": "direct-damage",
-          "catalogFingerprint": "5375d9994ffde0def6fdcf0a96c7db5d1bd35c80dceb499426a52c1996169efa",
-          "reviewDepth": "catalog/profile baseline plus narrative-branch review",
+          "catalogFingerprint": "3f7b96999dadb35be5258fead6f8c10678da599bb29faf2bcfd08d36d6d56430",
+          "reviewDepth": "individual-essential-area-damage-secondary-model-native-and-browser-review",
           "implemented": [
-            "An executable save-damage result recipe is present in the shared public casting/result engine."
+            "An executable save-damage result recipe is present in the shared public casting/result engine.",
+            "Local secondary-effect implementation retains the original cone or rotated cube and a protected DM environmental task after saved creature damage/pushes. Eight focused level-one/two damage/save/cancellation/empty-area model cases pass."
           ],
-          "missingMechanics": [
-            "Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient."
+          "missingMechanics": [],
+          "limitations": [
+            "Actual environmental objects, flammability/security, full area inclusion and secret listeners are reviewed by the DM, applied with normal world controls and retained in the original-area decision. Extra incidental damage or story consequences are not invented."
           ],
-          "limitations": [],
           "sharedBlockers": [],
           "reviewedCode": [
             "data/defaultSpells.js",
             "data/spellExecutionRecipes.js",
             "spells/spellBehaviorPresets.js",
             "spells/spellOutcomes.js",
-            "spells/spellOutcomePersistence.js"
+            "spells/spellOutcomePersistence.js",
+            "data/levelOneSecondaryProfiles.js",
+            "spells/spellFollowUps.js",
+            "spells/spellAreas.js",
+            "spells/spellFollowUpPersistence.js",
+            "tests/level1-secondary-effects.test.mjs",
+            "tests/level1-secondary-shapes.test.mjs",
+            "spells/spellFollowUpPanel.js",
+            "tests/level1-secondary-effects-emulator.test.mjs",
+            "tests/level1-secondary-effects.spec.mjs"
           ],
-          "guidedJudgmentReviewed": false,
+          "guidedJudgmentReviewed": true,
           "previousClassification": "partial",
           "playability": {
-            "reviewState": "pending-level-review",
+            "reviewState": "reviewed",
             "resolutionMode": "mixed",
-            "essentialBlockers": [
-              "Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient."
-            ],
+            "essentialBlockers": [],
             "deferredFeatures": [
-              "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
-              "Protected private-caster/target execution and records are not equivalent to the public path."
+              "Automatic object ignition/movement, hearing discovery and exceptional geometry remain advanced work; actual outcomes use retained DM decisions. Optional components/equipment enforcement remains deferred."
             ],
-            "executionPath": "spells/spellOutcomes.js",
+            "executionPath": "spells/spellOutcomePersistence.js",
             "requirements": {
               "casting": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; casting needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Actual Wizard-source canonical owner payment binds the original level-one/two spell and immutable saved area. Altered or missing shape semantics cannot be read as an older result."
               },
               "targeting": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; targeting needs level-specific acceptance review."
+                "state": "dm-guided",
+                "evidence": "The actual placed fifteen-foot cone retains origin, direction, opening, map/scene/floor and size for creature selection and environmental review."
               },
               "rolls": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; rolls needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Native actual Dexterity saving throws and failed/saved decisions are retained with original class DC."
               },
               "damageHealing": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; damageHealing needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Base/upcast actual HP and temporary HP, successful-save half damage, replay-safe native application and cancellation are tested; no secondary task causes another damage application."
               },
               "effects": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; effects needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Flammable objects not worn or carried receive an explicit post-result ignition task with actual DM changes and retained outcome."
               },
               "resources": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; resources needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Actual owner upcast payment spends the original slot once. Competing DM damage and environmental decisions do not charge again."
               },
               "actionEconomy": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; actionEconomy needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "One actual casting action is spent; the subsequent DM environmental decision costs no new attack, action, save or slot. Forced pushes do not spend target turn movement."
               },
               "duration": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; duration needs level-specific acceptance review."
+                "state": "not-applicable",
+                "evidence": "Instantaneous spell damage and movement have no lasting spell duration or concentration; actual environmental changes remain world state."
               },
               "cleanup": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; cleanup needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Applied/cancelled states and once-only secondary receipts retain history; cancellation never opens a task or refunds payment. Actual fires/objects are not reset when an instantaneous cast ends."
               },
               "persistence": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; persistence needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Two per-spell actual-owner/native DM race cases plus the 117-case shared result suite pass (119 total). Source Timestamp/Reference data, target HP and original shape are preserved."
               },
               "dmResolution": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; dmResolution needs level-specific acceptance review."
+                "state": "dm-guided",
+                "evidence": "Four desktop/phone Chromium 149 checks exercise actual rule checkboxes, original area details, retained environmental outcomes and unchanged post-result HP/resources."
               }
             }
           },
@@ -5436,17 +5599,17 @@
         {
           "id": "create-or-destroy-water",
           "level": 1,
-          "status": "not-started",
+          "status": "playable",
           "group": "environment",
-          "catalogFingerprint": "075084a6e996fa86f1a251ea909434c25621f1134bf15e40aad10a0b1321c2a4",
-          "reviewDepth": "catalog/profile baseline plus narrative-branch review",
+          "catalogFingerprint": "0444f832f095942eca7d867ed0fb7a11aa344a430ea0bcf74139bd1d938ffc32",
+          "reviewDepth": "individual-essential-environment-model-native-and-desktop-phone-review",
           "implemented": [
-            "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present."
+            "Four separately declared water modes preserve paid slot scaling, actual point/container and permanent DM-reviewed before/after changes."
           ],
-          "missingMechanics": [
-            "No spell-specific playable casting/control/cleanup workflow yet."
+          "missingMechanics": [],
+          "limitations": [
+            "Actual contents, geometry, poison/disease and secret facts are reviewed by the DM. Actual inventory/environment changes use normal DM controls or session records; no creature damage, cure or hidden facts are invented."
           ],
-          "limitations": [],
           "sharedBlockers": [],
           "reviewedCode": [
             "data/defaultSpells.js",
@@ -5455,68 +5618,81 @@
             "spells/guidedSpellCasts.js",
             "spells/guidedSpellPanel.js",
             "spells/guidedSpellPersistence.js",
-            "spells/spellOutcomes.js"
+            "spells/spellOutcomes.js",
+            "data/levelOneEnvironmentModes.js",
+            "combat/longCasting.js",
+            "tests/level1-environment.test.mjs",
+            "tests/level1-environment-emulator.test.mjs",
+            "tests/level1-environment.spec.mjs",
+            "app.js",
+            "spells/mappedGuidedDeclaration.js",
+            "tests/mapped-guided-declaration.test.mjs"
           ],
-          "guidedJudgmentReviewed": false,
+          "guidedJudgmentReviewed": true,
           "previousClassification": "not-started",
           "playability": {
-            "reviewState": "pending-level-review",
-            "resolutionMode": "none",
-            "essentialBlockers": [
-              "No spell-specific playable casting/control/cleanup workflow yet."
-            ],
+            "reviewState": "reviewed",
+            "resolutionMode": "dm-guided",
+            "essentialBlockers": [],
             "deferredFeatures": [
-              "Implement the actual objects/terrain/light, mode limits, persistence and cleanup.",
-              "Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
-              "Protected private-caster/target execution and records are not equivalent to the public path."
+              "Automatic inventory quantities, fog/terrain editing, secret observations and optional components/equipment remain deferred. Actual changes use the retained DM workflow."
             ],
-            "executionPath": "spells/spellOutcomes.js",
+            "executionPath": "spells/guidedSpellPersistence.js",
             "requirements": {
               "casting": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific casting is not implemented."
+                "state": "verified",
+                "evidence": "Canonical actual Cleric-source slot/action payment and selected mode are tested; altered rules reject before payment. Actual authenticated map casting now passes in tests/mapped-level1-spells.spec.mjs (11/11, output-mapped-level1-validated.log), covering all three named senses, all four water modes with level-2 payment, purification normal/606-second ritual, and mental/audible Alarm with 60/660-second casting, original mode/source/point, exactly one saved declaration, correct slot cost and panel cleanup. Unchanged original creator/multiclass/reopen/rest journeys also pass 9/9 (output-mapped-all-journeys-validated.log). Prior per-effect/DM/native/cleanup evidence is retained."
               },
               "targeting": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific targeting is not implemented."
+                "state": "dm-guided",
+                "evidence": "Actual open container or bounded point/cube within thirty feet is recorded with its original map/floor/point. Creature bodies are not containers."
               },
               "rolls": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific rolls is not implemented."
+                "state": "not-applicable",
+                "evidence": "These environment spells require no attack or saving throw."
               },
               "damageHealing": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific damageHealing is not implemented."
+                "state": "not-applicable",
+                "evidence": "No creature damage or healing is applied."
               },
               "effects": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific effects is not implemented."
+                "state": "dm-guided",
+                "evidence": "Four paid modes retain actual water/container/rain/fog scope. The DM applies and records the original-slot gallon/cube changes."
               },
               "resources": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific resources is not implemented."
+                "state": "verified",
+                "evidence": "Five native owner level-two payments and eight level-one/two water model cases preserve the actual slot and do not charge again on DM replay. Purify ritual pays no slot."
               },
               "actionEconomy": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific actionEconomy is not implemented."
+                "state": "verified",
+                "evidence": "Normal casting spends one real action. Purify ritual cannot complete before 606 seconds and survives a reloaded attempt."
               },
               "duration": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific duration is not implemented."
+                "state": "verified",
+                "evidence": "Instantaneous outcomes cannot remain active; permanent changes are retained after time advances."
               },
               "cleanup": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific cleanup is not implemented."
+                "state": "verified",
+                "evidence": "Resolved/no-effect records complete once, retain payment/history and leave no temporary effect to expire. Unrelated concentration remains intact."
               },
               "persistence": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific persistence is not implemented."
+                "state": "verified",
+                "evidence": "Five native cases verify owner payment, two-DM exact-once decisions, owner denial, room history and native Timestamp/Reference preservation."
               },
               "dmResolution": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific dmResolution is not implemented."
+                "state": "dm-guided",
+                "evidence": "Ten Chromium 149 desktop/phone cases verify all five modes, actual DM outcome controls, original paid slot and saved history without creature HP changes."
               }
             }
+          },
+          "mappedCastReview": {
+            "previousStatus": "playable",
+            "previousCasting": {
+              "state": "verified",
+              "evidence": "Canonical actual Cleric-source slot/action payment and selected mode are tested; altered rules reject before payment."
+            },
+            "reason": "The map confirmation path omitted named mode / social declaration data; real Detect Magic journeys reproduced the failure. Shared mapped controls are implemented locally, with full mapped casting acceptance now pending.",
+            "resolved": "Actual authenticated map casting now passes in tests/mapped-level1-spells.spec.mjs (11/11, output-mapped-level1-validated.log), covering all three named senses, all four water modes with level-2 payment, purification normal/606-second ritual, and mental/audible Alarm with 60/660-second casting, original mode/source/point, exactly one saved declaration, correct slot cost and panel cleanup. Unchanged original creator/multiclass/reopen/rest journeys also pass 9/9 (output-mapped-all-journeys-validated.log). Prior per-effect/DM/native/cleanup evidence is retained."
           },
           "name": "Create or Destroy Water",
           "recipeSupported": false
@@ -5637,7 +5813,10 @@
             "spells/controlledCantripPersistence.js",
             "tests/level1-senses.test.mjs",
             "tests/level1-senses-emulator.test.mjs",
-            "tests/level1-senses.spec.mjs"
+            "tests/level1-senses.spec.mjs",
+            "app.js",
+            "spells/mappedGuidedDeclaration.js",
+            "tests/mapped-guided-declaration.test.mjs"
           ],
           "guidedJudgmentReviewed": true,
           "previousClassification": "not-started",
@@ -5652,7 +5831,7 @@
             "requirements": {
               "casting": {
                 "state": "verified",
-                "evidence": "Three actual class-bound slot casts and explicit named-mode declarations passed canonical model/native activation. Detect Magic and Detect Poison and Disease also passed full 606-second ritual progression, reload and no-slot completion tests."
+                "evidence": "Three actual class-bound slot casts and explicit named-mode declarations passed canonical model/native activation. Detect Magic and Detect Poison and Disease also passed full 606-second ritual progression, reload and no-slot completion tests. Actual authenticated map casting now passes in tests/mapped-level1-spells.spec.mjs (11/11, output-mapped-level1-validated.log), covering all three named senses, all four water modes with level-2 payment, purification normal/606-second ritual, and mental/audible Alarm with 60/660-second casting, original mode/source/point, exactly one saved declaration, correct slot cost and panel cleanup. Unchanged original creator/multiclass/reopen/rest journeys also pass 9/9 (output-mapped-all-journeys-validated.log). Prior per-effect/DM/native/cleanup evidence is retained."
               },
               "targeting": {
                 "state": "dm-guided",
@@ -5695,6 +5874,15 @@
                 "evidence": "Actual desktop/phone controls retain observations, aura action cost, owner read-only history and exact expiration. Seven Chromium 149 browser checks passed in output-level1-guided-browser.log; model/native privacy and replay evidence is retained."
               }
             }
+          },
+          "mappedCastReview": {
+            "previousStatus": "playable",
+            "previousCasting": {
+              "state": "verified",
+              "evidence": "Three actual class-bound slot casts and explicit named-mode declarations passed canonical model/native activation. Detect Magic and Detect Poison and Disease also passed full 606-second ritual progression, reload and no-slot completion tests."
+            },
+            "reason": "The map confirmation path omitted named mode / social declaration data; real Detect Magic journeys reproduced the failure. Shared mapped controls are implemented locally, with full mapped casting acceptance now pending.",
+            "resolved": "Actual authenticated map casting now passes in tests/mapped-level1-spells.spec.mjs (11/11, output-mapped-level1-validated.log), covering all three named senses, all four water modes with level-2 payment, purification normal/606-second ritual, and mental/audible Alarm with 60/660-second casting, original mode/source/point, exactly one saved declaration, correct slot cost and panel cleanup. Unchanged original creator/multiclass/reopen/rest journeys also pass 9/9 (output-mapped-all-journeys-validated.log). Prior per-effect/DM/native/cleanup evidence is retained."
           },
           "name": "Detect Evil and Good",
           "recipeSupported": false
@@ -5726,7 +5914,10 @@
             "spells/controlledCantripPersistence.js",
             "tests/level1-senses.test.mjs",
             "tests/level1-senses-emulator.test.mjs",
-            "tests/level1-senses.spec.mjs"
+            "tests/level1-senses.spec.mjs",
+            "app.js",
+            "spells/mappedGuidedDeclaration.js",
+            "tests/mapped-guided-declaration.test.mjs"
           ],
           "guidedJudgmentReviewed": true,
           "previousClassification": "not-started",
@@ -5741,7 +5932,7 @@
             "requirements": {
               "casting": {
                 "state": "verified",
-                "evidence": "Three actual class-bound slot casts and explicit named-mode declarations passed canonical model/native activation. Detect Magic and Detect Poison and Disease also passed full 606-second ritual progression, reload and no-slot completion tests."
+                "evidence": "Three actual class-bound slot casts and explicit named-mode declarations passed canonical model/native activation. Detect Magic and Detect Poison and Disease also passed full 606-second ritual progression, reload and no-slot completion tests. Actual authenticated map casting now passes in tests/mapped-level1-spells.spec.mjs (11/11, output-mapped-level1-validated.log), covering all three named senses, all four water modes with level-2 payment, purification normal/606-second ritual, and mental/audible Alarm with 60/660-second casting, original mode/source/point, exactly one saved declaration, correct slot cost and panel cleanup. Unchanged original creator/multiclass/reopen/rest journeys also pass 9/9 (output-mapped-all-journeys-validated.log). Prior per-effect/DM/native/cleanup evidence is retained."
               },
               "targeting": {
                 "state": "dm-guided",
@@ -5785,6 +5976,15 @@
               }
             }
           },
+          "mappedCastReview": {
+            "previousStatus": "playable",
+            "previousCasting": {
+              "state": "verified",
+              "evidence": "Three actual class-bound slot casts and explicit named-mode declarations passed canonical model/native activation. Detect Magic and Detect Poison and Disease also passed full 606-second ritual progression, reload and no-slot completion tests."
+            },
+            "reason": "The map confirmation path omitted named mode / social declaration data; real Detect Magic journeys reproduced the failure. Shared mapped controls are implemented locally, with full mapped casting acceptance now pending.",
+            "resolved": "Actual authenticated map casting now passes in tests/mapped-level1-spells.spec.mjs (11/11, output-mapped-level1-validated.log), covering all three named senses, all four water modes with level-2 payment, purification normal/606-second ritual, and mental/audible Alarm with 60/660-second casting, original mode/source/point, exactly one saved declaration, correct slot cost and panel cleanup. Unchanged original creator/multiclass/reopen/rest journeys also pass 9/9 (output-mapped-all-journeys-validated.log). Prior per-effect/DM/native/cleanup evidence is retained."
+          },
           "name": "Detect Magic",
           "recipeSupported": false
         },
@@ -5815,7 +6015,10 @@
             "spells/controlledCantripPersistence.js",
             "tests/level1-senses.test.mjs",
             "tests/level1-senses-emulator.test.mjs",
-            "tests/level1-senses.spec.mjs"
+            "tests/level1-senses.spec.mjs",
+            "app.js",
+            "spells/mappedGuidedDeclaration.js",
+            "tests/mapped-guided-declaration.test.mjs"
           ],
           "guidedJudgmentReviewed": true,
           "previousClassification": "not-started",
@@ -5830,7 +6033,7 @@
             "requirements": {
               "casting": {
                 "state": "verified",
-                "evidence": "Three actual class-bound slot casts and explicit named-mode declarations passed canonical model/native activation. Detect Magic and Detect Poison and Disease also passed full 606-second ritual progression, reload and no-slot completion tests."
+                "evidence": "Three actual class-bound slot casts and explicit named-mode declarations passed canonical model/native activation. Detect Magic and Detect Poison and Disease also passed full 606-second ritual progression, reload and no-slot completion tests. Actual authenticated map casting now passes in tests/mapped-level1-spells.spec.mjs (11/11, output-mapped-level1-validated.log), covering all three named senses, all four water modes with level-2 payment, purification normal/606-second ritual, and mental/audible Alarm with 60/660-second casting, original mode/source/point, exactly one saved declaration, correct slot cost and panel cleanup. Unchanged original creator/multiclass/reopen/rest journeys also pass 9/9 (output-mapped-all-journeys-validated.log). Prior per-effect/DM/native/cleanup evidence is retained."
               },
               "targeting": {
                 "state": "dm-guided",
@@ -5873,6 +6076,15 @@
                 "evidence": "Actual desktop/phone controls retain observations, aura action cost, owner read-only history and exact expiration. Seven Chromium 149 browser checks passed in output-level1-guided-browser.log; model/native privacy and replay evidence is retained."
               }
             }
+          },
+          "mappedCastReview": {
+            "previousStatus": "playable",
+            "previousCasting": {
+              "state": "verified",
+              "evidence": "Three actual class-bound slot casts and explicit named-mode declarations passed canonical model/native activation. Detect Magic and Detect Poison and Disease also passed full 606-second ritual progression, reload and no-slot completion tests."
+            },
+            "reason": "The map confirmation path omitted named mode / social declaration data; real Detect Magic journeys reproduced the failure. Shared mapped controls are implemented locally, with full mapped casting acceptance now pending.",
+            "resolved": "Actual authenticated map casting now passes in tests/mapped-level1-spells.spec.mjs (11/11, output-mapped-level1-validated.log), covering all three named senses, all four water modes with level-2 payment, purification normal/606-second ritual, and mental/audible Alarm with 60/660-second casting, original mode/source/point, exactly one saved declaration, correct slot cost and panel cleanup. Unchanged original creator/multiclass/reopen/rest journeys also pass 9/9 (output-mapped-all-journeys-validated.log). Prior per-effect/DM/native/cleanup evidence is retained."
           },
           "name": "Detect Poison and Disease",
           "recipeSupported": false
@@ -8339,17 +8551,17 @@
         {
           "id": "purify-food-and-drink",
           "level": 1,
-          "status": "not-started",
+          "status": "playable",
           "group": "environment",
-          "catalogFingerprint": "f7abb96e0bb57b86178bc64efba0bc4281274b82eaf54f1147ee8600cb52dca4",
-          "reviewDepth": "catalog/profile baseline plus narrative-branch review",
+          "catalogFingerprint": "17755bee50e12e1c1c02735541247166a248eb88d205ce553566cb3df774f4d0",
+          "reviewDepth": "individual-essential-environment-model-native-and-desktop-phone-review",
           "implemented": [
-            "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present."
+            "Actual nonmagical food/drink purification preserves its paid source/slot or 606-second ritual and permanent reviewed result."
           ],
-          "missingMechanics": [
-            "No spell-specific playable casting/control/cleanup workflow yet."
+          "missingMechanics": [],
+          "limitations": [
+            "Actual contents, geometry, poison/disease and secret facts are reviewed by the DM. Actual inventory/environment changes use normal DM controls or session records; no creature damage, cure or hidden facts are invented."
           ],
-          "limitations": [],
           "sharedBlockers": [],
           "reviewedCode": [
             "data/defaultSpells.js",
@@ -8358,68 +8570,81 @@
             "spells/guidedSpellCasts.js",
             "spells/guidedSpellPanel.js",
             "spells/guidedSpellPersistence.js",
-            "spells/spellOutcomes.js"
+            "spells/spellOutcomes.js",
+            "data/levelOneEnvironmentModes.js",
+            "combat/longCasting.js",
+            "tests/level1-environment.test.mjs",
+            "tests/level1-environment-emulator.test.mjs",
+            "tests/level1-environment.spec.mjs",
+            "app.js",
+            "spells/mappedGuidedDeclaration.js",
+            "tests/mapped-guided-declaration.test.mjs"
           ],
-          "guidedJudgmentReviewed": false,
+          "guidedJudgmentReviewed": true,
           "previousClassification": "not-started",
           "playability": {
-            "reviewState": "pending-level-review",
-            "resolutionMode": "none",
-            "essentialBlockers": [
-              "No spell-specific playable casting/control/cleanup workflow yet."
-            ],
+            "reviewState": "reviewed",
+            "resolutionMode": "dm-guided",
+            "essentialBlockers": [],
             "deferredFeatures": [
-              "Implement the actual objects/terrain/light, mode limits, persistence and cleanup.",
-              "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
-              "Protected private-caster/target execution and records are not equivalent to the public path."
+              "Automatic inventory quantities, fog/terrain editing, secret observations and optional components/equipment remain deferred. Actual changes use the retained DM workflow."
             ],
-            "executionPath": "spells/spellOutcomes.js",
+            "executionPath": "spells/guidedSpellPersistence.js",
             "requirements": {
               "casting": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific casting is not implemented."
+                "state": "verified",
+                "evidence": "Canonical actual Cleric-source slot/action payment and selected mode are tested; altered rules reject before payment. Actual authenticated map casting now passes in tests/mapped-level1-spells.spec.mjs (11/11, output-mapped-level1-validated.log), covering all three named senses, all four water modes with level-2 payment, purification normal/606-second ritual, and mental/audible Alarm with 60/660-second casting, original mode/source/point, exactly one saved declaration, correct slot cost and panel cleanup. Unchanged original creator/multiclass/reopen/rest journeys also pass 9/9 (output-mapped-all-journeys-validated.log). Prior per-effect/DM/native/cleanup evidence is retained."
               },
               "targeting": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific targeting is not implemented."
+                "state": "dm-guided",
+                "evidence": "Actual point within ten feet and five-foot-radius sphere are reviewed; only real nonmagical food/drink is purified."
               },
               "rolls": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific rolls is not implemented."
+                "state": "not-applicable",
+                "evidence": "These environment spells require no attack or saving throw."
               },
               "damageHealing": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific damageHealing is not implemented."
+                "state": "not-applicable",
+                "evidence": "No creature damage or healing is applied."
               },
               "effects": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific effects is not implemented."
+                "state": "dm-guided",
+                "evidence": "Actual poison/disease is removed from appropriate nonmagical food/drink through a recorded DM decision; magical items and creatures are not changed."
               },
               "resources": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific resources is not implemented."
+                "state": "verified",
+                "evidence": "Five native owner level-two payments and eight level-one/two water model cases preserve the actual slot and do not charge again on DM replay. Purify ritual pays no slot."
               },
               "actionEconomy": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific actionEconomy is not implemented."
+                "state": "verified",
+                "evidence": "Normal casting spends one real action. Purify ritual cannot complete before 606 seconds and survives a reloaded attempt."
               },
               "duration": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific duration is not implemented."
+                "state": "verified",
+                "evidence": "Instantaneous outcomes cannot remain active; permanent changes are retained after time advances."
               },
               "cleanup": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific cleanup is not implemented."
+                "state": "verified",
+                "evidence": "Resolved/no-effect records complete once, retain payment/history and leave no temporary effect to expire. Unrelated concentration remains intact."
               },
               "persistence": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific persistence is not implemented."
+                "state": "verified",
+                "evidence": "Five native cases verify owner payment, two-DM exact-once decisions, owner denial, room history and native Timestamp/Reference preservation."
               },
               "dmResolution": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific dmResolution is not implemented."
+                "state": "dm-guided",
+                "evidence": "Ten Chromium 149 desktop/phone cases verify all five modes, actual DM outcome controls, original paid slot and saved history without creature HP changes."
               }
             }
+          },
+          "mappedCastReview": {
+            "previousStatus": "playable",
+            "previousCasting": {
+              "state": "verified",
+              "evidence": "Canonical actual Cleric-source slot/action payment and selected mode are tested; altered rules reject before payment."
+            },
+            "reason": "The map confirmation path omitted named mode / social declaration data; real Detect Magic journeys reproduced the failure. Shared mapped controls are implemented locally, with full mapped casting acceptance now pending.",
+            "resolved": "Actual authenticated map casting now passes in tests/mapped-level1-spells.spec.mjs (11/11, output-mapped-level1-validated.log), covering all three named senses, all four water modes with level-2 payment, purification normal/606-second ritual, and mental/audible Alarm with 60/660-second casting, original mode/source/point, exactly one saved declaration, correct slot cost and panel cleanup. Unchanged original creator/multiclass/reopen/rest journeys also pass 9/9 (output-mapped-all-journeys-validated.log). Prior per-effect/DM/native/cleanup evidence is retained."
           },
           "name": "Purify Food and Drink",
           "recipeSupported": false
@@ -9128,18 +9353,17 @@
         {
           "id": "thunderwave",
           "level": 1,
-          "status": "partial",
+          "status": "playable",
           "group": "direct-damage",
-          "catalogFingerprint": "c0d137d079b33df745ea218618781a7dfd80a3f702725a878767d156c7db398b",
-          "reviewDepth": "catalog/profile baseline plus narrative-branch review",
+          "catalogFingerprint": "ae7de2196beb9f7580c9e1d3addd918effa4e39622f77a45f58212817c503ac0",
+          "reviewDepth": "individual-essential-area-damage-secondary-model-native-and-browser-review",
           "implemented": [
-            "An executable save-damage result recipe is present in the shared public casting/result engine."
+            "An executable save-damage result recipe is present in the shared public casting/result engine.",
+            "Local secondary-effect implementation retains the original cone or rotated cube and a protected DM environmental task after saved creature damage/pushes. Eight focused level-one/two damage/save/cancellation/empty-area model cases pass."
           ],
-          "missingMechanics": [
-            "Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient."
-          ],
+          "missingMechanics": [],
           "limitations": [
-            "Unattended-object movement and the audible boom remain DM adjudication."
+            "Actual environmental objects, flammability/security, full area inclusion and secret listeners are reviewed by the DM, applied with normal world controls and retained in the original-area decision. Extra incidental damage or story consequences are not invented."
           ],
           "sharedBlockers": [],
           "reviewedCode": [
@@ -9147,65 +9371,71 @@
             "data/spellExecutionRecipes.js",
             "spells/spellBehaviorPresets.js",
             "spells/spellOutcomes.js",
-            "spells/spellOutcomePersistence.js"
+            "spells/spellOutcomePersistence.js",
+            "data/levelOneSecondaryProfiles.js",
+            "spells/spellFollowUps.js",
+            "spells/spellAreas.js",
+            "spells/spellFollowUpPersistence.js",
+            "tests/level1-secondary-effects.test.mjs",
+            "tests/level1-secondary-shapes.test.mjs",
+            "spells/spellFollowUpPanel.js",
+            "tests/level1-secondary-effects-emulator.test.mjs",
+            "tests/level1-secondary-effects.spec.mjs"
           ],
-          "guidedJudgmentReviewed": false,
+          "guidedJudgmentReviewed": true,
           "previousClassification": "partial",
           "playability": {
-            "reviewState": "pending-level-review",
+            "reviewState": "reviewed",
             "resolutionMode": "mixed",
-            "essentialBlockers": [
-              "Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient."
-            ],
+            "essentialBlockers": [],
             "deferredFeatures": [
-              "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
-              "Protected private-caster/target execution and records are not equivalent to the public path."
+              "Automatic object ignition/movement, hearing discovery and exceptional geometry remain advanced work; actual outcomes use retained DM decisions. Optional components/equipment enforcement remains deferred."
             ],
-            "executionPath": "spells/spellOutcomes.js",
+            "executionPath": "spells/spellOutcomePersistence.js",
             "requirements": {
               "casting": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; casting needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Actual Wizard-source canonical owner payment binds the original level-one/two spell and immutable saved area. Altered or missing shape semantics cannot be read as an older result."
               },
               "targeting": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; targeting needs level-specific acceptance review."
+                "state": "dm-guided",
+                "evidence": "The actual directional fifteen-foot cube retains original caster-facing orientation and center/size. Caster exclusion distinguishes aliases; objects require complete inclusion review."
               },
               "rolls": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; rolls needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Native actual Constitution saving throws and failed/saved decisions are retained with original class DC."
               },
               "damageHealing": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; damageHealing needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Base/upcast actual HP and temporary HP, successful-save half damage, replay-safe native application and cancellation are tested; no secondary task causes another damage application."
               },
               "effects": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; effects needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Failed saves push the actual creature ten feet through the shared reviewed movement path; success does not push. Unsecured object movement and the 300-foot audible boom have a retained original-cube task."
               },
               "resources": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; resources needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Actual owner upcast payment spends the original slot once. Competing DM damage and environmental decisions do not charge again."
               },
               "actionEconomy": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; actionEconomy needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "One actual casting action is spent; the subsequent DM environmental decision costs no new attack, action, save or slot. Forced pushes do not spend target turn movement."
               },
               "duration": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; duration needs level-specific acceptance review."
+                "state": "not-applicable",
+                "evidence": "Instantaneous spell damage and movement have no lasting spell duration or concentration; actual environmental changes remain world state."
               },
               "cleanup": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; cleanup needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Applied/cancelled states and once-only secondary receipts retain history; cancellation never opens a task or refunds payment. Actual fires/objects are not reset when an instantaneous cast ends."
               },
               "persistence": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; persistence needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Two per-spell actual-owner/native DM race cases plus the 117-case shared result suite pass (119 total). Source Timestamp/Reference data, target HP and original shape are preserved."
               },
               "dmResolution": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; dmResolution needs level-specific acceptance review."
+                "state": "dm-guided",
+                "evidence": "Four desktop/phone Chromium 149 checks exercise actual rule checkboxes, original area details, retained environmental outcomes and unchanged post-result HP/resources."
               }
             }
           },
