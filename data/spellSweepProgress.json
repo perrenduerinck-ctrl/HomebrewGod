@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-24",
   "phase": 2,
   "phaseLabel": "Playable implementation sweep",
-  "releaseState": "Release correction prepared for PR 131 after its six failed Detect Magic journeys at 7569dfe. Local verification passes: 2,094 reported unit cases, full native suite 569/569, all nine unchanged creator/multiclass journeys, 23 new actual named-map cases, 42 focused control checks and the unchanged desktop creator assertion with added diagnostics. Cantrips 45/45 and Level 1 24/57 Playable locally. New correction is not yet merged or confirmed live. Prior live 84eaddf retains its independent 49-site/four-source checks within that scope, but misses named-map declaration data; prior deployment workflow stays red (S05).",
+  "releaseState": "PR 131 merged as ea64cafb480ff5e4ddefce5d3bd0a1a4bc3ddef9. All seven release jobs, Pages deployment and deployed-site verification passed in workflow 51478027686. Cantrips 45/45 and Level 1 24/57 Playable are released within that verified scope. PR 132 at 28187ba5a042510b122fe500b1ce233a672c3eac passes all seven PR groups but remains open, not deployed. User-prioritized M01 puzzle-map repair is locally verified and prepared separately; no additional spells promoted.",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -88,7 +88,7 @@
       "id": "S05",
       "priority": "Later shared sweep",
       "scope": "Release tests",
-      "issue": "Previously observed creator loading and SDK reconnect flakes have successful repeat evidence but no established root-cause fix. Release 84eaddf reproduced the desktop creator smoke/module-fetch failure in two GitHub deployment attempts. Independent complete public-site suite (49/49) and exact served-source comparison pass. Keep this CI/CDN-region loading issue open; do not repeatedly retry without new diagnostic evidence. The next candidate retains the same desktop assertion and adds failed script URL/HTTP/page-error attachments, so a recurrence has specific diagnostics rather than another blind retry."
+      "issue": "Previously observed creator loading and SDK reconnect flakes have successful repeat evidence but no established root-cause fix. Release 84eaddf reproduced the desktop creator smoke/module-fetch failure in two GitHub deployment attempts. Independent complete public-site suite (49/49) and exact served-source comparison pass. Keep this CI/CDN-region loading issue open; do not repeatedly retry without new diagnostic evidence. The next candidate retains the same desktop assertion and adds failed script URL/HTTP/page-error attachments, so a recurrence has specific diagnostics rather than another blind retry. The subsequent PR 131 main workflow 51478027686 passed the unchanged creator assertion, Pages deployment and deployed-site check; retain monitoring because one successful run does not establish a CDN/module-loading root-cause fix."
     },
     {
       "id": "S06",
@@ -139,7 +139,7 @@
       "issue": "PR release run 50877011976 passed its 64-case second multiplayer shard after one retry: the phone target-fact flow saw a hidden result control on its first attempt (tests/spell-audit-multiplayer.spec.mjs near 1600). Review role/snapshot/panel-open ordering and keep the visibility assertion. This remains an explicit UI/reload acceptance concern, not a completed spell guarantee."
     }
   ],
-  "nextBatch": "Track the corrected PR 131 production gates and verify the exact merged deployment. Continue remaining Level 1 reaction/movement, defenses/control and summons using shared handlers; 33 Level 1 spells remain below Playable. Do not begin a higher-level batch.",
+  "nextBatch": "Publish the checked M01 map fix, observe its exact workflow and verify the served site. Preserve PR 132 and the separate uncommitted Dissonant Whispers reaction-movement draft; resume Level 1 after the map blocker is resolved.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -368,8 +368,15 @@
       "summary": "Shared actual map declaration correction verified for 12 named cantrips and six named Level 1 spells. Cantrips: 45/45 Playable (100%). Level 1: 57 total; 24 Playable / 9 Partial / 24 Not Started / 0 Advanced / 0 Complete (42.1%). Catalog: 75 Playable / 76 Partial / 217 Not Started (20.4%).",
       "validation": "Final verification: 2,094 reported unit cases with zero failed commands; 569 full native database cases, zero failures/exit 0; 12 authenticated cantrip map cases; 11 Level 1 map cases (all three senses, four upcast water modes, purification normal/ritual and both timed Alarm modes); all nine unchanged creator/multiclass/casting/reopen/rest journeys; 42 desktop/phone control cases; unchanged desktop creator workspace assertion with extra startup diagnostics. Syntax/import/data/cache/preset/audit/progress checks pass. Earlier per-effect/control/native/cleanup evidence is retained. New map suites are required authenticated production gates; previously focused cantrip/Level 1 control suites are now included in ordinary browser release gates.",
       "releaseState": "Checked local correction prepared for PR 131. No new merged/live claim; observe exact new candidate workflow after push."
+    },
+    {
+      "id": "M01 — puzzle-map navigation",
+      "date": "2026-12-24",
+      "summary": "User interrupted the Level 1 sweep because puzzle maps could not unfocus or change images. Explicit board/tile/ordinary-map choices now leave an active floor; saved floor and tile documents remain intact. Added direct Puzzle board and tile-picker controls, reset zoom and position together, moved always-visible DM tile actions below the floating toolbar, removed those actions from player views, and retained unchanged tile elements during unrelated room updates. No spell classifications changed: cantrips 45/45, Level 1 24/57 (42.1%), catalog 75/368 (20.4%) Playable or better in this release base.",
+      "validation": "Red-before actual-app tests reproduced blocked tile buttons; the floor test setup was corrected to select a saved floor through the UI rather than expecting an external seed write to navigate the DM. Final map regression: 46/46 Chromium cases pass, including 3 full authenticated app journeys and nearby floors, fog, objects, puzzles, layout and performance. The final 3 authenticated journeys pass again with explicit image visibility, nonzero pan/reset, stable focused DOM during room updates, saved-map reload and DM/player sync assertions. All 2,096 reported unit cases, 8 puzzle model and 8 object model cases pass; syntax 879 files, import graph and catalog validation pass. Cache aliases updated only for changed map/startup resources; spell module cohort retained. Final room-scope/floor and authenticated navigation run passes 16/16, including changing rooms without inheriting old floor selection. The final focused map/cache model group passes 7/7 (includes one additional cache case after the full unit run).",
+      "releaseState": "Local checked map candidate; not yet pushed or live. Existing production PR 131 deployment is independently successful; PR 132 remains open."
     }
   ],
   "benchmark": "playable-first-v1",
-  "currentBatch": "R05 — checked mapped-declaration and Level 1 environment/secondary release correction"
+  "currentBatch": "M01 — user-prioritized puzzle-map navigation repair before resuming Level 1"
 }

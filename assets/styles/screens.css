@@ -198,10 +198,13 @@
   box-shadow: none;
   backdrop-filter: none;
   pointer-events: none;
+  overflow-x: auto;
+  padding-bottom: 5px;
 }
 
 #battleTopBar > * {
   pointer-events: auto;
+  flex-shrink: 0;
 }
 
 #battleQuickActions {
@@ -215,6 +218,18 @@
   background: rgba(9, 12, 19, 0.88);
   box-shadow: var(--hg-shadow-md);
   backdrop-filter: blur(14px);
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+}
+
+#puzzleTileFocusSelect {
+  width: 150px;
+  min-width: 100px;
+  max-width: 30vw;
+  min-height: 32px;
+  margin: 0;
+  padding: 5px 7px;
+  font-size: 0.78rem;
 }
 
 #battleQuickActions button {

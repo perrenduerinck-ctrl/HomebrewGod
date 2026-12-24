@@ -1,3 +1,11 @@
+# Current priority: M01 puzzle-map repair (2026-12-24)
+
+Worktree: HomebrewGod-puzzle-focus-fix-20261224; branch ai/puzzle-map-focus-20261224; base ea64cafb480ff5e4ddefce5d3bd0a1a4bc3ddef9. User requests reliable unfocus/image switching and mapping usability before more spells. Map candidate is locally checked (46 browser cases, final 3 authenticated rechecks, 2,096 unit cases, syntax/import/data). See MAP_NAVIGATION_RELEASE.md. No saved maps, floors, characters, custom spells or rules were migrated or deleted.
+
+Release PR 131 workflow 51478027686 PASSED all seven groups, deployment and deployed verification. PR 132 at 28187ba5a042510b122fe500b1ce233a672c3eac PASSED all seven PR groups in 51478288481, but is still open, not merged/live. Preserve the Dissonant Whispers uncommitted draft in HomebrewGod-level1-reactions-20261224 on ai/level1-reaction-movement-20261224; no actual full mapped Dissonant result was collected. Do not promote it or mix it into this map release. Resume Level 1 after M01 release.
+
+Older checkpoints below are retained as history and do not override this section.
+
 # Local Playable-first checkpoint — 2026-12-24
 
 Goal remains active: all 368 spells Playable, lowest incomplete level first. Preserve prior implementations and saved/custom content. Optional enforcement stays deferred.
