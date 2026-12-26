@@ -2052,6 +2052,8 @@
         "save"
       ],
       "outcomes": [
+        "available target reaction; current-speed movement; DM-reviewed safe route and opportunity attacks",
+        "deafened target automatically succeeds; half damage and no reaction movement",
         "damage"
       ],
       "duration": "Instantaneous",
@@ -2066,7 +2068,7 @@
         "save-damage"
       ],
       "coverage": "supported-results",
-      "remaining": "Supported listed results. The reaction and required movement on a failed save remain DM adjudication.",
+      "remaining": "Supported listed results. A failed save deals psychic damage, then an available reaction moves the surviving creature as far away as its speed allows by the safest route. The DM confirms the proposed route or records a different actual route, including any opportunity attacks. A deafened target automatically succeeds on its Wisdom save, takes half damage and does not move. A successful save or unavailable reaction causes no movement.",
       "warnings": []
     },
     {

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-24",
+  "updatedAt": "2026-12-26",
   "phase": 2,
   "phaseLabel": "Playable implementation sweep",
-  "releaseState": "PR 133 passed all seven current-head PR groups and merged as 9da4613f722cd3b08d321718afa5d873441d6c95. Main map workflow 51538888359 is running, not yet confirmed live. PR 132 map-compatible integration is locally checked and prepared for a new pushed head; old 28187ba PR results do not establish readiness for the new head. No further spells promoted.",
+  "releaseState": "Map PR 133 is confirmed live at 9da4613 after workflow 51538888359, with 49 independent public checks and five exact served-source comparisons. Map-compatible reaction PR 132 is confirmed live at 9dea60c after workflow 51884500635 passed all seven groups, Pages deployment and deployed verification; five independent served-source matches and three module smoke checks pass. Live Level 1 is 26/57 Playable (45.6%). L1G Dissonant Whispers is locally checked at 27/57 (47.4%) and prepared for publication; no L1G merged/live claim.",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -57,7 +57,8 @@
     "Local, uncommitted foundation for Friends: the existing ability-check engine can apply a versioned Charisma advantage only toward a bound public creature. Character aliases share a recipient; separate monster bodies do not. Ordinary disadvantage cancels it, checks do not consume the persistent benefit, and corrupt/unknown scope requires review. Effect serialization preserves scope. Casting, authoritative check controls and aftermath recording are not connected yet; Friends remains Not started.",
     "R03: the creator rules self-test keeps its 60-second readiness assertion inside a scoped 120-second test budget, including setup. The animation debugger waits for its actual first-frame text before snapshotting geometry; every product assertion remains.",
     "L1D local: shared secondary-decision actor copying now preserves native Firestore values. A real Timestamp/Reference model regression fails with DataCloneError before the correction and passes afterward; 20 shared/target follow-up model cases pass. Focused native verification now passes 4/4, and the final related native suite passes 119/119 including actual new level-one secondary flows.",
-    "L1E release regression: an optimistic mixed source/target read could report stale maximum-HP recovery facts after another DM settled the same cast. A typed review failure now permits only a read-only settled-result lookup with a genuinely changed source revision, matching source/cast, current DM and unchanged scope; pending/stale facts are never accepted and no second write occurs. Deterministic model regression is red-before/green-after; 72 recovery model and 27 native cases, including a controlled two-DM interleaving, pass. Original concurrent native test and stale-fact protections remain intact."
+    "L1E release regression: an optimistic mixed source/target read could report stale maximum-HP recovery facts after another DM settled the same cast. A typed review failure now permits only a read-only settled-result lookup with a genuinely changed source revision, matching source/cast, current DM and unchanged scope; pending/stale facts are never accepted and no second write occurs. Deterministic model regression is red-before/green-after; 72 recovery model and 27 native cases, including a controlled two-DM interleaving, pass. Original concurrent native test and stale-fact protections remain intact.",
+    "L1G local: typed automatic-success saving throws retain a protected DM receipt without rolling or consuming next-save/optional bonuses. Existing no-cover and automatic-failure behavior is preserved. Delayed/legacy reaction movement records the original DM resolution instead of charging a new current-turn reaction."
   ],
   "knownBugs": [
     {
@@ -139,7 +140,7 @@
       "issue": "PR release run 50877011976 passed its 64-case second multiplayer shard after one retry: the phone target-fact flow saw a hidden result control on its first attempt (tests/spell-audit-multiplayer.spec.mjs near 1600). Review role/snapshot/panel-open ordering and keep the visibility assertion. This remains an explicit UI/reload acceptance concern, not a completed spell guarantee."
     }
   ],
-  "nextBatch": "Finish and verify the map deployment first. Check this integrated reaction candidate and update PR 132 only after preserving map functionality. Keep Dissonant Whispers uncommitted draft separate; no new higher-level spell work.",
+  "nextBatch": "Publish the checked L1G candidate after final gates, preserving the map and reaction releases. Continue remaining Level 1 condition/area workflows (Entangle, Grease and Hideous Laughter) before starting any higher-level implementation. Keep narrative judgments DM-guided.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -396,8 +397,15 @@
       "summary": "Merge the map repair 9da4613 into the previously checked Shield/Hellish Rebuke release without changing its spell acceptance. Keep direct board/tile navigation, normal saved-map selection, floor independence, stable tile DOM, compact phone toolbar, safe oversized-board alignment and saved content. Keep all reaction target-trigger decisions and older paid packets. Startup/map cache level1-reactions-map-20261224, existing spell cohort level1-reactions-20261224; historical aliases retained. Cantrips 45/45; Level 1 26 Playable / 7 Partial / 24 Not Started of 57 (45.6%); catalog 77/368 (20.9%). Strict Complete 0.",
       "validation": "All 2,105 reported package unit cases pass. Two real Firestore valid/invalid damage-trigger concurrent-DM/native-data cases and all 22 browser cases pass, including real mapped Hellish Rebuke, phone reaction controls, map/floor navigation, independent player floors, saved map/floor reload, actual phone tile-picker/first-column clicks and DM/player sync. Syntax/import/catalog/preset/audit/progress checks and Pages build pass. No tests were weakened. The shared Dissonant Whispers draft remains excluded.",
       "releaseState": "Prepared as a separate map-compatible PR 132 head; not merged or live. Do not merge another main release until map workflow 51538888359 completes."
+    },
+    {
+      "id": "L1G — Dissonant Whispers reaction movement and automatic saves",
+      "date": "2026-12-26",
+      "summary": "Level 1: 57 spells; 27 Playable / 6 Partial / 24 Not Started (47.4%), 0 Advanced/Complete. Catalog 78/368 Playable (21.2%). Dissonant Whispers now captures one canonical target, original psychic/upcast dice and caster position; pays the caster Action/slot; records Wisdom or deafened automatic-success saves; spends an available surviving target reaction on a current-speed approved route; retains DM terrain/hazard/opportunity/alternate route decisions; and preserves pending/dismissed/older paid records. No higher-level spells promoted.",
+      "validation": "Final full package unit gate passes 2,134 cases with zero failed commands; final full native spell suite passes 581/581, exit 0. Final focused models pass 29, native 10 and browser 7, including ordinary/deafened full mapped casts and reload, canonical limited-use monster payment, actual retained Resistance, forged receipt rejection, delayed-turn protection and usable older paid casts. The broader map/save/cover/optional-bonus/SDK browser group passes 33 cases. All syntax/import/data/preset/audit/sweep/cache/phase and Pages build checks pass. Initial static run caught stale generated preset catalog; regenerated. Initial post-acceptance unit run caught two expected aggregate-count assertions (77/291); updated to the individually reviewed 78/290 and reran the whole gate, retaining all mechanics/security assertions. The prior actual map test omitted the visible Return to spell results step; it now performs that real UI step without bypassing controls.",
+      "releaseState": "Locally checked L1G candidate, prepared for PR publication; not merged or live. Map/reaction PRs 133 and 132 are independently confirmed live."
     }
   ],
   "benchmark": "playable-first-v1",
-  "currentBatch": "L1F/M01 integration — preserve the merged map repair in the checked Shield/Hellish Rebuke release"
+  "currentBatch": "L1G — Dissonant Whispers reaction movement and conditional automatic saves"
 }

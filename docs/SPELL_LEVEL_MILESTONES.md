@@ -8,14 +8,14 @@ Work order: **Cantrips → Level 1 → Levels 2–9 individually**. Advance when
 
 DM-guided describes the resolution method, not a separate completion rank. Narrative answers and judgments remain genuine DM decisions.
 
-Catalog: **77/368 (20.9%) Playable or better**. Fully Complete: **0/368 (0.0%)**. 291 preserved higher-level profiles still need per-spell essential acceptance review when their level becomes current.
+Catalog: **78/368 (21.2%) Playable or better**. Fully Complete: **0/368 (0.0%)**. 290 preserved higher-level profiles still need per-spell essential acceptance review when their level becomes current.
 
-**Current milestone: Level 1 — 26/57 (45.6%) Playable or better.**
+**Current milestone: Level 1 — 27/57 (47.4%) Playable or better.**
 
 | Milestone | Total | Not Started | Partial | Playable | Advanced | Complete | Playable or better | State |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | [Cantrips](spell-levels/00-cantrips.md) | 45 | 0 | 0 | 45 | 0 | 0 | 100.0% | Playable milestone met |
-| [Level 1](spell-levels/01-level-1.md) | 57 | 24 | 7 | 26 | 0 | 0 | 45.6% | Current |
+| [Level 1](spell-levels/01-level-1.md) | 57 | 24 | 6 | 27 | 0 | 0 | 47.4% | Current |
 | [Level 2](spell-levels/02-level-2.md) | 57 | 38 | 17 | 2 | 0 | 0 | 3.5% | Queued; existing work retained |
 | [Level 3](spell-levels/03-level-3.md) | 47 | 32 | 14 | 1 | 0 | 0 | 2.1% | Queued; existing work retained |
 | [Level 4](spell-levels/04-level-4.md) | 39 | 31 | 7 | 1 | 0 | 0 | 2.6% | Queued; existing work retained |
@@ -47,4 +47,4 @@ After each batch, report the current level, five classification counts, Playable
 
 The earlier strict audit is retained in `data/spellCompletionLegacyAudit.json`; historical batch reports and testing evidence are preserved. Higher-level generic profile support is not silently promoted without essential per-spell review. See [the roadmap](SPELL_SYSTEM_ROADMAP.md) and [current sweep](SPELL_SWEEP_PROGRESS.md).
 
-Review date: 2026-12-24. Basis: Preserved individual cantrip and narrative-workflow review plus C01–C14a release evidence; revised essential Playable acceptance with explicit DM resolution. Optional enforcement/advanced automation deferred. Higher-level generic profiles remain pending individual review. Local Friends work is separately identified; no new live release is claimed. L1C reuses prior acceptance evidence and verifies three senses, four target-bound buffs and Alarm through actual focused native/model/browser checks; no higher-level re-audit or optional enforcement required. L1D environment utilities accepted through 12 model, 5 native and 10 desktop/phone cases. L1E verifies Burning Hands and Thunderwave damage plus original-area environmental tasks; bounded cone/directional-cube capture and safe native secondary actor copies are tested. Actual authenticated named-map acceptance: 12 cantrip casts, 11 Level 1 casts/modes/rituals and all nine unchanged creator/multiclass journeys now pass, retaining their prior effects/duration/cleanup evidence.. Release status comes from the verified release report.
+Review date: 2026-12-26. Basis: Preserved individual cantrip and narrative-workflow review plus C01–C14a release evidence; revised essential Playable acceptance with explicit DM resolution. Optional enforcement/advanced automation deferred. Higher-level generic profiles remain pending individual review. Local Friends work is separately identified; no new live release is claimed. L1C reuses prior acceptance evidence and verifies three senses, four target-bound buffs and Alarm through actual focused native/model/browser checks; no higher-level re-audit or optional enforcement required. L1D environment utilities accepted through 12 model, 5 native and 10 desktop/phone cases. L1E verifies Burning Hands and Thunderwave damage plus original-area environmental tasks; bounded cone/directional-cube capture and safe native secondary actor copies are tested. Actual authenticated named-map acceptance: 12 cantrip casts, 11 Level 1 casts/modes/rituals and all nine unchanged creator/multiclass journeys now pass, retaining their prior effects/duration/cleanup evidence. L1G individually verifies Dissonant Whispers through mapped Bard casting, limited-use monster payment, saved Wisdom/deafness outcomes, current-speed target reaction movement and explicit DM alternate/historical/legacy decisions. No higher-level spell reclassification.. Release status comes from the verified release report.

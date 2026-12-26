@@ -9,6 +9,7 @@ const onSnapshot=(path,...args)=>{const callback=args.find(value=>typeof value==
 const tokens=()=>[...f.store].filter(([key])=>key.startsWith('rooms/PROJECTILES/tokens/')).map(([,value])=>clone(value));
 const transaction=async(db,fn)=>{const result=await f.deps.runTransaction(db,fn);publish();return result;};
 await f.pay();
+if(new URLSearchParams(location.search).has('legacy'))f.read('characters','caster').combat.spellOutcomes[0]=f.create({spell:{...f.spell,behavior:{version:1,presets:['save-damage'],params:{maxTargets:1}}}});
 const panel=createSpellOutcomePanel({root:document.querySelector('#results'),...f.deps,runTransaction:transaction,collection:(_,...parts)=>parts.join('/'),onSnapshot,getRoomCode:()=>f.deps.roomCode,getUserUid:()=>isDm?'dm':'owner',getIsDm:()=>isDm,getRoomData:()=>f.read(),getContext:()=>({worldTime:f.read().worldTime,initiative:f.read().initiativeState,spellTurns:f.read().spellTurns,mapId:'map',sceneId:'scene',floorId:'floor'}),getTokens:tokens,getAreaScope:()=>({mapId:'map',sceneId:'scene',floorId:'floor'})});panel.connect();panel.revealRequest('level1-cast');
 window.reactionMoveTest={read:(...path)=>clone(f.read(...path)),setDM(value){isDm=value;panel.connect();},refresh(){publish();panel.refresh();}};
 document.body.dataset.testStatus='passed';

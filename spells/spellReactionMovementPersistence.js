@@ -25,8 +25,10 @@ export async function prepareReactionSpellMovement(tx,{db,doc,roomCode,userUid,r
  if(blocked)return noMovement(blocked);
  const initiative=room.initiativeState||{},reason=String(decision.forcedMoveReason||'').trim();
  if(manual&&(!reason||reason.length>500||decision.forcedMoveConfirmed!==true))throw Error('Confirm the actual safe route, opportunity attacks and a recorded DM movement resolution.');
- if(initiative.combatActive!==true){
-  if(!manual)throw Error('Start initiative to track the target reaction, or record the actual out-of-combat reaction and movement with the DM.');
+ const cast=request.castingContext||{},castTurn=cast.initiative||{},turnChanged=castTurn.combatActive!==true||Number(castTurn.turnCounter)!==Number(initiative.turnCounter)||castTurn.currentCombatantId!==initiative.currentCombatantId||Number(cast.worldTime)!==Number(room.worldTime);
+ if(!request.forcedMovement){if(!manual)throw Error('This older cast has no captured reaction movement. Record the actual reaction and route with the DM.');return {result:{version:3,legacy:true,status:'manual',reactionSpent:'dm-reviewed',distanceFeet:0,reason,opportunityAttacks:'dm-reviewed',originalOrigin:null}};}
+ if(initiative.combatActive!==true||turnChanged){
+  if(!manual)throw Error(initiative.combatActive===true?'The cast turn or campaign time changed. Record the original reaction and actual route with the DM; the current reaction cannot pay for an older cast.':'Start initiative to track the target reaction, or record the actual out-of-combat reaction and movement with the DM.');
   return {result:{version:3,status:'manual',reactionSpent:'dm-reviewed',distanceFeet:0,reason,opportunityAttacks:'dm-reviewed',originalOrigin:request.forcedMovement.origin}};
  }
  const economyRef=doc(db,'rooms',roomCode,'combatTurns',entry.id),economySnap=await tx.get(economyRef),actorState=logicalActor.combat||logicalActor.spellcasting||{},turnKey=[initiative.roundNumber,initiative.turnCounter,initiative.currentCombatantId].join(':'),economy=hydrateActorSpellTurnState(synchronizeReactionEconomy(economySnap.exists()?economySnap.data():{},initiative,entry.id),actorState.spellTurnState,turnKey);
