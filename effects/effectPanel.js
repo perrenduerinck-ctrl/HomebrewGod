@@ -36,6 +36,7 @@ export function createEffectPanel({
   getContext = () => ({}),
   getTimingHistory = () => [],
   getOptionalRollHistory = () => [],
+  getEscapeHistory = () => [],
   getAnimationOptions = () => [],
   onApply = null,
   onRemove = null,
@@ -205,8 +206,16 @@ export function createEffectPanel({
     box.append(title,note,actionLabel,reasonLabel,skipLabel,save);return box;
   }
   function renderOptionalHistory(){let section=root.querySelector('[data-optional-roll-history]');if(!section){section=document.createElement('details');section.dataset.optionalRollHistory='';const title=document.createElement('summary');title.textContent='Recorded bonus checks';const list=document.createElement('div');list.dataset.optionalRollHistoryList='';section.append(title,list);root.append(section);}const rows=(getOptionalRollHistory()||[]).filter(row=>!focusedTokenId||row.targetTokenId===focusedTokenId).slice().reverse(),signature=JSON.stringify(rows);section.hidden=!rows.length;if(section.dataset.signature===signature)return;section.dataset.signature=signature;section.querySelector('[data-optional-roll-history-list]').replaceChildren(...rows.map(row=>{const item=document.createElement('p');item.dataset.optionalRollHistoryId=row.id;item.textContent=row.description+' · '+(row.roll.external?'external total '+row.roll.externalTotal:'d20 '+row.roll.dice.join(', '))+' · '+(row.roll.total===null?'automatic failure':'total '+row.roll.total)+(row.roll.dc===null?' (DC not recorded)':' vs DC '+row.roll.dc)+' · '+row.roll.outcome+'. '+(row.roll.optionalBonus?.used?.map(bonus=>bonus.name+' d'+bonus.sides+' = '+bonus.roll).join('; ')||'Optional bonus not used.');return item;}));}
+  function renderEscapeHistory(){
+    let section=root.querySelector('[data-condition-escape-history]');
+    if(!section){section=document.createElement('details');section.dataset.conditionEscapeHistory='';const title=document.createElement('summary');title.textContent='Recorded escape checks';const list=document.createElement('div');list.dataset.conditionEscapeHistoryList='';section.append(title,list);root.append(section);}
+    const rows=(getEscapeHistory()||[]).filter(row=>!focusedTokenId||row.targetTokenId===focusedTokenId).slice().reverse(),signature=JSON.stringify([getRoomCode(),getIsDm(),rows]);
+    section.hidden=getIsDm()!==true||!rows.length;if(section.dataset.signature===signature)return;section.dataset.signature=signature;
+    section.querySelector('[data-condition-escape-history-list]').replaceChildren(...rows.map(row=>{const item=document.createElement('p');item.dataset.conditionEscapeHistoryId=row.id;item.textContent=(row.targetName||row.targetTokenId)+' · '+(row.conditionName||'Spell condition')+' · '+String(row.ability).toUpperCase()+' check: '+row.total+' vs DC '+row.dc+' — '+(row.passed?'escaped':'condition remains')+'. '+(row.actionSpent===true?'Action spent.':'Action use reviewed by the DM.');return item;}));
+  }
   function renderActive() {
     renderOptionalHistory();
+    renderEscapeHistory();
     renderTimingHistory();
     const list = root.querySelector("[data-gameplay-effect-list]");
     const records = runtime.getSnapshot().filter((record) => (
@@ -262,8 +271,9 @@ export function createEffectPanel({
         const save=document.createElement("button");save.type="button";
         save.textContent=record.spell.escapeCheck?"Use action: "+record.spell.escapeCheck.toUpperCase()+" check (DC "+record.spell.saveDc+")":(record.spell.repeatWhen==='end-turn-out-of-sight'?"End turn out of caster sight: ":"Resolve ")+record.spell.repeatSave.toUpperCase()+" save (DC "+record.spell.saveDc+")";
         if(!record.spell.escapeCheck)save.dataset.conditionRepeatSave=record.id;
+        else save.dataset.conditionEscape=record.id;
         save.disabled=getIsDm()!==true;
-        save.addEventListener('click',async()=>{const room=getRoomCode(),user=getUserId();save.dataset.repeatBusy='true';save.disabled=true;try{const passed=await onResolveSave(record);if(passed===null||room!==getRoomCode()||user!==getUserId())return;setStatus(passed?record.name+' ended after its save.':record.name+' remains active.');renderActive();}catch(error){if(room===getRoomCode()&&user===getUserId())setStatus(error.message);}finally{delete save.dataset.repeatBusy;refreshRepeatSaves();if(record.spell.escapeCheck)save.disabled=getIsDm()!==true;}});
+        save.addEventListener('click',async()=>{const room=getRoomCode(),user=getUserId();save.dataset.repeatBusy='true';save.disabled=true;try{const passed=await onResolveSave(record);if(passed===null||room!==getRoomCode()||user!==getUserId())return;setStatus(passed?record.name+(record.spell.escapeCheck?' ended after its escape check.':' ended after its save.'):record.name+' remains active.');renderActive();}catch(error){if(room===getRoomCode()&&user===getUserId())setStatus(error.message);}finally{delete save.dataset.repeatBusy;refreshRepeatSaves();if(record.spell.escapeCheck)save.disabled=getIsDm()!==true;}});
         item.append(save);
       }
       if(record.spell?.damageSaveNeedsReview){const note=document.createElement('p');note.textContent='This saved damage-save rule needs DM review.';item.append(note);}

@@ -1,0 +1,31 @@
+import test,{before,after,beforeEach} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {initializeTestEnvironment} from '@firebase/rules-unit-testing';
+import {doc,getDoc,setDoc,updateDoc,runTransaction,serverTimestamp,Timestamp} from 'firebase/firestore';
+import {normalizeEffectInstance,serializeEffectInstance} from '../effects/effectModel.js';
+import {captureConditionEscapeReview} from '../effects/conditionEscape.js';
+import {resolveConditionEscape} from '../effects/conditionEscapePersistence.js';
+let env;const ROOM='ESCAPE-CHECKS';
+before(async()=>{assert(process.env.FIRESTORE_EMULATOR_HOST);env=await initializeTestEnvironment({projectId:'demo-homebrew-god',firestore:{rules:await readFile(new URL('../firestore.rules',import.meta.url),'utf8')}});});
+after(async()=>env?.cleanup());beforeEach(async()=>env.clearFirestore());
+const client=(uid='dm')=>env.authenticatedContext(uid).firestore(),read=async(...path)=>(await getDoc(doc(client(),'rooms',ROOM,...path))).data();
+async function seed({combat=true}={}){
+ const room={roomCode:ROOM,dmUid:'dm',worldTime:100,initiativeState:{combatActive:combat,currentCombatantId:'target',roundNumber:1,turnCounter:2,initiativeOrder:[{tokenId:'target'}]},spellTerrains:[{id:'retained-ground'}]},record=normalizeEffectInstance({id:'vines',roomCode:ROOM,type:'condition',definitionId:'restrained',name:'Restrained',targetTokenId:'target',sourceId:'caster',createdAtMillis:1,duration:{mode:'until-removed'},spell:{id:'entangle',castId:'paid-original',targetActorKey:'characters:target',escapeCheck:'str',saveDc:15}});
+ await env.withSecurityRulesDisabled(async c=>{const db=c.firestore();for(const [path,value]of [[[],room],[['players','owner'],{uid:'owner',role:'player'}],[['characters','target'],{roomCode:ROOM,ownerUid:'owner',revision:1,combat:{currentHp:20,maxHp:20,effectConditions:{vines:'restrained'},concentration:{spellId:'other',startedAtMillis:2},nativeTime:Timestamp.fromMillis(123),nativeRef:doc(db,'rooms',ROOM)}}],[['tokens','target'],{linkedCharacterId:'target',ownerUid:'owner',visibility:'shared',effectConditions:{vines:'restrained'}}],[['effects','vines'],serializeEffectInstance(record)]])await setDoc(doc(db,'rooms',ROOM,...path),value);});
+ return {db:client(),doc,runTransaction,serverTimestamp,roomCode:ROOM,userUid:'dm',effectId:record.id,targetActorKey:'characters:target',attemptId:'attempt-one',review:captureConditionEscapeReview(record,room),total:10,confirmed:true};
+}
+test('native failed checks spend one action once across two DM clients and preserve SDK values',async()=>{
+ const args=await seed(),results=await Promise.all([resolveConditionEscape(args),resolveConditionEscape({...args,db:client()})]);assert.equal(results.filter(r=>!r.alreadyResolved).length,1);assert.equal((await read('combatTurns','target')).actionsRemaining,0);assert(await read('effects','vines'));const actor=await read('characters','target');assert.equal(actor.combat.conditionEscapeHistory.length,1);assert.equal(actor.combat.nativeTime.toMillis(),123);assert.equal(actor.combat.nativeRef.path,'rooms/'+ROOM);assert.equal((await read()).conditionEscapeReceipts.length,1);await assert.rejects(resolveConditionEscape({...args,attemptId:'second'}),/No Action/);
+});
+test('native successful escape clears actor/token bindings but retains terrain and unrelated concentration after reload',async()=>{
+ const args=await seed();const result=await resolveConditionEscape({...args,total:18});assert(result.passed);assert.equal(await read('effects','vines'),undefined);assert.deepEqual((await read('tokens','target')).effectConditions,{});const actor=await read('characters','target');assert.deepEqual(actor.combat.effectConditions,{});assert.equal(actor.combat.concentration.spellId,'other');assert.equal((await read()).spellTerrains[0].id,'retained-ground');assert.equal((await resolveConditionEscape({...args,db:client(),total:18})).alreadyResolved,true);
+});
+test('native competing distinct attempts cannot spend the same action twice',async()=>{const args=await seed(),results=await Promise.allSettled([resolveConditionEscape(args),resolveConditionEscape({...args,db:client(),attemptId:'second'})]);assert.equal(results.filter(r=>r.status==='fulfilled').length,1);assert.equal((await read()).conditionEscapeReceipts.length,1);assert.equal((await read('characters','target')).combat.conditionEscapeHistory.length,1);});
+test('native stale review and forged owner resolution write no effect/action/history changes',async()=>{const args=await seed();await assert.rejects(resolveConditionEscape({...args,db:client('owner'),userUid:'owner'}),/DM|permission/i);await updateDoc(doc(client(),'rooms',ROOM),{worldTime:101});await assert.rejects(resolveConditionEscape(args),/changed/);assert.equal(await read('combatTurns','target'),undefined);assert.equal((await read()).conditionEscapeReceipts,undefined);assert(await read('effects','vines'));});
+test('native exploration action is recorded without creating an initiative ledger',async()=>{const args=await seed({combat:false});const result=await resolveConditionEscape(args);assert.equal(result.receipt.actionSpent,'dm-reviewed');assert.equal(await read('combatTurns','target'),undefined);assert.equal((await read('characters','target')).combat.conditionEscapeHistory[0].total,10);});
+test('native expired incapacitation indexes do not block a new escape action before cleanup',async()=>{
+ const args=await seed(),effect=normalizeEffectInstance({id:'old-incapacitated',roomCode:ROOM,type:'condition',definitionId:'incapacitated',name:'Expired incapacity',targetTokenId:'target',createdAtMillis:1,duration:{mode:'world-time',expiresAtWorldTime:99}});
+ await env.withSecurityRulesDisabled(async c=>{const db=c.firestore();await setDoc(doc(db,'rooms',ROOM,'effects',effect.id),serializeEffectInstance(effect));await updateDoc(doc(db,'rooms',ROOM,'characters','target'),{'combat.effectConditions.old-incapacitated':'incapacitated'});await updateDoc(doc(db,'rooms',ROOM,'tokens','target'),{'effectConditions.old-incapacitated':'incapacitated'});});
+ assert.equal((await resolveConditionEscape(args)).passed,false);assert.equal((await read('combatTurns','target')).actionsRemaining,0);assert(await read('effects',effect.id));assert.equal((await read()).conditionEscapeReceipts.length,1);
+});

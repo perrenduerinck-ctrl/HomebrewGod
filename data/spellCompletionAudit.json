@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "reviewedAt": "2026-12-26",
-  "reviewBasis": "Preserved individual cantrip and narrative-workflow review plus C01–C14a release evidence; revised essential Playable acceptance with explicit DM resolution. Optional enforcement/advanced automation deferred. Higher-level generic profiles remain pending individual review. Local Friends work is separately identified; no new live release is claimed. L1C reuses prior acceptance evidence and verifies three senses, four target-bound buffs and Alarm through actual focused native/model/browser checks; no higher-level re-audit or optional enforcement required. L1D environment utilities accepted through 12 model, 5 native and 10 desktop/phone cases. L1E verifies Burning Hands and Thunderwave damage plus original-area environmental tasks; bounded cone/directional-cube capture and safe native secondary actor copies are tested. Actual authenticated named-map acceptance: 12 cantrip casts, 11 Level 1 casts/modes/rituals and all nine unchanged creator/multiclass journeys now pass, retaining their prior effects/duration/cleanup evidence. L1G individually verifies Dissonant Whispers through mapped Bard casting, limited-use monster payment, saved Wisdom/deafness outcomes, current-speed target reaction movement and explicit DM alternate/historical/legacy decisions. No higher-level spell reclassification.",
+  "reviewBasis": "Preserved individual cantrip and narrative-workflow review plus C01–C14a release evidence; revised essential Playable acceptance with explicit DM resolution. Optional enforcement/advanced automation deferred. Higher-level generic profiles remain pending individual review. Local Friends work is separately identified; no new live release is claimed. L1C reuses prior acceptance evidence and verifies three senses, four target-bound buffs and Alarm through actual focused native/model/browser checks; no higher-level re-audit or optional enforcement required. L1D environment utilities accepted through 12 model, 5 native and 10 desktop/phone cases. L1E verifies Burning Hands and Thunderwave damage plus original-area environmental tasks; bounded cone/directional-cube capture and safe native secondary actor copies are tested. Actual authenticated named-map acceptance: 12 cantrip casts, 11 Level 1 casts/modes/rituals and all nine unchanged creator/multiclass journeys now pass, retaining their prior effects/duration/cleanup evidence. L1G individually verifies Dissonant Whispers through mapped Bard casting, limited-use monster payment, saved Wisdom/deafness outcomes, current-speed target reaction movement and explicit DM alternate/historical/legacy decisions. No higher-level spell reclassification. L1H verifies Entangle ground, recorded action-paid escape and original-cast cleanup through actual mapped/native/UI flows; higher-level work remains unchanged.",
   "spells": [
     {
       "id": "acid-splash",
@@ -6282,19 +6282,21 @@
     {
       "id": "entangle",
       "level": 1,
-      "status": "partial",
+      "status": "playable",
       "group": "recurring-area",
-      "catalogFingerprint": "e13428243f2ff0c39ccfb0bb1db68f8aa717d1fcb0e7a99a557ba5ae8f93382e",
-      "reviewDepth": "catalog/profile baseline plus narrative-branch review",
+      "catalogFingerprint": "1b5db89b8a1faf164b6d14c80886f0bb1766f05f4022482ee887416aa56f8e4d",
+      "reviewDepth": "Individual mapped Druid cast, saved ground/restraint and action-paid recorded escape acceptance",
       "implemented": [
-        "An executable condition-on-save result recipe is present in the shared public casting/result engine."
+        "An executable condition-on-save result recipe is present in the shared public casting/result engine.",
+        "Actual Druid class casting pays one slot and Action, records the original Strength saving throw and applies initial restraint with concentration-bound one-minute difficult ground.",
+        "Escape records the actual Strength ability-check total on failure or success, spends one available Action on the affected physical creature’s tracked turn, and retains a DM action decision outside combat. Protected histories, repeat submissions, concurrent DMs, stale reviews, account/ownership changes and saved native values are checked.",
+        "Escape removes only restraint; ground/concentration stay active until their own exact-cast end. Recorded escape totals remain readable on the Effects panel after reload."
       ],
-      "missingMechanics": [
-        "Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient."
-      ],
+      "missingMechanics": [],
       "limitations": [
-        "Initial Strength saves apply restrained on failure. Difficult ground lasts up to one minute and ends with this exact cast’s concentration. The DM confirms the mapped ground and elevation.",
-        "Escaping restraint uses an action and a Strength ability check against the saved spell DC; the current escape control records a DM-supplied total, and the DM tracks the action. Escape does not remove the ground area. Center-path movement, overlapping terrain and crawling follow the shared terrain rules; unusual surfaces and private targets require DM resolution."
+        "The DM confirms the actual ground footprint, elevation, initial target eligibility, walls and unusual surfaces. Walking uses the mapped center path; overlapping difficult ground does not stack.",
+        "Escape uses the DM-supplied actual Strength ability-check total, including situational modifiers. Automatic escape-check dice and transformed/private-body resolution are deferred; untracked action use is explicitly recorded by the DM.",
+        "A connected DM handles visible expiry synchronization; saved time/concentration validity prevents stale ground from continuing to charge movement."
       ],
       "sharedBlockers": [],
       "reviewedCode": [
@@ -6302,16 +6304,26 @@
         "data/spellExecutionRecipes.js",
         "spells/spellBehaviorPresets.js",
         "spells/spellOutcomes.js",
-        "spells/spellOutcomePersistence.js"
+        "spells/spellOutcomePersistence.js",
+        "app.js",
+        "spells/spellTerrain.js",
+        "spells/spellTerrainPersistence.js",
+        "effects/conditionEscape.js",
+        "effects/conditionEscapePersistence.js",
+        "effects/conditionPersistence.js",
+        "effects/effectPanel.js",
+        "tests/persistent-terrain.test.mjs",
+        "tests/condition-escape.test.mjs",
+        "tests/condition-escape-emulator.test.mjs",
+        "tests/condition-escape.spec.mjs",
+        "tests/mapped-condition-escape.spec.mjs"
       ],
       "guidedJudgmentReviewed": false,
       "previousClassification": "partial",
       "playability": {
-        "reviewState": "pending-level-review",
+        "reviewState": "reviewed",
         "resolutionMode": "mixed",
-        "essentialBlockers": [
-          "Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient."
-        ],
+        "essentialBlockers": [],
         "deferredFeatures": [
           "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
           "Protected private-caster/target execution and records are not equivalent to the public path.",
@@ -6320,51 +6332,52 @@
         "executionPath": "spells/spellOutcomes.js",
         "requirements": {
           "casting": {
-            "state": "unreviewed",
-            "evidence": "Existing implementation retained; casting needs level-specific acceptance review."
+            "state": "verified",
+            "evidence": "Actual mapped Druid spell is selected and cast from the combat action bar in tests/mapped-condition-escape.spec.mjs; source, slot, saved result and reload are asserted."
           },
           "targeting": {
-            "state": "unreviewed",
-            "evidence": "Existing implementation retained; targeting needs level-specific acceptance review."
+            "state": "dm-guided",
+            "evidence": "Actual placed twenty-foot ground area and selected initial creature are retained. DM confirms mapped ground/elevation and actual eligibility; unusual surfaces and hidden bodies require DM review."
           },
           "rolls": {
-            "state": "unreviewed",
-            "evidence": "Existing implementation retained; rolls needs level-specific acceptance review."
+            "state": "dm-guided",
+            "evidence": "Initial Strength save uses the protected shared saving-throw engine. Escape is a Strength ability check against the saved spell DC, with actual external total confirmed and recorded on failure or success; no saving-throw bonus is substituted."
           },
           "damageHealing": {
-            "state": "unreviewed",
-            "evidence": "Existing implementation retained; damageHealing needs level-specific acceptance review."
+            "state": "not-applicable",
+            "evidence": "Entangle causes no damage or healing."
           },
           "effects": {
-            "state": "unreviewed",
-            "evidence": "Existing implementation retained; effects needs level-specific acceptance review."
+            "state": "verified",
+            "evidence": "Failed initial saves apply restrained and difficult ground; escaping removes only restraint. Shared restrained attack, Dexterity-save and movement rules are retained. Existing persistent-terrain tests verify overlapping ground and crawling costs."
           },
           "resources": {
-            "state": "unreviewed",
-            "evidence": "Existing implementation retained; resources needs level-specific acceptance review."
+            "state": "verified",
+            "evidence": "Actual mapped Druid source uses one normal level-one slot; reload and both escape attempts spend no further spell resources. Entangle has no extra effect for a higher slot; canonical slot handling is preserved."
           },
           "actionEconomy": {
-            "state": "unreviewed",
-            "evidence": "Existing implementation retained; actionEconomy needs level-specific acceptance review."
+            "state": "verified",
+            "evidence": "Mapped casting spends the caster Action. Six native and nine model escape cases verify one target Action, failures, duplicate attempts, two-DM races, spent actions, incapacitation and wrong turns. Exploration records actual DM-reviewed action use. Verified expired effect indexes cannot keep blocking the Action while visible cleanup is pending."
           },
           "duration": {
-            "state": "unreviewed",
-            "evidence": "Existing implementation retained; duration needs level-specific acceptance review."
+            "state": "verified",
+            "evidence": "Existing exact-cast concentration and sixty campaign-second expiry are retained and tested in persistent-terrain.test.mjs; replacement/loss stops active ground."
           },
           "cleanup": {
-            "state": "unreviewed",
-            "evidence": "Existing implementation retained; cleanup needs level-specific acceptance review."
+            "state": "verified",
+            "evidence": "Mapped successful escape preserves the ground/concentration. End spell and area clears the original ground and concentration without refunding the slot. Actor/token condition indexes are cleared with protected histories retained."
           },
           "persistence": {
-            "state": "unreviewed",
-            "evidence": "Existing implementation retained; persistence needs level-specific acceptance review."
+            "state": "verified",
+            "evidence": "Native duplicate/competing DM tests preserve SDK Timestamp/DocumentReference values and one receipt. Actual map journey reloads between failed and successful attempts; original slot/result/history survive."
           },
           "dmResolution": {
-            "state": "unreviewed",
-            "evidence": "Existing implementation retained; dmResolution needs level-specific acceptance review."
+            "state": "dm-guided",
+            "evidence": "Effects controls confirm the actual check total/action, permit cancellation without writes, show retained failed/successful check history and disable player execution on desktop/phone."
           }
         }
-      }
+      },
+      "previousCatalogFingerprint": "e13428243f2ff0c39ccfb0bb1db68f8aa717d1fcb0e7a99a557ba5ae8f93382e"
     },
     {
       "id": "expeditious-retreat",
@@ -7067,7 +7080,9 @@
         "An executable condition-on-save result recipe is present in the shared public casting/result engine."
       ],
       "missingMechanics": [
-        "Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient."
+        "Persistent ten-foot-square difficult ground, its one-minute nonconcentration lifetime and explicit cleanup are not connected to this spell recipe.",
+        "Later first-entry-per-turn and end-of-turn Dexterity saves that apply prone still require a recorded playable area-event workflow.",
+        "Actual mapped casting, saved later-event decisions and reload/cleanup acceptance remain pending."
       ],
       "limitations": [
         "Persistent difficult terrain and later entry/end-turn Dexterity saves require DM adjudication."
@@ -7086,7 +7101,9 @@
         "reviewState": "pending-level-review",
         "resolutionMode": "mixed",
         "essentialBlockers": [
-          "Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient."
+          "Persistent ten-foot-square difficult ground, its one-minute nonconcentration lifetime and explicit cleanup are not connected to this spell recipe.",
+          "Later first-entry-per-turn and end-of-turn Dexterity saves that apply prone still require a recorded playable area-event workflow.",
+          "Actual mapped casting, saved later-event decisions and reload/cleanup acceptance remain pending."
         ],
         "deferredFeatures": [
           "Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
@@ -7510,7 +7527,8 @@
         "An executable condition-on-save result recipe is present in the shared public casting/result engine."
       ],
       "missingMechanics": [
-        "Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient."
+        "Fresh casts still need the shared one-creature target-limit/payment contract; the generic result profile currently defaults to 24 targets.",
+        "Actual mapped class casting, repeat-save/damage-save, standing and cleanup acceptance remains pending for this spell; existing condition-native evidence is preserved."
       ],
       "limitations": [
         "Ordinary end-of-turn Wisdom saves use the repeat-save control; untracked damage and older saved effect snapshots require DM review."
@@ -7529,7 +7547,8 @@
         "reviewState": "pending-level-review",
         "resolutionMode": "mixed",
         "essentialBlockers": [
-          "Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient."
+          "Fresh casts still need the shared one-creature target-limit/payment contract; the generic result profile currently defaults to 24 targets.",
+          "Actual mapped class casting, repeat-save/damage-save, standing and cleanup acceptance remains pending for this spell; existing condition-native evidence is preserved."
         ],
         "deferredFeatures": [
           "Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",

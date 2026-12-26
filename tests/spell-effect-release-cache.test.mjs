@@ -21,7 +21,8 @@ test('previous live entry points cannot load the older ownership and healing eng
   ['app.js','maximum-hp-core-20261209'],
   ['effects/conditionPersistence.js','damage-save-consumption-20261206'],
   ['effects/healingRules.js','healing-pool-allocation-20261205'],
-  ['combat/attackRollPersistence.js','repeat-attacks-20261209']
+  ['combat/attackRollPersistence.js','repeat-attacks-20261209'],
+  ...['app.js','effects/effectPanel.js','combat/characterCombatCommands.js','effects/conditionRepeatSavePersistence.js','spells/spellReactionMovement.js'].map(path=>[path,'level1-reaction-movement-20261224'])
  ]){
   const bare='./'+path;
   assert.equal(imports[bare+'?v='+oldVersion],imports[bare]);

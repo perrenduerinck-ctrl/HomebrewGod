@@ -2153,7 +2153,7 @@
         "condition-on-save"
       ],
       "coverage": "supported-results",
-      "remaining": "Supported listed results. Initial Strength saves apply restrained on failure. Difficult ground lasts up to one minute and ends with this exact cast’s concentration. The DM confirms the mapped ground and elevation. Escaping restraint uses an action and a Strength ability check against the saved spell DC; the current escape control records a DM-supplied total, and the DM tracks the action. Escape does not remove the ground area. Center-path movement, overlapping terrain and crawling follow the shared terrain rules; unusual surfaces and private targets require DM resolution.",
+      "remaining": "Supported listed results. Initial Strength saves apply restrained on failure. Difficult ground lasts up to one minute and ends with this exact cast’s concentration. The DM confirms the mapped ground and elevation. Escaping restraint uses an action and a Strength ability check against the saved spell DC; the escape control records the actual DM-supplied total on success or failure and spends one Action during the affected creature’s tracked turn. Outside initiative, the DM confirms actual action use. Escape does not remove the ground area. Center-path movement, overlapping terrain and crawling follow the shared terrain rules; unusual surfaces and private targets require DM resolution.",
       "warnings": []
     },
     {

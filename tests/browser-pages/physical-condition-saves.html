@@ -25,7 +25,7 @@ const appSource=await (await fetch('../../app.js')).text();let callbackSource=ap
 callbackSource=callbackSource.replace(/import\('\.\/effects\/([^']+)'\)/g,(_,name)=>'import('+JSON.stringify(new URL('../../effects/'+name,import.meta.url).href)+')');
 const resolve=new Function(callbackSource+';return resolveSpellConditionSave;')();
 const refresh=()=>{runtime.hydrate([...records].filter(([key])=>key.startsWith(path('effects')+'/')).map(([,value])=>value));panel.refresh();};
-const panel=createEffectPanel({root:document.getElementById('effects'),registry,runtime,getTokens:()=>tokens,getIsDm:()=>window.currentIsDM,getRoomCode:()=>window.currentRoomCode,getUserId:()=>window.currentUser.uid,getContext:context,onResolveSave:async record=>{callbacks++;const result=await resolve(record);refresh();return result;},onRemove:async record=>{records.delete(path('effects',record.id));refresh();}});
+const panel=createEffectPanel({root:document.getElementById('effects'),registry,runtime,getTokens:()=>tokens,getIsDm:()=>window.currentIsDM,getRoomCode:()=>window.currentRoomCode,getUserId:()=>window.currentUser.uid,getContext:context,getEscapeHistory:()=>room()?.conditionEscapeReceipts||[],onResolveSave:async record=>{callbacks++;const result=await resolve(record);refresh();return result;},onRemove:async record=>{records.delete(path('effects',record.id));refresh();}});
 function seed(mode='tracked'){
  records.clear();writes.length=0;callbacks=0;window.currentIsDM=true;
  const initiativeState={combatActive:true,currentCombatantId:'hero',turnCounter:0,initiativeOrder:order},spellTurns=advanceSpellTurns(undefined,{combatActive:false},initiativeState,{toToken:hero,participants});records.set(path(),{dmUid:'dm',worldTime:100,initiativeState,spellTurns});
@@ -37,6 +37,11 @@ function seed(mode='tracked'){
  }
  records.set(path('monsters','ogre'),{revision:1,abilities:{wis:10},spellcasting:{effectConditions:index}});records.set(path('characters','healer'),{revision:1,combat:{}});refresh();
 }
-window.__PHYSICAL_CONDITION_SAVES__={seed,turn(id){const value=room(),previous=value.initiativeState,next={...previous,currentCombatantId:id,turnCounter:previous.turnCounter+1};value.spellTurns=advanceSpellTurns(value.spellTurns,previous,next,{fromToken:tokens.find(token=>token.id===previous.currentCombatantId),toToken:tokens.find(token=>token.id===id),participants});value.initiativeState=next;panel.refresh();},setDm(value){window.currentIsDM=value;panel.refresh();},data:()=>({room:structuredClone(room()),effects:runtime.getSnapshot(),writes:[...writes],callbacks})};
+window.__PHYSICAL_CONDITION_SAVES__={seed,seedEscape,turn(id){const value=room(),previous=value.initiativeState,next={...previous,currentCombatantId:id,turnCounter:previous.turnCounter+1};value.spellTurns=advanceSpellTurns(value.spellTurns,previous,next,{fromToken:tokens.find(token=>token.id===previous.currentCombatantId),toToken:tokens.find(token=>token.id===id),participants});value.initiativeState=next;panel.refresh();},setDm(value){window.currentIsDM=value;panel.refresh();},data:()=>({room:structuredClone(room()),effects:runtime.getSnapshot(),writes:[...writes],callbacks})};
+function seedEscape(){
+ seed();for(const key of [...records.keys()])if(key.startsWith(path('effects')+'/'))records.delete(key);
+ const record=normalizeEffectInstance({id:'escape-first',roomCode:'ROOM',definitionId:'restrained',type:'condition',name:'Entangle restraint',sourceId:'hero',targetTokenId:'first',createdByUid:'dm',createdAtMillis:1,duration:{mode:'until-removed'},spell:{id:'entangle',castId:'vines-cast',targetActorKey:'monsters:ogre',escapeCheck:'str',saveDc:15}});
+ records.set(path('effects',record.id),serializeEffectInstance(record));records.get(path('monsters','ogre')).spellcasting.effectConditions={[record.id]:'restrained'};records.get(path('tokens','first')).effectConditions={[record.id]:'restrained'};records.get(path('tokens','second')).effectConditions={};room().initiativeState={...room().initiativeState,currentCombatantId:'first',roundNumber:1,turnCounter:1};refresh();
+}
 Math.random=()=>0;seed();document.body.dataset.testStatus='passed';
 </script></body></html>

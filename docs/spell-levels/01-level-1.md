@@ -1,8 +1,8 @@
 # Level 1 playability checklist
 
-[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 24 / Partial: 6 / Playable: 27 / Advanced: 0 / Complete: 0
+[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 24 / Partial: 5 / Playable: 28 / Advanced: 0 / Complete: 0
 
-**Playable or better: 27/57 (47.4%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
+**Playable or better: 28/57 (49.1%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
 
 ## Immediate damage
 
@@ -407,40 +407,40 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 ## Persistent areas and turn triggers
 
-### Entangle — Partial
+### Entangle — Playable
 
-- **Present:** An executable condition-on-save result recipe is present in the shared public casting/result engine.
-- **Resolution:** mixed. Review: pending-level-review.
-- **Essential blockers:** Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient.
+- **Present:** An executable condition-on-save result recipe is present in the shared public casting/result engine. Actual Druid class casting pays one slot and Action, records the original Strength saving throw and applies initial restraint with concentration-bound one-minute difficult ground. Escape records the actual Strength ability-check total on failure or success, spends one available Action on the affected physical creature’s tracked turn, and retains a DM action decision outside combat. Protected histories, repeat submissions, concurrent DMs, stale reviews, account/ownership changes and saved native values are checked. Escape removes only restraint; ground/concentration stay active until their own exact-cast end. Recorded escape totals remain readable on the Effects panel after reload.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
 - **Deferred automation / optional features:** Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path. Durable turn/event/expiry processing after all DM clients disconnect is unfinished.
-- **DM decisions and limits:** Initial Strength saves apply restrained on failure. Difficult ground lasts up to one minute and ends with this exact cast’s concentration. The DM confirms the mapped ground and elevation. Escaping restraint uses an action and a Strength ability check against the saved spell DC; the current escape control records a DM-supplied total, and the DM tracks the action. Escape does not remove the ground area. Center-path movement, overlapping terrain and crawling follow the shared terrain rules; unusual surfaces and private targets require DM resolution.
+- **DM decisions and limits:** The DM confirms the actual ground footprint, elevation, initial target eligibility, walls and unusual surfaces. Walking uses the mapped center path; overlapping difficult ground does not stack. Escape uses the DM-supplied actual Strength ability-check total, including situational modifiers. Automatic escape-check dice and transformed/private-body resolution are deferred; untracked action use is explicitly recorded by the DM. A connected DM handles visible expiry synchronization; saved time/concentration validity prevents stale ground from continuing to charge movement.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Existing implementation retained; casting needs level-specific acceptance review. |
-| targeting | unreviewed | Existing implementation retained; targeting needs level-specific acceptance review. |
-| rolls | unreviewed | Existing implementation retained; rolls needs level-specific acceptance review. |
-| damageHealing | unreviewed | Existing implementation retained; damageHealing needs level-specific acceptance review. |
-| effects | unreviewed | Existing implementation retained; effects needs level-specific acceptance review. |
-| resources | unreviewed | Existing implementation retained; resources needs level-specific acceptance review. |
-| actionEconomy | unreviewed | Existing implementation retained; actionEconomy needs level-specific acceptance review. |
-| duration | unreviewed | Existing implementation retained; duration needs level-specific acceptance review. |
-| cleanup | unreviewed | Existing implementation retained; cleanup needs level-specific acceptance review. |
-| persistence | unreviewed | Existing implementation retained; persistence needs level-specific acceptance review. |
-| dmResolution | unreviewed | Existing implementation retained; dmResolution needs level-specific acceptance review. |
+| casting | verified | Actual mapped Druid spell is selected and cast from the combat action bar in tests/mapped-condition-escape.spec.mjs; source, slot, saved result and reload are asserted. |
+| targeting | dm-guided | Actual placed twenty-foot ground area and selected initial creature are retained. DM confirms mapped ground/elevation and actual eligibility; unusual surfaces and hidden bodies require DM review. |
+| rolls | dm-guided | Initial Strength save uses the protected shared saving-throw engine. Escape is a Strength ability check against the saved spell DC, with actual external total confirmed and recorded on failure or success; no saving-throw bonus is substituted. |
+| damageHealing | not-applicable | Entangle causes no damage or healing. |
+| effects | verified | Failed initial saves apply restrained and difficult ground; escaping removes only restraint. Shared restrained attack, Dexterity-save and movement rules are retained. Existing persistent-terrain tests verify overlapping ground and crawling costs. |
+| resources | verified | Actual mapped Druid source uses one normal level-one slot; reload and both escape attempts spend no further spell resources. Entangle has no extra effect for a higher slot; canonical slot handling is preserved. |
+| actionEconomy | verified | Mapped casting spends the caster Action. Six native and nine model escape cases verify one target Action, failures, duplicate attempts, two-DM races, spent actions, incapacitation and wrong turns. Exploration records actual DM-reviewed action use. Verified expired effect indexes cannot keep blocking the Action while visible cleanup is pending. |
+| duration | verified | Existing exact-cast concentration and sixty campaign-second expiry are retained and tested in persistent-terrain.test.mjs; replacement/loss stops active ground. |
+| cleanup | verified | Mapped successful escape preserves the ground/concentration. End spell and area clears the original ground and concentration without refunding the slot. Actor/token condition indexes are cleared with protected histories retained. |
+| persistence | verified | Native duplicate/competing DM tests preserve SDK Timestamp/DocumentReference values and one receipt. Actual map journey reloads between failed and successful attempts; original slot/result/history survive. |
+| dmResolution | dm-guided | Effects controls confirm the actual check total/action, permit cancellation without writes, show retained failed/successful check history and disable player execution on desktop/phone. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js). Catalog selector: `getDefaultSpellById("entangle")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [app.js](../../app.js), [spells/spellTerrain.js](../../spells/spellTerrain.js), [spells/spellTerrainPersistence.js](../../spells/spellTerrainPersistence.js), [effects/conditionEscape.js](../../effects/conditionEscape.js), [effects/conditionEscapePersistence.js](../../effects/conditionEscapePersistence.js), [effects/conditionPersistence.js](../../effects/conditionPersistence.js), [effects/effectPanel.js](../../effects/effectPanel.js), [tests/persistent-terrain.test.mjs](../../tests/persistent-terrain.test.mjs), [tests/condition-escape.test.mjs](../../tests/condition-escape.test.mjs), [tests/condition-escape-emulator.test.mjs](../../tests/condition-escape-emulator.test.mjs), [tests/condition-escape.spec.mjs](../../tests/condition-escape.spec.mjs), [tests/mapped-condition-escape.spec.mjs](../../tests/mapped-condition-escape.spec.mjs). Catalog selector: `getDefaultSpellById("entangle")`.
 
 ### Grease — Partial
 
 - **Present:** An executable condition-on-save result recipe is present in the shared public casting/result engine.
 - **Resolution:** mixed. Review: pending-level-review.
-- **Essential blockers:** Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient.
+- **Essential blockers:** Persistent ten-foot-square difficult ground, its one-minute nonconcentration lifetime and explicit cleanup are not connected to this spell recipe. Later first-entry-per-turn and end-of-turn Dexterity saves that apply prone still require a recorded playable area-event workflow. Actual mapped casting, saved later-event decisions and reload/cleanup acceptance remain pending.
 - **Deferred automation / optional features:** Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path. Durable turn/event/expiry processing after all DM clients disconnect is unfinished.
 - **DM decisions and limits:** Persistent difficult terrain and later entry/end-turn Dexterity saves require DM adjudication.
 
@@ -785,7 +785,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 - **Present:** An executable condition-on-save result recipe is present in the shared public casting/result engine.
 - **Resolution:** mixed. Review: pending-level-review.
-- **Essential blockers:** Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient.
+- **Essential blockers:** Fresh casts still need the shared one-creature target-limit/payment contract; the generic result profile currently defaults to 24 targets. Actual mapped class casting, repeat-save/damage-save, standing and cleanup acceptance remains pending for this spell; existing condition-native evidence is preserved.
 - **Deferred automation / optional features:** Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path. Durable turn/event/expiry processing after all DM clients disconnect is unfinished.
 - **DM decisions and limits:** Ordinary end-of-turn Wisdom saves use the repeat-save control; untracked damage and older saved effect snapshots require DM review.
 
