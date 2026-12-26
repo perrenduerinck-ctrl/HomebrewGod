@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reaction movement decisions</title><link rel="stylesheet" href="../../assets/styles/app.css"><link rel="stylesheet" href="../../assets/styles/tokens.css"><link rel="stylesheet" href="../../assets/styles/foundation.css"><link rel="stylesheet" href="../../assets/styles/components.css"><link rel="stylesheet" href="../../assets/styles/responsive.css"></head><body data-test-status="running"><main style="padding:.5rem;max-width:100%;min-width:0;box-sizing:border-box"><details id="results" open></details></main><script type="module">
+import {levelOneReactionMovementMemory} from '../fixtures/level1-reaction-movement.mjs';
+import {createSpellOutcomePanel} from '../../spells/spellOutcomePanel.js';
+import {cloneFirestoreData as clone} from '../../shared/firestoreData.js';
+const f=levelOneReactionMovementMemory(),listeners=new Set();let isDm=true;
+function snapshot(path){const prefix=path+'/',collection=path.split('/').length%2===1;return {id:path.split('/').at(-1),metadata:{hasPendingWrites:false},exists:()=>f.store.has(path),data:()=>clone(f.store.get(path)),docs:collection?[...f.store].filter(([key])=>key.startsWith(prefix)&&!key.slice(prefix.length).includes('/')).map(([key,value])=>({id:key.slice(prefix.length),data:()=>clone(value)})):[]};}
+function publish(){for(const listener of [...listeners])listener.callback(snapshot(listener.path));}
+const onSnapshot=(path,...args)=>{const callback=args.find(value=>typeof value==='function'),listener={path,callback};listeners.add(listener);queueMicrotask(()=>{if(listeners.has(listener))callback(snapshot(path));});return ()=>listeners.delete(listener);};
+const tokens=()=>[...f.store].filter(([key])=>key.startsWith('rooms/PROJECTILES/tokens/')).map(([,value])=>clone(value));
+const transaction=async(db,fn)=>{const result=await f.deps.runTransaction(db,fn);publish();return result;};
+await f.pay();
+const panel=createSpellOutcomePanel({root:document.querySelector('#results'),...f.deps,runTransaction:transaction,collection:(_,...parts)=>parts.join('/'),onSnapshot,getRoomCode:()=>f.deps.roomCode,getUserUid:()=>isDm?'dm':'owner',getIsDm:()=>isDm,getRoomData:()=>f.read(),getContext:()=>({worldTime:f.read().worldTime,initiative:f.read().initiativeState,spellTurns:f.read().spellTurns,mapId:'map',sceneId:'scene',floorId:'floor'}),getTokens:tokens,getAreaScope:()=>({mapId:'map',sceneId:'scene',floorId:'floor'})});panel.connect();panel.revealRequest('level1-cast');
+window.reactionMoveTest={read:(...path)=>clone(f.read(...path)),setDM(value){isDm=value;panel.connect();},refresh(){publish();panel.refresh();}};
+document.body.dataset.testStatus='passed';
+</script></body></html>
