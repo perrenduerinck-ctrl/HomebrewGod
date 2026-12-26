@@ -1,3 +1,4 @@
+import {normalizeSaveEndingMetadata} from '../spells/spellSaveEnding.js';
 import {normalizeSocialCheckMetadata} from '../spells/spellSocialInfluence.js';
 import {normalizeRiderActivationMetadata} from '../spells/spellRiderActivation.js';
 import {validOptionalBonusProfile} from '../spells/spellOptionalBonus.js';
@@ -168,6 +169,7 @@ export function normalizeEffectInstance(value = {}) {
     definitionId,
     ...(spell ? {spell: Object.freeze({
       ...normalizeSocialCheckMetadata(spell),
+      ...normalizeSaveEndingMetadata(spell),
       ...normalizeRiderActivationMetadata(spell,text(value.sourceId,180)),
       ...normalizeTemporaryHpEffectMetadata(spell,value.duration),
       ...(spell.optionalBonus!==undefined||spell.optionalBonusNeedsReview?validOptionalBonusProfile(spell.optionalBonus)&&!spell.optionalBonusNeedsReview?{optionalBonus:{...spell.optionalBonus}}:{optionalBonus:null,optionalBonusNeedsReview:true}:{}),

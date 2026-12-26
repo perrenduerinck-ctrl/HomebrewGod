@@ -5,11 +5,11 @@ const plain=value=>Boolean(value&&typeof value==='object'&&!Array.isArray(value)
 const tokenId=value=>typeof value==='string'&&value.length>0&&value.length<=180&&!value.includes('/');
 const participates=(clock,key)=>Boolean(key&&(clock?.activeKey===key||Object.values(clock?.participants||{}).includes(key)));
 export function validConditionRepeatTiming(value){
- return Boolean(plain(value)&&[1,2].includes(value.version)&&['combat','dm'].includes(value.mode)&&integer(value.sequence)&&Object.keys(value).every(key=>['version','mode','sequence',...(value.version===2?['tokenId']:[]),...(value.mode==='combat'?['combatSerial','endCount',...(value.version===2?['generation']:[])]:[])].includes(key))&&(value.version!==2||tokenId(value.tokenId))&&(value.mode!=='combat'||integer(value.combatSerial)&&integer(value.endCount)&&(value.version!==2||integer(value.generation)&&value.generation>0)));
+ return Boolean(plain(value)&&(value.saveEndingVersion===undefined||value.saveEndingVersion===1)&&[1,2].includes(value.version)&&['combat','dm'].includes(value.mode)&&integer(value.sequence)&&Object.keys(value).every(key=>['version','mode','sequence','saveEndingVersion',...(value.version===2?['tokenId']:[]),...(value.mode==='combat'?['combatSerial','endCount',...(value.version===2?['generation']:[])]:[])].includes(key))&&(value.version!==2||tokenId(value.tokenId))&&(value.mode!=='combat'||integer(value.combatSerial)&&integer(value.endCount)&&(value.version!==2||integer(value.generation)&&value.generation>0)));
 }
 export function normalizeConditionRepeatMetadata(spell={}){
  if(spell.repeatSaveTiming===undefined&&spell.repeatSaveTimingNeedsReview!==true)return {};
- return spell.repeatSaveTimingNeedsReview===true||!validConditionRepeatTiming(spell.repeatSaveTiming)?{repeatSaveTimingNeedsReview:true}:{repeatSaveTiming:structuredClone(spell.repeatSaveTiming)};
+ return spell.repeatSaveTimingNeedsReview===true||!validConditionRepeatTiming(spell.repeatSaveTiming)||(spell.saveEndingVersion===1)!==(spell.repeatSaveTiming?.saveEndingVersion===1)?{repeatSaveTimingNeedsReview:true}:{repeatSaveTiming:structuredClone(spell.repeatSaveTiming)};
 }
 export function captureConditionRepeatTiming(context={},targetActorKey='',sequence=0,targetTokenId=''){
  if(!integer(sequence))throw Error('The repeat-save sequence needs DM review.');
@@ -43,6 +43,7 @@ export function conditionRepeatOpportunity(record,room={}){
   reason=!active?'outside-combat':physicalTarget&&timing?.version!==2?'legacy-monster-turns':physicalTarget&&!physical?'unknown-target-turn':physicalTarget&&timing?.mode==='combat'&&physical.combatSerial===timing.combatSerial&&physical.generation!==timing.generation?'physical-turn-history-restarted':timing?.combatSerial!==clock?.combatSerial?'combat-restarted':'untracked-opportunity';
   nextTiming=captureConditionRepeatTiming(room,key,(timing?.sequence||0)+1,boundToken);
  }
+ if(spell.saveEndingVersion===1)nextTiming={...nextTiming,saveEndingVersion:1};
  const identity=['condition-repeat',record.id,record.createdAtMillis,spell.castId||'',phase,timing?.sequence||0,combatSerial,endCount];
  // Published character receipt IDs stay stable. A physical review also binds
  // the observed counter, invalidating confirmation if that history changes.

@@ -16,7 +16,7 @@ Run focused tests after each batch and broad regression at meaningful milestones
 
 Earlier published baseline (historical): **551b841**, confirmed at [the live website](https://perrenduerinck-ctrl.github.io/HomebrewGod/) with all production gates and 49 deployment checks in [run 50925197071](https://github.com/perrenduerinck-ctrl/HomebrewGod/actions/runs/50925197071). At that historical checkpoint the revised tracker and Friends workflow were local only. Reclassification does not claim new deployment or new automation.
 
-Current release: map PR 133 and reaction PR 132 are independently confirmed live (9da4613 / 9dea60c), with Level 1 at 26/57 Playable. Dissonant Whispers PR 134 is pushed and undergoing release checks; Entangle L1H is local only. Use the generated persistent tracker for the current candidate counts and the distinction between pushed and live.
+Current release: Dissonant Whispers PR 134 is confirmed live at e159b27. Entangle PR 135 is confirmed live at f58ec9c with all deployment checks and independent served-source/module verification: live Level 1 is 28/57 (49.1%). Hideous Laughter L1I is local at 29/57 (50.9%), with final static/unit/build checks passed and final native revalidation running. Grease persistent ground and later saves are next. Use the generated tracker for candidate versus live state.
 
 The remaining sections preserve the original sixteen requirements and historical implementation/release evidence. Their stricter full-completion gaps remain future work; optional features and advanced automation below do not override the Playable acceptance above. Original per-spell review is preserved in data/spellCompletionLegacyAudit.json.
 

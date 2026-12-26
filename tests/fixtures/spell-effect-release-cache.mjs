@@ -1,4 +1,4 @@
-export const SPELL_EFFECT_CACHE_VERSION="level1-condition-escape-20261226";
+export const SPELL_EFFECT_CACHE_VERSION="level1-save-ending-20261226";
 export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
   "spells/spellCastingRules.js",
   "spells/settledSpellOutcome.js",
@@ -168,7 +168,9 @@ export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
   "spells/controlledSpellAttacks.js",
   "spells/controlledSpellAttackPersistence.js",
   "spells/spellReactionMovement.js",
-  "spells/spellReactionMovementPersistence.js"
+  "spells/spellReactionMovementPersistence.js",
+  "spells/spellSaveEnding.js",
+  "effects/conditionDamageEvents.js",
 ]);
-export const MAP_VIEW_CACHE_VERSION="level1-condition-escape-20261226";
+export const MAP_VIEW_CACHE_VERSION="level1-save-ending-20261226";
 export function spellEffectCacheVersion(path,fallback){if(path.replace(/^\.\//,'')==='app.js')return MAP_VIEW_CACHE_VERSION;return SPELL_EFFECT_RELEASE_MODULES.includes(path.replace(/^\.\//,''))?SPELL_EFFECT_CACHE_VERSION:fallback;}

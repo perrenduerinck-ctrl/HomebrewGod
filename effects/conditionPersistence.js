@@ -1,3 +1,4 @@
+import {finishSaveEnding} from '../spells/spellSaveEnding.js';
 import {finishActivatedRider} from '../spells/spellRiderActivation.js';
 import {getEffectExpirationReason} from './effectDuration.js';
 import {spellTurnReviewSignature} from './spellTurnReviewModel.js';
@@ -11,7 +12,7 @@ import { applyMonsterConcentrationEvent } from "../combat/monsterSpellcasting.js
 import { getSpellcasterBlockReason } from "../spells/spellCastingRules.js";
 
 // Prepare every read before the caller writes the effect and companion records.
-export async function prepareConditionMutation(transaction, { db, doc, roomCode, userUid, record, tokenCollection = "tokens", remove = false, serverTimestamp, captureActorRevision = null, automaticReason = "" }) {
+export async function prepareConditionMutation(transaction, { db, doc, roomCode, userUid, record, tokenCollection = "tokens", remove = false, serverTimestamp, captureActorRevision = null, automaticReason = "", successfulSave = false }) {
   const storedSnapshot=await transaction.get(doc(db,'rooms',roomCode,'effects',record.id));
   const stored=storedSnapshot.exists()?normalizeEffectInstance({...storedSnapshot.data(),id:record.id}):null;
   if(storedSnapshot.exists()&&!stored)throw Error('This saved condition needs DM review before changing its origin.');
@@ -92,14 +93,16 @@ export async function prepareConditionMutation(transaction, { db, doc, roomCode,
     }
     actor.revision = Math.max(0, Number(remote.revision) || 0) + 1;
   }
-  let activationSource=null;
-  if(remove&&stored&&spell?.activationVersion===1){
+  let activationSource=null,concentrationEnded=false;const endsDeclaredSpell=successfulSave||automaticReason==='world-time-expired';
+  if(endsDeclaredSpell&&(spell?.saveEndingVersion!==undefined||spell?.saveEndingNeedsReview))finishSaveEnding(null,record);
+  if(remove&&stored&&(spell?.activationVersion===1||endsDeclaredSpell&&(spell?.saveEndingVersion!==undefined||spell?.saveEndingNeedsReview))){
+    const finish=state=>{const finished=endsDeclaredSpell&&spell?.saveEndingVersion!==undefined?finishSaveEnding(state,record):finishActivatedRider(state,record);concentrationEnded ||= finished;return finished;};
     const sourceKey=spell.concentrationActorKey||'',sourceSplit=sourceKey.indexOf(':'),sourceKind=sourceKey.slice(0,sourceSplit),sourceId=sourceKey.slice(sourceSplit+1);
-    if(sourceKey===key&&actor)finishActivatedRider(kind==='characters'?actor.combat:actor.spellcasting,record);
+    if(sourceKey===key&&actor)finish(kind==='characters'?actor.combat:actor.spellcasting);
     else if(['characters','monsters'].includes(sourceKind)&&sourceId&&sourceId.length<=180&&!sourceId.includes('/')){
       const ref=doc(db,'rooms',roomCode,sourceKind,sourceId),snap=await transaction.get(ref);if(snap.exists()){
         const value=cloneFirestoreData(snap.data()),stateKey=sourceKind==='characters'?'combat':'spellcasting';
-        if(finishActivatedRider(value[stateKey],record)){captureActorRevision?.(snap,{sourceKind,sourceActorId:sourceId});activationSource={ref,value,stateKey,revision:(Number(value.revision)||0)+1};}
+        if(finish(value[stateKey])){captureActorRevision?.(snap,{sourceKind,sourceActorId:sourceId});activationSource={ref,value,stateKey,revision:(Number(value.revision)||0)+1};}
       }
     }
   }
@@ -117,7 +120,7 @@ export async function prepareConditionMutation(transaction, { db, doc, roomCode,
   }
   if(bodyPool){bodyForm.bodyTemporaryHp=bodyPool.temporaryHp;bodyForm.bodyTemporaryHpGrant=bodyPool.temporaryHpGrant??null;}
   return {
-    record,
+    record,concentrationEnded,
     targetToken:tokenSnapshot.exists()?{ref:tokenRef,value:{...cloneFirestoreData(token),id:record.targetTokenId,effectConditions},touched:false}:null,
     removedEffectIds: remove ? [record.id,...dependentEffects.map(value=>value.effect.id)] : [],
     character: kind === 'characters' ? actor : null, characterId: kind === 'characters' ? id : '',
