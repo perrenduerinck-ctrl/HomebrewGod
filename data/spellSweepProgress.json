@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-26",
   "phase": 2,
   "phaseLabel": "Playable implementation sweep",
-  "releaseState": "Map/reaction, Dissonant PR 134 and Entangle PR 135 are confirmed live. Entangle f58ec9c passed workflow 51989345600 including deployment/deployed checks, five exact served-source comparisons and three independent public module checks. Live Level 1 is 28/57 Playable (49.1%), catalog 79/368 (21.5%). L1I Hideous Laughter candidate is 29/57 (50.9%), catalog 80/368 (21.7%), with final 2,159 unit and 595 native checks passing; prepared for PR publication, not merged/live.",
+  "releaseState": "Confirmed live remains Entangle f58ec9c: Level 1 28/57 (49.1%), catalog 79/368 (21.5%). Hideous Laughter PR 136 is pushed at 43a33de; six PR jobs pass and its final multiplayer shard is running. Checked local Grease L1J candidate is 30/57 (52.6%), catalog 81/368 (22.0%): 2,176 unit/static/data/build, 601 native, three desktop/phone mapped journeys, seventeen spell models and final cache/import/build checks pass. Ready for a dependent PR; neither newer batch is claimed merged/live.",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -143,18 +143,24 @@
     },
     {
       "id": "S14",
-      "priority": "Resolved locally; release pending",
+      "priority": "Pushed in PR 136; release checks running",
       "scope": "Hideous Laughter single-target payment guard",
-      "issue": "Resolved in checked local L1I: canonical one-target payment, initial/repeat/damage/verified-expiry original-spell ending and actual payment-time duration anchoring. Sixteen spell models, 98 focused native/four mapped flows, 12 related UI cases, final 2,159 unit/static/build and 595 full native cases pass. Older paid/custom content, ordinary prone and newer concentration remain preserved. Publication pending; no L1I live claim."
+      "issue": "Resolved in checked local L1I: canonical one-target payment, initial/repeat/damage/verified-expiry original-spell ending and actual payment-time duration anchoring. Sixteen spell models, 98 focused native/four mapped flows, 12 related UI cases, final 2,159 unit/static/build and 595 full native cases pass. Older paid/custom content, ordinary prone and newer concentration remain preserved. Publication pending; no L1I live claim. PR 136 was pushed at 43a33de; six checks are green and the remaining multiplayer shard is running. The candidate remains separate from confirmed live."
     },
     {
       "id": "S15",
       "priority": "Deferred shared timing/reconnect review after the Playable sweep",
       "scope": "Initial results left pending beyond the complete spell lifetime",
       "issue": "For very late unresolved initial control results, the DM must review current posture/timing and choose Skip/manual correction rather than applying an old falling-prone result to a creature that may already have recovered. Use the caster’s existing concentration control only for the original spell. A stronger protected historical-result correction flow is deferred; ordinary paid casts, saved roll resolution, effect expiry and reload are verified."
+    },
+    {
+      "id": "S16",
+      "priority": "Deferred shared trigger/history recovery after the Playable sweep",
+      "scope": "Mapped ground triggers, historical crossings and unusual/private physical bodies",
+      "issue": "L1J records actual current-turn first entries, own-turn endings and outside-combat campaign-time entries; it does not invent missed turns or infer unknown surfaces. Historical crossings, changed/hidden/unlinked/transformed bodies, ambiguous footprints and distinct entries without advancing campaign time need recorded DM rulings and ordinary Effects controls. Improve a shared protected historical correction/recovery flow during later phases; preserve source cast and actual timing."
     }
   ],
-  "nextBatch": "Finish the checked L1I release gates and publication. Implement Grease persistent nonconcentration difficult ground, recorded entry/end-turn saves and cleanup. Continue remaining Level 1 groups before any higher-level implementation.",
+  "nextBatch": "Finish L1J release gates and publication, then remaining Level 1 illusion/charm, defense/rider, summon and movement groups. Do not begin higher levels until all Level 1 spells are Playable.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -439,8 +445,15 @@
       "summary": "Level 1: 57 spells, 29 Playable / 4 Partial / 24 Not Started (50.9%), 0 Advanced/Complete. Catalog 80/368 Playable (21.7%), 71 Partial / 217 Not Started. Hideous Laughter now has individual casting/resource/target/save/condition/duration/cleanup acceptance. No higher-level promotion.",
       "validation": "Final full static/unit/phase/Pages-build gate passes 2,159 cases, exit 0 (output-level1i-release-unit-final.log); final full native gate passes 595/595, exit 0 (output-level1i-release-native-final.log). Final focused payment/lifecycle pipeline passes 98 native cases and four actual mapped Bard flows; 16 spell models and 12 related desktop/phone cases pass. Includes initial/repeat/damage/verified-expiry endings, original-concentration identity, ordinary prone retention, stale preview payment-time anchoring, unchanged already-paid deadlines, malformed profile rejection, older-client refusal, source SDK values and concurrent DMs. Prior red/fixture/import-helper failures remain preserved evidence; no assertion weakened.",
       "releaseState": "Checked local candidate ready for PR publication against main; not yet pushed, merged or live."
+    },
+    {
+      "id": "L1J — Grease persistent ground and recorded later Dexterity saves",
+      "date": "2026-12-26",
+      "summary": "Grease reaches Playable through individual initial/later save, paid ground, original DC, movement and independent-prone lifecycle acceptance. Level 1: 30 Playable / 3 Partial / 24 Not Started out of 57 (52.6%), 0 Advanced/Complete. Catalog 81/368 Playable (22.0%), 70 Partial / 217 Not Started. No higher-level reclassification.",
+      "validation": "Full local unit/static/data/phase/Pages build: 2,176 cases (output-level1j-full-unit-static-regenerated.log). Full native: 601 cases (output-level1j-full-native.log), including six Grease permission/concurrency/SDK/payment/outside-combat cases. Seventeen models pass (output-level1j-ground-model-final.log), two desktop mapped lifecycles and one phone lifecycle pass (output-level1j-ground-native-map-elevation.log, output-level1j-phone-map.log). Final cache tests and import/Pages build pass after adding the changed terrain module to the shared cache cohort. Earlier red fixture, elevation and generated-doc runs are retained; no test weakened.",
+      "releaseState": "Checked local candidate; ready for dependent PR publication behind PR 136. Not pushed, merged or live at source checkpoint."
     }
   ],
   "benchmark": "playable-first-v1",
-  "currentBatch": "L1I — Hideous Laughter lifecycle and typed original-spell endings"
+  "currentBatch": "L1J — Grease persistent ground and recorded later Dexterity saves"
 }

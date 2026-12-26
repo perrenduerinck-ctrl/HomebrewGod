@@ -3,21 +3,21 @@
   "benchmark": "playable-first-v1",
   "primaryMilestone": "playable",
   "reviewedAt": "2026-12-26",
-  "reviewBasis": "Preserved individual cantrip and narrative-workflow review plus C01–C14a release evidence; revised essential Playable acceptance with explicit DM resolution. Optional enforcement/advanced automation deferred. Higher-level generic profiles remain pending individual review. Local Friends work is separately identified; no new live release is claimed. L1C reuses prior acceptance evidence and verifies three senses, four target-bound buffs and Alarm through actual focused native/model/browser checks; no higher-level re-audit or optional enforcement required. L1D environment utilities accepted through 12 model, 5 native and 10 desktop/phone cases. L1E verifies Burning Hands and Thunderwave damage plus original-area environmental tasks; bounded cone/directional-cube capture and safe native secondary actor copies are tested. Actual authenticated named-map acceptance: 12 cantrip casts, 11 Level 1 casts/modes/rituals and all nine unchanged creator/multiclass journeys now pass, retaining their prior effects/duration/cleanup evidence. L1G individually verifies Dissonant Whispers through mapped Bard casting, limited-use monster payment, saved Wisdom/deafness outcomes, current-speed target reaction movement and explicit DM alternate/historical/legacy decisions. No higher-level spell reclassification. L1H verifies Entangle ground, recorded action-paid escape and original-cast cleanup through actual mapped/native/UI flows; higher-level work remains unchanged. L1I individually verifies Hideous Laughter initial/repeat/damage/expiry endings and one-creature payment using preserved condition foundations. Higher-level generic profiles remain pending individual review.",
+  "reviewBasis": "Preserved individual cantrip and narrative-workflow review plus C01–C14a release evidence; revised essential Playable acceptance with explicit DM resolution. Optional enforcement/advanced automation deferred. Higher-level generic profiles remain pending individual review. Local Friends work is separately identified; no new live release is claimed. L1C reuses prior acceptance evidence and verifies three senses, four target-bound buffs and Alarm through actual focused native/model/browser checks; no higher-level re-audit or optional enforcement required. L1D environment utilities accepted through 12 model, 5 native and 10 desktop/phone cases. L1E verifies Burning Hands and Thunderwave damage plus original-area environmental tasks; bounded cone/directional-cube capture and safe native secondary actor copies are tested. Actual authenticated named-map acceptance: 12 cantrip casts, 11 Level 1 casts/modes/rituals and all nine unchanged creator/multiclass journeys now pass, retaining their prior effects/duration/cleanup evidence. L1G individually verifies Dissonant Whispers through mapped Bard casting, limited-use monster payment, saved Wisdom/deafness outcomes, current-speed target reaction movement and explicit DM alternate/historical/legacy decisions. No higher-level spell reclassification. L1H verifies Entangle ground, recorded action-paid escape and original-cast cleanup through actual mapped/native/UI flows; higher-level work remains unchanged. L1I individually verifies Hideous Laughter initial/repeat/damage/expiry endings and one-creature payment using preserved condition foundations. Higher-level generic profiles remain pending individual review. L1J individually verifies Grease initial/later saves, persistent nonconcentration ground, original DC, real payment, duplicate-safe trigger receipts and independent prone cleanup; full local release gates pass (2,176 unit/static/data/build, 601 native, three actual mapped desktop/phone journeys). No new live claim.",
   "currentLevel": 1,
   "total": 368,
   "counts": {
     "not-started": 217,
-    "partial": 71,
-    "playable": 80,
+    "partial": 70,
+    "playable": 81,
     "advanced": 0,
     "complete": 0
   },
-  "playableOrBetter": 80,
-  "playablePercent": 21.73913043478261,
+  "playableOrBetter": 81,
+  "playablePercent": 22.01086956521739,
   "completePercent": 0,
   "dmGuidedWorkflows": 19,
-  "pendingEssentialReviews": 288,
+  "pendingEssentialReviews": 287,
   "supportedRecipes": 88,
   "levels": [
     {
@@ -4514,13 +4514,13 @@
       "total": 57,
       "counts": {
         "not-started": 24,
-        "partial": 4,
-        "playable": 29,
+        "partial": 3,
+        "playable": 30,
         "advanced": 0,
         "complete": 0
       },
-      "playableOrBetter": 29,
-      "playablePercent": 50.87719298245614,
+      "playableOrBetter": 30,
+      "playablePercent": 52.63157894736842,
       "completePercent": 0,
       "ready": false,
       "spells": [
@@ -7273,20 +7273,25 @@
         {
           "id": "grease",
           "level": 1,
-          "status": "partial",
+          "status": "playable",
           "group": "recurring-area",
-          "catalogFingerprint": "71e067da8b224ef040b8da2e80934fee5471e59253669ade4e2376d839f80dc3",
-          "reviewDepth": "catalog/profile baseline plus narrative-branch review",
+          "catalogFingerprint": "5babc12478e31fb71a7ce6f0da41766e4dcdf7d09358cd225232e67b98fb97db",
+          "reviewDepth": "individual-rule-and-profile",
           "implemented": [
-            "An executable condition-on-save result recipe is present in the shared public casting/result engine."
+            "Initial Dexterity saves and ordinary until-removed prone use the shared cast/result and condition engine.",
+            "Canonical Wizard and monster payment preserve one slot/use, casting action and the nonconcentration one-minute duration. Fresh payment anchors the area to actual campaign time, independently of unrelated concentration.",
+            "The original ten-foot ground square, actual confirmed ground elevation and captured save DC persist. Mapped walking pays the covered difficult-ground fraction; overlapping areas do not stack and flight bypasses ground cost.",
+            "Protected DM trigger receipts queue ordinary Dexterity rolls for the first entry on any tracked turn and the affected creature’s own turn end, without another cast payment. Outside initiative, actual entries use a campaign-time receipt. Shared saved-roll/results apply ordinary prone and preserve current modifiers and immunities.",
+            "Scope/visibility/link/body checks, exact declaration fingerprints, concurrent-DM retry protection, current-turn receipt retention and actor revision checks protect saved results. Ended areas reject pending applications, which can be safely dismissed. Ordinary prone remains after area cleanup.",
+            "Focused and release acceptance: seventeen models, six Grease-specific native permission/concurrency/SDK/payment/outside-combat cases, and three actual desktop/phone mapped Wizard casting/later-save/reload/expiry/early-removal journeys pass. Full static/unit/data/phase/Pages-build gate: 2,176 cases; full native gate: 601 cases. Final cache/import/Pages-build checks pass after verifying every changed runtime module has a current alias."
           ],
-          "missingMechanics": [
-            "Persistent ten-foot-square difficult ground, its one-minute nonconcentration lifetime and explicit cleanup are not connected to this spell recipe.",
-            "Later first-entry-per-turn and end-of-turn Dexterity saves that apply prone still require a recorded playable area-event workflow.",
-            "Actual mapped casting, saved later-event decisions and reload/cleanup acceptance remain pending."
-          ],
+          "missingMechanics": [],
           "limitations": [
-            "Persistent difficult terrain and later entry/end-turn Dexterity saves require DM adjudication."
+            "The DM confirms actual first entry, occupied footprint, walls and ground contact; the map cannot infer every surface or historical crossing. Entry/end saves are explicitly queued, not silently invented from reconnect history.",
+            "Outside initiative, entries for one creature at the same recorded campaign time share a receipt. Advance campaign time before a later distinct entry. Turn-end resolution requires the actual tracked turn before advancing initiative.",
+            "Hidden/unlinked/transformed or unusual bodies and missed historical events use a recorded DM ruling plus ordinary Effects controls; this public flow does not reveal hidden facts or reconstruct missed events.",
+            "The area expires by the original campaign clock. Ordinary prone is separately removed by standing or condition controls, and is not removed merely because the grease ends.",
+            "Older paid Grease results and custom copies keep their declared profiles; no persistent ground or new trigger semantics are silently added."
           ],
           "sharedBlockers": [],
           "reviewedCode": [
@@ -7294,18 +7299,17 @@
             "data/spellExecutionRecipes.js",
             "spells/spellBehaviorPresets.js",
             "spells/spellOutcomes.js",
-            "spells/spellOutcomePersistence.js"
+            "spells/spellOutcomePersistence.js",
+            "spells/spellTerrainSaves.js",
+            "spells/spellTerrainSavePersistence.js",
+            "spells/spellTerrainSaveControls.js"
           ],
-          "guidedJudgmentReviewed": false,
+          "guidedJudgmentReviewed": true,
           "previousClassification": "partial",
           "playability": {
-            "reviewState": "pending-level-review",
+            "reviewState": "reviewed",
             "resolutionMode": "mixed",
-            "essentialBlockers": [
-              "Persistent ten-foot-square difficult ground, its one-minute nonconcentration lifetime and explicit cleanup are not connected to this spell recipe.",
-              "Later first-entry-per-turn and end-of-turn Dexterity saves that apply prone still require a recorded playable area-event workflow.",
-              "Actual mapped casting, saved later-event decisions and reload/cleanup acceptance remain pending."
-            ],
+            "essentialBlockers": [],
             "deferredFeatures": [
               "Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
               "Protected private-caster/target execution and records are not equivalent to the public path.",
@@ -7314,48 +7318,48 @@
             "executionPath": "spells/spellOutcomes.js",
             "requirements": {
               "casting": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; casting needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Actual mapped Wizard cast and native canonical owner payment, initial target selection and saved result."
               },
               "targeting": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; targeting needs level-specific acceptance review."
+                "state": "dm-guided",
+                "evidence": "Actual mapped ten-foot square and initial targets; DM confirms ground surface and elevation. Later public linked creature footprints/elevation/scene/floor are re-read before a saved trigger."
               },
               "rolls": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; rolls needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Initial and later Dexterity saves use saved d20 outcomes, current effects, optional bonuses and protected DM roll receipts."
               },
               "damageHealing": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; damageHealing needs level-specific acceptance review."
+                "state": "not-applicable",
+                "evidence": "Grease deals no damage and restores no HP."
               },
               "effects": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; effects needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Failed saves apply ordinary prone, while difficult ground persists independently; successful saves create no prone."
               },
               "resources": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; resources needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Native canonical owner pays one selected slot; later entry/end saves neither pay another slot nor alter the caster action economy."
               },
               "actionEconomy": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; actionEconomy needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Initial cast pays one action. Triggered saves are consequences of the original cast and pay no second action."
               },
               "duration": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; duration needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "One minute from actual payment-time campaign clock; no concentration requirement and unrelated concentration is retained."
               },
               "cleanup": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; cleanup needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Area expiry/DM recorded early removal stop new saves; pending results can be dismissed; ordinary prone is independent."
               },
               "persistence": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; persistence needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Six native tests cover two concurrent DMs, permission refusal, altered actor declarations, SDK values, expiry, outside-combat entries and canonical payment. Three actual desktop/phone browser journeys retain area, save receipts, slot usage and conditions across reload."
               },
               "dmResolution": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; dmResolution needs level-specific acceptance review."
+                "state": "dm-guided",
+                "evidence": "The DM records the qualifying entry/end event and ground-contact reasoning, then uses shared saved-roll/result controls. Unknown/private/historical cases use a recorded manual ruling and ordinary condition controls."
               }
             }
           },

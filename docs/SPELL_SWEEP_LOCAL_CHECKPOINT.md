@@ -1,3 +1,23 @@
+# Checked L1J candidate ready for publication — 2026-12-26
+
+Goal ACTIVE: all 368 Playable in ascending level order, then preserved shared-bug/advanced/polish phases. All local gates pass: 2,176 unit/static/data/phase/Pages-build cases, 601 native cases, 17 Grease models, six native Grease cases and three actual mapped Wizard desktop/phone lifecycles. Final cache/import/build checks pass. All local sessions are terminal and collected; no emulator remains. Logs: output-level1j-full-unit-static-regenerated.log, output-level1j-full-native.log, output-level1j-ground-model-final.log, output-level1j-ground-native-map-elevation.log, output-level1j-phone-map.log, output-level1j-final-cache.log, output-level1j-final-import-build.log. Preserve earlier diagnostic failures.
+
+Candidate: Level 1 30/57 Playable (52.6%), 3 Partial / 24 Not Started; catalog 81/368 (22.0%), 70 Partial / 217 Not Started; Advanced/Complete 0. Grease now has original-DC recorded initial/entry/end saves, outside-combat campaign-time entries, paid one-minute nonconcentration ground, exact ground elevation, difficult walking cost and independent ordinary prone cleanup. Older custom/paid declarations are unchanged. Unknown/private/historical events remain explicit DM rulings; S16 records later shared recovery work.
+
+Release: confirmed live remains Entangle f58ec9c, Level 1 28/57 (49.1%), catalog 79/368 (21.5%). Hideous Laughter PR 136 head 43a33de is pushed, six checks successful, last real-client shard running. Commit and push this Grease branch, create/attach a PR based on ai/level1-laughter-20261226 while PR 136 remains open. Retarget to main after PR 136 is checked and merged. Verify exact heads, separate deployments and served sources before live claims; do not cancel an earlier main deployment. No additional user approval needed. Continue remaining Level 1 groups before higher levels.
+
+Historical evidence follows.
+
+# L1J runtime frozen; native gate running — 2026-12-26
+
+Goal ACTIVE for all 368 Playable in level order and all preserved later phases. Current candidate Level 1: 30/57 Playable (52.6%), 3 Partial / 24 Not Started, Advanced/Complete 0. Catalog 81/368 (22.0%), 70 Partial / 217 Not Started. Grease is individually accepted locally for initial/entry/end saves, original DC, paid nonconcentration ground, movement cost and independent prone cleanup. Seventeen models, five focused native and two actual mapped Wizard journeys passed. Full unit/static/data/phase/Pages-build gate passed 2,176 cases (output-level1j-full-unit-static-regenerated.log). Full native session 70178 remains running in output-level1j-full-native.log; collect terminal result before replacing it. Phone mapped journey is next and must wait until that emulator closes.
+
+A real mapped test caught an incorrect -5 ft ground suggestion from the cube volume; the version-3 capture now retains the actual selected geometry elevation and the corrected desktop journeys pass. Original version-1/2 saved terrain and older paid/custom casts keep their declarations. The initial native payment test omitted the actual app terrain guard; the fixture now calls the same guard as app.js. Earlier failed logs are retained. First full static run caught stale generated preset docs, which were regenerated; the full rerun passes without weakening checks. Outside-combat entries now use actual campaign time and a protected receipt, with no invented turn endings.
+
+Release: live remains Entangle f58ec9c, 28/57 Level 1 (49.1%), catalog 79/368 (21.5%). Hideous Laughter PR 136 is pushed at 43a33de; six of seven PR jobs last observed successful and one real-client shard is still running. Do not claim merged/live until the exact-head gate, separate main deployment and served-source proof pass. Grease is local only. Preserve all existing work, logs, old import aliases and the stale draft PR 128. Next: finish gates, commit/push/create/attach the Grease PR, then remaining Level 1 groups. No higher-level implementation or optional material/ammo enforcement.
+
+Historical evidence follows.
+
 # Checked L1I publication candidate — 2026-12-26
 
 Goal ACTIVE, all 368 Playable by ascending level, then preserved later phases. Candidate source 6ba927719ec1d81fb3832515ccaf3acb50a0ffbe is frozen and checked; subsequent changes here are publication metadata only. Final full static/unit/phase/Pages build: 2,159 passing cases, exit 0 (output-level1i-release-unit-final.log). Final full native: 595/595 pass, exit 0 (output-level1i-release-native-final.log). Final focused pipeline: 98 native and four mapped Bard initial/repeat/damage/expiry flows; sixteen spell models and 12 desktop/phone callback/condition/escape cases pass. No local test process remains.
