@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-24",
   "phase": 2,
   "phaseLabel": "Playable implementation sweep",
-  "releaseState": "PR 131 correction 999496a is pushed; workflow 51474124369 has five successful groups and two spell-journey groups still running, not merged/live. Separate local L1F is checked: Shield and recorded Hellish Rebuke trigger/target/reaction workflows bring Level 1 to 26/57 and catalog to 77/368 Playable. Final verification passes 2,102 reported unit cases/zero failed commands, 571 native, 13 related desktop/phone cases and three actual reaction/map journeys, plus static/cache/data checks. No new reaction push/merge/live claim. Base 84eaddf remains served with documented map gap and deployment diagnostics issue.",
+  "releaseState": "PR 133 passed all seven current-head PR groups and merged as 9da4613f722cd3b08d321718afa5d873441d6c95. Main map workflow 51538888359 is running, not yet confirmed live. PR 132 map-compatible integration is locally checked and prepared for a new pushed head; old 28187ba PR results do not establish readiness for the new head. No further spells promoted.",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -88,7 +88,7 @@
       "id": "S05",
       "priority": "Later shared sweep",
       "scope": "Release tests",
-      "issue": "Previously observed creator loading and SDK reconnect flakes have successful repeat evidence but no established root-cause fix. Release 84eaddf reproduced the desktop creator smoke/module-fetch failure in two GitHub deployment attempts. Independent complete public-site suite (49/49) and exact served-source comparison pass. Keep this CI/CDN-region loading issue open; do not repeatedly retry without new diagnostic evidence. The next candidate retains the same desktop assertion and adds failed script URL/HTTP/page-error attachments, so a recurrence has specific diagnostics rather than another blind retry."
+      "issue": "Previously observed creator loading and SDK reconnect flakes have successful repeat evidence but no established root-cause fix. Release 84eaddf reproduced the desktop creator smoke/module-fetch failure in two GitHub deployment attempts. Independent complete public-site suite (49/49) and exact served-source comparison pass. Keep this CI/CDN-region loading issue open; do not repeatedly retry without new diagnostic evidence. The next candidate retains the same desktop assertion and adds failed script URL/HTTP/page-error attachments, so a recurrence has specific diagnostics rather than another blind retry. The subsequent PR 131 main workflow 51478027686 passed the unchanged creator assertion, Pages deployment and deployed-site check; retain monitoring because one successful run does not establish a CDN/module-loading root-cause fix."
     },
     {
       "id": "S06",
@@ -139,7 +139,7 @@
       "issue": "PR release run 50877011976 passed its 64-case second multiplayer shard after one retry: the phone target-fact flow saw a hidden result control on its first attempt (tests/spell-audit-multiplayer.spec.mjs near 1600). Review role/snapshot/panel-open ordering and keep the visibility assertion. This remains an explicit UI/reload acceptance concern, not a completed spell guarantee."
     }
   ],
-  "nextBatch": "Track unchanged pushed candidate 999496a to its exact production result. Finish this local reaction batch’s broader/cache gates. Then implement Dissonant Whispers required reaction/safe movement and other unfinished Level 1 mechanics; no higher-level batch.",
+  "nextBatch": "Finish and verify the map deployment first. Check this integrated reaction candidate and update PR 132 only after preserving map functionality. Keep Dissonant Whispers uncommitted draft separate; no new higher-level spell work.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -374,16 +374,30 @@
       "date": "2026-12-24",
       "summary": "Shield meets Playable essentials through its existing actual reaction engine. Level 1: 57 total; 25 Playable / 8 Partial / 24 Not Started / 0 Advanced / 0 Complete (43.9%). Catalog: 76 Playable / 75 Partial / 217 Not Started (20.7%). No new runtime rewrite, production rule or content migration.",
       "validation": "Reused checked 569-case native release evidence, existing defense/ward/expiry/SDK models and current real owner/DM reaction journeys: both unchanged tests pass (output-level1f-reaction-journeys.log). Includes prepared Wizard sheet routing after reload, one slot/reaction, all darts negated only at the protected recipient and player/DM approval separation. Per-axis reviewed code/evidence retained in the audit; recipe support alone is not used.",
-      "releaseState": "Local acceptance/documentation only in separate ai/level1-reactions-20261224 checkout. Pushed PR 131 stays at 999496a and its 24/57 milestone until its gates finish."
+      "releaseState": "Checked release prepared on ai/level1-reactions-20261224; previous PR 131 merged after all seven groups passed. This reaction release is not yet merged or live. Dissonant Whispers movement draft is excluded."
     },
     {
       "id": "L1F — damage-trigger reaction",
       "date": "2026-12-24",
       "summary": "Hellish Rebuke now retains one actual damaging creature and an explicit protected DM trigger fact before saves/results. Invalid triggers deal no damage; valid casts pay one reaction/slot and use the ordinary upcast fire-save/HP path. Level 1: 57 total; 26 Playable / 7 Partial / 24 Not Started / 0 Advanced / 0 Complete (45.6%). Catalog: 77 Playable / 74 Partial / 217 Not Started (20.9%).",
       "validation": "31 focused model cases (8 new/23 retained); 10 actual-permission native cases (2 new/8 retained), including real owner reaction/upcast and two-DM settlement; 13 desktop/phone cases (5 new/8 retained); one actual map/class reaction/trigger/result/reload journey. New packets negotiate target-trigger-facts-v1; older paid packets stay readable. Broad final checks/cache validation remain next. Final broader verification PASSES: 2,102 reported unit cases/zero failed commands (output-level1f-full-unit-validated.log), 571 native cases/zero failures/exit 0 (output-level1f-full-native.log), syntax/import/data/cache/preset/audit/progress checks (output-level1f-full-static-validated.log), and focused actual UI/native/map evidence above. The first broad run correctly rejected the stale reviewed recipe fingerprint and the general recipe fixture’s omitted trigger choice; the exact reviewed Hellish fingerprint and valid fixture declaration were updated without removing assertions. Both affected suites pass 161 cases; the complete unit rerun passes.",
-      "releaseState": "Local only in ai/level1-reactions-20261224. No new push, merge or live claim; PR 131 candidate 999496a stays unchanged during its production checks."
+      "releaseState": "Checked release prepared on ai/level1-reactions-20261224; previous PR 131 merged after all seven groups passed. This reaction release is not yet merged or live. Dissonant Whispers movement draft is excluded."
+    },
+    {
+      "id": "M01 — puzzle-map navigation",
+      "date": "2026-12-24",
+      "summary": "User interrupted the Level 1 sweep because puzzle maps could not unfocus or change images. Explicit board/tile/ordinary-map choices now leave an active floor; saved floor and tile documents remain intact. Added direct Puzzle board and tile-picker controls, reset zoom and position together, moved always-visible DM tile actions below the floating toolbar, removed those actions from player views, and retained unchanged tile elements during unrelated room updates. No spell classifications changed: cantrips 45/45, Level 1 24/57 (42.1%), catalog 75/368 (20.4%) Playable or better in this release base.",
+      "validation": "Red-before actual-app tests reproduced blocked tile buttons; the floor test setup was corrected to select a saved floor through the UI rather than expecting an external seed write to navigate the DM. Final map regression: 46/46 Chromium cases pass, including 3 full authenticated app journeys and nearby floors, fog, objects, puzzles, layout and performance. The final 3 authenticated journeys pass again with explicit image visibility, nonzero pan/reset, stable focused DOM during room updates, saved-map reload and DM/player sync assertions. All 2,096 reported unit cases, 8 puzzle model and 8 object model cases pass; syntax 879 files, import graph and catalog validation pass. Cache aliases updated only for changed map/startup resources; spell module cohort retained. Final room-scope/floor and authenticated navigation run passes 16/16, including changing rooms without inheriting old floor selection. The final focused map/cache model group passes 7/7 (includes one additional cache case after the full unit run). Visual review then found missing screen-reader-only map label styling, phone toolbar wrapping, and inaccessible negative overflow on a wide board. Labels are now visually hidden while remaining accessible, the phone toolbar uses one scrolling row, wide boards use safe alignment, and a duplicate delayed recenter was removed. The final 13-case map/layout/visual group passes, including 3 authenticated journeys with a real phone picker click and first-column Focus click; 19 surrounding UI cases passed in the preceding run whose phone test incorrectly clicked an already-closing off-screen navigation button. The corrected test uses the actual Escape-close behavior and retains stronger map interaction checks. Desktop/phone screenshots were reviewed. Independent live index/app/floor/lighting sources match ea64caf.",
+      "releaseState": "Pushed map candidate in PR 133; current-head release checks and publication pending. No map live claim. PR 132 remains separate and open."
+    },
+    {
+      "id": "L1F/M01 — preserve map repair in reaction release",
+      "date": "2026-12-24",
+      "summary": "Merge the map repair 9da4613 into the previously checked Shield/Hellish Rebuke release without changing its spell acceptance. Keep direct board/tile navigation, normal saved-map selection, floor independence, stable tile DOM, compact phone toolbar, safe oversized-board alignment and saved content. Keep all reaction target-trigger decisions and older paid packets. Startup/map cache level1-reactions-map-20261224, existing spell cohort level1-reactions-20261224; historical aliases retained. Cantrips 45/45; Level 1 26 Playable / 7 Partial / 24 Not Started of 57 (45.6%); catalog 77/368 (20.9%). Strict Complete 0.",
+      "validation": "All 2,105 reported package unit cases pass. Two real Firestore valid/invalid damage-trigger concurrent-DM/native-data cases and all 22 browser cases pass, including real mapped Hellish Rebuke, phone reaction controls, map/floor navigation, independent player floors, saved map/floor reload, actual phone tile-picker/first-column clicks and DM/player sync. Syntax/import/catalog/preset/audit/progress checks and Pages build pass. No tests were weakened. The shared Dissonant Whispers draft remains excluded.",
+      "releaseState": "Prepared as a separate map-compatible PR 132 head; not merged or live. Do not merge another main release until map workflow 51538888359 completes."
     }
   ],
   "benchmark": "playable-first-v1",
-  "currentBatch": "L1F — checked local Shield and Hellish Rebuke reaction batch; await exact earlier release gates before its next push"
+  "currentBatch": "L1F/M01 integration — preserve the merged map repair in the checked Shield/Hellish Rebuke release"
 }
