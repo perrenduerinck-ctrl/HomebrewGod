@@ -116,7 +116,7 @@ export function createSpellOutcomeRequest({id,spell,slot,target,casterToken,toke
  if(support.optionalBonus){request.optionalBonus=clone(support.optionalBonus);request.sourceActorKey=key(casterToken);request.schemaVersion=4;request.capabilities=[...(request.capabilities||[]),'optional-bonus-v1'];}
  if(targetLimit){request.maxTargets=targetLimit.maximum;request.schemaVersion=4;request.targetLimit=targetLimit;request.capabilities=[...(request.capabilities||[]),'target-limit-v1'];}
  if(support.saveRules){request.saveRules=clone(support.saveRules);request.sourceActorKey=key(casterToken);request.schemaVersion=4;request.capabilities=[...(request.capabilities||[]),'save-rules-v1'];}
- if(support.targetFacts){request.targetFacts=clone(support.targetFacts);request.sourceActorKey=key(casterToken);request.schemaVersion=4;request.capabilities=[...(request.capabilities||[]),'target-facts-v1'];}
+ if(support.targetFacts){request.targetFacts=clone(support.targetFacts);request.sourceActorKey=key(casterToken);request.schemaVersion=4;request.capabilities=[...(request.capabilities||[]),'target-facts-v1',...(support.targetFacts.version===2?['target-trigger-facts-v1']:[])];}
  if(support.riders.length){request.turnTimingVersion=1;request.sourceActorKey=key(casterToken);request.schemaVersion=4;request.capabilities=[...(request.capabilities||[]),'rider-turn-timing-v1'];}
  if(support.riders.some(row=>row.activation!==undefined)){request.riderActivationVersion=1;request.capabilities.push('rider-activation-v1');}
  if(request.targets.some(target=>target.monsterId)){request.targetScopeVersion=1;request.capabilities=[...(request.capabilities||[]),'physical-target-scope-v1'];}

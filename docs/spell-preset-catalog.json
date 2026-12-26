@@ -2504,7 +2504,7 @@
         "save-damage"
       ],
       "coverage": "supported-results",
-      "remaining": "HP/listed conditions or area triggers are supported. Attack/save adjudication and unlisted special rules remain manual.",
+      "remaining": "Supported listed results. The caster uses one reaction after a visible creature within 60 feet damages it. The DM records whether this actual selected target caused that triggering damage; an invalid trigger has no effect. A Dexterity save halves the fire damage.",
       "warnings": []
     },
     {

@@ -1,3 +1,28 @@
+# Local map/reaction release integration — 2026-12-24
+
+Local branch ai/level1-reactions-map-integration-20261224 preserves checked PR 132 at 28187ba and merges released-map main 9da4613. Main map workflow 51538888359 is running; do not push/merge another main release that cancels it. Current map and reaction runtime both remain; combined cache cohort level1-reactions-map-20261224 applies only to startup/map resources, while spell resources retain level1-reactions-20261224. Integration checks pass: 2,105 full unit cases, two native reaction cases, 22 map/floor/reaction browser cases, static/audit/progress and Pages build. New PR 132 head is being prepared; not merged or live. Prior PR 132 results cannot establish this integrated head. Dissonant draft remains separate.
+
+## Preserved checked reaction evidence (historical release status)
+
+# Checked reaction release checkpoint — 2026-12-24
+
+Goal ACTIVE: all 368 catalog spells Playable by ascending level, then shared bugs, advanced settings and polish. No optional enforcement is being prioritized; preserve saved/custom content.
+
+Release checkout HomebrewGod-level1-reaction-release-20261224, branch ai/level1-reactions-20261224. Runtime/test batch commit 45c364e is checked: 2,102 reported unit cases/zero failed commands; 571 native; 13 focused desktop/phone cases; two unchanged Shield/reaction owner-DM journeys; one real Hellish Rebuke map/class/reaction/trigger/result/reload journey; syntax/import/data/cache/preset/audit/progress checks. Logs are preserved in sibling HomebrewGod-level1-reactions-20261224. Newer checkpoint changes here only update release metadata.
+
+PR 131 at exact 999496a passed all seven required groups in workflow 51474124369 and merged as ea64cafb480ff5e4ddefce5d3bd0a1a4bc3ddef9. Main/deployment workflow 51478027686 is queued; do not claim it is live yet. This checked reaction release is separate. It adds Shield acceptance and recorded Hellish Rebuke damage-trigger/single-target/reaction controls, retaining native saved data and older paid packets. New target-trigger-facts-v1 packets explicitly reject older clients.
+
+Current release milestone: Cantrips 45/45 Playable. Level 1: 57 total; 26 Playable / 7 Partial / 24 Not Started / 0 Advanced / 0 Complete (45.6%). Catalog: 77 Playable / 74 Partial / 217 Not Started (20.9%). Required reaction/safe movement for Dissonant Whispers remains unfinished and is excluded from this release.
+
+Original base 84eaddf remains the last independently served-source/public-suite verified build. Its existing 49 public checks and four source comparisons did not cover the named-map declaration gap corrected in PR 131. Its old main workflow remains red after repeated creator module-loading failures; PR 131 adds specific failed script/HTTP/page-error diagnostics without weakening assertions. Verify the new main/deployment/live site separately.
+
+Ongoing movement checkout is HomebrewGod-level1-reactions-20261224, active branch ai/level1-reaction-movement-20261224, based on checked 45c364e. Its uncommitted spellReactionMovement.js, spellReactionMovementPersistence.js and forced-movement validator draft are not included here. Do not overwrite/reset them.
+
+Next: push this checked reaction branch, open a reviewable PR, observe its exact checks, and merge only a passing head. Observe deployment ea64caf independently and avoid blind CI retries. Continue the lowest unfinished Level 1 mechanics; no goal completion claim.
+
+
+## Preserved map evidence (historical release status)
+
 # Current priority: M01 puzzle-map repair (2026-12-24)
 
 Worktree: HomebrewGod-puzzle-focus-fix-20261224; branch ai/puzzle-map-focus-20261224; base ea64cafb480ff5e4ddefce5d3bd0a1a4bc3ddef9. User requests reliable unfocus/image switching and mapping usability before more spells. Map candidate is pushed in PR 133 and locally checked (46 broad browser cases, final 16 floor/navigation cases, final 13 layout/visual cases, 2,096 full unit cases plus final 7 map/cache cases, syntax/import/data/build). First head 1914d2465ca2c8ae7d21117416f72284debe142c began workflow 51526746254; the phone-layout follow-up supersedes that head. Fetch the current PR head and its exact workflow before merging; do not treat old-head results as current-head passes. Latest source is not merged or live. Independent live index/app/floor/lighting files match ea64caf. See MAP_NAVIGATION_RELEASE.md. No saved maps, floors, characters, custom spells or rules were migrated or deleted.
@@ -23,6 +48,7 @@ Local correction: mappedGuidedDeclaration binds actual mode, public social recip
 Environment utilities pass 12 model / 5 native / 10 desktop/phone tests. Burning Hands and Thunderwave original cone/directional-cube object follow-ups pass 177 related model / 119 related native / 4 browser checks. Secondary actor cloning preserves native SDK values (red-before/green-after). Shared recovery race fix passes 72 model / 27 native with a controlled two-DM interleaving; stale pending facts remain rejected. Prior full native run FAILED on that real race after 350 reported cases; final full native run PASSES 569/569, zero failures/exit 0, in output-mapped-final-native.log. Prior broad unit 2,089 and static checks predate the latest fixes.
 
 Unpublished cache cohort level1-secondary-20261223. Final validation PASSES: 2,094 reported unit cases/zero failed commands, 569 native, 9 unchanged source journeys, 23 actual named-map casts, 42 desktop/phone control cases, unchanged creator assertion with added diagnostics, and syntax/import/data/cache/preset/audit/sweep checks. Required map and previously focused control suites are wired into production gates. Next: checked commit/push, exact workflow observation, merge only a passing head and verify deployment separately. No test process remains active. Keep root output logs and emulator/browser artifacts out of commits. No new local changes are merged or confirmed live. After release checks, resume unfinished Level 1; no new higher-level spell batch.
+
 
 ## Preserved historical Friends checkpoint (superseded status, evidence retained)
 
