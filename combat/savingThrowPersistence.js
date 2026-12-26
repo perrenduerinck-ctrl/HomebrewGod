@@ -1,3 +1,4 @@
+import {assertTerrainSaveReceipt} from '../spells/spellTerrainSaves.js';
 import {getSpellTargetFactsState,recordSpellTargetFacts} from '../spells/spellTargetFacts.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {assertLinkedTargetReview} from '../spells/spellLinkedTargets.js';
@@ -23,6 +24,7 @@ export async function recordSavingThrow({db,doc,runTransaction,serverTimestamp,r
   const sourceRef=doc(db,'rooms',roomCode,sourceKind,sourceActorId),sourceSnap=await tx.get(sourceRef);if(!sourceSnap.exists())throw new Error('The spellcaster no longer exists.');capture(sourceSnap);
   const source=cloneFirestoreData(sourceSnap.data()),state=stateFor(source,sourceKind),request=state.spellOutcomes?.find(r=>r.id===requestId);
   if(!request||request.status!=='pending'||!isSpellOutcomeRequest(request)||!request.save)throw new Error('This spell is no longer awaiting a saving throw.');
+  await assertTerrainSaveReceipt(room.data(),request,sourceKind+':'+sourceActorId);
   assertCastInterruptionReleased(castInterruptionRows(room.data()),sourceKind,sourceActorId,request);
   if(request.concentration&&(state.concentration?.spellId!==request.spellId||state.concentration?.startedAtMillis!==request.concentrationStartedAtMillis))throw new Error('The spell concentration has ended.');
   const eventIdentity={sourceKind,sourceActorId,requestId,targetId},requestFingerprint=await savingThrowRequestFingerprint(request);

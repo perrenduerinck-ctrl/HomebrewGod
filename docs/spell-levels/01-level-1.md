@@ -1,8 +1,8 @@
 # Level 1 playability checklist
 
-[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 24 / Partial: 4 / Playable: 29 / Advanced: 0 / Complete: 0
+[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 24 / Partial: 3 / Playable: 30 / Advanced: 0 / Complete: 0
 
-**Playable or better: 29/57 (50.9%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
+**Playable or better: 30/57 (52.6%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
 
 ## Immediate damage
 
@@ -436,34 +436,34 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [app.js](../../app.js), [spells/spellTerrain.js](../../spells/spellTerrain.js), [spells/spellTerrainPersistence.js](../../spells/spellTerrainPersistence.js), [effects/conditionEscape.js](../../effects/conditionEscape.js), [effects/conditionEscapePersistence.js](../../effects/conditionEscapePersistence.js), [effects/conditionPersistence.js](../../effects/conditionPersistence.js), [effects/effectPanel.js](../../effects/effectPanel.js), [tests/persistent-terrain.test.mjs](../../tests/persistent-terrain.test.mjs), [tests/condition-escape.test.mjs](../../tests/condition-escape.test.mjs), [tests/condition-escape-emulator.test.mjs](../../tests/condition-escape-emulator.test.mjs), [tests/condition-escape.spec.mjs](../../tests/condition-escape.spec.mjs), [tests/mapped-condition-escape.spec.mjs](../../tests/mapped-condition-escape.spec.mjs). Catalog selector: `getDefaultSpellById("entangle")`.
 
-### Grease — Partial
+### Grease — Playable
 
-- **Present:** An executable condition-on-save result recipe is present in the shared public casting/result engine.
-- **Resolution:** mixed. Review: pending-level-review.
-- **Essential blockers:** Persistent ten-foot-square difficult ground, its one-minute nonconcentration lifetime and explicit cleanup are not connected to this spell recipe. Later first-entry-per-turn and end-of-turn Dexterity saves that apply prone still require a recorded playable area-event workflow. Actual mapped casting, saved later-event decisions and reload/cleanup acceptance remain pending.
+- **Present:** Initial Dexterity saves and ordinary until-removed prone use the shared cast/result and condition engine. Canonical Wizard and monster payment preserve one slot/use, casting action and the nonconcentration one-minute duration. Fresh payment anchors the area to actual campaign time, independently of unrelated concentration. The original ten-foot ground square, actual confirmed ground elevation and captured save DC persist. Mapped walking pays the covered difficult-ground fraction; overlapping areas do not stack and flight bypasses ground cost. Protected DM trigger receipts queue ordinary Dexterity rolls for the first entry on any tracked turn and the affected creature’s own turn end, without another cast payment. Outside initiative, actual entries use a campaign-time receipt. Shared saved-roll/results apply ordinary prone and preserve current modifiers and immunities. Scope/visibility/link/body checks, exact declaration fingerprints, concurrent-DM retry protection, current-turn receipt retention and actor revision checks protect saved results. Ended areas reject pending applications, which can be safely dismissed. Ordinary prone remains after area cleanup. Focused and release acceptance: seventeen models, six Grease-specific native permission/concurrency/SDK/payment/outside-combat cases, and three actual desktop/phone mapped Wizard casting/later-save/reload/expiry/early-removal journeys pass. Full static/unit/data/phase/Pages-build gate: 2,176 cases; full native gate: 601 cases. Final cache/import/Pages-build checks pass after verifying every changed runtime module has a current alias.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
 - **Deferred automation / optional features:** Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path. Durable turn/event/expiry processing after all DM clients disconnect is unfinished.
-- **DM decisions and limits:** Persistent difficult terrain and later entry/end-turn Dexterity saves require DM adjudication.
+- **DM decisions and limits:** The DM confirms actual first entry, occupied footprint, walls and ground contact; the map cannot infer every surface or historical crossing. Entry/end saves are explicitly queued, not silently invented from reconnect history. Outside initiative, entries for one creature at the same recorded campaign time share a receipt. Advance campaign time before a later distinct entry. Turn-end resolution requires the actual tracked turn before advancing initiative. Hidden/unlinked/transformed or unusual bodies and missed historical events use a recorded DM ruling plus ordinary Effects controls; this public flow does not reveal hidden facts or reconstruct missed events. The area expires by the original campaign clock. Ordinary prone is separately removed by standing or condition controls, and is not removed merely because the grease ends. Older paid Grease results and custom copies keep their declared profiles; no persistent ground or new trigger semantics are silently added.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Existing implementation retained; casting needs level-specific acceptance review. |
-| targeting | unreviewed | Existing implementation retained; targeting needs level-specific acceptance review. |
-| rolls | unreviewed | Existing implementation retained; rolls needs level-specific acceptance review. |
-| damageHealing | unreviewed | Existing implementation retained; damageHealing needs level-specific acceptance review. |
-| effects | unreviewed | Existing implementation retained; effects needs level-specific acceptance review. |
-| resources | unreviewed | Existing implementation retained; resources needs level-specific acceptance review. |
-| actionEconomy | unreviewed | Existing implementation retained; actionEconomy needs level-specific acceptance review. |
-| duration | unreviewed | Existing implementation retained; duration needs level-specific acceptance review. |
-| cleanup | unreviewed | Existing implementation retained; cleanup needs level-specific acceptance review. |
-| persistence | unreviewed | Existing implementation retained; persistence needs level-specific acceptance review. |
-| dmResolution | unreviewed | Existing implementation retained; dmResolution needs level-specific acceptance review. |
+| casting | verified | Actual mapped Wizard cast and native canonical owner payment, initial target selection and saved result. |
+| targeting | dm-guided | Actual mapped ten-foot square and initial targets; DM confirms ground surface and elevation. Later public linked creature footprints/elevation/scene/floor are re-read before a saved trigger. |
+| rolls | verified | Initial and later Dexterity saves use saved d20 outcomes, current effects, optional bonuses and protected DM roll receipts. |
+| damageHealing | not-applicable | Grease deals no damage and restores no HP. |
+| effects | verified | Failed saves apply ordinary prone, while difficult ground persists independently; successful saves create no prone. |
+| resources | verified | Native canonical owner pays one selected slot; later entry/end saves neither pay another slot nor alter the caster action economy. |
+| actionEconomy | verified | Initial cast pays one action. Triggered saves are consequences of the original cast and pay no second action. |
+| duration | verified | One minute from actual payment-time campaign clock; no concentration requirement and unrelated concentration is retained. |
+| cleanup | verified | Area expiry/DM recorded early removal stop new saves; pending results can be dismissed; ordinary prone is independent. |
+| persistence | verified | Six native tests cover two concurrent DMs, permission refusal, altered actor declarations, SDK values, expiry, outside-combat entries and canonical payment. Three actual desktop/phone browser journeys retain area, save receipts, slot usage and conditions across reload. |
+| dmResolution | dm-guided | The DM records the qualifying entry/end event and ground-contact reasoning, then uses shared saved-roll/result controls. Unknown/private/historical cases use a recorded manual ruling and ordinary condition controls. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js). Catalog selector: `getDefaultSpellById("grease")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [spells/spellTerrainSaves.js](../../spells/spellTerrainSaves.js), [spells/spellTerrainSavePersistence.js](../../spells/spellTerrainSavePersistence.js), [spells/spellTerrainSaveControls.js](../../spells/spellTerrainSaveControls.js). Catalog selector: `getDefaultSpellById("grease")`.
 
 ## Healing and restoration
 

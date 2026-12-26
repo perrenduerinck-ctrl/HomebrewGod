@@ -2404,6 +2404,7 @@
         "failed-save"
       ],
       "outcomes": [
+        "ground difficult terrain; original-DC entry/end saves; recorded DM triggers; independent prone cleanup",
         "conditions: prone"
       ],
       "duration": "1 minute",
@@ -2419,7 +2420,7 @@
         "condition-on-save"
       ],
       "coverage": "supported-results",
-      "remaining": "Supported listed results. Persistent difficult terrain and later entry/end-turn Dexterity saves require DM adjudication.",
+      "remaining": "Supported listed results. The DM confirms the ten-foot ground square and initial creatures, then resolves Dexterity saves. The lasting ground costs extra walking movement. Later first-entry-per-turn and end-turn saves use the recorded ground-save controls; confirm ground contact, the actual trigger and unusual footprints. Ordinary prone ends through standing or condition removal, independently of the area.",
       "warnings": []
     },
     {
