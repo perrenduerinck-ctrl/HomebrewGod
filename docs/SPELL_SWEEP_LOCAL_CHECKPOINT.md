@@ -1,3 +1,9 @@
+# Published review queue and next active draft — 2026-12-26
+
+Goal ACTIVE, all 368 Playable by ascending level. Entangle is pushed as PR 135 (base ai/level1-reaction-movement-20261224); checks pending, not merged/live. Source candidate 0a8ff07 is fully preserved, with subsequent publication metadata only. PR 134 at 9041500 has six successful check groups; one spell-journey shard remains running in workflow 51888980322. Merge only when all exact-head groups pass, then observe separate main/deployment and independently verify the served source. Retarget PR 135 to main and verify its current head; do not confuse a stacked review with a live release.
+
+Live Level 1 remains 26/57 (45.6%). Candidate Level 1 is 28/57 (49.1%), 5 Partial / 24 Not Started; catalog 79/368 (21.5%). Laughter draft is separate: HomebrewGod-level1-laughter-20261226, branch ai/level1-laughter-20261226. It has a new one-target payment guard and four passing models; it is still Partial. Review exact original-concentration ending on successful repeat/damage saves before promoting; existing helpers remove the condition but may retain caster concentration. No active local test command remains. Preserve all earlier verification and saved content.
+
 # Final checked L1H candidate — 2026-12-26
 
 Goal ACTIVE. Current Level 1 candidate 28/57 Playable (49.1%), 5 Partial / 24 Not Started, Advanced/Complete 0. Catalog 79/368 (21.5%). Full static/unit/build: 2,142 passing cases. Corrected full native: 586/586 exit 0. Final expired-marker guard: 9 models + 5 cache checks, 6 native and 11 actual map/desktop/phone/physical-condition UI cases pass. Logs: output-level1h-full-unit-static.log, output-level1h-full-native-validated.log, output-level1h-final-guard-model.log, output-level1h-final-native-browser.log. Earlier failed logs remain diagnostic evidence; do not describe them as passing. Final gate wiring runs reset-owning native suites sequentially.

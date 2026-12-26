@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-26",
   "phase": 2,
   "phaseLabel": "Playable implementation sweep",
-  "releaseState": "Map PR 133 and reaction PR 132 are confirmed live (9da4613 / 9dea60c). Live Level 1: 26/57 Playable (45.6%). Dissonant Whispers PR 134 is pushed at 9041500; exact-head workflow 51888980322 is running. L1H Entangle is local only at 28/57 (49.1%), not pushed/merged/live.",
+  "releaseState": "Map PR 133 and reaction PR 132 are confirmed live (9da4613 / 9dea60c): live Level 1 26/57 Playable (45.6%). Dissonant Whispers PR 134 is pushed at 9041500; workflow 51888980322 has six successful groups and one ongoing spell-journey group. Entangle PR 135 is pushed on ai/level1-condition-areas-20261226, based on PR 134; release checks pending. Candidate Level 1 is 28/57 (49.1%), not merged or confirmed live. Retarget PR 135 to main after PR 134 merges and verify its current head against main.",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -417,7 +417,7 @@
       "date": "2026-12-26",
       "summary": "Level 1: 57 spells, 28 Playable / 5 Partial / 24 Not Started (49.1%), 0 Advanced/Complete. Catalog 79/368 Playable (21.5%), 72 Partial / 217 Not Started. Entangle is individually accepted; no higher-level promotion.",
       "validation": "Full static/unit/build gate passes 2,142 cases; corrected full native gate passes 586/586, exit 0. Final expiration guard then passes 9 focused models plus 5 cache checks, 6 native cases and all 11 mapped/UI/physical-condition cases. Final source uses verified inactive effect IDs so expired incapacitation cannot block escape before cleanup. Target-labelled histories, original Druid payment/save, failed/successful escape across reload, cancellation/player controls, concurrent DM transactions, exact ground/concentration end and SDK values are covered. Metadata/cache checks pass. Failed runs are retained: fixture initialization lacked optional room access, the map test omitted reopening its results panel, first package native wiring ran reset-owning suites concurrently, and a new expired-marker regression reproduced the fixed command guard. No assertion was weakened.",
-      "releaseState": "Checked local candidate prepared for publication; not yet pushed, merged or live."
+      "releaseState": "Pushed as PR 135 on ai/level1-condition-areas-20261226; current-head checks pending. Based on PR 134 until that dependency merges; not merged or live."
     }
   ],
   "benchmark": "playable-first-v1",
