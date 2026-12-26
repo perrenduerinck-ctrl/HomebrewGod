@@ -1,3 +1,13 @@
+# Checked L1I publication candidate — 2026-12-26
+
+Goal ACTIVE, all 368 Playable by ascending level, then preserved later phases. Candidate source 6ba927719ec1d81fb3832515ccaf3acb50a0ffbe is frozen and checked; subsequent changes here are publication metadata only. Final full static/unit/phase/Pages build: 2,159 passing cases, exit 0 (output-level1i-release-unit-final.log). Final full native: 595/595 pass, exit 0 (output-level1i-release-native-final.log). Final focused pipeline: 98 native and four mapped Bard initial/repeat/damage/expiry flows; sixteen spell models and 12 desktop/phone callback/condition/escape cases pass. No local test process remains.
+
+Live Entangle f58ec9c is confirmed by workflow 51989345600 plus five exact served-source comparisons and three public module tests. Live Level 1: 28/57 (49.1%), catalog 79/368 (21.5%). Candidate L1I: 29/57 (50.9%), 4 Partial / 24 Not Started; catalog 80/368 (21.7%), 71 Partial / 217 Not Started, Advanced/Complete 0. Commit/push ai/level1-laughter-20261226, create/attach a PR against main, then verify its exact head before merging and its separate main deployment before claiming live. Preserve all logs and old work.
+
+Next workspace: HomebrewGod-level1-grease-20261226, branch ai/level1-grease-20261226, based on 6ba9277 plus uncommitted Grease-only data/test draft. Four pure ground models pass: ten-foot square, initial saves/prone, 60-second nonconcentration difficult ground, expiry/early ending and ordinary prone/unrelated concentration preservation. The later entry/end-turn control workflow is still missing, so Grease remains Partial and its draft is excluded from this release. Native/UI acceptance and a reusable recorded trigger/save flow are still required. Bring this publication metadata commit into the Grease branch deliberately after push.
+
+Historical evidence below is preserved.
+
 # Frozen L1I code; final native gate running — 2026-12-26
 
 Goal ACTIVE for all 368 Playable and preserved later phases. L1I source is frozen after actual payment-time anchoring: 16 models, 98 focused native cases, four full mapped Bard flows and 12 desktop/phone callback/condition/escape cases pass. Final full static/unit/phase/build gate passes 2,159 (output-level1i-release-unit-final.log). Previous full native 594 passes; current final native revalidation is live session 51072, log output-level1i-release-native-final.log. Collect its terminal result; do not restart it solely on observation timeout. No source changes are planned while it runs.
