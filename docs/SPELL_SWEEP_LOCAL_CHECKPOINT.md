@@ -1,3 +1,53 @@
+# Checked L1I publication candidate — 2026-12-26
+
+Goal ACTIVE, all 368 Playable by ascending level, then preserved later phases. Candidate source 6ba927719ec1d81fb3832515ccaf3acb50a0ffbe is frozen and checked; subsequent changes here are publication metadata only. Final full static/unit/phase/Pages build: 2,159 passing cases, exit 0 (output-level1i-release-unit-final.log). Final full native: 595/595 pass, exit 0 (output-level1i-release-native-final.log). Final focused pipeline: 98 native and four mapped Bard initial/repeat/damage/expiry flows; sixteen spell models and 12 desktop/phone callback/condition/escape cases pass. No local test process remains.
+
+Live Entangle f58ec9c is confirmed by workflow 51989345600 plus five exact served-source comparisons and three public module tests. Live Level 1: 28/57 (49.1%), catalog 79/368 (21.5%). Candidate L1I: 29/57 (50.9%), 4 Partial / 24 Not Started; catalog 80/368 (21.7%), 71 Partial / 217 Not Started, Advanced/Complete 0. Commit/push ai/level1-laughter-20261226, create/attach a PR against main, then verify its exact head before merging and its separate main deployment before claiming live. Preserve all logs and old work.
+
+Next workspace: HomebrewGod-level1-grease-20261226, branch ai/level1-grease-20261226, based on 6ba9277 plus uncommitted Grease-only data/test draft. Four pure ground models pass: ten-foot square, initial saves/prone, 60-second nonconcentration difficult ground, expiry/early ending and ordinary prone/unrelated concentration preservation. The later entry/end-turn control workflow is still missing, so Grease remains Partial and its draft is excluded from this release. Native/UI acceptance and a reusable recorded trigger/save flow are still required. Bring this publication metadata commit into the Grease branch deliberately after push.
+
+Historical evidence below is preserved.
+
+# Frozen L1I code; final native gate running — 2026-12-26
+
+Goal ACTIVE for all 368 Playable and preserved later phases. L1I source is frozen after actual payment-time anchoring: 16 models, 98 focused native cases, four full mapped Bard flows and 12 desktop/phone callback/condition/escape cases pass. Final full static/unit/phase/build gate passes 2,159 (output-level1i-release-unit-final.log). Previous full native 594 passes; current final native revalidation is live session 51072, log output-level1i-release-native-final.log. Collect its terminal result; do not restart it solely on observation timeout. No source changes are planned while it runs.
+
+Live: Entangle PR 135 is confirmed f58ec9c after all workflow 51989345600 jobs, deployment/deployed checks, five exact served files and three public module checks. Live Level 1 is 28/57 (49.1%); catalog 79/368 (21.5%). Candidate L1I is 29/57 (50.9%), 4 Partial / 24 Not Started; catalog 80/368 (21.7%), Complete/Advanced 0. Dissonant PR 134 separately confirmed e159b27. No new L1I push/merge/live claim.
+
+Source includes a shared stored ending profile, initial/repeat/damage/verified-expiry cleanup, newer-concentration safety, fresh payment-time anchoring, ordinary prone retention, fail-closed older readers and canonical single-target/resource guards. Preserve legacy/custom content and all diagnostic logs. Very late historical initial results remain explicit DM Skip/manual correction, recorded as S15 for later shared reliability work. Next: collect final native gate; finalize release metadata, push/create/attach PR against main and observe exact-head checks. Grease should be developed in a separate workspace while this candidate remains frozen.
+
+Preserved prior evidence below.
+
+# Final checked L1I release candidate — 2026-12-26
+
+Goal ACTIVE for all 368 Playable, then preserved later phases. Level 1 candidate 29/57 Playable (50.9%), 4 Partial / 24 Not Started; catalog 80/368 (21.7%), 71 Partial / 217 Not Started; Advanced/Complete 0. HEAD f58ec9c plus uncommitted checked Hideous Laughter/save-ending-v1 batch. Full static/unit/phase/Pages build gate passes 2,158 cases (output-level1i-full-unit-static-validated.log). Full native passes 594/594 exit 0 (output-level1i-full-native.log). Focused final pipeline passes 97 native/four mapped journeys; fifteen spell-specific models and 12 desktop/phone callback/condition/escape cases pass. No active local test process remains.
+
+Typed original-spell ending covers initial/repeat/damage successes and freshly verified expiry, preserves ordinary prone and newer concentration, and makes older initial/repeat/damage readers reject unsupported semantics. One-target/source/resource guards include canonical Wizard/Bard and limited-use monster casting. Existing paid/custom content is retained. Source cohort level1-save-ending-20261226 preserves every old alias and previous canonical URL; all changed runtime modules are versioned. The initial import-check failure was a local .tools implementation helper being interpreted as application imports; it is preserved as .txt and the whole gate reran successfully. Earlier red/fixture logs remain diagnostic evidence.
+
+Next authorized step: explicitly stage tracked source/docs/tests and the eight new runtime/model/map/reader fixture files; exclude .tools, logs, output images/reports/test-results/dist. Commit/push ai/level1-laughter-20261226, create and attach a PR against main; observe exact-head CI before merging and verify main/deployed output separately. Do not count the local candidate as live. Dissonant PR 134 is independently confirmed live e159b27, at 27/57. Entangle PR 135 is merged f58ec9c; five exact served files and three public module checks pass, while main workflow 51989345600 is still completing deployed verification. Verify its terminal result before declaring the full release checked. Grease persistent ground/entry/end saves are the next local batch.
+
+Preserved historical evidence below.
+
+# L1I essential lifecycle accepted locally — 2026-12-26
+
+Goal ACTIVE for all 368 Playable by ascending level. Worktree HomebrewGod-level1-laughter-20261226, branch ai/level1-laughter-20261226, HEAD f58ec9c plus uncommitted candidate. Level 1: 29/57 Playable (50.9%), 4 Partial / 24 Not Started. Catalog 80/368 (21.7%), 71 Partial / 217 Not Started; Advanced/Complete 0. Hideous Laughter has an actual one-creature class cast, recorded Wisdom saves, original-spell ending on initial/repeat/damage success and verified expiry, ordinary prone retention, newer-concentration protection and older-reader fail-closed markers. Old paid/custom content is preserved.
+
+Final focused evidence: output-level1i-lifecycle-native-map-final.log passes 97 native and four mapped Bard journeys; output-level1i-expiry-model-validated.log passes 14 spell models; output-level1i-save-ending-phone.log passes 12 desktop/phone callback/condition/escape UI cases. Full package regression gates must still pass before push/release. Do not describe earlier failed red/fixture logs as passing. Current cache cohort level1-save-ending-20261226 preserves every old key/previous canonical URL and includes spellSaveEnding.js plus conditionDamageEvents.js. No local test process remains.
+
+Dissonant PR 134 is confirmed live at e159b27: main workflow 51892431102, five exact served sources and three independent public module tests pass. Live Level 1 is 27/57 (47.4%). Entangle PR 135 merged f58ec9c after all seven exact-head groups and a parent-tree equivalence proof; main workflow 51989345600 is running. Verify terminal deployment and exact served files before claiming 28/57 live. Next spell: Grease persistent ground, entry/end saves and cleanup; keep narrative judgments DM-guided and do not advance to Level 2 early.
+
+Preserved historical evidence below.
+
+# Active L1I draft and exact next failing regression — 2026-12-26
+
+Goal ACTIVE. Worktree HomebrewGod-level1-laughter-20261226, branch ai/level1-laughter-20261226, HEAD f3b5bf0 plus uncommitted Laughter target-limit/audit/test draft. Current candidate Level 1 remains 28/57 Playable (49.1%), 5 Partial / 24 Not Started, 0 Advanced/Complete. No Laughter promotion.
+
+Source adds params.maxTargets=1 and targetLimit v1 for fresh Hideous Laughter casts. Four models and 91 native cases pass (5 target-contract + 86 existing condition bindings), output-level1i-laughter-native.log. New fifth model in tests/level1-laughter.test.mjs FAILS intentionally: successful repeat save removes incapacitated, leaves prone, but also incorrectly retains caster concentration. output-level1i-laughter-ending-red.log shows the actual original spell instance still present. Fix exact original-cast ending for initial/repeat/damage saves, retain ordinary prone and newer concentration, preserve old paid declarations/custom copies, then mapped/DM lifecycle acceptance. Do not weaken that assertion or label this draft passing. No active local test process remains. New Laughter model is not yet in package gates while its regression is red.
+
+PR 134 Dissonant Whispers remains at 9041500, workflow 51888980322: six groups succeeded, one spell-journey shard still running at last check. PR 135 Entangle is pushed at f3b5bf0, source checked at 0a8ff07, based on PR 134; fresh exact-head checks pending. Both reviews are attached. Merge 134 only after all exact-head checks pass; observe main/deployment/served source. Retarget 135 to main and verify before its release. Live Level 1 is still 26/57 (45.6%) at confirmed reaction release 9dea60c. Do not confuse candidate coverage with live. Never merge stale PR 128 without separate review.
+
+Preserve all earlier checkpoints/evidence below.
+
 # Published review queue and next active draft — 2026-12-26
 
 Goal ACTIVE, all 368 Playable by ascending level. Entangle is pushed as PR 135 (base ai/level1-reaction-movement-20261224); checks pending, not merged/live. Source candidate 0a8ff07 is fully preserved, with subsequent publication metadata only. PR 134 at 9041500 has six successful check groups; one spell-journey shard remains running in workflow 51888980322. Merge only when all exact-head groups pass, then observe separate main/deployment and independently verify the served source. Retarget PR 135 to main and verify its current head; do not confuse a stacked review with a live release.

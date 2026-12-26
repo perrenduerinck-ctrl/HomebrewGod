@@ -1,6 +1,7 @@
 import {registerControlledSpellAttack} from '../spells/controlledSpellAttacks.js';
 import {assertSelfOnlyPayment} from '../spells/selfSpellTargets.js';
 import {assertOptionalBonusPayment} from '../spells/spellOptionalBonus.js';
+import {assertSpellSaveEndingPayment} from '../spells/spellSaveEnding.js';
 import {assertSpellSaveRulesPayment} from '../spells/spellSaveRules.js';
 import {assertSpellTargetFactsPayment} from '../spells/spellTargetFacts.js';
 import {assertSpellRiderTurnPayment} from '../spells/spellRiderTurnCapture.js';
@@ -123,6 +124,7 @@ export function applyConfirmedMonsterSpellCast(monster = {}, reference = {}, spe
   assertSelfOnlyPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.selfOnly,{slotLevel:Number(selection.level??spellDefinition.level),sourceActorKey:next.id?'monsters:'+next.id:'',visibility:next.visibility});
   assertOptionalBonusPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.optionalBonus,{slotLevel:Number(selection.level??spellDefinition.level),visibility:next.visibility,sourceActorKey:next.id?'monsters:'+next.id:''});
   assertSpellTargetLimitPayment(selection.outcomeRequest,spellDefinition.id,getPresetTargetLimit(spellDefinition,Number(selection.level??spellDefinition.level)),{slotLevel:Number(selection.level??spellDefinition.level),visibility:next.visibility,declared:getSpellBehaviorSpec(spellDefinition).params?.targetLimit!==undefined});
+  assertSpellSaveEndingPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.saveEnding,{slotLevel:Number(selection.level??spellDefinition.level),visibility:next.visibility,sourceActorKey:next.id?'monsters:'+next.id:''});
   assertSpellFollowUpPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.followUps,next.visibility);
   if(selection.outcomeRequest?.kind==='guided'){
     const stats=resolveMonsterSpellcastingStats(next),option={kind:spell.usage==='slot'?'slot':'special',level:spell.usage==='slot'?availability.level:Number(spellDefinition.level)||0,sourceId:spell.id,castingSourceId:''};

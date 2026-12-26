@@ -4,6 +4,7 @@ import {assertWeaponCantripPayment} from '../spells/weaponCantrips.js';
 import {registerChargedProjectileCast} from '../spells/chargedProjectiles.js';
 import {registerHeldWeaponCast} from '../spells/heldWeaponEnchantments.js';
 import {assertOptionalBonusPayment} from '../spells/spellOptionalBonus.js';
+import {assertSpellSaveEndingPayment} from '../spells/spellSaveEnding.js';
 import {assertSpellSaveRulesPayment} from '../spells/spellSaveRules.js';
 import {assertSpellTargetFactsPayment} from '../spells/spellTargetFacts.js';
 import {assertSpellRiderTurnPayment} from '../spells/spellRiderTurnCapture.js';
@@ -371,6 +372,7 @@ export function applyConfirmedSpellCast(character = {}, spell = {}, selection = 
   assertSelfOnlyPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.selfOnly,{slotLevel:Number(selection.level??spell.level),sourceActorKey:next.id?'characters:'+next.id:'',visibility:next.visibility});
   assertOptionalBonusPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.optionalBonus,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility,sourceActorKey:next.id?'characters:'+next.id:''});
   assertSpellTargetLimitPayment(selection.outcomeRequest,spell.id,getPresetTargetLimit(spell,Number(selection.level??spell.level)),{slotLevel:Number(selection.level??spell.level),visibility:next.visibility,declared:getSpellBehaviorSpec(spell).params?.targetLimit!==undefined});
+  assertSpellSaveEndingPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.saveEnding,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility,sourceActorKey:next.id?'characters:'+next.id:''});
   assertSpellFollowUpPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.followUps,next.visibility);
   if(selection.outcomeRequest?.kind==='guided'){
     const option=getCharacterSpellSlotOptions(next,spell).find(row=>row.kind===selection.kind&&row.level===selection.level&&text(row.sourceId)===text(selection.sourceId)&&text(row.castingSourceId)===castingSourceId);

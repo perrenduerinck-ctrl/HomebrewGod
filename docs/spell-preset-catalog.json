@@ -2549,6 +2549,7 @@
         "failed-save"
       ],
       "outcomes": [
+        "successful saves end the original spell and concentration; ordinary prone remains",
         "conditions: prone, incapacitated",
         "Cannot stand up while this effect lasts",
         "target INT: at least 5"

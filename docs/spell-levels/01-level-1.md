@@ -1,8 +1,8 @@
 # Level 1 playability checklist
 
-[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 24 / Partial: 5 / Playable: 28 / Advanced: 0 / Complete: 0
+[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 24 / Partial: 4 / Playable: 29 / Advanced: 0 / Complete: 0
 
-**Playable or better: 28/57 (49.1%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
+**Playable or better: 29/57 (50.9%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
 
 ## Immediate damage
 
@@ -781,34 +781,34 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("compelled-duel")`.
 
-### Hideous Laughter — Partial
+### Hideous Laughter — Playable
 
-- **Present:** An executable condition-on-save result recipe is present in the shared public casting/result engine.
-- **Resolution:** mixed. Review: pending-level-review.
-- **Essential blockers:** Fresh casts still need the shared one-creature target-limit/payment contract; the generic result profile currently defaults to 24 targets. Actual mapped class casting, repeat-save/damage-save, standing and cleanup acceptance remains pending for this spell; existing condition-native evidence is preserved.
+- **Present:** An executable condition-on-save result recipe is present in the shared public casting/result engine. Local L1I draft adds one-creature target-limit-v1 to fresh ordinary/upcast payment. Four model cases and five native target-contract cases pass, alongside 86 existing native condition cases; older paid declarations remain usable. A bounded save-ending-v1 profile is stored with fresh single-creature casts. Initial success or Intelligence ineligibility ends the original spell; failed saves apply prone, incapacitation and inability to stand. Successful repeat and advantage damage saves atomically remove incapacitation, end only the original source concentration and retain a protected ending receipt. Verified one-minute expiry also finishes the original concentration. Ordinary prone remains until standing. Versioned repeat/damage metadata makes older readers request review instead of silently skipping the new ending. Original source timestamps protect newer concentration; older paid snapshots and renamed custom copies remain usable without being rewritten.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
 - **Deferred automation / optional features:** Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path. Durable turn/event/expiry processing after all DM clients disconnect is unfinished.
-- **DM decisions and limits:** Ordinary end-of-turn Wisdom saves use the repeat-save control; untracked damage and older saved effect snapshots require DM review.
+- **DM decisions and limits:** The DM confirms sight, range, actual creature eligibility and any unknown Intelligence score. Untracked damage requires the existing recorded-damage review; special/private bodies use DM resolution. Older paid declarations/effects retain their original snapshots and manual original-spell ending. The DM uses the existing caster concentration control only after confirming that the original spell, rather than a newer concentration, is ending. A connected DM reconciles expiry. Saved concentration/time checks already prevent expired effects from continuing to restrict actions or standing while visible cleanup is pending. Very late initial results beyond the full original lifetime require a DM current-state/timing decision using Skip/manual correction and the existing original-concentration controls. Historical correction automation is deferred.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Existing implementation retained; casting needs level-specific acceptance review. |
-| targeting | unreviewed | Existing implementation retained; targeting needs level-specific acceptance review. |
-| rolls | unreviewed | Existing implementation retained; rolls needs level-specific acceptance review. |
-| damageHealing | unreviewed | Existing implementation retained; damageHealing needs level-specific acceptance review. |
-| effects | unreviewed | Existing implementation retained; effects needs level-specific acceptance review. |
-| resources | unreviewed | Existing implementation retained; resources needs level-specific acceptance review. |
-| actionEconomy | unreviewed | Existing implementation retained; actionEconomy needs level-specific acceptance review. |
-| duration | unreviewed | Existing implementation retained; duration needs level-specific acceptance review. |
-| cleanup | unreviewed | Existing implementation retained; cleanup needs level-specific acceptance review. |
-| persistence | unreviewed | Existing implementation retained; persistence needs level-specific acceptance review. |
-| dmResolution | unreviewed | Existing implementation retained; dmResolution needs level-specific acceptance review. |
+| casting | verified | Actual Bard casting from the mapped action bar selects and pays a canonical level-two source in all four tests/mapped-laughter.spec.mjs journeys; Wizard and limited-use monster paths are model/native checked. |
+| targeting | dm-guided | One-creature target-limit-v1 rejects inflated/erased fresh contracts before payment. Intelligence below 5 produces no effect and closes the original cast; unknown scores require a recorded DM fact. The DM confirms sight, range and unmodeled facts. |
+| rolls | verified | Actual initial Wisdom save, end-turn repeat saves and advantage saves after recorded damage use saved roll controls. Failed/successful saves, optional/one-use modifiers, unknown bonuses, concurrent DMs and physical-body scheduling retain existing native regression coverage. |
+| damageHealing | not-applicable | The spell causes no damage or healing. Real externally recorded damage queues a separate advantage save; the mapped damage-save journey verifies 3 actual damage remains 3 after the spell ends. |
+| effects | verified | Failure applies prone and incapacitated with a standing restriction. The initial effects and ordinary prone retention are asserted on the actual map. Existing native standing tests reject standing while incapacitated and allow it after the blocking condition ends. |
+| resources | verified | Actual Bard upcast pays one level-two slot once, with no extra effect scaling or payment on later saves, expiry or reload. Canonical Wizard owner payment and limited-use monster typed-profile checks reject erased/altered ending declarations before resource mutation. |
+| actionEconomy | verified | Actual mapped casting consumes the caster Action. Repeat/damage saves and expiry require no additional caster action or resource. Incapacitation uses the shared action/bonus/reaction and standing restrictions. |
+| duration | verified | The one-minute concentration effect is stored with the original spell ID, source actor and start timestamp. Initial/repeat/damage success and verified campaign-time expiry clear only that original instance; premature expiry is rejected and newer same-spell concentration is retained. The shared fresh-cast transaction guard binds duration to actual payment time, not an older preview; an already-paid declaration is never reanchored when its result or another update occurs. |
+| cleanup | verified | Four mapped journeys cover initial success, repeat success after reload, damage-save success and actual timer cleanup. Incapacitation/standing lock and original concentration end; ordinary prone survives. Failed saves keep the spell. Legacy declarations stay unchanged and unknown ending metadata blocks automatic resolution. |
+| persistence | verified | 98 focused native database cases pass, including two-DM ending races, replay receipts, immutable source binding, actual owner payment, corrupted-version rejection and SDK Timestamp/DocumentReference retention. Source/current map state survives reload in all four mapped journeys. |
+| dmResolution | dm-guided | Unknown facts and untracked damage use retained DM decisions. Current and historical metadata remain explicit; older clients reject new initial results and new repeat/damage rules instead of partially resolving them. Actual app callbacks pass on desktop/phone with existing condition and escape controls preserved. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js). Catalog selector: `getDefaultSpellById("hideous-laughter")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [spells/spellSaveEnding.js](../../spells/spellSaveEnding.js), [spells/spellTargetLimits.js](../../spells/spellTargetLimits.js), [spells/spellOutcomeProtocol.js](../../spells/spellOutcomeProtocol.js), [effects/effectModel.js](../../effects/effectModel.js), [effects/conditionRepeatSaves.js](../../effects/conditionRepeatSaves.js), [effects/conditionDamageEvents.js](../../effects/conditionDamageEvents.js), [effects/conditionPersistence.js](../../effects/conditionPersistence.js), [effects/conditionRepeatSavePersistence.js](../../effects/conditionRepeatSavePersistence.js), [effects/conditionSavingThrowPersistence.js](../../effects/conditionSavingThrowPersistence.js), [combat/characterCombatCommands.js](../../combat/characterCombatCommands.js), [combat/monsterSpellcasting.js](../../combat/monsterSpellcasting.js), [tests/level1-laughter.test.mjs](../../tests/level1-laughter.test.mjs), [tests/level1-target-contracts-emulator.test.mjs](../../tests/level1-target-contracts-emulator.test.mjs), [tests/condition-bindings-emulator.test.mjs](../../tests/condition-bindings-emulator.test.mjs), [tests/mapped-laughter.spec.mjs](../../tests/mapped-laughter.spec.mjs), [tests/spell-save-ending.spec.mjs](../../tests/spell-save-ending.spec.mjs), [combat/spellRiderTurnCasting.js](../../combat/spellRiderTurnCasting.js). Catalog selector: `getDefaultSpellById("hideous-laughter")`.
 
 ### Sleep — Not Started
 
