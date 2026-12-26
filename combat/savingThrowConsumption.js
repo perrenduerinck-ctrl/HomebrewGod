@@ -15,6 +15,7 @@ export function savingThrowConsumedEffectIds(effects=[],ability){
 // Callers share mutable read-phase entries, then write them once with their roll.
 // Original and currently selected token aliases lose the consumed effect index.
 export async function prepareSavingThrowConsumption(tx,{db,doc,roomCode,effects,ability,actors,tokens,capture,optionalRoll=null,rollKind='saving-throw'}){
+ if(optionalRoll?.mode==='automatic-success'){if(optionalRoll.optionalBonus||optionalRoll.extraDice?.length)throw Error('An automatic success cannot spend roll bonuses.');return {ids:[],write(){}};}
  const metadata=optionalRoll?.optionalBonus,offered=optionalRollBonuses(effects,rollKind);
  if(!validOptionalRollMetadata(metadata,optionalRoll?.extraDice||[],rollKind))throw Error('Review the saved optional bonus choice.');
  if(metadata?.used.some(row=>{const current=offered.find(value=>value.effectId===row.effectId);return !current||['spellId','castId','sides','sourceActorKey','targetActorKey','createdAtMillis','concentrationStartedAtMillis'].some(key=>row[key]!==current[key]);}))throw Error('The optional bonus source changed before it could be consumed.');

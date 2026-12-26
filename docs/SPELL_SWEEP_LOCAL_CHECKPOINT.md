@@ -1,3 +1,31 @@
+# Checked L1G candidate — 2026-12-26
+
+Goal ACTIVE: all 368 Playable by ascending spell level, then shared bugs, advanced options and polish. Candidate current Level 1: 27/57 Playable (47.4%), 6 Partial, 24 Not Started, 0 Advanced/Complete; catalog 78/368 (21.2%). Dissonant Whispers is individually reviewed; no higher-level work promoted. Final full unit gate PASSES 2,134 cases (output-level1g-release-unit-validated.log), full native PASSES 581/581 exit 0 (output-level1g-final-full-native.log), final focused 29 model / 10 native / 7 browser cases, plus broader 33 related map/save/SDK/bonus browser cases. All static/generated/cache/phase and Pages checks pass. No active local test process remains. No L1G code is yet pushed, merged or live.
+
+Map PR 133 is confirmed live 9da4613 after workflow 51538888359 and independent 49 public/five served-source checks. Reaction PR 132 is confirmed live 9dea60c1b5ee84077b58a96fb754c8912bebb100 after main workflow 51884500635 passed all seven groups, deployment and deployed-site verification. Five independent source checks and three module smoke cases pass in sibling release checkout. Live Level 1 is 26/57 (45.6%). Keep publication evidence and L1G candidate counts distinct.
+
+Before pushing, stage only source, tests and reviewed/generated documentation. Exclude root output/firestore/firebase logs, .tools files, output images and browser reports. Preserve checkpoint commits 03aa476 and 56f0044; all new work is on ai/level1-reaction-movement-20261224. Merge the checked 9dea60c main ancestry only if its tree adds no content, then observe the new exact PR head. Do not treat the prior reaction/map checks as L1G checks.
+
+Next Level 1 shared group: review existing Entangle, Grease and Hideous Laughter area/condition/escape/cleanup behavior and fill actual gaps. Narrative decisions remain DM-guided. Older checkpoints below are retained as historical evidence.
+
+# L1G local acceptance and release checks — 2026-12-26
+
+Goal remains ACTIVE for all 368 Playable spells. Current Level 1 candidate: 27/57 Playable (47.4%), 6 Partial, 24 Not Started; catalog 78/368 (21.2%), Complete 0. Dissonant Whispers is accepted locally after actual hearing/deafened Bard casts, canonical limited-use monster payment, protected automatic-success saves, one target Reaction/current-speed move, explicit safe-route/terrain/opportunity decisions, and historical/legacy DM resolution without a new turn resource. No new L1G push or live claim. Full unit/native gates follow the acceptance update; do not count them until terminal results are collected.
+
+Evidence so far: output-level1g-full-unit-validated.log 2,131 unit passes; output-level1g-full-native.log 579 native passes. Final focused output-level1g-legacy-final-model.log 29 model passes; output-level1g-legacy-native-browser-final.log 10 native and 7 UI/mapped passes. output-level1g-final-browser.log 33 related UI/map/save/SDK passes. Older paid requests keep their original profile, and explicit DM route controls work. Source caches/gates include new modules/tests and all previous aliases. First broad static attempt failed on stale preset catalog, now regenerated; it must not be described as a full pass.
+
+Map PR 133 main workflow 51538888359 PASSED all seven groups, deployment and deployed verification; independent output-confirm-map-live-9da4613.log has five exact served-source matches and output-confirm-map-live-browser.log has 49/49 public passes in sibling reaction-release checkout. PR 132 current head 1b0870f passed all seven groups in 51540339140 and merged as 9dea60c1b5ee84077b58a96fb754c8912bebb100. Its main/deployment workflow 51884500635 is live and must be observed separately; do not merge a newer main release that cancels it.
+
+The local draft/checkpoint commits 03aa476 and 56f0044 preserve the original unfinished work and integration. Older checkpoints below are retained as history.
+
+# Active Dissonant Whispers draft — 2026-12-24
+
+Local branch ai/level1-reaction-movement-20261224 preserves draft commit 03aa476 and merges checked map-compatible reaction release 1b0870f. The source and earlier draft checkpoint remain in that local history. No Dissonant changes are pushed, promoted or live. Earlier 16 model, 5 native and 4 UI cases passed; the interrupted full mapped test has no terminal result and must be run to completion. Review the deafened-target automatic-success rule before accepting the spell as Playable. Route safety and opportunity attacks use explicit recorded DM choices. Preserve all checked map and reaction functionality.
+
+Map 133 workflow 51538888359 PASSED all seven groups, Pages deployment and deployed-site checks; five independently fetched served-source files match 9da4613. The independent public 49-case check is still being observed separately. PR 132 at 1b0870f PASSED all seven required PR groups in 51540339140 and is ready for separate publication after map live verification. No newer main release queued yet.
+
+The following release checkpoint is preserved as history.
+
 # Local map/reaction release integration — 2026-12-24
 
 Local branch ai/level1-reactions-map-integration-20261224 preserves checked PR 132 at 28187ba and merges released-map main 9da4613. Main map workflow 51538888359 is running; do not push/merge another main release that cancels it. Current map and reaction runtime both remain; combined cache cohort level1-reactions-map-20261224 applies only to startup/map resources, while spell resources retain level1-reactions-20261224. Integration checks pass: 2,105 full unit cases, two native reaction cases, 22 map/floor/reaction browser cases, static/audit/progress and Pages build. New PR 132 head is being prepared; not merged or live. Prior PR 132 results cannot establish this integrated head. Dissonant draft remains separate.

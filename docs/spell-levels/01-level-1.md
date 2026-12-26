@@ -1,8 +1,8 @@
 # Level 1 playability checklist
 
-[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 24 / Partial: 7 / Playable: 26 / Advanced: 0 / Complete: 0
+[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 24 / Partial: 6 / Playable: 27 / Advanced: 0 / Complete: 0
 
-**Playable or better: 26/57 (45.6%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
+**Playable or better: 27/57 (47.4%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
 
 ## Immediate damage
 
@@ -63,34 +63,34 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [data/levelOneSecondaryProfiles.js](../../data/levelOneSecondaryProfiles.js), [spells/spellFollowUps.js](../../spells/spellFollowUps.js), [spells/spellAreas.js](../../spells/spellAreas.js), [spells/spellFollowUpPersistence.js](../../spells/spellFollowUpPersistence.js), [tests/level1-secondary-effects.test.mjs](../../tests/level1-secondary-effects.test.mjs), [tests/level1-secondary-shapes.test.mjs](../../tests/level1-secondary-shapes.test.mjs), [spells/spellFollowUpPanel.js](../../spells/spellFollowUpPanel.js), [tests/level1-secondary-effects-emulator.test.mjs](../../tests/level1-secondary-effects-emulator.test.mjs), [tests/level1-secondary-effects.spec.mjs](../../tests/level1-secondary-effects.spec.mjs). Catalog selector: `getDefaultSpellById("burning-hands")`.
 
-### Dissonant Whispers — Partial
+### Dissonant Whispers — Playable
 
-- **Present:** An executable save-damage result recipe is present in the shared public casting/result engine.
-- **Resolution:** mixed. Review: pending-level-review.
-- **Essential blockers:** Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient.
+- **Present:** One canonical mapped creature, actual Bard action/slot, original caster position, one target contract and original-slot psychic dice are captured before settlement. Failed saves deal 3d6 psychic damage plus 1d6 per higher slot, then spend one available surviving target reaction and propose movement at its current usable walking speed. Ordinary turn movement is retained; zero speed, spent reactions, incapacitation and lethal damage have explicit outcomes. A deafened target automatically succeeds, takes half damage and does not move or spend its reaction. The protected automatic-success receipt rolls no dice, does not consume Resistance or optional bonuses and cannot be supplied by a player. The DM reviews terrain costs, hazards and opportunity attacks or records a different actual route. A later turn or older paid declaration uses a recorded DM resolution without spending a new current-turn reaction. Saved damage, payment and movement are replay-safe and survive reload.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
 - **Deferred automation / optional features:** Typed verbal component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
-- **DM decisions and limits:** The reaction and required movement on a failed save remain DM adjudication.
+- **DM decisions and limits:** The geometric proposal is a straight route limited by known physical barriers. The DM must confirm the farthest safe route, terrain costs, occupants, support, elevation and opportunity attacks; alternate routes use normal DM map controls and a retained decision. Outside tracked initiative, after the cast turn/time changes, and for older already-paid casts without the reaction contract, the actual original reaction and route are DM-recorded. No current or invented turn reaction is charged. Unknown hearing facts require DM review through the ordinary condition/save controls. Unsupported private creatures and unusual bodies/movement modes need the existing DM workflow; no hidden data is exposed.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Existing implementation retained; casting needs level-specific acceptance review. |
-| targeting | unreviewed | Existing implementation retained; targeting needs level-specific acceptance review. |
-| rolls | unreviewed | Existing implementation retained; rolls needs level-specific acceptance review. |
-| damageHealing | unreviewed | Existing implementation retained; damageHealing needs level-specific acceptance review. |
-| effects | unreviewed | Existing implementation retained; effects needs level-specific acceptance review. |
-| resources | unreviewed | Existing implementation retained; resources needs level-specific acceptance review. |
-| actionEconomy | unreviewed | Existing implementation retained; actionEconomy needs level-specific acceptance review. |
-| duration | unreviewed | Existing implementation retained; duration needs level-specific acceptance review. |
-| cleanup | unreviewed | Existing implementation retained; cleanup needs level-specific acceptance review. |
-| persistence | unreviewed | Existing implementation retained; persistence needs level-specific acceptance review. |
-| dmResolution | unreviewed | Existing implementation retained; dmResolution needs level-specific acceptance review. |
+| casting | verified | Two full authenticated mapped Bard casts (hearing and deafened targets) confirm actual source selection, level-two slot, payment, final result and reload. The canonical limited-use monster model preserves both save and reaction contracts. |
+| targeting | dm-guided | One captured public creature and original cast origin share the existing target-limit, range and floor guards. DM review covers unknown hearing, route, hazards, terrain costs and opportunity attacks; private data is not fabricated. |
+| rolls | verified | Saved Wisdom rolls and external DM saves retain protected receipts. Known deafness produces a validated automatic-success result without d20/extra dice or consuming Resistance. Unsupported/malformed receipts and dropped profiles reject; existing Dexterity cover and automatic-failure tests remain intact. |
+| damageHealing | verified | Independent 3d6/4d6 formula assertions, failed/half-success psychic damage, immunity, temporary HP, zero-HP behavior and replay checks pass. This is not a healing spell. |
+| effects | verified | The actual surviving target spends one available reaction and moves on the approved current-speed route. Known reaction restrictions prevent movement; zero speed spends the available reaction without displacement. Straight-route barriers and fresh position/speed/object facts are checked. |
+| resources | verified | Actual owner Bard payment uses one canonical level-one/level-two slot; duplicate results, dismissal and reconnect do not charge another slot. A limited-use monster entry pays once and rejects an omitted automatic-save contract. |
+| actionEconomy | verified | Mapped/native casting spends the caster Action; failed-save movement spends only the target Reaction and preserves its turn movement. Later-turn and legacy casts require recorded DM review and do not spend a current reaction for an old event. |
+| duration | verified | Instantaneous damage and immediate reaction movement; no concentration, continuing effect or repeated schedule is invented. |
+| cleanup | verified | Applied/dismissed outcomes retain their decisions and settle once. No ongoing condition remains. Legacy declarations retain their original capture; protected DM route results do not migrate them or invent resources. |
+| persistence | verified | The final full database suite passes 581/581, including ten current/deafened/stale/concurrent/forged/delayed/legacy cases with native SDK values. Actual mapped reloads preserve damage, payment, reaction and movement. The final full package unit suite passes 2,134 cases. |
+| dmResolution | dm-guided | Desktop/phone controls retain approval and actual route/reason, allow an alternate route without first accepting a proposal, keep player controls disabled and expose a usable legacy route. The full app uses the visible Return to spell results step after previewing the map. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js). Catalog selector: `getDefaultSpellById("dissonant-whispers")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [spells/spellReactionMovement.js](../../spells/spellReactionMovement.js), [spells/spellReactionMovementPersistence.js](../../spells/spellReactionMovementPersistence.js), [spells/spellForcedMovement.js](../../spells/spellForcedMovement.js), [spells/spellForcedMovementPanel.js](../../spells/spellForcedMovementPanel.js), [spells/spellSaveRules.js](../../spells/spellSaveRules.js), [spells/spellOutcomeProtocol.js](../../spells/spellOutcomeProtocol.js), [spells/spellOutcomePanel.js](../../spells/spellOutcomePanel.js), [combat/characterCombatCommands.js](../../combat/characterCombatCommands.js), [combat/monsterSpellcasting.js](../../combat/monsterSpellcasting.js), [combat/actionEconomy.js](../../combat/actionEconomy.js), [combat/savingThrows.js](../../combat/savingThrows.js), [combat/savingThrowPersistence.js](../../combat/savingThrowPersistence.js), [combat/manualSavingThrowEvents.js](../../combat/manualSavingThrowEvents.js), [combat/savingThrowConsumption.js](../../combat/savingThrowConsumption.js), [tests/level1-reaction-movement.test.mjs](../../tests/level1-reaction-movement.test.mjs), [tests/spell-auto-save-success.test.mjs](../../tests/spell-auto-save-success.test.mjs), [tests/level1-reaction-movement-emulator.test.mjs](../../tests/level1-reaction-movement-emulator.test.mjs), [tests/level1-reaction-movement.spec.mjs](../../tests/level1-reaction-movement.spec.mjs), [tests/mapped-reaction-movement.spec.mjs](../../tests/mapped-reaction-movement.spec.mjs). Catalog selector: `getDefaultSpellById("dissonant-whispers")`.
 
 ### Guiding Bolt — Playable
 

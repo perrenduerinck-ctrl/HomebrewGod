@@ -10,6 +10,7 @@ import {assertDelayedDamagePayment} from '../spells/spellDelayedDamageCapture.js
 import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {assertSpellRecoveryPayment} from '../spells/spellRecoveryCapture.js';
 import {assertMaximumHpDamagePayment} from '../spells/spellMaximumHpDamageCapture.js';
+import {assertReactionMovementPayment} from '../spells/spellReactionMovement.js';
 import {assertRandomMovementPayment} from '../spells/spellRandomMovement.js';
 import {assertRepeatAttackPayment,registerRepeatAttackCast} from '../spells/spellRepeatAttackCapture.js';
 import {assertPeriodicHealingPayment} from '../spells/periodicHealingCapture.js';
@@ -108,6 +109,7 @@ export function applyConfirmedMonsterSpellCast(monster = {}, reference = {}, spe
   if(getSpellBehaviorSpec(spellDefinition).params?.maximumHpDamage||selection.outcomeRequest?.maximumHpDamage){const stats=resolveMonsterSpellcastingStats({...next,spellcasting}),actual={level:spell.usage==='slot'?availability.level:Number(spellDefinition.level)||0,spellSaveDc:stats.spellSaveDc,spellcastingModifier:stats.spellcastingModifier};assertMaximumHpDamagePayment(selection.outcomeRequest,spellDefinition,getSpellBehaviorSpec(spellDefinition).params?.maximumHpDamage,actual,{visibility:next.visibility,sourceActorKey:next.id?'monsters:'+next.id:''});}
   if(getSpellBehaviorSpec(spellDefinition).params?.delayedDamage||selection.outcomeRequest?.delayedDamage){const stats=resolveMonsterSpellcastingStats({...next,spellcasting}),actual={level:spell.usage==='slot'?availability.level:Number(spellDefinition.level)||0,spellSaveDc:stats.spellSaveDc,spellcastingModifier:stats.spellcastingModifier,spellAttackBonus:stats.spellAttackBonus};assertDelayedDamagePayment(selection.outcomeRequest,spellDefinition,actual,{visibility:next.visibility,sourceActorKey:next.id?'monsters:'+next.id:''});}
   assertRandomMovementPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.forcedMovement,{level:Number(selection.level??spellDefinition.level)||0,visibility:next.visibility});
+  assertReactionMovementPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.forcedMovement,{level:Number(selection.level??spellDefinition.level)||0,visibility:next.visibility});
   assertMovementDamagePayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.movementDamage,getSpellBehaviorSpec(spellDefinition).params?.forcedMovement,{level:Number(selection.level??spellDefinition.level)||0,visibility:next.visibility});
   assertPeriodicHealingPayment(selection.outcomeRequest,spellDefinition,selection,{visibility:next.visibility});
   const terrainProfile=getSpellBehaviorSpec(spellDefinition).params?.terrain;

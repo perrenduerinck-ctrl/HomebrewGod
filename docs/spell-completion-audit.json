@@ -2,22 +2,22 @@
   "schemaVersion": 2,
   "benchmark": "playable-first-v1",
   "primaryMilestone": "playable",
-  "reviewedAt": "2026-12-24",
-  "reviewBasis": "Preserved individual cantrip and narrative-workflow review plus C01–C14a release evidence; revised essential Playable acceptance with explicit DM resolution. Optional enforcement/advanced automation deferred. Higher-level generic profiles remain pending individual review. Local Friends work is separately identified; no new live release is claimed. L1C reuses prior acceptance evidence and verifies three senses, four target-bound buffs and Alarm through actual focused native/model/browser checks; no higher-level re-audit or optional enforcement required. L1D environment utilities accepted through 12 model, 5 native and 10 desktop/phone cases. L1E verifies Burning Hands and Thunderwave damage plus original-area environmental tasks; bounded cone/directional-cube capture and safe native secondary actor copies are tested. Actual authenticated named-map acceptance: 12 cantrip casts, 11 Level 1 casts/modes/rituals and all nine unchanged creator/multiclass journeys now pass, retaining their prior effects/duration/cleanup evidence.",
+  "reviewedAt": "2026-12-26",
+  "reviewBasis": "Preserved individual cantrip and narrative-workflow review plus C01–C14a release evidence; revised essential Playable acceptance with explicit DM resolution. Optional enforcement/advanced automation deferred. Higher-level generic profiles remain pending individual review. Local Friends work is separately identified; no new live release is claimed. L1C reuses prior acceptance evidence and verifies three senses, four target-bound buffs and Alarm through actual focused native/model/browser checks; no higher-level re-audit or optional enforcement required. L1D environment utilities accepted through 12 model, 5 native and 10 desktop/phone cases. L1E verifies Burning Hands and Thunderwave damage plus original-area environmental tasks; bounded cone/directional-cube capture and safe native secondary actor copies are tested. Actual authenticated named-map acceptance: 12 cantrip casts, 11 Level 1 casts/modes/rituals and all nine unchanged creator/multiclass journeys now pass, retaining their prior effects/duration/cleanup evidence. L1G individually verifies Dissonant Whispers through mapped Bard casting, limited-use monster payment, saved Wisdom/deafness outcomes, current-speed target reaction movement and explicit DM alternate/historical/legacy decisions. No higher-level spell reclassification.",
   "currentLevel": 1,
   "total": 368,
   "counts": {
     "not-started": 217,
-    "partial": 74,
-    "playable": 77,
+    "partial": 73,
+    "playable": 78,
     "advanced": 0,
     "complete": 0
   },
-  "playableOrBetter": 77,
-  "playablePercent": 20.92391304347826,
+  "playableOrBetter": 78,
+  "playablePercent": 21.195652173913043,
   "completePercent": 0,
   "dmGuidedWorkflows": 19,
-  "pendingEssentialReviews": 291,
+  "pendingEssentialReviews": 290,
   "supportedRecipes": 88,
   "levels": [
     {
@@ -4514,13 +4514,13 @@
       "total": 57,
       "counts": {
         "not-started": 24,
-        "partial": 7,
-        "playable": 26,
+        "partial": 6,
+        "playable": 27,
         "advanced": 0,
         "complete": 0
       },
-      "playableOrBetter": 26,
-      "playablePercent": 45.6140350877193,
+      "playableOrBetter": 27,
+      "playablePercent": 47.36842105263158,
       "completePercent": 0,
       "ready": false,
       "spells": [
@@ -6180,18 +6180,21 @@
         {
           "id": "dissonant-whispers",
           "level": 1,
-          "status": "partial",
+          "status": "playable",
           "group": "direct-damage",
-          "catalogFingerprint": "ca621fe6562253015764fca86873b58eeb5b7aecd71adf075dec6fddef8c7e79",
-          "reviewDepth": "catalog/profile baseline plus narrative-branch review",
+          "catalogFingerprint": "b816c492419e0b96bc746a10f4d515e7bd7673376a800eeae93b36d68321e9e4",
+          "reviewDepth": "individual Bard/monster payment, Wisdom/deafness save, psychic damage, target reaction and recorded safe-route acceptance",
           "implemented": [
-            "An executable save-damage result recipe is present in the shared public casting/result engine."
+            "One canonical mapped creature, actual Bard action/slot, original caster position, one target contract and original-slot psychic dice are captured before settlement.",
+            "Failed saves deal 3d6 psychic damage plus 1d6 per higher slot, then spend one available surviving target reaction and propose movement at its current usable walking speed. Ordinary turn movement is retained; zero speed, spent reactions, incapacitation and lethal damage have explicit outcomes.",
+            "A deafened target automatically succeeds, takes half damage and does not move or spend its reaction. The protected automatic-success receipt rolls no dice, does not consume Resistance or optional bonuses and cannot be supplied by a player.",
+            "The DM reviews terrain costs, hazards and opportunity attacks or records a different actual route. A later turn or older paid declaration uses a recorded DM resolution without spending a new current-turn reaction. Saved damage, payment and movement are replay-safe and survive reload."
           ],
-          "missingMechanics": [
-            "Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient."
-          ],
+          "missingMechanics": [],
           "limitations": [
-            "The reaction and required movement on a failed save remain DM adjudication."
+            "The geometric proposal is a straight route limited by known physical barriers. The DM must confirm the farthest safe route, terrain costs, occupants, support, elevation and opportunity attacks; alternate routes use normal DM map controls and a retained decision.",
+            "Outside tracked initiative, after the cast turn/time changes, and for older already-paid casts without the reaction contract, the actual original reaction and route are DM-recorded. No current or invented turn reaction is charged.",
+            "Unknown hearing facts require DM review through the ordinary condition/save controls. Unsupported private creatures and unusual bodies/movement modes need the existing DM workflow; no hidden data is exposed."
           ],
           "sharedBlockers": [],
           "reviewedCode": [
@@ -6199,16 +6202,33 @@
             "data/spellExecutionRecipes.js",
             "spells/spellBehaviorPresets.js",
             "spells/spellOutcomes.js",
-            "spells/spellOutcomePersistence.js"
+            "spells/spellOutcomePersistence.js",
+            "spells/spellReactionMovement.js",
+            "spells/spellReactionMovementPersistence.js",
+            "spells/spellForcedMovement.js",
+            "spells/spellForcedMovementPanel.js",
+            "spells/spellSaveRules.js",
+            "spells/spellOutcomeProtocol.js",
+            "spells/spellOutcomePanel.js",
+            "combat/characterCombatCommands.js",
+            "combat/monsterSpellcasting.js",
+            "combat/actionEconomy.js",
+            "combat/savingThrows.js",
+            "combat/savingThrowPersistence.js",
+            "combat/manualSavingThrowEvents.js",
+            "combat/savingThrowConsumption.js",
+            "tests/level1-reaction-movement.test.mjs",
+            "tests/spell-auto-save-success.test.mjs",
+            "tests/level1-reaction-movement-emulator.test.mjs",
+            "tests/level1-reaction-movement.spec.mjs",
+            "tests/mapped-reaction-movement.spec.mjs"
           ],
           "guidedJudgmentReviewed": false,
           "previousClassification": "partial",
           "playability": {
-            "reviewState": "pending-level-review",
+            "reviewState": "reviewed",
             "resolutionMode": "mixed",
-            "essentialBlockers": [
-              "Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient."
-            ],
+            "essentialBlockers": [],
             "deferredFeatures": [
               "Typed verbal component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
               "Protected private-caster/target execution and records are not equivalent to the public path."
@@ -6216,51 +6236,53 @@
             "executionPath": "spells/spellOutcomes.js",
             "requirements": {
               "casting": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; casting needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Two full authenticated mapped Bard casts (hearing and deafened targets) confirm actual source selection, level-two slot, payment, final result and reload. The canonical limited-use monster model preserves both save and reaction contracts."
               },
               "targeting": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; targeting needs level-specific acceptance review."
+                "state": "dm-guided",
+                "evidence": "One captured public creature and original cast origin share the existing target-limit, range and floor guards. DM review covers unknown hearing, route, hazards, terrain costs and opportunity attacks; private data is not fabricated."
               },
               "rolls": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; rolls needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Saved Wisdom rolls and external DM saves retain protected receipts. Known deafness produces a validated automatic-success result without d20/extra dice or consuming Resistance. Unsupported/malformed receipts and dropped profiles reject; existing Dexterity cover and automatic-failure tests remain intact."
               },
               "damageHealing": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; damageHealing needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Independent 3d6/4d6 formula assertions, failed/half-success psychic damage, immunity, temporary HP, zero-HP behavior and replay checks pass. This is not a healing spell."
               },
               "effects": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; effects needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "The actual surviving target spends one available reaction and moves on the approved current-speed route. Known reaction restrictions prevent movement; zero speed spends the available reaction without displacement. Straight-route barriers and fresh position/speed/object facts are checked."
               },
               "resources": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; resources needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Actual owner Bard payment uses one canonical level-one/level-two slot; duplicate results, dismissal and reconnect do not charge another slot. A limited-use monster entry pays once and rejects an omitted automatic-save contract."
               },
               "actionEconomy": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; actionEconomy needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Mapped/native casting spends the caster Action; failed-save movement spends only the target Reaction and preserves its turn movement. Later-turn and legacy casts require recorded DM review and do not spend a current reaction for an old event."
               },
               "duration": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; duration needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Instantaneous damage and immediate reaction movement; no concentration, continuing effect or repeated schedule is invented."
               },
               "cleanup": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; cleanup needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "Applied/dismissed outcomes retain their decisions and settle once. No ongoing condition remains. Legacy declarations retain their original capture; protected DM route results do not migrate them or invent resources."
               },
               "persistence": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; persistence needs level-specific acceptance review."
+                "state": "verified",
+                "evidence": "The final full database suite passes 581/581, including ten current/deafened/stale/concurrent/forged/delayed/legacy cases with native SDK values. Actual mapped reloads preserve damage, payment, reaction and movement. The final full package unit suite passes 2,134 cases."
               },
               "dmResolution": {
-                "state": "unreviewed",
-                "evidence": "Existing implementation retained; dmResolution needs level-specific acceptance review."
+                "state": "dm-guided",
+                "evidence": "Desktop/phone controls retain approval and actual route/reason, allow an alternate route without first accepting a proposal, keep player controls disabled and expose a usable legacy route. The full app uses the visible Return to spell results step after previewing the map."
               }
             }
           },
+          "previousCatalogFingerprint": "ca621fe6562253015764fca86873b58eeb5b7aecd71adf075dec6fddef8c7e79",
+          "reviewedAt": "2026-12-26",
           "name": "Dissonant Whispers",
           "recipeSupported": true
         },
