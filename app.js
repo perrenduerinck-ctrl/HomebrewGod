@@ -7820,7 +7820,15 @@ async function useGameplayOptionalBonus(record){
 
 async function resolveSpellConditionSave(record) {
  if(currentIsDM!==true||record.roomCode!==currentRoomCode)throw Error('Only the current room DM can resolve this save.');
- if(record.spell.escapeCheck){const answer=globalThis.prompt('Spend an action. '+record.spell.escapeCheck.toUpperCase()+' ability check total (DC '+record.spell.saveDc+')');if(answer===null)return null;if(String(answer).trim()===''||!Number.isFinite(Number(answer)))throw Error('Enter the ability check total.');if(Number(answer)<record.spell.saveDc)return false;await removeGameplayEffect(record);return true;}
+ if(record.spell.escapeCheck){
+  const roomCode=currentRoomCode,userUid=currentUser?.uid||'',[{captureConditionEscapeReview},{resolveConditionEscape}]=await Promise.all([import('./effects/conditionEscape.js'),import('./effects/conditionEscapePersistence.js')]);
+  if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw Error('The room or account changed.');
+  const review=captureConditionEscapeReview(record,gameplayEffectContext()),attemptId=globalThis.crypto.randomUUID(),answer=globalThis.prompt('Use an action to escape. Enter the actual '+record.spell.escapeCheck.toUpperCase()+' ability-check total, including all modifiers (DC '+record.spell.saveDc+'). Both success and failure will be recorded.');
+  if(answer===null)return null;if(String(answer).trim()===''||!Number.isInteger(Number(answer))||Math.abs(Number(answer))>100)throw Error('Enter a whole-number ability-check total from -100 to 100.');
+  if(!globalThis.confirm(review.combatActive?'Spend the affected creature’s Action this turn and record this escape check?':'Confirm the creature used an action to attempt this escape outside tracked combat.'))return null;
+  const result=await resolveConditionEscape({db,doc,runTransaction,serverTimestamp,roomCode,userUid,effectId:record.id,targetActorKey:record.spell.targetActorKey,attemptId,review,total:Number(answer),confirmed:true,getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''})});
+  if(currentRoomCode===roomCode&&currentUser?.uid===userUid&&result.passed)gameplayEffectRuntime.removeEffect(record.id,'escape-check');return result.passed;
+ }
  const roomCode=currentRoomCode,userUid=currentUser?.uid||'',[{conditionRepeatOpportunity,describeConditionRepeatReview},{resolveConditionRepeatSave}]=await Promise.all([import('./effects/conditionRepeatSaves.js'),import('./effects/conditionRepeatSavePersistence.js')]);if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw Error('The room or account changed.');
  const opportunity=conditionRepeatOpportunity(record,gameplayEffectContext());if(!opportunity)throw Error('Wait until the affected creature has ended its turn.');
  if(opportunity.needsReview&&!globalThis.confirm(describeConditionRepeatReview(opportunity)+' Grant one eligible repeat save now using current statistics and effects?'))return null;
@@ -12167,6 +12175,7 @@ function initializeApplicationShell() {
     getContext: gameplayEffectContext,
     getTimingHistory: () => latestSpellTurnHistory,
     getOptionalRollHistory: () => currentRoomData?.optionalRollEvents||[],
+    getEscapeHistory: () => currentRoomData?.conditionEscapeReceipts||[],
     getAnimationOptions: () => battleMapAnimations?.library?.list?.() || [],
     onApply: applyGameplayEffect,
     onRemove: removeGameplayEffect,

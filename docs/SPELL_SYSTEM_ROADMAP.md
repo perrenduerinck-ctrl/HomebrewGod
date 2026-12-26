@@ -14,7 +14,9 @@ Material/costly-component consumption, ammunition, equipment/free hands, advance
 
 Run focused tests after each batch and broad regression at meaningful milestones. Report five ranks, Playable-or-better and fully Complete percentages, current level/batch, essential blockers, deferred work, spells changed, and local/pushed/confirmed-live state. Never weaken a test or invent narrative outcomes to raise a percentage.
 
-Published baseline: **551b841**, confirmed at [the live website](https://perrenduerinck-ctrl.github.io/HomebrewGod/) with all production gates and 49 deployment checks in [run 50925197071](https://github.com/perrenduerinck-ctrl/HomebrewGod/actions/runs/50925197071). The revised tracker and Friends workflow are currently **local only**. Reclassification does not claim new deployment or new automation.
+Earlier published baseline (historical): **551b841**, confirmed at [the live website](https://perrenduerinck-ctrl.github.io/HomebrewGod/) with all production gates and 49 deployment checks in [run 50925197071](https://github.com/perrenduerinck-ctrl/HomebrewGod/actions/runs/50925197071). The revised tracker and Friends workflow are currently **local only**. Reclassification does not claim new deployment or new automation.
+
+Current release: map PR 133 and reaction PR 132 are independently confirmed live (9da4613 / 9dea60c), with Level 1 at 26/57 Playable. Dissonant Whispers PR 134 is pushed and undergoing release checks; Entangle L1H is local only. Use the generated persistent tracker for the current candidate counts and the distinction between pushed and live.
 
 The remaining sections preserve the original sixteen requirements and historical implementation/release evidence. Their stricter full-completion gaps remain future work; optional features and advanced automation below do not override the Playable acceptance above. Original per-spell review is preserved in data/spellCompletionLegacyAudit.json.
 
