@@ -6540,7 +6540,7 @@
               },
               "actionEconomy": {
                 "state": "verified",
-                "evidence": "Mapped casting spends the caster Action. Five native and eight model escape cases verify one target Action, failures, duplicate attempts, two-DM races, spent actions, incapacitation and wrong turns. Exploration records actual DM-reviewed action use."
+                "evidence": "Mapped casting spends the caster Action. Six native and nine model escape cases verify one target Action, failures, duplicate attempts, two-DM races, spent actions, incapacitation and wrong turns. Exploration records actual DM-reviewed action use. Verified expired effect indexes cannot keep blocking the Action while visible cleanup is pending."
               },
               "duration": {
                 "state": "verified",

@@ -2,7 +2,7 @@ import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {runActorTransaction} from '../combat/actorTransaction.js';
 import {synchronizeActionEconomy,hydrateActorSpellTurnState,applyActionEconomyCommand,toActorSpellTurnState,toCombatTurnDocument} from '../combat/actionEconomy.js';
 import {getCombatActionBlockReason} from './combatRules.js';
-import {readCombatEffects} from './combatEffects.js';
+import {readCombatEffectContext} from './combatEffects.js';
 import {conditionActorKey} from './conditionSourceRules.js';
 import {normalizeEffectInstance} from './effectModel.js';
 import {prepareConditionMutation} from './conditionPersistence.js';
@@ -25,9 +25,9 @@ export async function resolveConditionEscape(deps){
   if(!actorSnap.exists()||actorSnap.data().visibility==='dm')throw Error('Choose the actual public affected creature.');capture(actorSnap);
   const record=effectSnap.exists()?normalizeEffectInstance({...effectSnap.data(),id:effectId}):null,current=captureConditionEscapeReview(record,room);assertConditionEscapeReview(review,current);if(current.targetActorKey!==targetActorKey)throw Error('This condition affects another creature.');
   const tokenRef=doc(db,'rooms',roomCode,'tokens',record.targetTokenId),tokenSnap=await tx.get(tokenRef);if(!tokenSnap.exists()||tokenSnap.data().visibility==='dm'||conditionActorKey(tokenSnap.data())!==targetActorKey||tokenSnap.data().spellForm)throw Error('The affected creature changed body or token. Resolve the actual escape with the DM.');
-  const token={...tokenSnap.data(),id:record.targetTokenId},actor=cloneFirestoreData(actorSnap.data()),context={worldTime:Number(room.worldTime)||0,initiative:room.initiativeState||{},spellTurns:room.spellTurns},effects=await readCombatEffects(tx,{db,doc,roomCode,token,context});
+  const token={...tokenSnap.data(),id:record.targetTokenId},actor=cloneFirestoreData(actorSnap.data()),context={worldTime:Number(room.worldTime)||0,initiative:room.initiativeState||{},spellTurns:room.spellTurns},effectContext=await readCombatEffectContext(tx,{db,doc,roomCode,token,context}),effects=effectContext.effects;
   if(!effects.some(row=>row.id===effectId))throw Error('The restraint expired or concentration ended before this check.');
-  const blocked=getCombatActionBlockReason({actor,token,effects,resource:'action'});if(blocked)throw Error(blocked);
+  const blocked=getCombatActionBlockReason({actor,token,effects,inactiveEffectIds:effectContext.inactiveEffectIds,resource:'action'});if(blocked)throw Error(blocked);
   let paid=null,turnRef=null;
   if(current.combatActive){
    if(current.currentCombatantId!==token.id)throw Error('Wait for the affected creature’s turn to use its escape action.');

@@ -1,3 +1,9 @@
+# Final checked L1H candidate — 2026-12-26
+
+Goal ACTIVE. Current Level 1 candidate 28/57 Playable (49.1%), 5 Partial / 24 Not Started, Advanced/Complete 0. Catalog 79/368 (21.5%). Full static/unit/build: 2,142 passing cases. Corrected full native: 586/586 exit 0. Final expired-marker guard: 9 models + 5 cache checks, 6 native and 11 actual map/desktop/phone/physical-condition UI cases pass. Logs: output-level1h-full-unit-static.log, output-level1h-full-native-validated.log, output-level1h-final-guard-model.log, output-level1h-final-native-browser.log. Earlier failed logs remain diagnostic evidence; do not describe them as passing. Final gate wiring runs reset-owning native suites sequentially.
+
+Publication authorized. Push the Entangle branch, create/attach a review and observe exact-head gates; it is not live merely because pushed. PR 134 at 9041500 is still under workflow 51888980322; do not claim merged/live until checked. Map/reaction PRs 133/132 are confirmed live, Level 1 26/57. Hideous Laughter source draft is separately preserved in HomebrewGod-level1-laughter-20261226, branch ai/level1-laughter-20261226; four models pass for its new one-target guard, but it remains Partial and needs native/mapped lifecycle acceptance. Bring the final L1H guard commit into that branch deliberately. No local test process remains. Preserve all historical evidence below.
+
 # L1H Entangle candidate and pending release gate — 2026-12-26
 
 Goal ACTIVE: all 368 Playable by ascending spell level. Local Level 1: 28/57 Playable (49.1%), 5 Partial, 24 Not Started; catalog 79/368 (21.5%). Map PR 133 and reaction PR 132 are independently confirmed live. Dissonant Whispers PR 134 is pushed at 9041500, exact-head workflow 51888980322 still running. L1H is not pushed, merged or live.

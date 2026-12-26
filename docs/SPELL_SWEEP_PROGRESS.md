@@ -433,9 +433,9 @@ Release: Pushed as PR 134 at 9041500; exact-head release checks running. Not mer
 
 Level 1: 57 spells, 28 Playable / 5 Partial / 24 Not Started (49.1%), 0 Advanced/Complete. Catalog 79/368 Playable (21.5%), 72 Partial / 217 Not Started. Entangle is individually accepted; no higher-level promotion.
 
-Validation: Eight escape model tests and five native database cases pass, including duplicate/competing DMs, actual Action payment, stale/forged review rejection and native saved values. Actual mapped Druid casting/initial-save/escape/reload/ground/end flow passes. Desktop/phone and broader regression gates are being finalized. Earlier failed runs retain fixture-startup and collapsed-panel test diagnostics; no assertions weakened.
+Validation: Full static/unit/build gate passes 2,142 cases; corrected full native gate passes 586/586, exit 0. Final expiration guard then passes 9 focused models plus 5 cache checks, 6 native cases and all 11 mapped/UI/physical-condition cases. Final source uses verified inactive effect IDs so expired incapacitation cannot block escape before cleanup. Target-labelled histories, original Druid payment/save, failed/successful escape across reload, cancellation/player controls, concurrent DM transactions, exact ground/concentration end and SDK values are covered. Metadata/cache checks pass. Failed runs are retained: fixture initialization lacked optional room access, the map test omitted reopening its results panel, first package native wiring ran reset-owning suites concurrently, and a new expired-marker regression reproduced the fixed command guard. No assertion was weakened.
 
-Release: Local only, final regression checks pending; no L1H push/merge/live claim.
+Release: Checked local candidate prepared for publication; not yet pushed, merged or live.
 
 ## Next batch
 
