@@ -699,9 +699,9 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 ### Color Spray — Not Started
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
+- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present. L1K local-only shared hit-point pool model now validates saved dice/upcasting, reviewed eligibility, ascending whole-current-HP allocation, explicit boundary-tie ordering and physical identity. Twelve model tests pass. No casting recipe or transaction/UI path is connected, so this is still Not Started.
 - **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** No spell-specific playable casting/control/cleanup workflow yet.
+- **Essential blockers:** Connect its 6d10 plus 2d10 per higher slot pool to actual casting/action/resource payment and original 15-foot cone, without dealing HP damage. Read the complete fresh physical target/HP roster; ignore unconscious creatures and creatures that cannot see, with recorded DM review of unknown facts and immunity/pool-budget exceptions. Apply ascending whole-HP allocation and explicit equal-HP boundary decisions atomically, retaining selected blinded effects and no partial damage. Capture the original caster’s next-turn ending and preserve it through physical-body/initiative changes, reload and cleanup. Finish protected receipts, cancellation/concurrent-DM behavior, UI and native/mapped acceptance before promotion.
 - **Deferred automation / optional features:** Implement the actual target eligibility, saves/contests, behavior restrictions and repeat/ending rules. Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
 
 <details>
@@ -723,7 +723,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("color-spray")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/levelOneHitPointProfiles.js](../../data/levelOneHitPointProfiles.js), [spells/spellHitPointPool.js](../../spells/spellHitPointPool.js). Catalog selector: `getDefaultSpellById("color-spray")`.
 
 ### Command — Not Started
 
@@ -812,9 +812,9 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 ### Sleep — Not Started
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
+- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present. L1K local-only shared hit-point pool model now validates saved dice/upcasting, reviewed eligibility, ascending whole-current-HP allocation, explicit boundary-tie ordering and physical identity. Twelve model tests pass. No casting recipe or transaction/UI path is connected, so this is still Not Started.
 - **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** No spell-specific playable casting/control/cleanup workflow yet.
+- **Essential blockers:** Connect its 5d8 plus 2d8 per higher slot pool to actual casting/action/resource payment without treating the roll as HP damage. Capture the actual 20-foot-radius area and complete fresh physical target/HP roster; exclude unconscious, undead, charm-immune and magic-sleep-immune creatures with explicit DM review for unknown facts. Resolve condition-immunity pool-budget exceptions rather than guessing. Apply sorted whole-HP allocation and recorded equal-HP boundary decisions atomically, with original one-minute unconscious effects. End the original sleep effect on damage, expiration, or another creature spending an action to wake the sleeper; retain unrelated effects. Finish protected receipts, reload/cancellation/concurrent-DM behavior, UI and native/mapped acceptance before promotion.
 - **Deferred automation / optional features:** Implement the actual target eligibility, saves/contests, behavior restrictions and repeat/ending rules. Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
 
 <details>
@@ -836,7 +836,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("sleep")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/levelOneHitPointProfiles.js](../../data/levelOneHitPointProfiles.js), [spells/spellHitPointPool.js](../../spells/spellHitPointPool.js). Catalog selector: `getDefaultSpellById("sleep")`.
 
 ## Bonuses and defenses
 
