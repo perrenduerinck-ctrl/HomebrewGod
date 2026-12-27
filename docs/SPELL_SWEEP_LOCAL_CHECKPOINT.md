@@ -1,3 +1,17 @@
+# L1O canonical ward is Playable; checked release candidate — 2026-12-27
+
+Goal ACTIVE: all 368 Playable in ascending levels, then preserved shared bugs, advanced automation and polish. Ward branch ai/level1-creature-wards-20261227 has accepted Protection from Evil and Good. Level 1: 38 Playable / 0 Partial / 19 Not Started of 57 (66.7%). Catalog: 89 Playable / 67 Partial / 212 Not Started of 368 (24.2%); Advanced/Complete zero. Cantrips remain 45/45 Playable. These are candidate counts, not a live claim.
+
+Acceptance: 30 focused ward models in 241 related catalog/audit models; 64 complete-save-path models; all 665 native security/spell cases (including 19 defenses); two actual desktop/phone mapped Cleric journeys and 37 related UI checks pass. Full local static/unit/data/phase gates passed. Release-runner/review/cache/import checks and current Pages build pass after the parent merge. The current metadata/audit models also pass. Real mapped journeys cover actual slot/action payment, qualifying attack disadvantage, guided possession ruling, real sheet concentration ending, effect/history cleanup and reload. Test navigation and canonical class fixtures were corrected after failures, without forced clicks or weakened assertions.
+
+Saved source checkpoint 2f27a37 connected the ward as Partial; 302c7a2 merged Mage d911 release discovery without dropping either set of tests/history. Current uncommitted final candidate adds only coherent optional class fixtures, synchronized level1-creatureward-20261227 release aliases, reviewed audit promotion and honest progress. The dynamic CI runner includes the new map suite; the legacy multiplayer script also includes it. Preserve every historical alias and older paid/custom definition.
+
+Mage PR141 d911d2ce6c6392673b8ee8de2372e665a43cdb9c / run52180906606 remains separately checking its last multiplayer shard (six jobs success); not merged/live. Earlier cb5 run cancelled at timeout is not pass evidence. Confirmed live remains charm1f58cb36b54df9ced63b70d020f52864ea212944, Level 1 36/57 (63.2%), catalog87/368 (23.6%), independently verified by main/deploy and exact public sources/modules.
+
+Next: commit explicit source/tests/docs and push/create the ward release; exact-head gates before merge, then main/deployment and exact served source plus public module checks before live. Frozen Mage helper compares nine sources. Ward helper .tools/verify-wards-live.mjs compares the actual changed runtime cohort against its exact merge SHA. No emulator/server remains running. Continue remaining Level 1 shared combat buffs/temporary-HP/on-hit groups before Level 2; optional materials/ammunition default-disabled settings and rare/private/advanced polish remain deferred.
+
+Historical evidence follows.
+
 # L1O actual catalog ward connected; acceptance in progress — 2026-12-27
 
 Goal ACTIVE: make all 368 catalog spells Playable in ascending levels and preserve the later shared bug, advanced and polish phases. Local branch ai/level1-creature-wards-20261227 contains the typed ward foundation plus canonical Protection from Evil and Good, actual attack disadvantage, manual/new-condition protection, existing-condition repeat and damage saves, guided possession rulings with retained endings, and exact original concentration cleanup. Older explicitly manual paid casts remain guided and unchanged.

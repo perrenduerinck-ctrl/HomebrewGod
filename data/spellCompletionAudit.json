@@ -8414,22 +8414,22 @@
     {
       "id": "protection-from-evil-and-good",
       "level": 1,
-      "status": "partial",
+      "status": "playable",
       "group": "buff-defense",
       "catalogFingerprint": "614baf652cb0853ae9582a58969900082c7897e8ba3f753d436a3d1e7de62c50",
-      "reviewDepth": "L1O individually connected catalog ward after actual custom/core/native/UI acceptance; canonical mapped and broad gates pending",
+      "reviewDepth": "L1O individual essential acceptance with actual class casting, canonical native multiplayer, mapped attack/possession/sheet/reload and broad regressions",
       "implemented": [
         "The actual catalog uses an isolated typed-defense recipe with one willing touch creature, armor allowed, actual class slot/action payment and a distinct capability. Higher slots retain one target and the same original ten-minute concentration deadline. Canonical level1/2 class-payment models pass; stale newly paid guided previews remain rejected, while older explicitly manual paid records and authored copies retain their guided declaration.",
         "Actual source-bound ward effects and protected history drive qualifying-source attack disadvantage, normal cancellation, saved-result and manual fear/charm prevention, and retained unknown-source reviews. Environmental manual sources can be reviewed without inventing a creature or overriding a known source. Existing conditions are not cured.",
         "Existing repeat and damage-triggered condition saves read their original public source and require a retained earlier-condition/opportunity DM review before ward advantage. Shared save rules retain automatic failures, advantage cancellation, modifiers, one-use consumption, original successful cleanup and concurrent receipts. Both app entry points share one bounded review flow.",
         "Guided possession decisions retain actual public/external source facts, computed ward protection, an acknowledged actual external save where one is already allowed, DM scene state and later explicit possession ending. No controller, creature action or narrative outcome is invented. Actual possession cleanup can be recorded after the ward itself ends.",
-        "Ending the sole original ward clears only its matching concentration and pending checks; newer concentration and native SDK values remain intact. Original profile/body checks, idempotent DM commands, unknown-version rejection, slot/action integrity, retained manual-source history and owner read-only controls have focused model/native/browser coverage. Nineteen database cases and nineteen combined ward/Mage/Effects browser cases passed before final canonical catalog acceptance; three actual app module checks also pass."
+        "Ending the sole original ward clears only matching concentration and pending checks; newer concentration and native SDK values remain intact. Actual catalog acceptance passed 30 focused ward models within 241 related catalog/audit cases, all 665 native security/spell cases including 19 defense cases, two full mapped desktop/phone journeys and 37 related browser cases. Current release cache aliases, imports and Pages build pass. This is verified local Playable acceptance, not a live deployment claim."
       ],
-      "missingMechanics": [
-        "Complete actual canonical catalog/native and mapped desktop/phone casting, attack/condition/possession, cleanup and reload acceptance.",
-        "Run full static/unit/data/preset/progress/build and native security/spell regressions on the connected catalog runtime; resolve genuine failures and verify release separately."
+      "missingMechanics": [],
+      "limitations": [
+        "Willing touch, unknown creature source facts and whether an original condition predates the ward use retained DM review. The ward does not cure an existing condition, create a new saving throw or transfer character control. Guided possession records retain actual external saves, scene state and later endings.",
+        "Private/transformed/unusual sources require separate DM handling. Older paid manual declarations and custom definitions retain their authored semantics. Optional components, equipment and material enforcement remain deferred."
       ],
-      "limitations": [],
       "sharedBlockers": [],
       "reviewedCode": [
         "data/defaultSpells.js",
@@ -8468,27 +8468,26 @@
         "spells/spellWardPossessionPanel.js",
         "effects/conditionSaveReview.js",
         "effects/conditionSavingThrowPersistence.js",
-        "tests/condition-save-review.test.mjs"
+        "tests/condition-save-review.test.mjs",
+        "tests/mapped-creature-wards.spec.mjs",
+        "tests/fixtures/mapped-control-cast.mjs",
+        "tests/fixtures/spell-effect-release-cache.mjs"
       ],
       "guidedJudgmentReviewed": true,
       "previousClassification": "not-started",
       "playability": {
-        "reviewState": "pending-level-review",
+        "reviewState": "reviewed",
         "resolutionMode": "mixed",
-        "essentialBlockers": [
-          "Complete actual canonical catalog/native and mapped desktop/phone casting, attack/condition/possession, cleanup and reload acceptance.",
-          "Run full static/unit/data/preset/progress/build and native security/spell regressions on the connected catalog runtime; resolve genuine failures and verify release separately."
-        ],
+        "essentialBlockers": [],
         "deferredFeatures": [
-          "Implement the actual bonuses/defenses, qualifying rolls/damage, consumption/stacking and ending rules.",
-          "Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
-          "Protected private-caster/target execution and records are not equivalent to the public path."
+          "Optional materials, ammunition, free hands and advanced component enforcement remain deferred; future material/ammunition campaign settings default disabled.",
+          "Advanced private/transformed-body automation, disconnected-session recovery and rare interactions remain later work."
         ],
         "executionPath": "spells/spellOutcomePersistence.js",
         "requirements": {
           "casting": {
             "state": "verified",
-            "evidence": "Actual catalog Wizard source payment at levels1/2 and isolated current profiles pass models. Canonical database and mapped acceptance still pending."
+            "evidence": "Actual catalog Wizard level 1/2 payment models and native owner payment pass; a coherent Cleric casts through the real map controls on desktop and phone."
           },
           "targeting": {
             "state": "verified",
@@ -8523,8 +8522,8 @@
             "evidence": "Original effect/mirror cleanup also clears only its matching concentration and checks. Guided possession endings retain actual scene cleanup after the ward ends, without curing older conditions automatically."
           },
           "persistence": {
-            "state": "unreviewed",
-            "evidence": "Nineteen focused native cases and nineteen combined browser cases pass for the core path; connected actual catalog/native/mapped and broad gates remain pending."
+            "state": "verified",
+            "evidence": "All 665 native rules/spell regressions pass, including 19 defense permission/concurrency/SDK cases. Two canonical desktop/phone map journeys retain actual payment, attack mode, possession ruling, sheet concentration ending and cleanup through reload; 37 related browser cases pass."
           },
           "dmResolution": {
             "state": "dm-guided",
