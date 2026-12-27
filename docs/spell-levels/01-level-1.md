@@ -1,8 +1,8 @@
 # Level 1 playability checklist
 
-[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 21 / Partial: 0 / Playable: 36 / Advanced: 0 / Complete: 0
+[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 20 / Partial: 0 / Playable: 37 / Advanced: 0 / Complete: 0
 
-**Playable or better: 36/57 (63.2%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
+**Playable or better: 37/57 (64.9%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
 
 ## Immediate damage
 
@@ -955,39 +955,40 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("feather-fall")`.
 
-### Mage Armor — Not Started
+### Mage Armor — Playable
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
-- **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** No spell-specific playable casting/control/cleanup workflow yet.
-- **Deferred automation / optional features:** Implement the actual bonuses/defenses, qualifying rolls/damage, consumption/stacking and ending rules. Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **Present:** The actual catalog uses an isolated versioned base-armor recipe with one original willing touch creature, canonical class slot/action payment, selected higher slots without extra targets, and fresh recipient/body identity review. Older paid manual declarations and authored custom content are preserved. An actual normalized source-bound buff selects the better ordinary or 13 + current Dexterity + reviewed shield base formula before separate spell AC bonuses. Shared attacks, map tokens and the actual character sheet use that projection without rewriting saved base AC. Known saved Dexterity formats and stronger ordinary alternatives are retained. Protected room history retains initial eligibility, current AC/shield updates and original endings. Caster dismissal spends one actual available caster action, including self-target cleanup; body armor, expiry, dispelling and corrections retain their own causes. Newer effects, unrelated concentration, native database values and original payments are preserved. The eight-hour nonconcentration duration anchors to actual payment. Generic duration parsing preserves hours instead of truncating converted seconds. Expired defenses stop contributing AC, with original effect/mirror cleanup and retained history. Thirty-four focused models, eight focused native cases, seven panel/sheet desktop/phone checks and two actual mapped cast/live-sheet/expiry/cleanup/reload journeys pass. The broader release gates pass: 2,643 summarized model/regression cases plus static/data/phase/Pages checks, all 654 native security/spell cases, 24 browser regressions and three final application module checks. No gameplay guard or assertion was weakened. Additional shared-control regression: a rejected DM ending re-enables its retry button and retains the original draft. The actual exhausted-action failure reproduces before the refresh correction; all eight Mage Armor control/sheet browser cases pass afterward, with action/slot guards intact.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Optional materials, ammunition, free hands and advanced component enforcement remain deferred; future material/ammunition campaign settings default disabled. Advanced private/transformed-body projection, rare rules and disconnected-session recovery remain later work.
+- **DM decisions and limits:** Ordinary base AC and current shield are explicit DM-reviewed facts; current known Dexterity uses the saved modifier/score formats shared with the sheet. Refresh a shield/base-AC review when those facts change. Donning body armor stops the benefit and has a recorded ending command. Private/transformed/unusual bodies require separate DM handling. The catalog profile does not reconstruct older paid manual declarations or overwrite authored custom content. Optional component/equipment enforcement stays deferred.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Spell-specific casting is not implemented. |
-| targeting | unreviewed | Spell-specific targeting is not implemented. |
-| rolls | unreviewed | Spell-specific rolls is not implemented. |
-| damageHealing | unreviewed | Spell-specific damageHealing is not implemented. |
-| effects | unreviewed | Spell-specific effects is not implemented. |
-| resources | unreviewed | Spell-specific resources is not implemented. |
-| actionEconomy | unreviewed | Spell-specific actionEconomy is not implemented. |
-| duration | unreviewed | Spell-specific duration is not implemented. |
-| cleanup | unreviewed | Spell-specific cleanup is not implemented. |
-| persistence | unreviewed | Spell-specific persistence is not implemented. |
-| dmResolution | unreviewed | Spell-specific dmResolution is not implemented. |
+| casting | verified | Actual catalog class-source level 1/2 payment and one target are connected; focused canonical models and desktop/phone result controls pass. |
+| targeting | verified | One willing touch creature with no body armor is explicitly reviewed; tracked body armor cannot be contradicted, and source/recipient identity and current original public body are bound. |
+| rolls | not-applicable | Mage Armor has no attack roll or saving throw. |
+| damageHealing | not-applicable | Mage Armor deals no damage and grants no healing. |
+| effects | verified | Shared AC chooses the better ordinary/Mage Armor base formula before other AC bonuses. Known saved Dexterity modifiers/imported scores, reviewed shields, stronger alternatives and actual sheet display have model/browser coverage. |
+| resources | verified | Selected canonical slot is spent once; upcasting does not add targets or extend the eight-hour duration. Updates and ending commands do not spend another slot. |
+| actionEconomy | verified | Casting consumes the normal action. Actual caster dismissal uses one available action; self-target cleanup preserves that turn state. Other ending/review decisions are free. |
+| duration | verified | Full eight-hour nonconcentration expiry anchors to actual payment, not preview or delayed results. The generic duration parser preserves original units instead of truncating converted seconds. |
+| cleanup | verified | Original-effect armor/expiry/dispelling/action-dismissal/correction paths remove only their bound effect and mirrors, preserve newer effects and unrelated concentration, and retain protected history. |
+| persistence | verified | Eight real-permission database cases cover actual owner payment, two-DM result/update/ending races, player forgery rejection, self-target action cleanup, native timestamps/references, unrelated concentration, expiry and unknown versions. Seven panel/sheet and two actual mapped desktop/phone journeys verify live AC, focus preservation, retained history and reload. |
+| dmResolution | dm-guided | Usable DM controls record original willingness/touch/armor/AC and current shield/base-AC reviews without extending expiry. Source-bound ending causes retain actual action cost; player views are read-only. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("mage-armor")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/levelOneDefenseProfiles.js](../../data/levelOneDefenseProfiles.js), [spells/spellDefenseProfile.js](../../spells/spellDefenseProfile.js), [spells/spellDefenses.js](../../spells/spellDefenses.js), [spells/spellDefenseRequest.js](../../spells/spellDefenseRequest.js), [combat/spellRiderTurnCasting.js](../../combat/spellRiderTurnCasting.js), [tests/level1-defenses.test.mjs](../../tests/level1-defenses.test.mjs), [tests/level1-defense-request.test.mjs](../../tests/level1-defense-request.test.mjs), [spells/spellDefenseResolution.js](../../spells/spellDefenseResolution.js), [effects/effectModel.js](../../effects/effectModel.js), [combat/attackRolls.js](../../combat/attackRolls.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [tests/fixtures/level1-defenses.mjs](../../tests/fixtures/level1-defenses.mjs), [tests/level1-defense-resolution.test.mjs](../../tests/level1-defense-resolution.test.mjs), [effects/armorClass.js](../../effects/armorClass.js), [characterSheet/index.js](../../characterSheet/index.js), [characterCreator/index.js](../../characterCreator/index.js), [app.js](../../app.js), [combat/spellControlAction.js](../../combat/spellControlAction.js), [spells/spellDefenseEvents.js](../../spells/spellDefenseEvents.js), [spells/spellDefensePersistence.js](../../spells/spellDefensePersistence.js), [spells/spellDefenseReviewControls.js](../../spells/spellDefenseReviewControls.js), [spells/spellDefensePanel.js](../../spells/spellDefensePanel.js), [spells/spellOutcomePanel.js](../../spells/spellOutcomePanel.js), [tests/level1-defense-lifecycle.test.mjs](../../tests/level1-defense-lifecycle.test.mjs), [tests/level1-defenses.spec.mjs](../../tests/level1-defenses.spec.mjs), [tests/defense-effects-emulator.test.mjs](../../tests/defense-effects-emulator.test.mjs), [tests/mapped-defenses.spec.mjs](../../tests/mapped-defenses.spec.mjs). Catalog selector: `getDefaultSpellById("mage-armor")`.
 
 ### Protection from Evil and Good — Not Started
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
+- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present. Local L1N pure defense profiles and recipient/source rules now have focused model coverage. Mage Armor uses a base-AC formula before separate spell bonuses, retains a stronger ordinary formula and distinguishes shields from body armor. The creature ward scopes incoming attacks/new conditions/existing-condition saves to verified qualifying source types without curing old conditions. An isolated custom base-armor request/payment/timing contract is present, but no catalog recipe, actual applied defense or DM control flow is connected.
 - **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** No spell-specific playable casting/control/cleanup workflow yet.
+- **Essential blockers:** Connect actual willing touch casting/concentration and a source-bound protected defense effect. Apply incoming-attack disadvantage and new charm/fear/possession prevention only for the verified qualifying creature types; unknown source facts need a recorded DM decision. Apply advantage on new saves against verified existing qualifying effects without curing them; finish duration/concentration/removal, DM controls and native/mapped/reload acceptance.
 - **Deferred automation / optional features:** Implement the actual bonuses/defenses, qualifying rolls/damage, consumption/stacking and ending rules. Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
 
 <details>
@@ -1009,7 +1010,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("protection-from-evil-and-good")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/levelOneDefenseProfiles.js](../../data/levelOneDefenseProfiles.js), [spells/spellDefenseProfile.js](../../spells/spellDefenseProfile.js), [spells/spellDefenses.js](../../spells/spellDefenses.js), [spells/spellDefenseRequest.js](../../spells/spellDefenseRequest.js), [combat/spellRiderTurnCasting.js](../../combat/spellRiderTurnCasting.js), [tests/level1-defenses.test.mjs](../../tests/level1-defenses.test.mjs), [tests/level1-defense-request.test.mjs](../../tests/level1-defense-request.test.mjs). Catalog selector: `getDefaultSpellById("protection-from-evil-and-good")`.
 
 ### Sanctuary — Not Started
 

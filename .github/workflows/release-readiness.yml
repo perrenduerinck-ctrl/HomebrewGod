@@ -141,7 +141,7 @@ jobs:
     name: Spell casting with real DM and player clients (shard ${{ matrix.index }} of 2)
     runs-on: ubuntu-latest
     # Browser setup and every spell journey must fit without skipping checks.
-    timeout-minutes: 35
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
@@ -166,9 +166,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - name: Run every spell journey across isolated emulator shards
-        run: >-
-          pnpm exec firebase emulators:exec --only firestore,auth --project demo-homebrew-god
-          "pnpm exec playwright test tests/spell-audit-multiplayer.spec.mjs tests/guided-spell-casts.spec.mjs tests/mapped-named-spells.spec.mjs tests/mapped-level1-spells.spec.mjs tests/mapped-reaction-damage.spec.mjs tests/mapped-reaction-movement.spec.mjs tests/mapped-condition-escape.spec.mjs tests/mapped-laughter.spec.mjs tests/mapped-grease.spec.mjs tests/mapped-hitpoint-controls.spec.mjs tests/mapped-illusions.spec.mjs --fully-parallel --workers=1 --shard=${{ matrix.shard }}"
+        run: node scripts/run-spell-multiplayer.mjs --fully-parallel --workers=1 --shard=${{ matrix.shard }}
       - name: Upload spell playtest report on failure
         if: failure() || cancelled()
         uses: actions/upload-artifact@v4

@@ -78,3 +78,11 @@
 [data-charm-review] input:not([type=checkbox]), [data-charm-event] input:not([type=checkbox]) { display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box; }
 [data-charm-review] input[type=checkbox], [data-charm-event] input[type=checkbox] { width:auto;margin-right:6px; }
 [data-charm-event] button { min-height:36px;margin:6px 0; }
+[data-defense-review], [data-defense-event] { min-width:0;max-width:100%;box-sizing:border-box; }
+[data-defense-event] { padding:10px;margin:8px 0;border:1px solid #58617e;border-radius:8px;overflow-wrap:anywhere; }
+[data-defense-review] label, [data-defense-event] label { display:block;margin:8px 0; }
+[data-defense-review] textarea, [data-defense-event] textarea,
+[data-defense-review] select, [data-defense-event] select,
+[data-defense-review] input:not([type=checkbox]), [data-defense-event] input:not([type=checkbox]) { display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box; }
+[data-defense-review] input[type=checkbox], [data-defense-event] input[type=checkbox] { width:auto;margin-right:6px; }
+[data-defense-event] button { min-height:36px;margin:6px 0; }

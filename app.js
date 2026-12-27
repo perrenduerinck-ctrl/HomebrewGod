@@ -1,3 +1,4 @@
+import {previewCombatArmorClass} from './effects/armorClass.js';
 import {wakeSleepingCreature} from './effects/conditionWakePersistence.js';
 import {captureConditionWakeReview} from './effects/conditionWake.js';
 import {roomMapViewFields} from './battleMap/mapViewIntent.js';
@@ -7788,9 +7789,9 @@ function getEffectiveTokenStats(token = {}) {
     effects: getGameplayEffectsForToken(token.id || token.tokenId, token)
   });
   return {
-    armorClass: calculated.ac,
-    movementSpeed: calculated.speed,
-    ...calculated
+    ...calculated,
+    ...(()=>{const armor=previewCombatArmorClass({actor:spellOutcomePanelSystem?.getActorForToken(token)||{},token,effects:getGameplayEffectsForToken(token.id||token.tokenId,token),normalBaseAc:Number(token.armorClass)||0,context:gameplayEffectContext()});return {ac:armor.armorClass,armorClass:armor.armorClass,armorClassNeedsReview:armor.needsReview};})(),
+    movementSpeed: calculated.speed
   };
 }
 
@@ -7928,6 +7929,7 @@ function scheduleMovementEffectSync(){
 }
 
 function handleGameplayEffectRuntimeChange(_snapshot, reason, record) {
+  characterCreatorSystem?.refreshCombatArmor?.();
   renderActiveEffectsPanel();
   combatActionBarSystem?.refresh?.();
   spellOutcomePanelSystem?.refresh?.();
@@ -13413,6 +13415,9 @@ async function initCharacterCreatorSystem() {
         .list();
     },
 
+    getCharacterCombatArmor: ({characterId}) => {
+      if(!currentRoomCode||!characterId)return null;const actorKey='characters:'+characterId,records=gameplayEffectRuntime.getForActor(actorKey),token=tokenSystem?.getRoomTokens?.().find(token=>conditionActorKey(token)===actorKey&&token.visibility!=='dm')||{id:records[0]?.targetTokenId||'',linkedCharacterId:characterId};return {token,effects:records.filter(effect=>conditionEffectMatchesToken(effect,token)),context:gameplayEffectContext()};
+    },
     getCurrentRoomCode: function () {
       return currentRoomCode;
     },

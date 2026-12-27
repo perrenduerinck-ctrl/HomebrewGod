@@ -239,6 +239,7 @@ export function createCharacterCreator(options = {}) {
 
     getCurrentRoomCode: options.getCurrentRoomCode,
     getCurrentRoomData: options.getCurrentRoomData,
+    getCharacterCombatArmor: options.getCharacterCombatArmor,
     getCurrentIsDM: options.getCurrentIsDM,
     getCurrentUserUid: options.getCurrentUserUid,
     getCurrentMembershipState:
@@ -37863,6 +37864,7 @@ export function createCharacterCreator(options = {}) {
         setStatus,
         getSheetContext: () => {
           return {
+            combatArmor: deps.getCharacterCombatArmor?.({characterId:creatorState.currentCharacterId,character:creatorState.draft}) || null,
             characterId:
               creatorState
                 .currentCharacterId,
@@ -38912,6 +38914,7 @@ export function createCharacterCreator(options = {}) {
     init: startSection20CharacterCreator,
     start: startSection20CharacterCreator,
     refresh: refreshSection20CharacterCreator,
+    refreshCombatArmor: () => characterSheetView?.refreshArmorClass?.(),
     render: renderCreatorView,
     cleanup: cleanupSection20CharacterCreator,
     destroy: cleanupSection20CharacterCreator,

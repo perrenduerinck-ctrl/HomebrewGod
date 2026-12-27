@@ -1,3 +1,4 @@
+import {assertDefensePayment} from '../spells/spellDefenseRequest.js';
 import {assertCharmPayment} from '../spells/spellCharmRequest.js';
 import {assertHitPointPoolPayment} from '../spells/spellHitPointPoolRequest.js';
 import {registerControlledSpellAttack} from '../spells/controlledSpellAttacks.js';
@@ -363,6 +364,7 @@ export function applyConfirmedSpellCast(character = {}, spell = {}, selection = 
   assertReactionMovementPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.forcedMovement,{level:Number(selection.level??spell.level)||0,visibility:next.visibility});
   assertMovementDamagePayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.movementDamage,getSpellBehaviorSpec(spell).params?.forcedMovement,{level:Number(selection.level??spell.level)||0,visibility:next.visibility});
   assertPeriodicHealingPayment(selection.outcomeRequest,spell,selection,{visibility:next.visibility});
+  assertDefensePayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.defense,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility});
   assertCharmPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.charm,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility});
   assertHitPointPoolPayment(selection.outcomeRequest,spell,getSpellBehaviorSpec(spell).params?.hitPointPool,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility});
   const terrainProfile=getSpellBehaviorSpec(spell).params?.terrain;
