@@ -7799,7 +7799,7 @@ async function applyGameplayEffect(input, context = gameplayEffectContext()) {
   if (currentIsDM !== true) throw new Error("Only the room DM can apply gameplay effects.");
   const record = gameplayEffectRuntime.applyEffect(input, context);
   try {
-    const saved=await gameplayEffectPersistence.save(record);
+    const saved=await gameplayEffectPersistence.save({...record,...(input.wardSourceReview?{wardSourceReview:input.wardSourceReview}:{})});
     gameplayEffectRuntime.hydrate([saved],{replace:false});
     return saved;
   } catch (error) {

@@ -162,7 +162,7 @@
     },
     "L1N found generic buff duration parsing converted hours to seconds before normalization capped the scalar at 9,999. Local parser now preserves the original hour/minute/day unit; Mage Armor 8-hour and actual-payment tests pass. Native/broader release acceptance still pending in L1N; no deployed fix is claimed."
   ],
-  "nextBatch": "Finish manual-condition immunity, possession guidance and remaining existing-condition save fallback, then actual catalog recipe, canonical class/native/mapped/reload acceptance and broad ward gates. Continue corrected Mage cb5a8d2/run52150514522 release verification separately; no old-head merge. Remaining Level1 groups precede Level2, optional enforcement/advanced/polish remain later.",
+  "nextBatch": "Finish protected guided possession decisions and cleanup, remaining existing-condition/damage-save fallback, actual catalog/class recipe/native/mapped/reload acceptance and broad ward gates. Continue corrected Magecb5a8d2/run52150514522 separately; no superseded-head merge. Remaining Level1 precedes higher levels.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -543,8 +543,15 @@
       "summary": "Rejected commands had kept their disabled button after the unchanged render signature suppressed refresh. Invalidate that signature when the pending command ends, retain its original draft and restore retry; no resource, scope, concentration or permission guard changes.",
       "validation": "Actual Mage Armor exhausted-action retry reproduced red in the exact candidate, then all eight Mage Armor desktop/phone controls/sheet cases passed. Prior 654 native cases, 24 broader browser cases and complete local gates remain evidence for unchanged database/runtime paths. Cache/model and Pages checks rerun for the correction.",
       "releaseState": "PR141 branch correction; fresh exact-head CI required before merge/deployment."
+    },
+    {
+      "id": "L1O — manual condition enforcement",
+      "date": "2026-12-27",
+      "summary": "Actual manual Effects saves now respect active qualifying wards and use retained source-bound DM reviews for unknown nonqualifying/environmental sources. Known sources cannot be overridden, expired wards do not block ordinary conditions and editing older conditions never cures them. No actual catalog connection or promotion yet.",
+      "validation": "Focused manual/source/lifecycle models and imports pass; all14 native permission/concurrency/SDK cases and17 combined desktop/phone ward/Mage/Effects browser cases pass. New typed source reviews round-trip and unfamiliar versions are flagged. No rules or dependency changes.",
+      "releaseState": "Local only; Protection from Evil and Good remains Not Started until actual catalog and remaining essentials pass."
     }
   ],
   "benchmark": "playable-first-v1",
-  "currentBatch": "L1O — custom ward condition prevention, reviewed old-condition saves and usable controls pass focused acceptance; catalog unconnected"
+  "currentBatch": "L1O — public manual-condition ward protection and bound source review verified; possession guidance next"
 }

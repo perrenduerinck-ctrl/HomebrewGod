@@ -12,7 +12,7 @@ Primary progress: **88/368 (23.9%) Playable or better**. Fully Complete: **0.0%*
 
 Current milestone: **Level 1 — 57 spells; Not Started: 20 / Partial: 0 / Playable: 37 / Advanced: 0 / Complete: 0**. Playable or better: **64.9%**.
 
-Current batch: L1O — custom ward condition prevention, reviewed old-condition saves and usable controls pass focused acceptance; catalog unconnected
+Current batch: L1O — public manual-condition ward protection and bound source review verified; possession guidance next
 
 | Level | Total | Not Started | Partial | Playable | Advanced | Complete | Playable or better |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -66,7 +66,7 @@ These do not block Playable. Existing features and saved content are preserved; 
 - **Heroism:** No spell-specific playable casting/control/cleanup workflow yet.
 - **Hunter's Mark:** No spell-specific playable casting/control/cleanup workflow yet.
 - **Jump:** No spell-specific playable casting/control/cleanup workflow yet.
-- **Protection from Evil and Good:** Finish public manual-condition ward checks and a protected guided possession decision/recording/cleanup workflow without inventing creature control. Connect the actual catalog recipe, verify canonical class-source casting and complete actual mapped/reload/native catalog acceptance. Finish remaining old-condition/damage-save entry points or a usable recorded DM fallback, source/body exceptions and comprehensive ward cleanup controls; then run broad release gates.
+- **Protection from Evil and Good:** Finish a protected guided possession decision/recording/cleanup workflow without inventing creature control. Connect the actual catalog recipe, verify canonical class-source casting and complete actual mapped/reload/native catalog acceptance. Finish remaining old-condition/damage-save entry points or a usable recorded DM fallback, source/body exceptions and comprehensive ward cleanup controls; then run broad release gates.
 - **Sanctuary:** No spell-specific playable casting/control/cleanup workflow yet.
 - **Searing Smite:** No spell-specific playable casting/control/cleanup workflow yet.
 - **Unseen Servant:** No spell-specific playable casting/control/cleanup workflow yet.
@@ -553,6 +553,14 @@ Validation: Actual Mage Armor exhausted-action retry reproduced red in the exact
 
 Release: PR141 branch correction; fresh exact-head CI required before merge/deployment.
 
+### L1O — manual condition enforcement — 2026-12-27
+
+Actual manual Effects saves now respect active qualifying wards and use retained source-bound DM reviews for unknown nonqualifying/environmental sources. Known sources cannot be overridden, expired wards do not block ordinary conditions and editing older conditions never cures them. No actual catalog connection or promotion yet.
+
+Validation: Focused manual/source/lifecycle models and imports pass; all14 native permission/concurrency/SDK cases and17 combined desktop/phone ward/Mage/Effects browser cases pass. New typed source reviews round-trip and unfamiliar versions are flagged. No rules or dependency changes.
+
+Release: Local only; Protection from Evil and Good remains Not Started until actual catalog and remaining essentials pass.
+
 ## Next batch
 
-Finish manual-condition immunity, possession guidance and remaining existing-condition save fallback, then actual catalog recipe, canonical class/native/mapped/reload acceptance and broad ward gates. Continue corrected Mage cb5a8d2/run52150514522 release verification separately; no old-head merge. Remaining Level1 groups precede Level2, optional enforcement/advanced/polish remain later.
+Finish protected guided possession decisions and cleanup, remaining existing-condition/damage-save fallback, actual catalog/class recipe/native/mapped/reload acceptance and broad ward gates. Continue corrected Magecb5a8d2/run52150514522 separately; no superseded-head merge. Remaining Level1 precedes higher levels.
