@@ -8,8 +8,9 @@ const numericFacts=facts=>[['normalBaseAc',0,100],['dexterityModifier',-10,45],[
 function publicBody(actor,token){if(!conditionActorKey(token)||token.visibility==='dm'||token.collection==='dmTokens'||token.spellForm||token.type==='object'||token.sourceType==='object'||token.linkedObjectId||actor.visibility==='dm'||actor.combat?.activeSpellForm||actor.spellcasting?.activeSpellForm)throw Error('Use the original public defense creatures in their current original bodies.');}
 export function defenseBodyFacts(actor={}){
  const inventory=Array.isArray(actor.equipment?.items)?actor.equipment.items:[],worn=inventory.filter(item=>item?.equipped===true&&!String(item.containerId||'').trim());
- const raw=actor.abilities?.scores?.dex??actor.abilities?.dex,score=typeof raw==='number'&&Number.isInteger(raw)&&raw>=0&&raw<=100?raw:null;
- return {wearingArmor:worn.some(item=>item.baseArmorClass&&item.isShield!==true),dexterityModifier:score===null?null:Math.floor((score-10)/2)};
+ const numeric=value=>typeof value==='number'?value:typeof value==='string'&&/^[+-]?\d+$/.test(value.trim())?Number(value):null;
+ const saved=numeric(actor.abilities?.modifiers?.dex),raw=actor.abilities?.scores?.dex??actor.stats?.dex??actor.abilities?.dex,score=numeric(raw&&typeof raw==='object'?raw.score:raw),modifier=Number.isInteger(saved)&&saved>=-10&&saved<=45?saved:Number.isInteger(score)&&score>=0&&score<=100?Math.floor((score-10)/2):null;
+ return {wearingArmor:worn.some(item=>item.baseArmorClass&&item.isShield!==true),dexterityModifier:modifier};
 }
 export function captureDefenseReview(request,{sourceActor={},sourceToken={},targetActor={},targetToken={},choice={},room={}}={}){
  if(!request.defense||!validDefenseRequest(request))throw Error('Review the saved defense rules before resolving this creature.');

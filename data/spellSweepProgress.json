@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-27",
   "phase": 2,
   "phaseLabel": "Playable implementation sweep",
-  "releaseState": "Charm Person / Animal Friendship checked head 4d12f0ae83ec5bf9e055f3d012dc33eba4bfd04b is PUSHED in PR 140. Original run 52046447757 found a stale creator higher-level-description count after restoring Animal Friendship. All three browser failures reproduced locally, then passed after the exact 103-to-104 expectation and explicit synchronization check were corrected (8/8 including charm controls). Corrected head 4d12f0ae83ec5bf9e055f3d012dc33eba4bfd04b is pushed; new exact-head run 52048572075 is pending/running. Not merged or confirmed live. Candidate Level 1: 36/57 Playable (63.2%), 0 Partial / 21 Not Started; catalog 87/368 (23.6%), 67 Partial / 214 Not Started, Advanced/Complete 0. Independently confirmed-live illusion baseline 79c685b remains Level 1 34/57 (59.6%), catalog 85/368 (23.1%). New local L1N defense foundations do not change these counts.",
+  "releaseState": "Local L1N Mage Armor is individually accepted Playable after all focused and broad release gates: Level 1 37/57 (64.9%), 0 Partial / 20 Not Started; catalog 88/368 (23.9%), 67 Partial / 213 Not Started, Advanced/Complete 0. Not yet pushed, merged or live. Parent charm PR 140 passed all seven exact-head jobs and merged as 1f58cb36b54df9ced63b70d020f52864ea212944; separate main/deployment run 52143647902 remains pending final verification. Merged charm counts: Level 1 36/57 (63.2%), catalog 87/368 (23.6%). Independently confirmed-live illusion baseline remains Level 1 34/57 (59.6%), catalog 85/368 (23.1%).",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -162,7 +162,7 @@
     },
     "L1N found generic buff duration parsing converted hours to seconds before normalization capped the scalar at 9,999. Local parser now preserves the original hour/minute/day unit; Mage Armor 8-hour and actual-payment tests pass. Native/broader release acceptance still pending in L1N; no deployed fix is claimed."
   ],
-  "nextBatch": "Finish original Mage Armor effect history, caster action dismissal, body-armor/expiry/dispelling cleanup and usable DM controls, then sheet display and native/mapped/reload acceptance before connecting its catalog recipe. Creature-ward runtime remains unconnected. Recheck corrected parent PR 140 run 52048572075; merge only after exact-head success and verify separate deployment independently. All remaining Level 1 groups precede Level 2.",
+  "nextBatch": "Publish checked Mage Armor with exact-head CI and independently verified deployment. Finish Protection from Evil and Good through shared source-conditional defenses, then remaining Level 1 groups before Level 2. Optional enforcement, advanced interactions and polish remain later phases.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -499,7 +499,7 @@
       ],
       "summary": "Both charms accepted locally with shared typed casting, protected Wisdom outcomes, source-bound Charmed, payment-time expiry and retained DM Charisma/ending controls. No obedience or narrative outcome is invented. 57 focused models, eight native permission/concurrency cases and nine browser cases including four actual mapped journeys pass. Full local regression gates pass.",
       "progress": "Level 1: 36/57 Playable (63.2%), 0 Partial / 21 Not Started; catalog 87/368 (23.6%), 67 Partial / 214 Not Started, Advanced/Complete 0.",
-      "releaseState": "Corrected checked head 4d12f0ae83ec5bf9e055f3d012dc33eba4bfd04b pushed in PR 140; fresh exact-head run 52048572075 pending/running. Original run caught one stale catalog expectation affecting three browser cases; local red/green verification is 3 reproduced failures then 8 passing checks. Not merged/live.",
+      "releaseState": "MERGED as 1f58cb36b54df9ced63b70d020f52864ea212944 after all corrected exact-head checks in run 52048572075 and identical-tree proof. Separate main/deploy run 52143647902 pending; not confirmed live.",
       "validation": "57 focused charm models; 646 native security/spell cases; all unit/static/data/phase/Pages gates across the preserved chained runs. Nine focused browser cases include four actual mapped desktop/phone/reload journeys, plus three final app module checks. Earlier cache-alias and fixed progress-count failures were corrected without weakening guards."
     },
     {
@@ -508,8 +508,22 @@
       "summary": "Reviewed actual Mage Armor and Protection from Evil and Good catalog/AC/condition code. Local pure profiles, explicit recipient/source facts, non-stacking base-AC arithmetic and isolated base-armor request/payment/timing contract are implemented. No catalog recipe or applied defense/UI is connected; both spells stay Not Started. No new Playable promotion.",
       "validation": "Fifteen focused rule/request models plus related charm/outcome/interruption models; import graph passes. No native or mapped defense acceptance yet.",
       "releaseState": "Local-only foundation; not pushed, merged or live."
+    },
+    {
+      "id": "L1N — Mage Armor canonical casting and usable controls connected",
+      "date": "2026-12-27",
+      "summary": "Mage Armor is now Partial: actual isolated catalog casting, protected reviewed source-bound effects, current AC updates, actual caster-action dismissal, other endings, sheet and shared attack AC are connected. The full original eight-hour timer is preserved. No new Playable promotion; Protection from Evil and Good remains unconnected Not Started.",
+      "validation": "34 focused models, eight native cases, seven panel/sheet desktop/phone checks, two actual mapped/reload journeys, all local static/unit/data/phase/Pages checks, 24 broader browser checks and three final module checks pass. Full native security/spell suite running.",
+      "releaseState": "Local only; not pushed, merged or live."
+    },
+    {
+      "id": "L1N — Mage Armor accepted",
+      "date": "2026-12-27",
+      "summary": "Actual canonical Mage Armor casting, one willing touch recipient, reviewed unarmored base AC, current Dexterity/shield, actual effect and protected history, original payment-time eight-hour duration, caster-action dismissal, current-AC updates and armor/expiry/dispelling/correction cleanup are Playable. Shared attacks, map and sheet agree without rewriting saved base AC or losing focus.",
+      "validation": "34 focused models; eight focused native permission/concurrency/SDK cases; seven panel/sheet and two actual mapped desktop/phone/reload journeys; all 2,643 summarized local model/regression cases, static/data/phase/Pages checks, 654 full native cases, 24 broader browser cases and three final app module checks pass. The map fixture was corrected to supported keyboard selection; no force click, security relaxation or weakened product assertion.",
+      "releaseState": "Checked locally; preparing push and review. Not merged or live."
     }
   ],
   "benchmark": "playable-first-v1",
-  "currentBatch": "L1N — base-armor custom result/attack integration; catalog casting, actual controls/ending/cleanup still unfinished"
+  "currentBatch": "L1N — Mage Armor Playable, checked locally; publishing before shared creature-ward work"
 }

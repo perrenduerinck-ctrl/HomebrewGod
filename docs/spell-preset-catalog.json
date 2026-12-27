@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 91,
-  "manual": 277,
+  "supportedResults": 92,
+  "manual": 276,
   "groups": [
     {
       "id": "direct-damage",
@@ -56,7 +56,7 @@
       "id": "buff-defense",
       "label": "Bonuses and defenses",
       "total": 35,
-      "supported": 10
+      "supported": 11
     },
     {
       "id": "aura",
@@ -2761,7 +2761,7 @@
       "familyLabel": "Bonuses and defenses",
       "shape": "creature",
       "triggers": [
-        "cast / ongoing effect"
+        "automatic"
       ],
       "outcomes": [
         "bonuses and defenses"
@@ -2776,10 +2776,10 @@
         "wizard"
       ],
       "presets": [
-        "manual"
+        "typed-defense"
       ],
-      "coverage": "manual",
-      "remaining": "Needs bonuses/defenses, stacking, duration, and ending triggers.",
+      "coverage": "supported-results",
+      "remaining": "Supported listed results. Touch one willing public creature that is not wearing body armor. The DM records the actual original recipient, touch, willingness, ordinary AC, Dexterity and shield. This is a base AC formula, not a stacking flat bonus. The original payment-time duration is eight hours. Current known Dexterity is read for attacks; shield or ordinary-AC changes can use the retained DM review. Donning body armor ends it; caster dismissal uses the actual caster action. Dispelling and natural expiry have separate endings. Components remain optional; private/transformed/unusual bodies require separate DM handling.",
       "warnings": []
     },
     {

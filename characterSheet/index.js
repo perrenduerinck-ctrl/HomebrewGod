@@ -1,3 +1,4 @@
+import {previewCombatArmorClass} from '../effects/armorClass.js';
 import {DAMAGE_TYPES} from '../combat/damageResponses.js';
 import {calculateWeaponStatistics,formatWeaponDamage} from '../combat/weaponStatistics.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
@@ -4103,10 +4104,7 @@ function renderMainPanel(character, summary) {
     0
   );
   const temporaryHp = clampInteger(combat.temporaryHp, 0, 0);
-  const armorClass = Math.round(finiteNumber(
-    combat.armorClass ?? character?.armorClass,
-    10
-  ));
+  const armorClass = summary.armorClassDisplay ?? Math.round(finiteNumber(combat.armorClass ?? character?.armorClass, 10));
   const initiative = optionalNumber(combat.initiative) ??
     getAbilityModifier(character, "dex");
   const speed = formatSpeed(combat.speed, character?.speed);
@@ -4131,7 +4129,7 @@ function renderMainPanel(character, summary) {
       <div class="hg-sheet-stat-grid">
         <article class="hg-sheet-stat-card">
           <span>Armor Class</span>
-          <strong>${armorClass}</strong>
+          <strong data-sheet-armor-class title="${escapeHtml(summary.armorClassReason||'')}">${armorClass}</strong>
         </article>
         <article class="hg-sheet-stat-card">
           <span>Initiative</span>
@@ -4314,12 +4312,7 @@ function renderCombatStats(character, summary) {
     0,
     0
   );
-  const armorClass = Math.round(
-    finiteNumber(
-      combat.armorClass ?? character?.armorClass,
-      10
-    )
-  );
+  const armorClass = summary.armorClassDisplay ?? Math.round(finiteNumber(combat.armorClass ?? character?.armorClass, 10));
   const initiative =
     optionalNumber(combat.initiative) ??
     getAbilityModifier(character, "dex");
@@ -4328,7 +4321,7 @@ function renderCombatStats(character, summary) {
     <div class="hg-sheet-stat-grid hg-sheet-combat-stats">
       <article class="hg-sheet-stat-card hg-sheet-stat-card--core hg-sheet-stat-card--ac">
         <span>Armor Class</span>
-        <strong>${armorClass}</strong>
+        <strong data-sheet-armor-class title="${escapeHtml(summary.armorClassReason||'')}">${armorClass}</strong>
       </article>
       <article class="hg-sheet-stat-card hg-sheet-stat-card--core hg-sheet-stat-card--initiative">
         <span>Initiative</span>
@@ -9246,6 +9239,10 @@ export function createCharacterSheetView(options = {}) {
     return state.spellCache;
   }
 
+  function currentArmorPreview(character, context=deps.getSheetContext()||{}) {
+    const combatArmor=context.combatArmor||{};return previewCombatArmorClass({actor:character,token:combatArmor.token||{},effects:combatArmor.effects||[],context:combatArmor.context||null,normalBaseAc:finiteNumber(character?.combat?.armorClass??character?.armorClass,10)});
+  }
+
   function renderCharacterSheetHtml(
     character = state.character,
     renderOptions = {}
@@ -9375,6 +9372,9 @@ export function createCharacterSheetView(options = {}) {
           : {}
       )
     };
+    const armor = currentArmorPreview(safeCharacter, sheetContext);
+    mainSummary.armorClassDisplay = armor.needsReview ? '—' : Math.round(armor.armorClass);
+    mainSummary.armorClassReason = armor.reason || '';
     const savedCharacterId = firstText(
       sheetContext.characterId,
       safeCharacter.id,
@@ -10728,6 +10728,9 @@ export function createCharacterSheetView(options = {}) {
     close,
     render,
     renderCharacterSheetHtml,
+    refreshArmorClass() {
+      if(!state.isOpen||!state.root)return;const armor=currentArmorPreview(deps.getCharacter()||state.character);for(const node of state.root.querySelectorAll('[data-sheet-armor-class]')){node.textContent=armor.needsReview?'—':String(Math.round(armor.armorClass));node.title=armor.reason||'';}return armor;
+    },
     refresh() {
       return refreshCharacterSnapshot(
         deps.getCharacter()

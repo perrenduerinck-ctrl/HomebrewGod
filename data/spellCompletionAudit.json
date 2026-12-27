@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "reviewedAt": "2026-12-27",
-  "reviewBasis": "Preserved individual cantrip and narrative-workflow review plus C01–C14a release evidence; revised essential Playable acceptance with explicit DM resolution. Optional enforcement/advanced automation deferred. Higher-level generic profiles remain pending individual review. Local Friends work is separately identified; no new live release is claimed. L1C reuses prior acceptance evidence and verifies three senses, four target-bound buffs and Alarm through actual focused native/model/browser checks; no higher-level re-audit or optional enforcement required. L1D environment utilities accepted through 12 model, 5 native and 10 desktop/phone cases. L1E verifies Burning Hands and Thunderwave damage plus original-area environmental tasks; bounded cone/directional-cube capture and safe native secondary actor copies are tested. Actual authenticated named-map acceptance: 12 cantrip casts, 11 Level 1 casts/modes/rituals and all nine unchanged creator/multiclass journeys now pass, retaining their prior effects/duration/cleanup evidence. L1G individually verifies Dissonant Whispers through mapped Bard casting, limited-use monster payment, saved Wisdom/deafness outcomes, current-speed target reaction movement and explicit DM alternate/historical/legacy decisions. No higher-level spell reclassification. L1H verifies Entangle ground, recorded action-paid escape and original-cast cleanup through actual mapped/native/UI flows; higher-level work remains unchanged. L1I individually verifies Hideous Laughter initial/repeat/damage/expiry endings and one-creature payment using preserved condition foundations. Higher-level generic profiles remain pending individual review. L1J individually verifies Grease initial/later saves, persistent nonconcentration ground, original DC, real payment, duplicate-safe trigger receipts and independent prone cleanup; full local release gates pass (2,176 unit/static/data/build, 601 native, three actual mapped desktop/phone journeys). No new live claim. L1K individually verifies Sleep and Color Spray whole-HP pool casting/payment, recorded eligibility/ties, ordinary conditions, paid wake/damage/expiry and original physical caster turn cleanup. Thirty-one models, eight focused native cases and seven actual mapped desktop/phone journeys pass; broader release gates are pending. No higher-level promotion.",
+  "reviewBasis": "Preserved individual cantrip and narrative-workflow review plus C01–C14a release evidence; revised essential Playable acceptance with explicit DM resolution. Optional enforcement/advanced automation deferred. Higher-level generic profiles remain pending individual review. Local Friends work is separately identified; no new live release is claimed. L1C reuses prior acceptance evidence and verifies three senses, four target-bound buffs and Alarm through actual focused native/model/browser checks; no higher-level re-audit or optional enforcement required. L1D environment utilities accepted through 12 model, 5 native and 10 desktop/phone cases. L1E verifies Burning Hands and Thunderwave damage plus original-area environmental tasks; bounded cone/directional-cube capture and safe native secondary actor copies are tested. Actual authenticated named-map acceptance: 12 cantrip casts, 11 Level 1 casts/modes/rituals and all nine unchanged creator/multiclass journeys now pass, retaining their prior effects/duration/cleanup evidence. L1G individually verifies Dissonant Whispers through mapped Bard casting, limited-use monster payment, saved Wisdom/deafness outcomes, current-speed target reaction movement and explicit DM alternate/historical/legacy decisions. No higher-level spell reclassification. L1H verifies Entangle ground, recorded action-paid escape and original-cast cleanup through actual mapped/native/UI flows; higher-level work remains unchanged. L1I individually verifies Hideous Laughter initial/repeat/damage/expiry endings and one-creature payment using preserved condition foundations. Higher-level generic profiles remain pending individual review. L1J individually verifies Grease initial/later saves, persistent nonconcentration ground, original DC, real payment, duplicate-safe trigger receipts and independent prone cleanup; full local release gates pass (2,176 unit/static/data/build, 601 native, three actual mapped desktop/phone journeys). No new live claim. L1K individually verifies Sleep and Color Spray whole-HP pool casting/payment, recorded eligibility/ties, ordinary conditions, paid wake/damage/expiry and original physical caster turn cleanup. Thirty-one models, eight focused native cases and seven actual mapped desktop/phone journeys pass; broader release gates are pending. No higher-level promotion. L1N individually verifies Mage Armor actual casting/payment, original eligibility, shared base-AC projection, eight-hour timing, action dismissal, protected history/current-AC updates, native permissions/concurrency and actual mapped desktop/phone sheet/reload cleanup. All broad local gates pass. No higher-level reclassification.",
   "spells": [
     {
       "id": "acid-splash",
@@ -8211,21 +8211,22 @@
     {
       "id": "mage-armor",
       "level": 1,
-      "status": "not-started",
+      "status": "playable",
       "group": "buff-defense",
-      "catalogFingerprint": "42f6da34976f9ee0da34437fa6910fe85349b53214f188518390ddc47aef04a9",
-      "reviewDepth": "L1N actual catalog and existing AC/condition-engine review plus local unconnected shared foundation",
+      "catalogFingerprint": "7ef81e27b32766c8107141dd844249c94ae6239f50213142424f9d32a3a80ae7",
+      "reviewDepth": "L1N individual essential acceptance with canonical models, native multiplayer, actual mapped sheet/reload and broad regression",
       "implemented": [
-        "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.",
-        "Local L1N pure defense profiles and recipient/source rules now have focused model coverage. Mage Armor uses a base-AC formula before separate spell bonuses, retains a stronger ordinary formula and distinguishes shields from body armor. The creature ward scopes incoming attacks/new conditions/existing-condition saves to verified qualifying source types without curing old conditions. An isolated custom base-armor request/payment/timing contract is present, but no catalog recipe, actual applied defense or DM control flow is connected.",
-        "Local unconnected custom-definition result integration now reads and binds reviewed original public creatures, willingness/touch/no-armor and AC facts, creates an actual eight-hour source-bound buff, and projects its base AC into shared attacks before ordinary AC bonuses. Current Dexterity, reviewed shield, stronger alternative formulas, ineligible/late/skipped results, unknown metadata, duplicate application and payment-time anchoring have model coverage. The shared buff duration parser preserves hours instead of truncating a converted seconds amount at 9,999. No catalog recipe or usable ending/control/native/mapped acceptance yet."
+        "The actual catalog uses an isolated versioned base-armor recipe with one original willing touch creature, canonical class slot/action payment, selected higher slots without extra targets, and fresh recipient/body identity review. Older paid manual declarations and authored custom content are preserved.",
+        "An actual normalized source-bound buff selects the better ordinary or 13 + current Dexterity + reviewed shield base formula before separate spell AC bonuses. Shared attacks, map tokens and the actual character sheet use that projection without rewriting saved base AC. Known saved Dexterity formats and stronger ordinary alternatives are retained.",
+        "Protected room history retains initial eligibility, current AC/shield updates and original endings. Caster dismissal spends one actual available caster action, including self-target cleanup; body armor, expiry, dispelling and corrections retain their own causes. Newer effects, unrelated concentration, native database values and original payments are preserved.",
+        "The eight-hour nonconcentration duration anchors to actual payment. Generic duration parsing preserves hours instead of truncating converted seconds. Expired defenses stop contributing AC, with original effect/mirror cleanup and retained history.",
+        "Thirty-four focused models, eight focused native cases, seven panel/sheet desktop/phone checks and two actual mapped cast/live-sheet/expiry/cleanup/reload journeys pass. The broader release gates pass: 2,643 summarized model/regression cases plus static/data/phase/Pages checks, all 654 native security/spell cases, 24 browser regressions and three final application module checks. No gameplay guard or assertion was weakened."
       ],
-      "missingMechanics": [
-        "Connect a catalog cast and fresh recorded willingness/touch/no-body-armor review to the actual source-bound timed defense.",
-        "Use its chosen base AC plus current Dexterity and shield before ordinary AC spell bonuses in shared attacks and sheet display; retain stronger alternative formulas.",
-        "Finish original armor-donning, paid caster action-dismissal, dispelling/expiry cleanup, DM controls and native/mapped/reload acceptance."
+      "missingMechanics": [],
+      "limitations": [
+        "Ordinary base AC and current shield are explicit DM-reviewed facts; current known Dexterity uses the saved modifier/score formats shared with the sheet. Refresh a shield/base-AC review when those facts change. Donning body armor stops the benefit and has a recorded ending command.",
+        "Private/transformed/unusual bodies require separate DM handling. The catalog profile does not reconstruct older paid manual declarations or overwrite authored custom content. Optional component/equipment enforcement stays deferred."
       ],
-      "limitations": [],
       "sharedBlockers": [],
       "reviewedCode": [
         "data/defaultSpells.js",
@@ -8247,68 +8248,77 @@
         "combat/attackRolls.js",
         "spells/spellOutcomePersistence.js",
         "tests/fixtures/level1-defenses.mjs",
-        "tests/level1-defense-resolution.test.mjs"
+        "tests/level1-defense-resolution.test.mjs",
+        "effects/armorClass.js",
+        "characterSheet/index.js",
+        "characterCreator/index.js",
+        "app.js",
+        "combat/spellControlAction.js",
+        "spells/spellDefenseEvents.js",
+        "spells/spellDefensePersistence.js",
+        "spells/spellDefenseReviewControls.js",
+        "spells/spellDefensePanel.js",
+        "spells/spellOutcomePanel.js",
+        "tests/level1-defense-lifecycle.test.mjs",
+        "tests/level1-defenses.spec.mjs",
+        "tests/defense-effects-emulator.test.mjs",
+        "tests/mapped-defenses.spec.mjs"
       ],
-      "guidedJudgmentReviewed": false,
+      "guidedJudgmentReviewed": true,
       "previousClassification": "not-started",
       "playability": {
-        "reviewState": "pending-level-review",
-        "resolutionMode": "none",
-        "essentialBlockers": [
-          "Connect a catalog cast and fresh recorded willingness/touch/no-body-armor review to the actual source-bound timed defense.",
-          "Use its chosen base AC plus current Dexterity and shield before ordinary AC spell bonuses in shared attacks and sheet display; retain stronger alternative formulas.",
-          "Finish original armor-donning, paid caster action-dismissal, dispelling/expiry cleanup, DM controls and native/mapped/reload acceptance."
-        ],
+        "reviewState": "reviewed",
+        "resolutionMode": "mixed",
+        "essentialBlockers": [],
         "deferredFeatures": [
-          "Implement the actual bonuses/defenses, qualifying rolls/damage, consumption/stacking and ending rules.",
-          "Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
-          "Protected private-caster/target execution and records are not equivalent to the public path."
+          "Optional materials, ammunition, free hands and advanced component enforcement remain deferred; future material/ammunition campaign settings default disabled.",
+          "Advanced private/transformed-body projection, rare rules and disconnected-session recovery remain later work."
         ],
-        "executionPath": "spells/spellOutcomes.js",
+        "executionPath": "spells/spellOutcomePersistence.js",
         "requirements": {
           "casting": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific casting is not implemented."
+            "state": "verified",
+            "evidence": "Actual catalog class-source level 1/2 payment and one target are connected; focused canonical models and desktop/phone result controls pass."
           },
           "targeting": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific targeting is not implemented."
+            "state": "verified",
+            "evidence": "One willing touch creature with no body armor is explicitly reviewed; tracked body armor cannot be contradicted, and source/recipient identity and current original public body are bound."
           },
           "rolls": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific rolls is not implemented."
+            "state": "not-applicable",
+            "evidence": "Mage Armor has no attack roll or saving throw."
           },
           "damageHealing": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific damageHealing is not implemented."
+            "state": "not-applicable",
+            "evidence": "Mage Armor deals no damage and grants no healing."
           },
           "effects": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific effects is not implemented."
+            "state": "verified",
+            "evidence": "Shared AC chooses the better ordinary/Mage Armor base formula before other AC bonuses. Known saved Dexterity modifiers/imported scores, reviewed shields, stronger alternatives and actual sheet display have model/browser coverage."
           },
           "resources": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific resources is not implemented."
+            "state": "verified",
+            "evidence": "Selected canonical slot is spent once; upcasting does not add targets or extend the eight-hour duration. Updates and ending commands do not spend another slot."
           },
           "actionEconomy": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific actionEconomy is not implemented."
+            "state": "verified",
+            "evidence": "Casting consumes the normal action. Actual caster dismissal uses one available action; self-target cleanup preserves that turn state. Other ending/review decisions are free."
           },
           "duration": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific duration is not implemented."
+            "state": "verified",
+            "evidence": "Full eight-hour nonconcentration expiry anchors to actual payment, not preview or delayed results. The generic duration parser preserves original units instead of truncating converted seconds."
           },
           "cleanup": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific cleanup is not implemented."
+            "state": "verified",
+            "evidence": "Original-effect armor/expiry/dispelling/action-dismissal/correction paths remove only their bound effect and mirrors, preserve newer effects and unrelated concentration, and retain protected history."
           },
           "persistence": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific persistence is not implemented."
+            "state": "verified",
+            "evidence": "Eight real-permission database cases cover actual owner payment, two-DM result/update/ending races, player forgery rejection, self-target action cleanup, native timestamps/references, unrelated concentration, expiry and unknown versions. Seven panel/sheet and two actual mapped desktop/phone journeys verify live AC, focus preservation, retained history and reload."
           },
           "dmResolution": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific dmResolution is not implemented."
+            "state": "dm-guided",
+            "evidence": "Usable DM controls record original willingness/touch/armor/AC and current shield/base-AC reviews without extending expiry. Source-bound ending causes retain actual action cost; player views are read-only."
           }
         }
       }
