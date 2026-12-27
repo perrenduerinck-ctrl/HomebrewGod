@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-27",
   "phase": 2,
   "phaseLabel": "Playable implementation sweep",
-  "releaseState": "Charm PR140 is independently CONFIRMED LIVE at 1f58cb36b54df9ced63b70d020f52864ea212944: all seven main tests plus deployment run52143647902 success, SIX exact served files and THREE independent public module checks pass. Live Level1 36/57 Playable (63.2%), 0 Partial/21 Not Started; live catalog87/368 (23.6%),67 Partial/214 Not Started. Mage Armor PR141 is pushed at cda21b2a35aa25aaaa3dc887735eef71006af948 with full local gates passed and exact-head run52146940399 still running, not merged/live. Its candidate Level1 37/57 (64.9%), catalog88/368 (23.9%) remains separate. Local L1O unconnected catalog ward foundation adds no promotion. Advanced/Complete0.",
+  "releaseState": "Charm PR140 is independently CONFIRMED LIVE at1f58cb36b54df9ced63b70d020f52864ea212944 (all main/deploy52143647902, six exact source matches and three public module tests). Live Level1 36/57 (63.2%),catalog87/368 (23.6%). Corrected Mage Armor PR141 is pushed atcb5a8d22f70cc68e18774326f72d5f6e2f7f175b, new exact-head run52150514522 pending after the shared retry-button defect reproduced and eight corrected controls/sheet cases passed. Superseded cda21b2 must not merge. Mage candidate Level1 37/57 (64.9%),catalog88/368 (23.9%) remains not merged/live. Local L1O adds no catalog promotion; Protection from Evil and Good remains Not Started until its actual recipe and remaining essential paths pass.",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -162,7 +162,7 @@
     },
     "L1N found generic buff duration parsing converted hours to seconds before normalization capped the scalar at 9,999. Local parser now preserves the original hour/minute/day unit; Mage Armor 8-hour and actual-payment tests pass. Native/broader release acceptance still pending in L1N; no deployed fix is claimed."
   ],
-  "nextBatch": "Finish creature-ward new-condition prevention, source-verified saves against pre-existing conditions/possession, retained ongoing DM controls, original concentration cleanup, actual catalog recipe, native permissions/concurrency and mapped/reload acceptance. Reuse the checked defense framework; preserve Mage Armor PR141 unchanged while its exact-head checks run. Charm is independently confirmed live. Finish Mage exact-head CI/merge and independent deployment checks before calling that release live. Remaining Level1 groups precede Level2.",
+  "nextBatch": "Finish manual-condition immunity, possession guidance and remaining existing-condition save fallback, then actual catalog recipe, canonical class/native/mapped/reload acceptance and broad ward gates. Continue corrected Mage cb5a8d2/run52150514522 release verification separately; no old-head merge. Remaining Level1 groups precede Level2, optional enforcement/advanced/polish remain later.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -529,8 +529,15 @@
       "summary": "Isolated custom ward casting and willing-touch recipient review reuse versioned defense capture, source-bound ten-minute concentration effects/history and protected endings. Verified qualifying attackers receive disadvantage; unknown types require an explicit DM roll mode and existing advantage cancels normally. Wards never grant Mage Armor AC or use armor-only update/dismissal commands. Catalog Protection from Evil and Good stays Not Started until remaining essentials are connected.",
       "validation": "Nine new focused ward models, 43 combined defense cases, 230 related casting/outcome/interruption cases and 88 shared attack/condition/rider regressions pass; imports pass. All eight preserved Mage Armor native permission/concurrency cases pass on this foundation. No native/mapped ward acceptance or full L1O release gate claimed.",
       "releaseState": "Local only; no new promotion, push or deployment."
+    },
+    {
+      "id": "L1O — custom ward condition and existing-save flows",
+      "date": "2026-12-27",
+      "summary": "New saved fear/charm attempts respect qualifying source wards without dropping unrelated conditions or inventing source types. Existing-condition saves retain original source and pre-ward/opportunity DM review, ordinary advantage cancellation and protected successful cleanup. Ward controls omit armor-only fields. Actual catalog remains unconnected Not Started; manual-condition, possession and remaining essential paths unfinished.",
+      "validation": "16 focused ward models; 225 related save/outcome/lifecycle cases; eleven native cases including real owner payment, two-DM results/condition prevention/repeat-save races and eight preserved Mage security cases; eleven combined desktop/phone ward/Mage browser cases pass. Initial native setup omitted the required character revision and was corrected without changing permissions. Shared retry defect reproduced and fixed on Mage release separately; no genuine product assertion weakened.",
+      "releaseState": "Local only; no new catalog promotion or L1O publication."
     }
   ],
   "benchmark": "playable-first-v1",
-  "currentBatch": "L1O — creature-ward casting, recipient and attack foundation; catalog remains Not Started"
+  "currentBatch": "L1O — custom ward condition prevention, reviewed old-condition saves and usable controls pass focused acceptance; catalog unconnected"
 }

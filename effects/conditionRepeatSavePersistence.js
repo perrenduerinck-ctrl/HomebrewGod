@@ -1,3 +1,4 @@
+import {readCreatureWardExistingSave} from '../spells/spellCreatureWardPersistence.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {conditionRepeatOpportunity,describeConditionRepeatReview} from './conditionRepeatSaves.js';
 import {normalizeEffectInstance,serializeEffectInstance} from './effectModel.js';
@@ -39,9 +40,11 @@ export async function resolveConditionRepeatSave(deps){
   const token={...tokenSnap.data(),id:tokenId},context={worldTime:Number(room.worldTime)||0,initiative:room.initiativeState||{},spellTurns:room.spellTurns},effects=await readCombatEffects(tx,{db,doc,roomCode,token,context});if(!effects.some(row=>row.id===effectId))throw Error('The condition expired or its concentration ended before this save.');
   const savingActor=await readSavingThrowActor(tx,{db,doc,roomCode,actor,kind,actorKey:targetActorKey,token}),derived=getActorSavingThrowBonus(savingActor.actor,savingActor.kind,record.spell.repeatSave),known=Number.isInteger(derived)&&Math.abs(derived)<=100?derived:null;
   if(known!==null&&bonus!==null&&bonus!==known)throw Error('The creature now has a known saving throw bonus. Review its current statistics before rolling.');
-  const savingContext=getSavingThrowContext({ability:record.spell.repeatSave,actor:savingActor.actor,token,effects,bonus:known??bonus});if(!savingContext.automaticFailure&&known===null&&bonus===null)throw Object.assign(Error('Confirm the target '+record.spell.repeatSave.toUpperCase()+' saving throw bonus.'),{code:'condition-save-bonus-required'});
+  const wardSave=await readCreatureWardExistingSave(tx,{...deps,record,actor,token,effects});
+  const savingContext=getSavingThrowContext({ability:record.spell.repeatSave,actor:savingActor.actor,token,effects:[...effects,...wardSave.effects],bonus:known??bonus});if(!savingContext.automaticFailure&&known===null&&bonus===null)throw Object.assign(Error('Confirm the target '+record.spell.repeatSave.toUpperCase()+' saving throw bonus.'),{code:'condition-save-bonus-required'});
   if(!dice&&!savingContext.automaticFailure)dice=[1+Math.floor(random()*20),1+Math.floor(random()*20)];
   const roll=resolveSavingThrow({dice:dice||[],dc:record.spell.saveDc,context:savingContext,extraDice:savingContext.automaticFailure?[]:recordDice(savingContext.bonusDice),optionalChoice:deps.optionalChoice||null});roll.recordedAtMillis=Date.now();
+  roll.notes.push(...wardSave.notes);
   if(opportunity.needsReview)roll.notes.push('DM timing review: '+describeConditionRepeatReview(opportunity));
   roll.notes.push(opportunity.phase==='end-turn'?'Repeat saving throw after the target turn ended.':'DM confirmed an untracked repeat-saving-throw opportunity.');if(opportunity.missed)roll.notes.push('Missed turn resolved using current statistics and effects after DM review.');if(opportunity.outOfSightRequired)roll.notes.push('DM confirmed the target was out of the caster line of sight.');if(known===null&&bonus!==null)roll.notes.push('DM confirmed saving throw bonus '+bonus+'.');
   const passed=roll.outcome==='saved',prepared=passed?await prepareConditionMutation(tx,{db,doc,roomCode,userUid,record,remove:true,successfulSave:true,serverTimestamp,captureActorRevision:capture}):null,nextActor=prepared?.character||prepared?.monster||actor,nextState=(nextActor[stateKey]||={}),actors=new Map([[targetActorKey,{ref:actorRef,value:nextActor,kind,id,revision:Number(actorSnap.data().revision)||0,touched:false}]]),tokens=new Map([[tokenId,{ref:tokenRef,value:cloneFirestoreData(token),touched:false}]]);
