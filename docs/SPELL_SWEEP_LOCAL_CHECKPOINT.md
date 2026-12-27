@@ -1,3 +1,9 @@
+# L1N genuine retry regression corrected before release — 2026-12-27
+
+Goal ACTIVE. Frozen Mage release was intentionally reopened for a genuine shared-panel bug discovered by L1O browser acceptance: a rejected command left its disabled button unchanged because the final state matched the pre-command render signature. The exact Mage candidate reproduces red on exhausted-action dismissal in output-level1n-retry-red.log. Clearing the render signature in finally restores retry while retaining the original DM draft and all gameplay guards. All EIGHT Mage controls/sheet cases pass in output-level1n-retry-reviewed.log. No database/resource/permission behavior changed. Fresh corrected-head CI required; do not merge old cda21b2.
+
+Charm1f58cb3 is independently CONFIRMED LIVE (run52143647902 all tests/deployment success plus six exact source matches/three public module cases), Level1 36/57 (63.2%), catalog87/368 (23.6%). Mage candidate Level1 37/57 (64.9%), catalog88/368 (23.9%) stays separate, not merged/live. Active L1O tree remains HomebrewGod-level1-creature-wards-20261227 at foundationdce352c plus new uncommitted condition-prevention, old-condition-save and ward UI/native acceptance work. Preserve those changes. Do not stage logs/.tools/dist/test-results.
+
 # L1N checked implementation pushed — 2026-12-27
 
 Implementation 593468810720c5fd2d698984f77452dddabb78f1 is pushed on ai/level1-defenses-20261227. All focused and broad evidence below passed. This follow-up records the pushed state; no runtime changed. Review/exact-head CI and separate deployment verification are pending. Do not claim live. Current local/pushed counts remain Level 1 37/57 Playable (64.9%), catalog 88/368 (23.9%). Parent charm main/deployment still awaits final verification. Goal ACTIVE and no command/emulator running.

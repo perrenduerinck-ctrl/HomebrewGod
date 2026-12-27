@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-27",
   "phase": 2,
   "phaseLabel": "Playable implementation sweep",
-  "releaseState": "Pushed L1N Mage Armor is individually accepted Playable after all focused and broad release gates: Level 1 37/57 (64.9%), 0 Partial / 20 Not Started; catalog 88/368 (23.9%), 67 Partial / 213 Not Started, Advanced/Complete 0. Checked implementation 593468810720c5fd2d698984f77452dddabb78f1 is pushed on ai/level1-defenses-20261227; review/exact-head CI pending, not merged or live. Parent charm PR 140 passed all seven exact-head jobs and merged as 1f58cb36b54df9ced63b70d020f52864ea212944; separate main/deployment run 52143647902 remains pending final verification. Merged charm counts: Level 1 36/57 (63.2%), catalog 87/368 (23.6%). Independently confirmed-live illusion baseline remains Level 1 34/57 (59.6%), catalog 85/368 (23.1%).",
+  "releaseState": "Charm PR140 is independently CONFIRMED LIVE at1f58cb36b54df9ced63b70d020f52864ea212944: seven main jobs plus deployment52143647902 success, six exact served source matches and three independent public module tests. Live Level1 36/57 (63.2%), catalog87/368 (23.6%). Mage Armor PR141 release branch includes a checked shared retry-button correction after its original cda21b2 candidate: an exhausted-action ending regression reproduced, then all eight controls/sheet browser cases passed after the refresh correction. Fresh exact-head CI required before merge; not live. Candidate Level1 37/57 (64.9%),0 Partial/20 Not Started; catalog88/368 (23.9%),67 Partial/213 Not Started,Advanced/Complete0.",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -162,7 +162,7 @@
     },
     "L1N found generic buff duration parsing converted hours to seconds before normalization capped the scalar at 9,999. Local parser now preserves the original hour/minute/day unit; Mage Armor 8-hour and actual-payment tests pass. Native/broader release acceptance still pending in L1N; no deployed fix is claimed."
   ],
-  "nextBatch": "Publish checked Mage Armor with exact-head CI and independently verified deployment. Finish Protection from Evil and Good through shared source-conditional defenses, then remaining Level 1 groups before Level 2. Optional enforcement, advanced interactions and polish remain later phases.",
+  "nextBatch": "Finish fresh Mage Armor release checks, merge only the corrected head, and independently verify deployment. Continue current creature-ward work separately in HomebrewGod-level1-creature-wards-20261227 without overwriting its saved foundation or new condition/save progress. Remaining Level1 groups precede Level2.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -522,8 +522,15 @@
       "summary": "Actual canonical Mage Armor casting, one willing touch recipient, reviewed unarmored base AC, current Dexterity/shield, actual effect and protected history, original payment-time eight-hour duration, caster-action dismissal, current-AC updates and armor/expiry/dispelling/correction cleanup are Playable. Shared attacks, map and sheet agree without rewriting saved base AC or losing focus.",
       "validation": "34 focused models; eight focused native permission/concurrency/SDK cases; seven panel/sheet and two actual mapped desktop/phone/reload journeys; all 2,643 summarized local model/regression cases, static/data/phase/Pages checks, 654 full native cases, 24 broader browser cases and three final app module checks pass. The map fixture was corrected to supported keyboard selection; no force click, security relaxation or weakened product assertion.",
       "releaseState": "Checked implementation 593468810720c5fd2d698984f77452dddabb78f1 pushed; review/CI/deployment pending, not live."
+    },
+    {
+      "id": "L1N — shared defense retry correction",
+      "date": "2026-12-27",
+      "summary": "Rejected commands had kept their disabled button after the unchanged render signature suppressed refresh. Invalidate that signature when the pending command ends, retain its original draft and restore retry; no resource, scope, concentration or permission guard changes.",
+      "validation": "Actual Mage Armor exhausted-action retry reproduced red in the exact candidate, then all eight Mage Armor desktop/phone controls/sheet cases passed. Prior 654 native cases, 24 broader browser cases and complete local gates remain evidence for unchanged database/runtime paths. Cache/model and Pages checks rerun for the correction.",
+      "releaseState": "PR141 branch correction; fresh exact-head CI required before merge/deployment."
     }
   ],
   "benchmark": "playable-first-v1",
-  "currentBatch": "L1N — Mage Armor Playable and pushed; exact-head release checks pending"
+  "currentBatch": "L1N — Mage Armor Playable; shared retry correction verified, fresh release checks pending"
 }
