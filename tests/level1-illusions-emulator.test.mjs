@@ -1,0 +1,44 @@
+import test,{before,after,beforeEach} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {initializeTestEnvironment,assertFails} from '@firebase/rules-unit-testing';
+import {doc,getDoc,setDoc,updateDoc,runTransaction,serverTimestamp,Timestamp} from 'firebase/firestore';
+import {levelOneIllusionMemory} from './fixtures/level1-illusions.mjs';
+import {getCharacterSpellSlotOptions,applyConfirmedSpellCast} from '../combat/characterCombatCommands.js';
+import {mutateActorDocument} from '../combat/actorDocumentMutation.js';
+import {prepareSpellRiderTurnCastingGuard} from '../combat/spellRiderTurnCasting.js';
+import {synchronizeActionEconomy,hydrateActorSpellTurnState,applyActionEconomyCommand,toActorSpellTurnState,toCombatTurnDocument} from '../combat/actionEconomy.js';
+import {advanceSpellTurns} from '../combat/spellTurnClock.js';
+import {recordGuidedSpellDecision} from '../spells/guidedSpellPersistence.js';
+import {recordControlledCantripAction} from '../spells/controlledCantripPersistence.js';
+let env;const ROOM='PROJECTILES';
+before(async()=>{assert(process.env.FIRESTORE_EMULATOR_HOST);env=await initializeTestEnvironment({projectId:'demo-homebrew-god',firestore:{rules:await readFile(new URL('../firestore.rules',import.meta.url),'utf8')}});});
+after(async()=>env?.cleanup());beforeEach(async()=>env.clearFirestore());
+const client=(uid='dm')=>env.authenticatedContext(uid).firestore();
+const read=async(...path)=>(await getDoc(doc(client(),'rooms',ROOM,...path))).data();
+const deps=(db=client(),extra={})=>({db,doc,runTransaction,serverTimestamp,roomCode:ROOM,userUid:'dm',sourceKind:'characters',sourceActorId:'caster',requestId:'illusion-cast',commandId:'illusion-decision',reviewedRules:true,summary:'DM reviewed the actual illusion and original limits; safe public result retained.',...extra});
+async function seed(spellId){
+ const f=levelOneIllusionMemory(spellId,{slotLevel:2});
+ await env.withSecurityRulesDisabled(async context=>{const db=context.firestore();for(const [path,raw] of f.store){const value={...raw};if(path.includes('/characters/')){delete value.id;value.roomCode=ROOM;value.combat={...value.combat,nativeStamp:Timestamp.fromMillis(2345),nativeRef:doc(db,'rooms',ROOM)};}if(path==='rooms/'+ROOM)value.roomCode=ROOM;await setDoc(doc(db,...path.split('/')),value);}await setDoc(doc(db,'rooms',ROOM,'players','owner'),{uid:'owner',role:'player'});});return f;
+}
+async function ownerPay(f,request=f.create()){
+ const db=client('owner');return runTransaction(db,async tx=>{
+  const ref=doc(db,'rooms',ROOM,'characters','caster'),turnRef=doc(db,'rooms',ROOM,'combatTurns','caster-token'),[roomSnap,snap,turnSnap]=await Promise.all([tx.get(doc(db,'rooms',ROOM)),tx.get(ref),tx.get(turnRef)]),room=roomSnap.data(),before=snap.data(),slot=getCharacterSpellSlotOptions({...before,id:'caster'},f.spell).find(row=>row.kind==='normal'&&row.level===2),after=mutateActorDocument(before,{actorId:'caster',context:{room},mutate:actor=>applyConfirmedSpellCast(actor,f.spell,{...slot,outcomeRequest:request},{worldTime:room.worldTime})}),synced=synchronizeActionEconomy(turnSnap.exists()?turnSnap.data():{},room.initiativeState,'caster-token'),paid=applyActionEconomyCommand(hydrateActorSpellTurnState(synced,before.combat?.spellTurnState,synced.turnKey),{type:'spell',resource:'action',spellLevel:2,actorUid:'owner'});
+  after.combat.spellTurnState=toActorSpellTurnState(paid);await prepareSpellRiderTurnCastingGuard(tx,{db,doc,roomCode:ROOM,before,after,sourceActorId:'caster',token:f.caster,room});tx.update(ref,{combat:after.combat,magic:after.magic,revision:before.revision+1,updatedAt:serverTimestamp()});tx.set(turnRef,{...toCombatTurnDocument(paid),updatedAt:serverTimestamp()});
+ });
+}
+async function turn(tokenId){const db=client(),room=await read(),old=room.initiativeState,next={...old,currentCombatantId:tokenId,turnCounter:old.turnCounter+1},from={...(await read('tokens',old.currentCombatantId)),id:old.currentCombatantId},to={...(await read('tokens',tokenId)),id:tokenId};await updateDoc(doc(db,'rooms',ROOM),{initiativeState:next,spellTurns:advanceSpellTurns(room.spellTurns,old,next,{fromToken:from,toToken:to})});}
+for(const spellId of ['disguise-self','silent-image'])test(spellId+' actual owner upcast, two DM decisions, paid control and expiry preserve native values and original resources',async()=>{
+ const f=await seed(spellId),bad=f.create();bad.guided.mode.mode.control.operations[0].cost='bonus';await assert.rejects(ownerPay(f,bad),/named spell effect changed/);assert.equal((await read('characters','caster')).magic.slotUsage,undefined);await ownerPay(f);await Promise.all([recordGuidedSpellDecision(deps(client(),{outcome:'ongoing'})),recordGuidedSpellDecision(deps(client(),{outcome:'ongoing'}))]);
+ const operation=spellId==='disguise-self'?'dismiss':'move-image',choice={commandId:'paid-control',operation,summary:spellId==='disguise-self'?'The caster uses one action, dismisses this disguise and restores the original apparent appearance.':'The caster uses one action to move the actual silent image marker within 60 feet; natural visual motion is retained.'};
+ await assert.rejects(recordControlledCantripAction(deps(client(),choice)),/Action remains/);await turn('target-token');await turn('caster-token');const results=await Promise.all([recordControlledCantripAction(deps(client(),choice)),recordControlledCantripAction(deps(client(),choice))]);assert.equal(results.filter(row=>!row.alreadyRecorded).length,1);assert.equal((await read()).controlledCantripEvents.length,1);let actor=await read('characters','caster');assert.equal(actor.combat.nativeStamp.toMillis(),2345);assert.equal(actor.combat.nativeRef.path,'rooms/'+ROOM);assert.equal(actor.magic.slotUsage.normal[2],1);assert.equal((await read('combatTurns','caster-token')).actionsRemaining,0);assert.equal((await read('characters','enemy')).combat.currentHp,10);
+ if(spellId==='silent-image'){await updateDoc(doc(client(),'rooms',ROOM),{worldTime:700});await recordGuidedSpellDecision(deps(client(),{sync:true,commandId:'expire-illusion'}));actor=await read('characters','caster');assert.equal(actor.combat.spellOutcomes[0].guided.status,'expired');assert.equal(actor.combat.concentration,null);}else assert.equal(actor.combat.spellOutcomes[0].guided.status,'completed');
+});
+test('illusion public examination records remain DM-protected, replay once and expose no private observers',async()=>{
+ const f=await seed('silent-image');await ownerPay(f);await recordGuidedSpellDecision(deps(client(),{outcome:'ongoing'}));const choice={operation:'observer-review',commandId:'observer',summary:'The public observer physically interacted with the image and can see through it. Others remain unchanged; private observations were delivered separately.'};
+ await assert.rejects(recordControlledCantripAction(deps(client('owner'),choice)));await assert.rejects(recordControlledCantripAction(deps(client('owner'),{...choice,userUid:'owner'})));await assertFails(updateDoc(doc(client('owner'),'rooms',ROOM),{controlledCantripEvents:[]}));const results=await Promise.all([recordControlledCantripAction(deps(client(),choice)),recordControlledCantripAction(deps(client(),choice))]);assert.equal(results.filter(row=>!row.alreadyRecorded).length,1);const room=await read();assert.equal(room.controlledCantripEvents.length,1);assert.equal(room.controlledCantripEvents[0].cost,'free');assert.equal((await read('characters','caster')).combat.spellOutcomes[0].guided.status,'active');
+});
+test('a newer concentration and a now-private caster cannot be overridden by a shared illusion control',async()=>{
+ const f=await seed('silent-image');await ownerPay(f);await recordGuidedSpellDecision(deps(client(),{outcome:'ongoing'}));const prior=await read('characters','caster');await updateDoc(doc(client(),'rooms',ROOM,'characters','caster'),{'combat.concentration':{spellId:'bless',startedAtMillis:999},revision:prior.revision+1,updatedAt:serverTimestamp()});await assert.rejects(recordControlledCantripAction(deps(client(),{operation:'observer-review'})),/ended/);await recordGuidedSpellDecision(deps(client(),{sync:true,commandId:'replace-illusion'}));assert.equal((await read('characters','caster')).combat.concentration.spellId,'bless');
+ await env.clearFirestore();const g=await seed('disguise-self');await ownerPay(g);await recordGuidedSpellDecision(deps(client(),{outcome:'ongoing'}));await env.withSecurityRulesDisabled(context=>updateDoc(doc(context.firestore(),'rooms',ROOM,'tokens','caster-token'),{visibility:'dm'}));await assert.rejects(recordControlledCantripAction(deps(client(),{operation:'observer-review',contextReview:'Cannot override private caster.'})),/public caster/);assert.equal((await read()).controlledCantripEvents,undefined);
+});
