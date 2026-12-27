@@ -564,6 +564,13 @@
       "summary": "Connect the real Protection from Evil and Good catalog recipe to willing touch protection, qualifying attack disadvantage, new charm/fear prevention, existing-condition repeat and damage saves, guided possession records and exact original concentration cleanup. Preserve older paid manual casts and custom definitions.",
       "validation": "241 related catalog/audit models and 64 complete-save-path models pass. The pre-catalog implementation passed 19 native permission/concurrency/SDK cases, 19 desktop/phone controls and three actual-app module checks. Actual canonical mapped tests are in progress; first run confirmed casting/attack protection but exposed a collapsed-panel test navigation issue. Full acceptance remains required.",
       "releaseState": "Local only. Protection from Evil and Good is Partial; no new Playable claim."
+    },
+    {
+      "id": "L1N — complete multiplayer release discovery and budget",
+      "date": "2026-12-27",
+      "summary": "The last cb5a8d2 multiplayer job reached85/86 with no reported assertion failure but was cancelled by its35-minute deadline; no merge or live claim. The copied workflow list also omitted mapped charms/defenses. A checked runner discovers every mapped suite plus both authenticated base suites, retains isolated one-worker shards and supplies50 minutes. No tests or assertions removed.",
+      "validation": "Four release-discovery/argument/workflow regressions pass. Actual Firebase/Auth runner inventory completes successfully for shard2/2, listing89 tests and all13 suites at startup; mapped charm/defense direct inventory confirms six cases. Fresh full exact-head CI still required, not replaced by inventory.",
+      "releaseState": "PR141 release-runner correction; fresh exact-head tests/deployment required."
     }
   ],
   "benchmark": "playable-first-v1",

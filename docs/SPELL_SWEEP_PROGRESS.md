@@ -577,6 +577,14 @@ Validation: 241 related catalog/audit models and 64 complete-save-path models pa
 
 Release: Local only. Protection from Evil and Good is Partial; no new Playable claim.
 
+### L1N — complete multiplayer release discovery and budget — 2026-12-27
+
+The last cb5a8d2 multiplayer job reached85/86 with no reported assertion failure but was cancelled by its35-minute deadline; no merge or live claim. The copied workflow list also omitted mapped charms/defenses. A checked runner discovers every mapped suite plus both authenticated base suites, retains isolated one-worker shards and supplies50 minutes. No tests or assertions removed.
+
+Validation: Four release-discovery/argument/workflow regressions pass. Actual Firebase/Auth runner inventory completes successfully for shard2/2, listing89 tests and all13 suites at startup; mapped charm/defense direct inventory confirms six cases. Fresh full exact-head CI still required, not replaced by inventory.
+
+Release: PR141 release-runner correction; fresh exact-head tests/deployment required.
+
 ## Next batch
 
 Finish actual catalog ward map casting, attack protection, guided possession, original sheet concentration cleanup and reload acceptance; rerun canonical native/UI cases and broader gates. Inherit the checked Mage release runner, then publish only after exact-head release checks. Continue unfinished Level 1 groups before Level 2; optional enforcement, rare edges and polish remain later phases.

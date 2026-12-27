@@ -10,6 +10,12 @@ Next: collect currently running canonical mapped and static gates, rerun stock n
 
 Historical checkpoints and evidence follow.
 
+# L1N release timeout and missing mapped-suite coverage corrected — 2026-12-27
+
+Goal ACTIVE. cb5a8d2 PR141 exact-head run52150514522 ended cancelled: six jobs success, last multiplayer shard reached85/86 near35 minutes with no logged assertion failure before its job budget expired; deployment skipped. Do not merge on that incomplete run. Workflow hard-coded test inventory also omitted mapped charms/defenses. New scripts/run-spell-multiplayer.mjs discovers every mapped suite plus both authenticated bases, retains one-worker isolated shards and allows50 minutes in CI. All thirteen suites are included. Four config/discovery tests and actual emulator-backed shard2 inventory (89 cases) pass. No product assertions, permissions or isolation weakened. Fresh exact-head CI/deployment still required. Runtime remains the checked Mage retry correction.
+
+Confirmed live remains charm1f58cb3 (Level1 36/57/catalog87/368), while Mage candidate remains37/57/catalog88/368. Active ward work is saved at275e186 plus uncommitted guided possession and concentration-cleanup changes in HomebrewGod-level1-creature-wards-20261227. Preserve them. No L1O catalog promotion/publication.
+
 # L1O manual Effects ward protection verified — 2026-12-27
 
 Goal ACTIVE. Current source extends saved c2d8747 with manual fear/charm enforcement through actual prepareConditionMutation and effect persistence, retained source-bound DM reviews and real Effects form fields. Known qualifying sources reject before writes; unknown type reviews are retained; a reviewed non-creature environmental source does not invent a creature or override a known one. Existing-condition edits and expired wards retain ordinary behavior. Unknown review versions flag for DM verification. No rule/dependency change.
