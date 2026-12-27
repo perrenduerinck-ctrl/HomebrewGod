@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-27",
   "phase": 2,
   "phaseLabel": "Playable implementation sweep",
-  "releaseState": "Confirmed live remains Grease 901961d: Level 1 30/57 (52.6%), catalog 81/368 (22.0%). Checked/pushed Sleep/Color Spray PR 138 is at 86d9792, six of seven exact-head jobs passed and final multiplayer shard running in run 52030836868. Checked/pushed illusion PR 139 is at f663631, stacked on PR 138; its exact-head run 52032812250 is running. Pushed candidate counts: Level 1 34/57 Playable (59.6%), 1 Partial / 22 Not Started; catalog 85/368 (23.1%), 68 Partial / 215 Not Started, Advanced/Complete 0. Local L1M has 20 new charm-rule/request models plus 38 related cases passing. It restores omitted Animal Friendship upcast information and builds shared eligibility, source-bound benefit, ending and pairwise targeting contracts. No new charm catalog recipe or integrated UI/lifecycle has been connected; no spell promotion or additional live claim.",
+  "releaseState": "Sleep/Color Spray e844afc is independently CONFIRMED LIVE: seven main jobs, deployment/deployed checks in run 52034419709, five exact served-source matches and three public module tests pass. Live Level 1 32/57 (56.1%), catalog 83/368 (22.6%). Illusion PR 139 passed all exact-head checks and merged as 79c685ba12bc8197fc6d4a74129ef4c27e7e2301 with an identical checked tree; separate main/deployment run 52041898354 is running, not confirmed live. Its checked release counts are Level 1 34/57 Playable (59.6%), 1 Partial / 22 Not Started; catalog 85/368 (23.1%). Local unfinished L1M now connects typed canonical casting/payment/targeting for Charm Person and Animal Friendship: 34 Playable / 2 Partial / 21 Not Started, catalog 85 Playable / 69 Partial / 214 Not Started; Advanced/Complete 0. Thirty-one new rule/request/casting models pass. Results still refuse unreviewed charm effects; no new Playable promotion or L1M release.",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -160,7 +160,7 @@
       "issue": "L1J records actual current-turn first entries, own-turn endings and outside-combat campaign-time entries; it does not invent missed turns or infer unknown surfaces. Historical crossings, changed/hidden/unlinked/transformed bodies, ambiguous footprints and distinct entries without advancing campaign time need recorded DM rulings and ordinary Effects controls. Improve a shared protected historical correction/recovery flow during later phases; preserve source cast and actual timing."
     }
   ],
-  "nextBatch": "Integrate L1M charm profiles/contracts through canonical character/monster payment and original casting time, guarded result/save review, actual charmed effects, protected social-check/ending/awareness ledger and usable DM controls; then focused native/mapped acceptance before any promotion. Finish all remaining Level 1 groups before higher levels.",
+  "nextBatch": "Finish fresh source/recipient charm review, protected Wisdom/external saves, actual charm effects and protected source-bound social-check/ending/awareness controls, then real native/mapped/desktop/phone acceptance and release gates before promotion. Continue all remaining Level 1 groups before higher levels.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -465,23 +465,30 @@
       "date": "2026-12-27",
       "summary": "Sleep and Color Spray are individually Playable locally. Level 1: 32 Playable / 3 Partial / 22 Not Started out of 57 (56.1%); catalog 83/368 (22.6%), 70 Partial / 215 Not Started, Advanced/Complete 0. Both share a whole-HP budget, fresh eligibility review, recorded tie decisions and protected receipts; Sleep has paid wake/damage/expiry with ordinary prone retained, and Color Spray ends on the original physical caster next-turn boundary.",
       "validation": "All final gates pass: 2,208 unit cases plus syntax/import/data/preset/audit/progress/phase/Pages-build gates (output-level1k-release-unit-final.log); 609 native database cases (output-level1k-full-native.log); 32 focused allocation/lifecycle models (output-level1k-models-current.log); eight focused native cases and seven actual desktop/phone mapped journeys (output-level1k-final-native-map.log). Earlier failures and red-before/green-after sphere-bound regression are preserved; no assertion was weakened.",
-      "releaseState": "Pushed in PR 138 at 86d979256e34245b244cee249a41ed033c2074a6; exact-head CI running. Not yet merged or live. Previous Grease release is confirmed live."
+      "releaseState": "CONFIRMED LIVE at e844afc0675d01697b02c3bd1a61d8be19a80b4a after successful main/deployment run 52034419709, five exact served files and three independent public module tests. Live Level 1 32/57 (56.1%), catalog 83/368 (22.6%)."
     },
     {
       "id": "L1L — Disguise Self and Silent Image guided illusion lifecycles",
       "date": "2026-12-27",
       "summary": "Both Level 1 illusions now have individually accepted DM-guided Playable lifecycles. Named bounds, actual caster/original image point, original DC, actual casting/payment, paid dismissal/movement, individual observer-review history, original duration/concentration and endings reuse existing systems. Marker/appearance edits and observer judgments stay explicitly DM-managed. Level 1 34/57 (59.6%); catalog 85/368 (23.1%).",
       "validation": "10 focused lifecycle models and 76 related/cache models pass (output-level1l-related-models.log). Four real owner/DM permission/concurrency/SDK cases plus nine browser cases, including four actual mapped desktop/phone cast/control/reload journeys, pass (output-level1l-native-map-final.log). Earlier diagnostic failures from duplicate test command IDs, encounter reuse, token setup and an incorrect actor-ledger assertion are preserved; permission/action assertions remain intact. Full unit/static/data/phase/Pages gates pass with 2,218 unit cases (output-level1l-full-unit-static.log). Full native gate finished 613/613 with exit 0 (output-level1l-full-native.log).",
-      "releaseState": "Pushed in PR 139 at f66363146a2066543ed4f3ece7b33befb6f8cfce, based on ai/level1-hitpoint-controls-20261226. Exact-head run 52032812250 is running; not merged or live."
+      "releaseState": "All exact-head checks passed at f663631 in run 52032812250; merged as 79c685ba12bc8197fc6d4a74129ef4c27e7e2301 with identical tested tree. Separate main/deployment run 52041898354 running; not yet confirmed live."
     },
     {
       "id": "L1M — shared Charm Person / Animal Friendship rules and contract foundation",
       "date": "2026-12-27",
       "summary": "Local foundation only. The canonical Animal Friendship higher-slot text was missing and is restored from the official 2014 Basic Rules, without changing its ID, raw dataset or authored nonempty custom text. Shared profiles distinguish humanoid/acquaintance/awareness and beast/INT<=3/sensory/duration rules; a new linked geometry version checks every pair for Charm Person rather than only a central primary. Typed future captures bind slot target limits, actual condition duration and original rules. Source-bound Charisma advantage and explicit harm/ending/awareness decisions reuse existing roll and condition helpers. Neither spell is promoted.",
       "validation": "20 new model cases and 38 related catalog/audit/linked-target cases pass (output-level1m-profile-request-foundation.log, output-level1m-foundation-accepted.log). Includes actual saving-throw advantage/disadvantage cancellation, scoped Charisma checks, source/recipient character aliases vs independent monster bodies, invalid/future/private/combined capture rejection, upcast catalog repair and old/manual/custom preservation. Earlier test exposed a fixture selecting two simultaneous out-of-range failures; the caster-range case now isolates that fact without weakening either limit. No native/UI casting acceptance claimed.",
-      "releaseState": "Local foundation only. Not pushed, merged or live."
+      "releaseState": "Local foundation commit 52bd2b1377756276f098efeb0012fdc36022495a only; not pushed, merged or live."
+    },
+    {
+      "id": "L1M — shared charms: canonical casting connected, effects and DM controls unfinished",
+      "date": "2026-12-27",
+      "summary": "Local-only integration now compiles the isolated shared charm profiles, captures canonical slot-scaled target bounds and exact inherited condition timers, negotiates charm-v1 and binds actual character/monster payment to the original rules. Fresh linked target reads reject a moved preview before payment; timing starts at actual payment. Animal Friendship now has meaningful casting and is Partial; no new spell is Playable. Unreviewed new charm results are deliberately blocked until actual DM facts/effects/lifecycle controls are connected. Existing paid untyped declarations and renamed custom copies retain their semantics.",
+      "validation": "31 rule/request/casting models pass (output-level1m-casting-model.log). A 52-case combined charm/linked/audit run passes (output-level1m-casting-accepted.log); malformed missing linked/capability fields are covered in the additional 17-case guard run. No new native, UI or full release gate acceptance claimed. Full exhaustive outcome fixtures will need actual new charm reviews when the result pipeline is ready; do not exclude the spells or weaken the guards.",
+      "releaseState": "Local work only; no L1M push/merge/live claim. Foundation saved at 52bd2b1; casting changes pending local commit."
     }
   ],
   "benchmark": "playable-first-v1",
-  "currentBatch": "L1M — shared Charm Person / Animal Friendship rules and contract foundation"
+  "currentBatch": "L1M — shared charms: canonical casting connected, effects and DM controls unfinished"
 }

@@ -1,6 +1,6 @@
 # Level 1 playability checklist
 
-[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 22 / Partial: 1 / Playable: 34 / Advanced: 0 / Complete: 0
+[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 21 / Partial: 2 / Playable: 34 / Advanced: 0 / Complete: 0
 
 **Playable or better: 34/57 (59.6%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
 
@@ -640,11 +640,11 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 ## Conditions and creature control
 
-### Animal Friendship — Not Started
+### Animal Friendship — Partial
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present. Local L1M foundation restores canonical higher-slot target information and defines shared typed charm eligibility, sensory/fighting facts, duration, pairwise geometry, source-bound social benefit and ending rules. No new catalog casting/result recipe is connected yet.
+- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present. Local L1M canonical casting integration now captures the typed charm, slot-scaled target count, all-caster-range / required pairwise geometry and exact condition duration. Character and monster payment validate the isolated original profile before spending; payment-time anchoring and fresh linked token reads are connected. Thirty-one new rule/request/casting model cases pass. Actual result application refuses unreviewed new charm captures; no completed lifecycle or live support is claimed.
 - **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** No spell-specific playable casting/control/cleanup workflow yet.
+- **Essential blockers:** Connect fresh caster/recipient eligibility, sensory and fighting facts to protected Wisdom/external saves and actual initial condition application; new captures currently refuse unreviewed effects. Finish source-bound charmed effects and protected social-check, harmful-action ending, expiry/dispelling and required Charm Person awareness records. Connect usable DM/mapped/desktop/phone controls and finish native-permission, multiplayer, cancellation and reload acceptance.
 - **Deferred automation / optional features:** Implement the actual target eligibility, saves/contests, behavior restrictions and repeat/ending rules. Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
 
 <details>
@@ -666,13 +666,13 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/spellCatalogRepairs.js](../../data/spellCatalogRepairs.js), [data/levelOneCharmProfiles.js](../../data/levelOneCharmProfiles.js), [spells/spellCharm.js](../../spells/spellCharm.js), [tests/level1-charm-rules.test.mjs](../../tests/level1-charm-rules.test.mjs). Catalog selector: `getDefaultSpellById("animal-friendship")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/spellCatalogRepairs.js](../../data/spellCatalogRepairs.js), [data/levelOneCharmProfiles.js](../../data/levelOneCharmProfiles.js), [spells/spellCharm.js](../../spells/spellCharm.js), [tests/level1-charm-rules.test.mjs](../../tests/level1-charm-rules.test.mjs), [spells/spellCharmProfile.js](../../spells/spellCharmProfile.js), [spells/spellCharmRequest.js](../../spells/spellCharmRequest.js), [spells/spellLinkedTargets.js](../../spells/spellLinkedTargets.js), [combat/spellRiderTurnCasting.js](../../combat/spellRiderTurnCasting.js), [combat/characterCombatCommands.js](../../combat/characterCombatCommands.js), [combat/monsterSpellcasting.js](../../combat/monsterSpellcasting.js), [tests/level1-charm-casting.test.mjs](../../tests/level1-charm-casting.test.mjs). Catalog selector: `getDefaultSpellById("animal-friendship")`.
 
 ### Charm Person — Partial
 
-- **Present:** An executable condition-on-save result recipe is present in the shared public casting/result engine.
+- **Present:** An executable condition-on-save result recipe is present in the shared public casting/result engine. Local L1M canonical casting integration now captures the typed charm, slot-scaled target count, all-caster-range / required pairwise geometry and exact condition duration. Character and monster payment validate the isolated original profile before spending; payment-time anchoring and fresh linked token reads are connected. Thirty-one new rule/request/casting model cases pass. Actual result application refuses unreviewed new charm captures; no completed lifecycle or live support is claimed.
 - **Resolution:** mixed. Review: pending-level-review.
-- **Essential blockers:** Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient.
+- **Essential blockers:** Connect fresh caster/recipient eligibility, sensory and fighting facts to protected Wisdom/external saves and actual initial condition application; new captures currently refuse unreviewed effects. Finish source-bound charmed effects and protected social-check, harmful-action ending, expiry/dispelling and required Charm Person awareness records. Connect usable DM/mapped/desktop/phone controls and finish native-permission, multiplayer, cancellation and reload acceptance.
 - **Deferred automation / optional features:** Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path. Durable turn/event/expiry processing after all DM clients disconnect is unfinished.
 - **DM decisions and limits:** Use advantage on the save if the caster or companions are fighting the target. Harm by the caster or companions ends this charm; relationship and notification details require DM adjudication.
 
@@ -695,7 +695,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js). Catalog selector: `getDefaultSpellById("charm-person")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [data/levelOneCharmProfiles.js](../../data/levelOneCharmProfiles.js), [spells/spellCharm.js](../../spells/spellCharm.js), [spells/spellCharmProfile.js](../../spells/spellCharmProfile.js), [spells/spellCharmRequest.js](../../spells/spellCharmRequest.js), [spells/spellLinkedTargets.js](../../spells/spellLinkedTargets.js), [combat/spellRiderTurnCasting.js](../../combat/spellRiderTurnCasting.js), [combat/characterCombatCommands.js](../../combat/characterCombatCommands.js), [combat/monsterSpellcasting.js](../../combat/monsterSpellcasting.js), [tests/level1-charm-casting.test.mjs](../../tests/level1-charm-casting.test.mjs). Catalog selector: `getDefaultSpellById("charm-person")`.
 
 ### Color Spray — Playable
 

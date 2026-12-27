@@ -1,3 +1,4 @@
+import {assertCharmPayment} from '../spells/spellCharmRequest.js';
 import {assertHitPointPoolPayment} from '../spells/spellHitPointPoolRequest.js';
 import {registerControlledSpellAttack} from '../spells/controlledSpellAttacks.js';
 import {assertSelfOnlyPayment} from '../spells/selfSpellTargets.js';
@@ -362,6 +363,7 @@ export function applyConfirmedSpellCast(character = {}, spell = {}, selection = 
   assertReactionMovementPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.forcedMovement,{level:Number(selection.level??spell.level)||0,visibility:next.visibility});
   assertMovementDamagePayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.movementDamage,getSpellBehaviorSpec(spell).params?.forcedMovement,{level:Number(selection.level??spell.level)||0,visibility:next.visibility});
   assertPeriodicHealingPayment(selection.outcomeRequest,spell,selection,{visibility:next.visibility});
+  assertCharmPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.charm,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility});
   assertHitPointPoolPayment(selection.outcomeRequest,spell,getSpellBehaviorSpec(spell).params?.hitPointPool,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility});
   const terrainProfile=getSpellBehaviorSpec(spell).params?.terrain;
   assertSpellTerrainPayment(selection.outcomeRequest,spell.id,terrainProfile,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility,duration:[2,3].includes(terrainProfile?.version)?getPresetSpellDuration(spell,Number(selection.level??spell.level)):null,conditions:[2,3].includes(terrainProfile?.version)?captureSpellConditionDurations(getSpellBehavior(spell).conditions,spell):[]});

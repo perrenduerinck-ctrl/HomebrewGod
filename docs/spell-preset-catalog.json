@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 90,
-  "manual": 278,
+  "supportedResults": 91,
+  "manual": 277,
   "groups": [
     {
       "id": "direct-damage",
@@ -50,7 +50,7 @@
       "id": "condition-control",
       "label": "Conditions and creature control",
       "total": 42,
-      "supported": 9
+      "supported": 10
     },
     {
       "id": "buff-defense",
@@ -1537,15 +1537,16 @@
       "familyLabel": "Conditions and creature control",
       "shape": "creature",
       "triggers": [
-        "saving throw"
+        "failed-save"
       ],
       "outcomes": [
-        "conditions and creature control"
+        "conditions: charmed",
+        "target INT: at most 3"
       ],
       "duration": "24 hours",
       "concentration": false,
       "scaling": [
-        "fixed / text rules"
+        "slot level"
       ],
       "classes": [
         "bard",
@@ -1553,10 +1554,10 @@
         "ranger"
       ],
       "presets": [
-        "manual"
+        "condition-on-save"
       ],
-      "coverage": "manual",
-      "remaining": "Needs target restrictions, conditions, repeat saves/contests, and ending triggers.",
+      "coverage": "supported-results",
+      "remaining": "Supported listed results. The DM confirms the original caster sight, target senses where required, actual companion/fighting facts and any harmful action. A failed Wisdom save charms only its original recipient. This is not obedience or control of the creature’s choices. Higher slots add one creature per slot level. Harm by the caster or a companion ends the affected charm. Charm Person targets remain within 30 feet of each other, gain save advantage while fighting the caster/companions, regard the caster as a friendly acquaintance and know they were charmed when it ends. Animal Friendship requires a beast with Intelligence 3 or lower that can see and hear its caster; its duration stays 24 hours.",
       "warnings": []
     },
     {
@@ -1720,7 +1721,7 @@
       "duration": "1 hour",
       "concentration": false,
       "scaling": [
-        "fixed / text rules"
+        "slot level"
       ],
       "classes": [
         "bard",
@@ -1733,7 +1734,7 @@
         "condition-on-save"
       ],
       "coverage": "supported-results",
-      "remaining": "Supported listed results. Use advantage on the save if the caster or companions are fighting the target. Harm by the caster or companions ends this charm; relationship and notification details require DM adjudication.",
+      "remaining": "Supported listed results. The DM confirms the original caster sight, target senses where required, actual companion/fighting facts and any harmful action. A failed Wisdom save charms only its original recipient. This is not obedience or control of the creature’s choices. Higher slots add one creature per slot level. Harm by the caster or a companion ends the affected charm. Charm Person targets remain within 30 feet of each other, gain save advantage while fighting the caster/companions, regard the caster as a friendly acquaintance and know they were charmed when it ends. Animal Friendship requires a beast with Intelligence 3 or lower that can see and hear its caster; its duration stays 24 hours.",
       "warnings": []
     },
     {
