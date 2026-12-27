@@ -1,3 +1,4 @@
+import {assertDefenseReview} from './spellDefenseResolution.js';
 import {captureDefense} from './spellDefenseProfile.js';
 import {validDefenseRequest} from './spellDefenseRequest.js';
 import {assertCharmReview} from './spellCharmResolution.js';
@@ -158,7 +159,12 @@ export function getSpellTargetAmounts(request, targetId, decisions={}, actor={},
  if(!validSpellSaveEndingCapture(request)||!validSpellSaveRulesCapture(request))throw Error('Review this saved spell’s cover rule and recorded saving throws.');
  if(!validSpellTargetFactsCapture(request)||!validSpellTargetLimitCapture(request)||!validSpellCasterExclusionCapture(request))throw Error('Invalid stored spell target limit.');
  if(request?.kind==='guided')throw new Error('Record this guided cast through the DM decision workflow; it has no automatic HP or condition results.');
- if(request.defense)throw Error('Review the actual defense recipient, willingness, touch and armor facts before applying its effect.');
+ if(request.defense){
+  if(!isSpellOutcomeRequest(request))throw Error('Review the original saved defense rules.');const choice=decisions[targetId]?.outcome||'automatic',empty={damage:0,healing:0,temporaryHp:0,riders:[],modifiers:[],conditions:[],removesConditions:[]};
+  if(choice==='skip')return {...empty,notes:'The DM marked this creature unaffected.',results:[{unitId:targetId,outcome:'skip',damage:0}]};
+  if(choice!=='automatic')throw Error('This defense requires a reviewed recipient rather than an attack or save.');const review=assertDefenseReview(request,targetId,effectContext.defenseReview);
+  return {...empty,...(review.eligible?{defense:{...structuredClone(request.defense),review:structuredClone(review)}}:{}),defenseReview:review,notes:review.reason,results:[{unitId:targetId,outcome:'automatic',damage:0}]};
+ }
  if(request.charm&&decisions[targetId]?.outcome==='skip'){if(!validCharmRequest(request))throw Error('Review the saved charm rules before skipping this target.');return {damage:0,healing:0,temporaryHp:0,notes:'Target skipped.',riders:[],modifiers:[],conditions:[],removesConditions:[],results:[{unitId:targetId,outcome:'skip',adjustment:'normal',conditionStatus:'normal',damage:0}]};}
  if(request.charm){const review=assertCharmReview(request,targetId,effectContext.charmReview);if(!review.eligible)return {damage:0,healing:0,temporaryHp:0,notes:review.reason,riders:[],modifiers:[],conditions:[],removesConditions:[],charmReview:review,results:[{unitId:targetId,outcome:'automatic',adjustment:'normal',conditionStatus:'normal',damage:0,targetEligibility:review.reason}]};const saved=request.saveRolls?.[targetId];if(saved&&decisions[targetId]?.outcome&&decisions[targetId].outcome!=='skip'&&decisions[targetId].outcome!==saved.outcome)throw Error('Use the protected charm saving throw outcome, or record a DM correction.');}
  if(request.hitPointPool&&!effectContext.hitPointPoolPlan)throw Error('Resolve the whole hit-point pool before applying an individual condition.');

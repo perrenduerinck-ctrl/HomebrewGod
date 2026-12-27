@@ -1,3 +1,4 @@
+import {projectMageArmorEffects} from '../spells/spellDefenseResolution.js';
 import {riderActivationState} from '../spells/spellRiderActivation.js';
 import {spellTurnReviewReason} from '../effects/spellTurnReviewModel.js';
 import {collectConditionSources,reviewCharmedHarm,assertCharmedHarmAllowed,conditionActorKey} from '../effects/conditionSourceRules.js';
@@ -31,7 +32,7 @@ export function getAttackRollContext({attacker={},target={},attackerToken={},tar
  if(targetCanSeeAttacker===false)modes.push('advantage');else if(targetCanSeeAttacker===null&&(attackerConditions.has('invisible')||targetConditions.has('blinded')))notes.push('Confirm whether the target can see the attacker.');
  if(attackerConditions.has('frightened')){if(fearSourceVisible===null)notes.push('Confirm whether the fear source is in the attacker line of sight.');else if(fearSourceVisible)modes.push('disadvantage');}
  const rollMode=modes.includes('advantage')&&modes.includes('disadvantage')?'normal':modes.includes('advantage')?'advantage':modes.includes('disadvantage')?'disadvantage':mode;
- const effectiveAc=calculateEffectModifiers({base:{ac:Number(targetToken.armorClass??target.armorClass??target.ac)||0},effects:other}).ac;
+ const armorProjection=projectMageArmorEffects({actor:target,token:targetToken,effects:other,normalBaseAc:Number(targetToken.armorClass??target.armorClass??target.ac)||0}),effectiveAc=calculateEffectModifiers({base:{ac:armorProjection.baseAc},effects:other}).ac;
  const consume=[...own.filter(e=>e.spell?.consumeOn==='attack-made'&&(e.modifiers||[]).some(m=>m.kind==='attack-roll'&&matches(m,category,e,targetToken))),...other.filter(e=>e.spell?.consumeOn==='attack-against-target'&&(e.modifiers||[]).some(m=>(m.kind==='incoming-attack-roll'||m.kind==='deferred-incoming-attack-roll'&&delayedStates.get(e.id)?.active)&&matches(m,category,e,attackerToken)))].map(e=>e.id);
  const relevant=[...ownEffects.filter(effect=>effect.modifiers?.some(m=>['attack-roll','attack-roll-die'].includes(m.kind))),...incoming.filter(effect=>effect.modifiers?.length),...other.filter(effect=>effect.modifiers?.some(m=>m.kind==='ac'))],timingReview=[...[...delayedStates.values()].filter(state=>state.needsReview).map(state=>state.reason),...(timingContext?relevant.map(effect=>spellTurnReviewReason([...own,...other].find(original=>original.id===effect.id)||effect,timingContext)):[])].find(Boolean)||'';
  return {...(timingReview?{timingReview}:{}),charmRestriction,bonusDice:getRollDiceModifiers(own,'attack-roll-die',{category}),rollMode,notes,armorClass:effectiveAc>0?effectiveAc:null,criticalOnHit:withinFiveFeet===true&&['paralyzed','unconscious'].some(id=>targetConditions.has(id)),consumeEffectIds:[...new Set(consume)]};
