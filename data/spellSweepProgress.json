@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-27",
   "phase": 2,
   "phaseLabel": "Playable implementation sweep",
-  "releaseState": "Charm PR140 is independently CONFIRMED LIVE at 1f58cb36b54df9ced63b70d020f52864ea212944, with all main tests/deployment, six exact served sources and three public module checks. Confirmed-live Level 1: 36/57 (63.2%); catalog: 87/368 (23.6%). Mage Armor PR141 is pushed at d911d2ce6c6392673b8ee8de2372e665a43cdb9c; exact-head run 52180906606 last showed six successful jobs and one multiplayer shard still running, not merged/live. Earlier cb5 run was cancelled at its time limit and is not pass evidence. Local ward L1O now passes all essential acceptance: Level 1 38 Playable / 0 Partial / 19 Not Started of 57 (66.7%); catalog 89 Playable / 67 Partial / 212 Not Started of 368 (24.2%). Advanced and Complete remain zero. Preparing the checked ward release; local counts are not confirmed-live counts.",
+  "releaseState": "Charm PR140 is independently CONFIRMED LIVE at 1f58cb36b54df9ced63b70d020f52864ea212944: live Level 1 36/57 (63.2%), catalog 87/368 (23.6%). Mage Armor PR141 passed all seven exact-head jobs at d911d2c/run52180906606 and merged as a3afe364a63a461baa3ad988ab1c283dfd965271 with an identical tested tree. Main/deployment run52185286139 remains pending; not confirmed live. Ward PR142 is PUSHED at9be238b1db25cd6e008662dfc4f8e2656832680b, exact-head run52185216409 in progress; not merged/live. The checked ward candidate has Level 1 38 Playable / 0 Partial / 19 Not Started of57 (66.7%); catalog89 Playable /67 Partial /212 Not Started of368 (24.2%); Advanced/Complete0. Local L1P adds a strict reusable Divine Favor hit-bonus foundation only; no recipe/casting connection or new catalog promotion yet.",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -162,7 +162,7 @@
     },
     "L1N found generic buff duration parsing converted hours to seconds before normalization capped the scalar at 9,999. Local parser now preserves the original hour/minute/day unit; Mage Armor 8-hour and actual-payment tests pass. Native/broader release acceptance still pending in L1N; no deployed fix is claimed."
   ],
-  "nextBatch": "Push and review checked L1O ward, wait for exact-head gates, merge and verify deployment separately. Continue remaining Level 1 with shared combat buffs and temporary-HP/on-hit mechanics before Level 2. Preserve optional enforcement and rare-edge/polish work for later phases.",
+  "nextBatch": "Connect shared self-only weapon buffs through canonical bonus-action casting/payment, persistent original effects, source-bound recorded hit damage and actual controls/cleanup. Verify Divine Favor before expanding temporary-HP and other remaining Level 1 groups. Keep PR141 main/deploy and PR142 exact-head/merge/deployment verification separate; do not claim live before independent source/module proof.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -578,8 +578,15 @@
       "summary": "Protection from Evil and Good reaches Playable using one shared typed ward: qualifying attacks, new fear/charm prevention, reviewed older-condition saves, guided possession decisions, original concentration cleanup and durable history. Old paid/manual/custom content is preserved. No automatic story outcome or control transfer is invented.",
       "validation": "30 focused ward models within 241 related catalog/audit cases, 64 complete-save-path cases, all 665 native security/spell cases including 19 defense cases, two actual mapped desktop/phone Cleric journeys and 37 related browser cases pass. Full static/unit/data/phase gates passed; merged runner/review/cache regressions, current imports and Pages build pass. Actual map fixtures now open their enclosing result panel and provide coherent class progression for the real sheet; no product assertion weakened.",
       "releaseState": "Verified locally; release preparation. Level 1 38/57 (66.7%); catalog 89/368 (24.2%). Not pushed or confirmed live yet."
+    },
+    {
+      "id": "L1P — weapon-hit bonus foundation",
+      "date": "2026-12-27",
+      "summary": "Strict versioned self-only weapon-hit bonus profile and immutable paid capture, ordinary/critical bonus dice, actual typed radiant defense reuse and original actor/body/concentration/time binding. Catalog Divine Favor damage data is interpreted as a lasting hit bonus rather than instant damage; its existing damage/effect aliases remain intact.",
+      "validation": "Six focused model cases pass for actual catalog compatibility, corrupted/future versions, isolation, misses/spell attacks, exact critical dice, typed defenses, aliases/physical copies, expiry and replacement concentration. No actual casting recipe or Playable promotion yet.",
+      "releaseState": "Local only on separate combat-buffs branch; checked Mage/ward candidates remain unchanged."
     }
   ],
   "benchmark": "playable-first-v1",
-  "currentBatch": "L1O — Protection from Evil and Good verified Playable locally; release preparation"
+  "currentBatch": "L1P — shared self-only weapon-hit bonus foundation; casting, persistent effects and guided hit results next"
 }
