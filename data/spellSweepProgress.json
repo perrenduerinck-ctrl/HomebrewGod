@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-27",
   "phase": 2,
   "phaseLabel": "Playable implementation sweep",
-  "releaseState": "Illusions PR 139 is independently CONFIRMED LIVE at 79c685ba12bc8197fc6d4a74129ef4c27e7e2301 after all main/deployment jobs in run 52041898354, five exact served files and three public module checks. Live Level 1: 34/57 (59.6%), catalog 85/368 (23.1%). L1M charms are locally accepted: 36/57 Playable (63.2%), 0 Partial / 21 Not Started; catalog 87/368 (23.6%), 67 Partial / 214 Not Started, Advanced/Complete 0. All local unit/static/data/preset/audit/progress/phase/Pages gates, 646 native security/spell cases and browser acceptance pass. L1M is checked locally and ready for publication; not yet pushed, merged or live.",
+  "releaseState": "Charm Person / Animal Friendship checked head 3f5066ecea71c8592da1946531c01488f7db0815 is PUSHED in PR 140. Run 52046447757 has code/security, movement and authenticated-player success; browser/multiplayer checks continue. Not merged or confirmed live. Candidate Level 1: 36/57 Playable (63.2%), 0 Partial / 21 Not Started; catalog 87/368 (23.6%), 67 Partial / 214 Not Started, Advanced/Complete 0. Independently confirmed-live illusion baseline 79c685b remains Level 1 34/57 (59.6%), catalog 85/368 (23.1%). New local L1N defense foundations do not change these counts.",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -161,7 +161,7 @@
       "issue": "L1J records actual current-turn first entries, own-turn endings and outside-combat campaign-time entries; it does not invent missed turns or infer unknown surfaces. Historical crossings, changed/hidden/unlinked/transformed bodies, ambiguous footprints and distinct entries without advancing campaign time need recorded DM rulings and ordinary Effects controls. Improve a shared protected historical correction/recovery flow during later phases; preserve source cast and actual timing."
     }
   ],
-  "nextBatch": "Finish broad L1M release checks and publish only checked changes, then remaining Level 1 groups before Level 2. Next: Mage Armor and Protection from Evil and Good, then other buffs/defenses, movement, temporary HP, weapon riders, Command/Compelled Duel, food and summons. Preserve higher-level work, saved/custom content and all later phases.",
+  "nextBatch": "Finish Mage Armor actual reviewed casting, source-bound base-AC effect, armor/action-dismissal/expiry cleanup and usable controls. Then connect Protection from Evil and Good through the shared conditional-source defense framework. Finish native/mapped acceptance before promoting either spell. Continue all remaining Level 1 groups before Level 2; verify parent PR 140 exact-head CI and separate deployment independently. Preserve saved/custom content and all later phases.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -498,10 +498,17 @@
       ],
       "summary": "Both charms accepted locally with shared typed casting, protected Wisdom outcomes, source-bound Charmed, payment-time expiry and retained DM Charisma/ending controls. No obedience or narrative outcome is invented. 57 focused models, eight native permission/concurrency cases and nine browser cases including four actual mapped journeys pass. Full local regression gates pass.",
       "progress": "Level 1: 36/57 Playable (63.2%), 0 Partial / 21 Not Started; catalog 87/368 (23.6%), 67 Partial / 214 Not Started, Advanced/Complete 0.",
-      "releaseState": "All local release checks pass; ready to publish, not yet pushed/merged/live.",
+      "releaseState": "PUSHED in PR 140 at 3f5066ecea71c8592da1946531c01488f7db0815; run 52046447757 in progress, not merged/live.",
       "validation": "57 focused charm models; 646 native security/spell cases; all unit/static/data/phase/Pages gates across the preserved chained runs. Nine focused browser cases include four actual mapped desktop/phone/reload journeys, plus three final app module checks. Earlier cache-alias and fixed progress-count failures were corrected without weakening guards."
+    },
+    {
+      "id": "L1N — shared defense foundation",
+      "date": "2026-12-27",
+      "summary": "Reviewed actual Mage Armor and Protection from Evil and Good catalog/AC/condition code. Local pure profiles, explicit recipient/source facts, non-stacking base-AC arithmetic and isolated base-armor request/payment/timing contract are implemented. No catalog recipe or applied defense/UI is connected; both spells stay Not Started. No new Playable promotion.",
+      "validation": "Fifteen focused rule/request models plus related charm/outcome/interruption models; import graph passes. No native or mapped defense acceptance yet.",
+      "releaseState": "Local-only foundation; not pushed, merged or live."
     }
   ],
   "benchmark": "playable-first-v1",
-  "currentBatch": "L1M — Charm Person and Animal Friendship: reviewed saves, source-bound conditions, social checks, recorded endings and awareness"
+  "currentBatch": "L1N — shared base-armor and creature-ward foundation; catalog casting/effects/UI not yet connected"
 }

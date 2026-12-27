@@ -1,3 +1,4 @@
+import {validDefenseRequest} from '../spells/spellDefenseRequest.js';
 import {validCharmRequest} from '../spells/spellCharmRequest.js';
 import {validHitPointPoolRequest} from '../spells/spellHitPointPoolRequest.js';
 import {captureRiderActivation} from '../spells/spellRiderActivation.js';
@@ -13,8 +14,8 @@ const id=value=>typeof value==='string'&&value.length>0&&value.length<=180&&!val
 export async function prepareSpellRiderTurnCastingGuard(transaction,{db,doc,roomCode,before={},after={},actorKind='characters',sourceActorId='',token,room={}}={}){
  const state=actor=>actorKind==='characters'?actor.combat:actor.spellcasting,previous=new Set((state(before)?.spellOutcomes||[]).map(row=>row?.id)),rows=state(after)?.spellOutcomes||[],source=actorKind+':'+sourceActorId;
  for(let index=0;index<rows.length;index++){
-  const request=rows[index],rider=request?.turnTimingVersion!==undefined,ending=request?.saveEnding!==undefined,pool=request?.hitPointPool!==undefined,charm=request?.charm!==undefined;if(previous.has(request?.id)||!rider&&!ending&&!pool&&!charm)continue;
-  if(!validCharmRequest(request)||!validHitPointPoolRequest(request)||!validSpellRiderTurnCapture(request)||!validSpellSaveEndingCapture(request)||!['characters','monsters'].includes(actorKind)||!id(sourceActorId)||!token||request.sourceActorKey!==source||request.sourceTokenId!==token.id||request.sourceCollection!=='tokens'||actorKey(token)!==source||token.visibility==='dm')throw Error('The timed spell’s casting creature changed. Select the spell again.');
+  const request=rows[index],rider=request?.turnTimingVersion!==undefined,ending=request?.saveEnding!==undefined,pool=request?.hitPointPool!==undefined,charm=request?.charm!==undefined,defense=request?.defense!==undefined;if(previous.has(request?.id)||!rider&&!ending&&!pool&&!charm&&!defense)continue;
+  if(!validDefenseRequest(request)||!validCharmRequest(request)||!validHitPointPoolRequest(request)||!validSpellRiderTurnCapture(request)||!validSpellSaveEndingCapture(request)||!['characters','monsters'].includes(actorKind)||!id(sourceActorId)||!token||request.sourceActorKey!==source||request.sourceTokenId!==token.id||request.sourceCollection!=='tokens'||actorKey(token)!==source||token.visibility==='dm')throw Error('The timed spell’s casting creature changed. Select the spell again.');
   if(!Number.isFinite(room.worldTime)||room.worldTime<0)throw Error('Confirm the campaign time before casting a timed effect.');
   if(request.mapId&&String(room.currentMap?.id||room.currentMapId||'')!==request.mapId||String(token.sceneId||'')!==String(request.sceneId||'')||String(token.floorId||'')!==String(request.floorId||''))throw Error('The timed spell’s map or floor changed. Select the spell again.');
   for(const target of request.targets){
@@ -37,7 +38,7 @@ export async function prepareSpellRiderTurnCastingGuard(transaction,{db,doc,room
   const prepared={...request,castingContext:{...request.castingContext,worldTime:room.worldTime,initiative:{combatActive:initiative.combatActive===true,currentCombatantId:initiative.currentCombatantId||'',turnCounter:Number(initiative.turnCounter)||0,initiativeOrder:(initiative.initiativeOrder||[]).map(row=>({tokenId:row.tokenId||row.id||row}))}}};
   const captured=captureSpellTurnAnchor(prepared,room,source);
   for(const rule of captured.riders||[])if(rule.activation)captureRiderActivation(captured,rule);
-  if(!validCharmRequest(captured)||!validHitPointPoolRequest(captured)||!validSpellRiderTurnCapture(captured)||!validSpellSaveEndingCapture(captured))throw Error('The saved timed effect needs DM review before casting.');
+  if(!validDefenseRequest(captured)||!validCharmRequest(captured)||!validHitPointPoolRequest(captured)||!validSpellRiderTurnCapture(captured)||!validSpellSaveEndingCapture(captured))throw Error('The saved timed effect needs DM review before casting.');
   rows[index]=captured;
  }
 }

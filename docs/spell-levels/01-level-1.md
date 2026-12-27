@@ -957,9 +957,9 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 ### Mage Armor — Not Started
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
+- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present. Local L1N pure defense profiles and recipient/source rules now have focused model coverage. Mage Armor uses a base-AC formula before separate spell bonuses, retains a stronger ordinary formula and distinguishes shields from body armor. The creature ward scopes incoming attacks/new conditions/existing-condition saves to verified qualifying source types without curing old conditions. An isolated custom base-armor request/payment/timing contract is present, but no catalog recipe, actual applied defense or DM control flow is connected.
 - **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** No spell-specific playable casting/control/cleanup workflow yet.
+- **Essential blockers:** Connect a catalog cast and fresh recorded willingness/touch/no-body-armor review to the actual source-bound timed defense. Use its chosen base AC plus current Dexterity and shield before ordinary AC spell bonuses in shared attacks and sheet display; retain stronger alternative formulas. Finish original armor-donning, paid caster action-dismissal, dispelling/expiry cleanup, DM controls and native/mapped/reload acceptance.
 - **Deferred automation / optional features:** Implement the actual bonuses/defenses, qualifying rolls/damage, consumption/stacking and ending rules. Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
 
 <details>
@@ -981,13 +981,13 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("mage-armor")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/levelOneDefenseProfiles.js](../../data/levelOneDefenseProfiles.js), [spells/spellDefenseProfile.js](../../spells/spellDefenseProfile.js), [spells/spellDefenses.js](../../spells/spellDefenses.js), [spells/spellDefenseRequest.js](../../spells/spellDefenseRequest.js), [combat/spellRiderTurnCasting.js](../../combat/spellRiderTurnCasting.js), [tests/level1-defenses.test.mjs](../../tests/level1-defenses.test.mjs), [tests/level1-defense-request.test.mjs](../../tests/level1-defense-request.test.mjs). Catalog selector: `getDefaultSpellById("mage-armor")`.
 
 ### Protection from Evil and Good — Not Started
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
+- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present. Local L1N pure defense profiles and recipient/source rules now have focused model coverage. Mage Armor uses a base-AC formula before separate spell bonuses, retains a stronger ordinary formula and distinguishes shields from body armor. The creature ward scopes incoming attacks/new conditions/existing-condition saves to verified qualifying source types without curing old conditions. An isolated custom base-armor request/payment/timing contract is present, but no catalog recipe, actual applied defense or DM control flow is connected.
 - **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** No spell-specific playable casting/control/cleanup workflow yet.
+- **Essential blockers:** Connect actual willing touch casting/concentration and a source-bound protected defense effect. Apply incoming-attack disadvantage and new charm/fear/possession prevention only for the verified qualifying creature types; unknown source facts need a recorded DM decision. Apply advantage on new saves against verified existing qualifying effects without curing them; finish duration/concentration/removal, DM controls and native/mapped/reload acceptance.
 - **Deferred automation / optional features:** Implement the actual bonuses/defenses, qualifying rolls/damage, consumption/stacking and ending rules. Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
 
 <details>
@@ -1009,7 +1009,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("protection-from-evil-and-good")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/levelOneDefenseProfiles.js](../../data/levelOneDefenseProfiles.js), [spells/spellDefenseProfile.js](../../spells/spellDefenseProfile.js), [spells/spellDefenses.js](../../spells/spellDefenses.js), [spells/spellDefenseRequest.js](../../spells/spellDefenseRequest.js), [combat/spellRiderTurnCasting.js](../../combat/spellRiderTurnCasting.js), [tests/level1-defenses.test.mjs](../../tests/level1-defenses.test.mjs), [tests/level1-defense-request.test.mjs](../../tests/level1-defense-request.test.mjs). Catalog selector: `getDefaultSpellById("protection-from-evil-and-good")`.
 
 ### Sanctuary — Not Started
 
