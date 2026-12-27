@@ -1,5 +1,5 @@
 import {readCombatEffects} from './combatEffects.js';
-import {reviewCreatureWardCondition} from '../spells/spellCreatureWard.js';
+import {reviewCreatureWardCondition,finishCreatureWardConcentration} from '../spells/spellCreatureWard.js';
 import {getSpellTargetEligibility} from '../spells/spellConditionRules.js';
 import {finishSaveEnding} from '../spells/spellSaveEnding.js';
 import {finishActivatedRider} from '../spells/spellRiderActivation.js';
@@ -111,8 +111,9 @@ export async function prepareConditionMutation(transaction, { db, doc, roomCode,
   }
   let activationSource=null,concentrationEnded=false;const endsDeclaredSpell=successfulSave||automaticReason==='world-time-expired';
   if(endsDeclaredSpell&&(spell?.saveEndingVersion!==undefined||spell?.saveEndingNeedsReview))finishSaveEnding(null,record);
-  if(remove&&stored&&(spell?.activationVersion===1||endsDeclaredSpell&&(spell?.saveEndingVersion!==undefined||spell?.saveEndingNeedsReview))){
-    const finish=state=>{const finished=endsDeclaredSpell&&spell?.saveEndingVersion!==undefined?finishSaveEnding(state,record):finishActivatedRider(state,record);concentrationEnded ||= finished;return finished;};
+  const endsCreatureWard=remove&&stored&&spell?.defense?.profile?.kind==='creature-ward'&&!spell.defenseNeedsReview;
+  if(remove&&stored&&(endsCreatureWard||spell?.activationVersion===1||endsDeclaredSpell&&(spell?.saveEndingVersion!==undefined||spell?.saveEndingNeedsReview))){
+    const finish=state=>{const finished=endsCreatureWard?finishCreatureWardConcentration(state,record):endsDeclaredSpell&&spell?.saveEndingVersion!==undefined?finishSaveEnding(state,record):finishActivatedRider(state,record);concentrationEnded ||= finished;return finished;};
     const sourceKey=spell.concentrationActorKey||'',sourceSplit=sourceKey.indexOf(':'),sourceKind=sourceKey.slice(0,sourceSplit),sourceId=sourceKey.slice(sourceSplit+1);
     if(sourceKey===key&&actor)finish(kind==='characters'?actor.combat:actor.spellcasting);
     else if(['characters','monsters'].includes(sourceKind)&&sourceId&&sourceId.length<=180&&!sourceId.includes('/')){

@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-27",
   "phase": 2,
   "phaseLabel": "Playable implementation sweep",
-  "releaseState": "Charm PR140 is independently CONFIRMED LIVE at1f58cb36b54df9ced63b70d020f52864ea212944 (all main/deploy52143647902, six exact source matches and three public module tests). Live Level1 36/57 (63.2%),catalog87/368 (23.6%). Corrected Mage Armor PR141 is pushed atcb5a8d22f70cc68e18774326f72d5f6e2f7f175b, new exact-head run52150514522 pending after the shared retry-button defect reproduced and eight corrected controls/sheet cases passed. Superseded cda21b2 must not merge. Mage candidate Level1 37/57 (64.9%),catalog88/368 (23.9%) remains not merged/live. Local L1O adds no catalog promotion; Protection from Evil and Good remains Not Started until its actual recipe and remaining essential paths pass.",
+  "releaseState": "Charm PR140 is independently CONFIRMED LIVE at 1f58cb36b54df9ced63b70d020f52864ea212944 (all main/deploy 52143647902, six exact served-source matches and three public module tests). Live Level 1: 36/57 Playable (63.2%); catalog: 87/368 (23.6%). Mage Armor PR141 is pushed at d911d2ce6c6392673b8ee8de2372e665a43cdb9c; exact-head run 52180906606 has six successful jobs and one multiplayer shard still running. The earlier cb5 run was cancelled at the job time limit and is not passing evidence. The release runner now discovers every mapped spell suite, including charms and defenses, and retains one isolated emulator and worker per shard. Candidate Level 1: 37/57 Playable (64.9%); catalog: 88/368 (23.9%), not merged or confirmed live. Local L1O connects Protection from Evil and Good as Partial: 37 Playable / 1 Partial / 19 Not Started at Level 1; catalog 88 Playable / 68 Partial / 212 Not Started. No new Playable promotion until canonical map and broader acceptance pass.",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -162,7 +162,7 @@
     },
     "L1N found generic buff duration parsing converted hours to seconds before normalization capped the scalar at 9,999. Local parser now preserves the original hour/minute/day unit; Mage Armor 8-hour and actual-payment tests pass. Native/broader release acceptance still pending in L1N; no deployed fix is claimed."
   ],
-  "nextBatch": "Finish protected guided possession decisions and cleanup, remaining existing-condition/damage-save fallback, actual catalog/class recipe/native/mapped/reload acceptance and broad ward gates. Continue corrected Magecb5a8d2/run52150514522 separately; no superseded-head merge. Remaining Level1 precedes higher levels.",
+  "nextBatch": "Finish actual catalog ward map casting, attack protection, guided possession, original sheet concentration cleanup and reload acceptance; rerun canonical native/UI cases and broader gates. Inherit the checked Mage release runner, then publish only after exact-head release checks. Continue unfinished Level 1 groups before Level 2; optional enforcement, rare edges and polish remain later phases.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -550,8 +550,22 @@
       "summary": "Actual manual Effects saves now respect active qualifying wards and use retained source-bound DM reviews for unknown nonqualifying/environmental sources. Known sources cannot be overridden, expired wards do not block ordinary conditions and editing older conditions never cures them. No actual catalog connection or promotion yet.",
       "validation": "Focused manual/source/lifecycle models and imports pass; all14 native permission/concurrency/SDK cases and17 combined desktop/phone ward/Mage/Effects browser cases pass. New typed source reviews round-trip and unfamiliar versions are flagged. No rules or dependency changes.",
       "releaseState": "Local only; Protection from Evil and Good remains Not Started until actual catalog and remaining essentials pass."
+    },
+    {
+      "id": "L1N — complete multiplayer release inventory",
+      "date": "2026-12-27",
+      "summary": "Discover mapped spell suites from the actual test directory so new suites cannot be omitted from the multiplayer release gates. Keep one emulator and worker per shard; allow a 50-minute job budget after a genuine timeout at 85/86 with no assertion failure.",
+      "validation": "Four runner discovery/argument regressions pass; actual emulator-backed shard inventory and new charm/defense case inventory pass; cache/audit models and Pages build pass. Fresh exact-head CI is required.",
+      "releaseState": "Pushed as d911d2c in PR141; not merged/live."
+    },
+    {
+      "id": "L1O — canonical ward and possession acceptance",
+      "date": "2026-12-27",
+      "summary": "Connect the real Protection from Evil and Good catalog recipe to willing touch protection, qualifying attack disadvantage, new charm/fear prevention, existing-condition repeat and damage saves, guided possession records and exact original concentration cleanup. Preserve older paid manual casts and custom definitions.",
+      "validation": "241 related catalog/audit models and 64 complete-save-path models pass. The pre-catalog implementation passed 19 native permission/concurrency/SDK cases, 19 desktop/phone controls and three actual-app module checks. Actual canonical mapped tests are in progress; first run confirmed casting/attack protection but exposed a collapsed-panel test navigation issue. Full acceptance remains required.",
+      "releaseState": "Local only. Protection from Evil and Good is Partial; no new Playable claim."
     }
   ],
   "benchmark": "playable-first-v1",
-  "currentBatch": "L1O — public manual-condition ward protection and bound source review verified; possession guidance next"
+  "currentBatch": "L1O — actual catalog Protection from Evil and Good connected as Partial; canonical map and broader acceptance in progress"
 }

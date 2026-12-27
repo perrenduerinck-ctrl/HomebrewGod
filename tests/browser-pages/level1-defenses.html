@@ -13,7 +13,7 @@ import {createSpellOutcomeRequest} from '../../spells/spellOutcomes.js';
 import {applyGameplayAction} from '../../characterSheet/gameplayState.js';
 import {cloneFirestoreData} from '../../shared/firestoreData.js';
 Math.random=()=>0;
-const query=new URLSearchParams(location.search),f=levelOneDefenseMemory({catalog:!query.has('ward'),ward:query.has('ward')}),listeners=new Set();let isDm=true,sheet=null,manualRuntime=null,manualPanel=null;
+const query=new URLSearchParams(location.search),f=levelOneDefenseMemory({catalog:true,ward:query.has('ward')}),listeners=new Set();let isDm=true,sheet=null,manualRuntime=null,manualPanel=null;
 function snapshot(path){const prefix=path+'/',collection=path.split('/').length%2===1;return {id:path.split('/').at(-1),metadata:{hasPendingWrites:false},exists:()=>f.store.has(path),data:()=>cloneFirestoreData(f.store.get(path)),docs:collection?[...f.store].filter(([key])=>key.startsWith(prefix)&&!key.slice(prefix.length).includes('/')).map(([key,value])=>({id:key.slice(prefix.length),data:()=>cloneFirestoreData(value)})):[]};}
 function publish(){for(const listener of [...listeners])listener.callback(snapshot(listener.path));sheet?.refreshArmorClass();if(manualRuntime){manualRuntime.hydrate(f.effects(),{replace:true});manualPanel?.refreshTargets();}}
 const onSnapshot=(path,...args)=>{const callback=args.find(value=>typeof value==='function'),listener={path,callback};listeners.add(listener);queueMicrotask(()=>{if(listeners.has(listener))callback(snapshot(path));});return ()=>listeners.delete(listener);};

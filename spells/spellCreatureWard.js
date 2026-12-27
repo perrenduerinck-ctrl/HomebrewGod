@@ -1,3 +1,4 @@
+import {clearConcentrationForSpell} from '../combat/concentrationChecks.js';
 import {validDefenseReview} from './spellDefenseResolution.js';
 import {creatureWardInteraction} from './spellDefenses.js';
 import {conditionActorKey,conditionEffectMatchesToken} from '../effects/conditionSourceRules.js';
@@ -31,3 +32,5 @@ export function reviewCreatureWardCondition({sourceActor={},sourceToken={},targe
  const prevented=interactions.some(row=>row.preventCondition);
  return {prevented,wardEffectIds:interactions.filter(row=>row.preventCondition).map(row=>row.effectId),notes:[...(prevented?['The creature ward prevents this new '+conditionId+' condition from the qualifying source.']:['The creature ward does not prevent this condition from the reviewed source type.']),...(sourceCreatureType?['DM source creature type '+sourceCreatureType+': '+sourceReviewNote.trim()]:[])]};
 }
+
+export function finishCreatureWardConcentration(state,record){const spell=record.spell||record.timing?.spell||{},review=spell.defenseReview;if(spell.defenseNeedsReview||spell.defense?.profile?.kind!=='creature-ward'||!validDefenseReview(review,spell.defense.profile)||!review.eligible||spell.sourceActorKey!==spell.concentrationActorKey||review.sourceActorKey!==spell.sourceActorKey||review.sourceTokenId!==record.sourceId||review.targetTokenId!==record.targetTokenId||review.targetActorKey!==spell.targetActorKey)return false;return clearConcentrationForSpell(state,spell.id,spell.concentrationStartedAtMillis);}

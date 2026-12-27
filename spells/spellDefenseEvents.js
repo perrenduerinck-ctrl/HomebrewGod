@@ -1,3 +1,4 @@
+import {validWardPossessionHistory} from './spellWardPossessionProfile.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {validDefenseProfile} from './spellDefenseProfile.js';
 import {validDefenseRequest} from './spellDefenseRequest.js';
@@ -15,6 +16,7 @@ export function readDefenseEvents(room={}){
  if(!Array.isArray(rows)||rows.length>192||new Set(rows.map(row=>row?.id)).size!==rows.length)throw Error('The saved defense history needs DM review; no effect was changed.');
  for(const row of rows){
   if(!plain(row)||row.version!==1||!key(row.sourceActorKey)||!key(row.targetActorKey)||!['requestId','spellId','sourceTokenId','targetTokenId','createdByUid'].every(field=>id(row[field]))||row.id!==defenseEventId(row)||!note(row.spellName)||typeof row.targetName!=='string'||row.targetName.length>120||!validDefenseProfile(row.profile)||!Number.isFinite(row.castAtWorldTime)||row.castAtWorldTime<0||row.expiresAtWorldTime!==row.castAtWorldTime+row.profile.durationSeconds||!/^[a-f0-9]{64}$/.test(row.requestFingerprint||'')||!['active','ended','not-applied'].includes(row.status)||typeof row.effectId!=='string'||!Number.isSafeInteger(row.atMillis)||row.atMillis<0||!Array.isArray(row.updates)||row.updates.length>32||new Set(row.updates.map(update=>update?.commandId)).size!==row.updates.length)throw Error('The saved defense history needs DM review; no effect was changed.');
+  if(row.possessionDecisions!==undefined&&(row.profile.kind!=='creature-ward'||!validWardPossessionHistory(row.possessionDecisions,row)))throw Error('The saved possession rulings need DM review; retain their original history.');
   if(row.review===null?row.status!=='not-applied':!sameDefenseReviewBinding(row.review,row))throw Error('The original defense review needs DM correction.');
   if(row.status==='not-applied'?(row.effectId!==''||row.ending!==null||row.updates.length>0):!id(row.effectId)||row.review?.eligible!==true)throw Error('The saved original defense result changed.');
   if(row.profile.kind==='creature-ward'&&(!Number.isSafeInteger(row.concentrationStartedAtMillis)||row.concentrationStartedAtMillis<0)||row.ending?.cause==='concentration-ended'&&!row.profile.concentration)throw Error('Review the original ward concentration before retaining this ending.');

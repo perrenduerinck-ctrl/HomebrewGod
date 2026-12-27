@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 92,
-  "manual": 276,
+  "supportedResults": 93,
+  "manual": 275,
   "groups": [
     {
       "id": "direct-damage",
@@ -56,7 +56,7 @@
       "id": "buff-defense",
       "label": "Bonuses and defenses",
       "total": 35,
-      "supported": 11
+      "supported": 12
     },
     {
       "id": "aura",
@@ -2819,7 +2819,7 @@
       "familyLabel": "Bonuses and defenses",
       "shape": "creature",
       "triggers": [
-        "cast / ongoing effect"
+        "automatic"
       ],
       "outcomes": [
         "bonuses and defenses"
@@ -2836,10 +2836,10 @@
         "wizard"
       ],
       "presets": [
-        "manual"
+        "typed-defense"
       ],
-      "coverage": "manual",
-      "remaining": "Needs bonuses/defenses, stacking, duration, and ending triggers.",
+      "coverage": "supported-results",
+      "remaining": "Supported listed results. Touch one willing creature. Armor is allowed. The original caster concentrates for up to ten minutes; higher slots do not add targets or change the duration. Components remain optional. Qualifying aberration, celestial, elemental, fey, fiend and undead sources attack the warded creature with disadvantage and cannot apply new charm or fear through saved spell results or manual Effects. Unknown source types require a retained DM review. Existing conditions are not cured. Existing allowed saves against a verified qualifying source gain ward advantage after the DM confirms the condition predated the ward. Repeat and damage-triggered save controls preserve ordinary cancellation, modifiers, one-use bonuses and original cleanup. Guided possession rulings record actual source facts, external save/outcome reviews and later scene cleanup without transferring character control. Natural expiry, actual concentration ending, dispelling and recorded correction end the original defense and its matching concentration while preserving a newer spell. Private, transformed or otherwise unusual original-source facts need separate DM handling.",
       "warnings": []
     },
     {

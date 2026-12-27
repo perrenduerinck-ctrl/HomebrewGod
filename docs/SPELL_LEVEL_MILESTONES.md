@@ -15,7 +15,7 @@ Catalog: **88/368 (23.9%) Playable or better**. Fully Complete: **0/368 (0.0%)**
 | Milestone | Total | Not Started | Partial | Playable | Advanced | Complete | Playable or better | State |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | [Cantrips](spell-levels/00-cantrips.md) | 45 | 0 | 0 | 45 | 0 | 0 | 100.0% | Playable milestone met |
-| [Level 1](spell-levels/01-level-1.md) | 57 | 20 | 0 | 37 | 0 | 0 | 64.9% | Current |
+| [Level 1](spell-levels/01-level-1.md) | 57 | 19 | 1 | 37 | 0 | 0 | 64.9% | Current |
 | [Level 2](spell-levels/02-level-2.md) | 57 | 38 | 17 | 2 | 0 | 0 | 3.5% | Queued; existing work retained |
 | [Level 3](spell-levels/03-level-3.md) | 47 | 32 | 14 | 1 | 0 | 0 | 2.1% | Queued; existing work retained |
 | [Level 4](spell-levels/04-level-4.md) | 39 | 31 | 7 | 1 | 0 | 0 | 2.6% | Queued; existing work retained |
@@ -43,7 +43,7 @@ These do not block Playable. Preserve catalog data and implemented behavior; def
 
 ## Review and reporting
 
-After each batch, report the current level, five classification counts, Playable-or-better and fully Complete percentages, actual changes, essential blockers, deferred optional features, and local/pushed/confirmed-live status. Recipe support remains secondary: 92/368 (25.0%). A documentation-only reclassification does not claim new automation.
+After each batch, report the current level, five classification counts, Playable-or-better and fully Complete percentages, actual changes, essential blockers, deferred optional features, and local/pushed/confirmed-live status. Recipe support remains secondary: 93/368 (25.3%). A documentation-only reclassification does not claim new automation.
 
 The earlier strict audit is retained in `data/spellCompletionLegacyAudit.json`; historical batch reports and testing evidence are preserved. Higher-level generic profile support is not silently promoted without essential per-spell review. See [the roadmap](SPELL_SYSTEM_ROADMAP.md) and [current sweep](SPELL_SWEEP_PROGRESS.md).
 
