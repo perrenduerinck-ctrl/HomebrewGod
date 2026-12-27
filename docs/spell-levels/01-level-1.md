@@ -1,8 +1,8 @@
 # Level 1 playability checklist
 
-[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 21 / Partial: 2 / Playable: 34 / Advanced: 0 / Complete: 0
+[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 21 / Partial: 0 / Playable: 36 / Advanced: 0 / Complete: 0
 
-**Playable or better: 34/57 (59.6%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
+**Playable or better: 36/57 (63.2%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
 
 ## Immediate damage
 
@@ -640,62 +640,63 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 ## Conditions and creature control
 
-### Animal Friendship — Partial
+### Animal Friendship — Playable
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present. Local L1M canonical casting integration now captures the typed charm, slot-scaled target count, all-caster-range / required pairwise geometry and exact condition duration. Character and monster payment validate the isolated original profile before spending; payment-time anchoring and fresh linked token reads are connected. Thirty-one new rule/request/casting model cases pass. Actual result application refuses unreviewed new charm captures; no completed lifecycle or live support is claimed.
-- **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** Connect fresh caster/recipient eligibility, sensory and fighting facts to protected Wisdom/external saves and actual initial condition application; new captures currently refuse unreviewed effects. Finish source-bound charmed effects and protected social-check, harmful-action ending, expiry/dispelling and required Charm Person awareness records. Connect usable DM/mapped/desktop/phone controls and finish native-permission, multiplayer, cancellation and reload acceptance.
-- **Deferred automation / optional features:** Implement the actual target eligibility, saves/contests, behavior restrictions and repeat/ending rules. Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
-
-<details>
-<summary>Essential gameplay evidence</summary>
-
-| Requirement | State | Evidence / not-applicable reason |
-| --- | --- | --- |
-| casting | unreviewed | Spell-specific casting is not implemented. |
-| targeting | unreviewed | Spell-specific targeting is not implemented. |
-| rolls | unreviewed | Spell-specific rolls is not implemented. |
-| damageHealing | unreviewed | Spell-specific damageHealing is not implemented. |
-| effects | unreviewed | Spell-specific effects is not implemented. |
-| resources | unreviewed | Spell-specific resources is not implemented. |
-| actionEconomy | unreviewed | Spell-specific actionEconomy is not implemented. |
-| duration | unreviewed | Spell-specific duration is not implemented. |
-| cleanup | unreviewed | Spell-specific cleanup is not implemented. |
-| persistence | unreviewed | Spell-specific persistence is not implemented. |
-| dmResolution | unreviewed | Spell-specific dmResolution is not implemented. |
-
-</details>
-
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/spellCatalogRepairs.js](../../data/spellCatalogRepairs.js), [data/levelOneCharmProfiles.js](../../data/levelOneCharmProfiles.js), [spells/spellCharm.js](../../spells/spellCharm.js), [tests/level1-charm-rules.test.mjs](../../tests/level1-charm-rules.test.mjs), [spells/spellCharmProfile.js](../../spells/spellCharmProfile.js), [spells/spellCharmRequest.js](../../spells/spellCharmRequest.js), [spells/spellLinkedTargets.js](../../spells/spellLinkedTargets.js), [combat/spellRiderTurnCasting.js](../../combat/spellRiderTurnCasting.js), [combat/characterCombatCommands.js](../../combat/characterCombatCommands.js), [combat/monsterSpellcasting.js](../../combat/monsterSpellcasting.js), [tests/level1-charm-casting.test.mjs](../../tests/level1-charm-casting.test.mjs). Catalog selector: `getDefaultSpellById("animal-friendship")`.
-
-### Charm Person — Partial
-
-- **Present:** An executable condition-on-save result recipe is present in the shared public casting/result engine. Local L1M canonical casting integration now captures the typed charm, slot-scaled target count, all-caster-range / required pairwise geometry and exact condition duration. Character and monster payment validate the isolated original profile before spending; payment-time anchoring and fresh linked token reads are connected. Thirty-one new rule/request/casting model cases pass. Actual result application refuses unreviewed new charm captures; no completed lifecycle or live support is claimed.
-- **Resolution:** mixed. Review: pending-level-review.
-- **Essential blockers:** Connect fresh caster/recipient eligibility, sensory and fighting facts to protected Wisdom/external saves and actual initial condition application; new captures currently refuse unreviewed effects. Finish source-bound charmed effects and protected social-check, harmful-action ending, expiry/dispelling and required Charm Person awareness records. Connect usable DM/mapped/desktop/phone controls and finish native-permission, multiplayer, cancellation and reload acceptance.
-- **Deferred automation / optional features:** Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path. Durable turn/event/expiry processing after all DM clients disconnect is unfinished.
-- **DM decisions and limits:** Use advantage on the save if the caster or companions are fighting the target. Harm by the caster or companions ends this charm; relationship and notification details require DM adjudication.
+- **Present:** Canonical slot-scaled beast casting checks all targets within 30 feet and Intelligence 3 or less. Reviewed original caster sight and recipient sight/hearing feed protected Wisdom saves. Failed saves apply source-bound Charmed for the original 24-hour deadline. Protected room history retains original source, recipient, rules, reviewed facts and results. DM controls roll and retain directed Charisma checks with current conditions, optional bonuses and cancellation. Recorded caster/companion harm, dispelling, expiry and explicit correction remove only the original condition and mirrors; unrelated concentration/resources stay intact. No Charm Person friendly-acquaintance or ending awareness rule is added to Animal Friendship.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Optional components, ammunition, equipment and hand enforcement remain deferred; future material/ammunition settings default disabled. Private-caster/recipient execution, unusual transformed bodies, automatic harm attribution and disconnected-session recovery remain later work.
+- **DM decisions and limits:** Original sensory/fighting/companion-harm facts and creature responses require explicit DM decisions. Unknown creature type and Intelligence are reviewed rather than guessed. Shared history uses public-safe notes; private or transformed creatures require separate DM handling. Automatic harmful-event attribution, unusual geometry/body cases and disconnected-session processing remain later automation. Expired conditions stop granting benefits; retained ending decisions record required consequences even after cleanup. Old paid untyped declarations and custom content keep their original semantics.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Existing implementation retained; casting needs level-specific acceptance review. |
-| targeting | unreviewed | Existing implementation retained; targeting needs level-specific acceptance review. |
-| rolls | unreviewed | Existing implementation retained; rolls needs level-specific acceptance review. |
-| damageHealing | unreviewed | Existing implementation retained; damageHealing needs level-specific acceptance review. |
-| effects | unreviewed | Existing implementation retained; effects needs level-specific acceptance review. |
-| resources | unreviewed | Existing implementation retained; resources needs level-specific acceptance review. |
-| actionEconomy | unreviewed | Existing implementation retained; actionEconomy needs level-specific acceptance review. |
-| duration | unreviewed | Existing implementation retained; duration needs level-specific acceptance review. |
-| cleanup | unreviewed | Existing implementation retained; cleanup needs level-specific acceptance review. |
-| persistence | unreviewed | Existing implementation retained; persistence needs level-specific acceptance review. |
-| dmResolution | unreviewed | Existing implementation retained; dmResolution needs level-specific acceptance review. |
+| casting | verified | Canonical owner payment and actual mapped casting pass. Typed new captures are isolated from incompatible mechanics; untyped old paid casts are retained. |
+| targeting | verified | Slot-scaled distinct beasts, caster range, Intelligence limit and mutual sight/hearing reviewed; fresh moved/relinked preview rejects before payment. |
+| rolls | verified | Protected Wisdom outcomes retain actual sensory/Intelligence facts. External saves require acknowledgment; original review and dice cannot be rewritten. |
+| damageHealing | not-applicable | This charm deals no damage and grants no healing. |
+| effects | verified | Actual source-bound Charmed prevents harm toward its original charmer. Directed Charisma checks use actual source/recipient identity, current conditions and optional bonuses without deciding creature choices. |
+| resources | verified | Actual character/monster payment validates original typed rules, selected slot and slot-scaled targets. Retries and later commands do not spend another slot. |
+| actionEconomy | verified | Actual mapped casts spend one action and selected slot. Recording DM checks and endings does not charge another casting action. |
+| duration | verified | 24-hour nonconcentration expiry anchors to actual payment, never delayed results. Late pending results cannot create an expired charm. |
+| cleanup | verified | Recorded original harm, dispelling or correction removes only its bound condition/mirrors. Automatic expiry stops benefits and retains the ending decision. Newer casts under reused IDs are preserved. |
+| persistence | verified | Eight real-permission/native cases include two-DM save/result/check/end races, owner forgery rejection, SDK values and expiry. Desktop/phone controls and four actual mapped reload journeys pass; protected history survives recent cast pruning. |
+| dmResolution | dm-guided | DM reviews actual beast/Intelligence and sensory facts, determines responses and records actual caster/companion harm or another ending. No humanoid friendship/awareness rule is invented. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [data/levelOneCharmProfiles.js](../../data/levelOneCharmProfiles.js), [spells/spellCharm.js](../../spells/spellCharm.js), [spells/spellCharmProfile.js](../../spells/spellCharmProfile.js), [spells/spellCharmRequest.js](../../spells/spellCharmRequest.js), [spells/spellLinkedTargets.js](../../spells/spellLinkedTargets.js), [combat/spellRiderTurnCasting.js](../../combat/spellRiderTurnCasting.js), [combat/characterCombatCommands.js](../../combat/characterCombatCommands.js), [combat/monsterSpellcasting.js](../../combat/monsterSpellcasting.js), [tests/level1-charm-casting.test.mjs](../../tests/level1-charm-casting.test.mjs). Catalog selector: `getDefaultSpellById("charm-person")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/spellCatalogRepairs.js](../../data/spellCatalogRepairs.js), [data/levelOneCharmProfiles.js](../../data/levelOneCharmProfiles.js), [spells/spellCharm.js](../../spells/spellCharm.js), [tests/level1-charm-rules.test.mjs](../../tests/level1-charm-rules.test.mjs), [spells/spellCharmProfile.js](../../spells/spellCharmProfile.js), [spells/spellCharmRequest.js](../../spells/spellCharmRequest.js), [spells/spellLinkedTargets.js](../../spells/spellLinkedTargets.js), [combat/spellRiderTurnCasting.js](../../combat/spellRiderTurnCasting.js), [combat/characterCombatCommands.js](../../combat/characterCombatCommands.js), [combat/monsterSpellcasting.js](../../combat/monsterSpellcasting.js), [tests/level1-charm-casting.test.mjs](../../tests/level1-charm-casting.test.mjs), [spells/spellCharmResolution.js](../../spells/spellCharmResolution.js), [spells/spellCharmEvents.js](../../spells/spellCharmEvents.js), [spells/spellCharmPersistence.js](../../spells/spellCharmPersistence.js), [spells/spellCharmReviewControls.js](../../spells/spellCharmReviewControls.js), [spells/spellCharmPanel.js](../../spells/spellCharmPanel.js), [combat/savingThrowPersistence.js](../../combat/savingThrowPersistence.js), [combat/manualSavingThrowEvents.js](../../combat/manualSavingThrowEvents.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [spells/spellOutcomePanel.js](../../spells/spellOutcomePanel.js), [effects/effectModel.js](../../effects/effectModel.js), [tests/level1-charm-resolution.test.mjs](../../tests/level1-charm-resolution.test.mjs), [tests/level1-charm-lifecycle.test.mjs](../../tests/level1-charm-lifecycle.test.mjs), [tests/charm-effects-emulator.test.mjs](../../tests/charm-effects-emulator.test.mjs), [tests/level1-charms.spec.mjs](../../tests/level1-charms.spec.mjs), [tests/mapped-charms.spec.mjs](../../tests/mapped-charms.spec.mjs). Catalog selector: `getDefaultSpellById("animal-friendship")`.
+
+### Charm Person — Playable
+
+- **Present:** Canonical slot-scaled humanoid casting checks all targets within 30 feet of the caster and every pair within 30 feet. Reviewed original sight and actual fighting facts feed protected Wisdom saves, including fighting advantage. Failed saves apply source-bound Charmed for the original one-hour deadline. Protected room history retains original source, recipient, rules, reviewed facts and results. DM controls roll and retain directed Charisma checks with current conditions, optional bonuses and cancellation. Recorded caster/companion harm, dispelling, expiry and explicit correction remove only the original condition and mirrors; unrelated concentration/resources stay intact. The DM handles friendly-acquaintance responses and records the recipient’s awareness of this original caster when ending; no obedience or NPC attitude is invented.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Optional components, ammunition, equipment and hand enforcement remain deferred; future material/ammunition settings default disabled. Private-caster/recipient execution, unusual transformed bodies, automatic harm attribution and disconnected-session recovery remain later work.
+- **DM decisions and limits:** Original sensory/fighting/companion-harm facts and creature responses require explicit DM decisions. Unknown creature type and Intelligence are reviewed rather than guessed. Shared history uses public-safe notes; private or transformed creatures require separate DM handling. Automatic harmful-event attribution, unusual geometry/body cases and disconnected-session processing remain later automation. Expired conditions stop granting benefits; retained ending decisions record required consequences even after cleanup. Old paid untyped declarations and custom content keep their original semantics.
+
+<details>
+<summary>Essential gameplay evidence</summary>
+
+| Requirement | State | Evidence / not-applicable reason |
+| --- | --- | --- |
+| casting | verified | Canonical owner payment and actual mapped casting pass. Typed new captures are isolated from incompatible mechanics; untyped old paid casts are retained. |
+| targeting | verified | Slot-scaled distinct humanoids, caster range, every-pair range and sight reviewed; fresh moved/relinked preview rejects before payment. |
+| rolls | verified | Protected Wisdom outcomes include fighting advantage, cancellation and explicit reasoned mode overrides. External saves require acknowledgment; original review and dice cannot be rewritten. |
+| damageHealing | not-applicable | This charm deals no damage and grants no healing. |
+| effects | verified | Actual source-bound Charmed prevents harm toward its original charmer. Directed Charisma checks use actual source/recipient identity, current conditions and optional bonuses without deciding creature choices. |
+| resources | verified | Actual character/monster payment validates original typed rules, selected slot and slot-scaled targets. Retries and later commands do not spend another slot. |
+| actionEconomy | verified | Actual mapped casts spend one action and selected slot. Recording DM checks and endings does not charge another casting action. |
+| duration | verified | One-hour nonconcentration expiry anchors to actual payment, never delayed results. Late pending results cannot create an expired charm. |
+| cleanup | verified | Recorded original harm, dispelling or correction removes only its bound condition/mirrors. Automatic expiry stops benefits and retains the ending decision. Newer casts under reused IDs are preserved. |
+| persistence | verified | Eight real-permission/native cases include two-DM save/result/check/end races, owner forgery rejection, SDK values and expiry. Desktop/phone controls and four actual mapped reload journeys pass; protected history survives recent cast pruning. |
+| dmResolution | dm-guided | DM reviews sensory/fighting facts, determines friendly-acquaintance responses, records actual harm and acknowledges recipient awareness at ending. No obedience or attitude is invented. |
+
+</details>
+
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [data/levelOneCharmProfiles.js](../../data/levelOneCharmProfiles.js), [spells/spellCharm.js](../../spells/spellCharm.js), [spells/spellCharmProfile.js](../../spells/spellCharmProfile.js), [spells/spellCharmRequest.js](../../spells/spellCharmRequest.js), [spells/spellLinkedTargets.js](../../spells/spellLinkedTargets.js), [combat/spellRiderTurnCasting.js](../../combat/spellRiderTurnCasting.js), [combat/characterCombatCommands.js](../../combat/characterCombatCommands.js), [combat/monsterSpellcasting.js](../../combat/monsterSpellcasting.js), [tests/level1-charm-casting.test.mjs](../../tests/level1-charm-casting.test.mjs), [spells/spellCharmResolution.js](../../spells/spellCharmResolution.js), [spells/spellCharmEvents.js](../../spells/spellCharmEvents.js), [spells/spellCharmPersistence.js](../../spells/spellCharmPersistence.js), [spells/spellCharmReviewControls.js](../../spells/spellCharmReviewControls.js), [spells/spellCharmPanel.js](../../spells/spellCharmPanel.js), [combat/savingThrowPersistence.js](../../combat/savingThrowPersistence.js), [combat/manualSavingThrowEvents.js](../../combat/manualSavingThrowEvents.js), [spells/spellOutcomePanel.js](../../spells/spellOutcomePanel.js), [effects/effectModel.js](../../effects/effectModel.js), [tests/level1-charm-resolution.test.mjs](../../tests/level1-charm-resolution.test.mjs), [tests/level1-charm-lifecycle.test.mjs](../../tests/level1-charm-lifecycle.test.mjs), [tests/charm-effects-emulator.test.mjs](../../tests/charm-effects-emulator.test.mjs), [tests/level1-charms.spec.mjs](../../tests/level1-charms.spec.mjs), [tests/mapped-charms.spec.mjs](../../tests/mapped-charms.spec.mjs). Catalog selector: `getDefaultSpellById("charm-person")`.
 
 ### Color Spray — Playable
 

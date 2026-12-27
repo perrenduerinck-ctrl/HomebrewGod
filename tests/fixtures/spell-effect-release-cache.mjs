@@ -1,5 +1,15 @@
-export const SPELL_EFFECT_CACHE_VERSION="level1-illusions-20261227";
+export const SPELL_EFFECT_CACHE_VERSION="level1-charms-20261227";
 export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
+  "spells/spellCharmPanel.js",
+  "spells/spellCharmReviewControls.js",
+  "spells/spellCharmPersistence.js",
+  "spells/spellCharmEvents.js",
+  "spells/spellCharmResolution.js",
+  "spells/spellCharm.js",
+  "spells/spellCharmRequest.js",
+  "spells/spellCharmProfile.js",
+  "data/spellCatalogRepairs.js",
+  "data/levelOneCharmProfiles.js",
   "data/levelOneIllusionModes.js",
   "spells/spellCastingRules.js",
   "spells/settledSpellOutcome.js",
@@ -186,5 +196,5 @@ export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
   "battleMap/floorSystem.js",
   "battleMap/mapViewIntent.js",
 ]);
-export const MAP_VIEW_CACHE_VERSION="level1-illusions-20261227";
+export const MAP_VIEW_CACHE_VERSION="level1-charms-20261227";
 export function spellEffectCacheVersion(path,fallback){if(path.replace(/^\.\//,'')==='app.js')return MAP_VIEW_CACHE_VERSION;return SPELL_EFFECT_RELEASE_MODULES.includes(path.replace(/^\.\//,''))?SPELL_EFFECT_CACHE_VERSION:fallback;}

@@ -4487,20 +4487,20 @@
     {
       "id": "animal-friendship",
       "level": 1,
-      "status": "partial",
+      "status": "playable",
       "group": "condition-control",
       "catalogFingerprint": "6f8ba748af70690ea3f6b27f378f3ca7628b332f9abe180dd370dcc45baa38dd",
-      "reviewDepth": "catalog/profile baseline plus narrative-branch review",
+      "reviewDepth": "L1M individual essential charm lifecycle acceptance using shared typed save/effect/DM-ending mechanics",
       "implemented": [
-        "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.",
-        "Local L1M canonical casting integration now captures the typed charm, slot-scaled target count, all-caster-range / required pairwise geometry and exact condition duration. Character and monster payment validate the isolated original profile before spending; payment-time anchoring and fresh linked token reads are connected. Thirty-one new rule/request/casting model cases pass. Actual result application refuses unreviewed new charm captures; no completed lifecycle or live support is claimed."
+        "Canonical slot-scaled beast casting checks all targets within 30 feet and Intelligence 3 or less. Reviewed original caster sight and recipient sight/hearing feed protected Wisdom saves. Failed saves apply source-bound Charmed for the original 24-hour deadline.",
+        "Protected room history retains original source, recipient, rules, reviewed facts and results. DM controls roll and retain directed Charisma checks with current conditions, optional bonuses and cancellation. Recorded caster/companion harm, dispelling, expiry and explicit correction remove only the original condition and mirrors; unrelated concentration/resources stay intact.",
+        "No Charm Person friendly-acquaintance or ending awareness rule is added to Animal Friendship."
       ],
-      "missingMechanics": [
-        "Connect fresh caster/recipient eligibility, sensory and fighting facts to protected Wisdom/external saves and actual initial condition application; new captures currently refuse unreviewed effects.",
-        "Finish source-bound charmed effects and protected social-check, harmful-action ending, expiry/dispelling and required Charm Person awareness records.",
-        "Connect usable DM/mapped/desktop/phone controls and finish native-permission, multiplayer, cancellation and reload acceptance."
+      "missingMechanics": [],
+      "limitations": [
+        "Original sensory/fighting/companion-harm facts and creature responses require explicit DM decisions. Unknown creature type and Intelligence are reviewed rather than guessed. Shared history uses public-safe notes; private or transformed creatures require separate DM handling.",
+        "Automatic harmful-event attribution, unusual geometry/body cases and disconnected-session processing remain later automation. Expired conditions stop granting benefits; retained ending decisions record required consequences even after cleanup. Old paid untyped declarations and custom content keep their original semantics."
       ],
-      "limitations": [],
       "sharedBlockers": [],
       "reviewedCode": [
         "data/defaultSpells.js",
@@ -4520,68 +4520,78 @@
         "combat/spellRiderTurnCasting.js",
         "combat/characterCombatCommands.js",
         "combat/monsterSpellcasting.js",
-        "tests/level1-charm-casting.test.mjs"
+        "tests/level1-charm-casting.test.mjs",
+        "spells/spellCharmResolution.js",
+        "spells/spellCharmEvents.js",
+        "spells/spellCharmPersistence.js",
+        "spells/spellCharmReviewControls.js",
+        "spells/spellCharmPanel.js",
+        "combat/savingThrowPersistence.js",
+        "combat/manualSavingThrowEvents.js",
+        "spells/spellOutcomePersistence.js",
+        "spells/spellOutcomePanel.js",
+        "effects/effectModel.js",
+        "tests/level1-charm-resolution.test.mjs",
+        "tests/level1-charm-lifecycle.test.mjs",
+        "tests/charm-effects-emulator.test.mjs",
+        "tests/level1-charms.spec.mjs",
+        "tests/mapped-charms.spec.mjs"
       ],
-      "guidedJudgmentReviewed": false,
+      "guidedJudgmentReviewed": true,
       "previousClassification": "not-started",
       "playability": {
-        "reviewState": "pending-level-review",
-        "resolutionMode": "none",
-        "essentialBlockers": [
-          "Connect fresh caster/recipient eligibility, sensory and fighting facts to protected Wisdom/external saves and actual initial condition application; new captures currently refuse unreviewed effects.",
-          "Finish source-bound charmed effects and protected social-check, harmful-action ending, expiry/dispelling and required Charm Person awareness records.",
-          "Connect usable DM/mapped/desktop/phone controls and finish native-permission, multiplayer, cancellation and reload acceptance."
-        ],
+        "reviewState": "reviewed",
+        "resolutionMode": "mixed",
+        "essentialBlockers": [],
         "deferredFeatures": [
-          "Implement the actual target eligibility, saves/contests, behavior restrictions and repeat/ending rules.",
-          "Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
-          "Protected private-caster/target execution and records are not equivalent to the public path."
+          "Optional components, ammunition, equipment and hand enforcement remain deferred; future material/ammunition settings default disabled.",
+          "Private-caster/recipient execution, unusual transformed bodies, automatic harm attribution and disconnected-session recovery remain later work."
         ],
-        "executionPath": "spells/spellOutcomes.js",
+        "executionPath": "spells/spellOutcomePersistence.js",
         "requirements": {
           "casting": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific casting is not implemented."
+            "state": "verified",
+            "evidence": "Canonical owner payment and actual mapped casting pass. Typed new captures are isolated from incompatible mechanics; untyped old paid casts are retained."
           },
           "targeting": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific targeting is not implemented."
+            "state": "verified",
+            "evidence": "Slot-scaled distinct beasts, caster range, Intelligence limit and mutual sight/hearing reviewed; fresh moved/relinked preview rejects before payment."
           },
           "rolls": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific rolls is not implemented."
+            "state": "verified",
+            "evidence": "Protected Wisdom outcomes retain actual sensory/Intelligence facts. External saves require acknowledgment; original review and dice cannot be rewritten."
           },
           "damageHealing": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific damageHealing is not implemented."
+            "state": "not-applicable",
+            "evidence": "This charm deals no damage and grants no healing."
           },
           "effects": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific effects is not implemented."
+            "state": "verified",
+            "evidence": "Actual source-bound Charmed prevents harm toward its original charmer. Directed Charisma checks use actual source/recipient identity, current conditions and optional bonuses without deciding creature choices."
           },
           "resources": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific resources is not implemented."
+            "state": "verified",
+            "evidence": "Actual character/monster payment validates original typed rules, selected slot and slot-scaled targets. Retries and later commands do not spend another slot."
           },
           "actionEconomy": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific actionEconomy is not implemented."
+            "state": "verified",
+            "evidence": "Actual mapped casts spend one action and selected slot. Recording DM checks and endings does not charge another casting action."
           },
           "duration": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific duration is not implemented."
+            "state": "verified",
+            "evidence": "24-hour nonconcentration expiry anchors to actual payment, never delayed results. Late pending results cannot create an expired charm."
           },
           "cleanup": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific cleanup is not implemented."
+            "state": "verified",
+            "evidence": "Recorded original harm, dispelling or correction removes only its bound condition/mirrors. Automatic expiry stops benefits and retains the ending decision. Newer casts under reused IDs are preserved."
           },
           "persistence": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific persistence is not implemented."
+            "state": "verified",
+            "evidence": "Eight real-permission/native cases include two-DM save/result/check/end races, owner forgery rejection, SDK values and expiry. Desktop/phone controls and four actual mapped reload journeys pass; protected history survives recent cast pruning."
           },
           "dmResolution": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific dmResolution is not implemented."
+            "state": "dm-guided",
+            "evidence": "DM reviews actual beast/Intelligence and sensory facts, determines responses and records actual caster/companion harm or another ending. No humanoid friendship/awareness rule is invented."
           }
         }
       }
@@ -5024,21 +5034,19 @@
     {
       "id": "charm-person",
       "level": 1,
-      "status": "partial",
+      "status": "playable",
       "group": "condition-control",
       "catalogFingerprint": "0167cb8cbf48cebf2fc06eb543b522bde44748df55fedbbe81f30cff688b56b3",
-      "reviewDepth": "catalog/profile baseline plus narrative-branch review",
+      "reviewDepth": "L1M individual essential charm lifecycle acceptance using shared typed save/effect/DM-ending mechanics",
       "implemented": [
-        "An executable condition-on-save result recipe is present in the shared public casting/result engine.",
-        "Local L1M canonical casting integration now captures the typed charm, slot-scaled target count, all-caster-range / required pairwise geometry and exact condition duration. Character and monster payment validate the isolated original profile before spending; payment-time anchoring and fresh linked token reads are connected. Thirty-one new rule/request/casting model cases pass. Actual result application refuses unreviewed new charm captures; no completed lifecycle or live support is claimed."
+        "Canonical slot-scaled humanoid casting checks all targets within 30 feet of the caster and every pair within 30 feet. Reviewed original sight and actual fighting facts feed protected Wisdom saves, including fighting advantage. Failed saves apply source-bound Charmed for the original one-hour deadline.",
+        "Protected room history retains original source, recipient, rules, reviewed facts and results. DM controls roll and retain directed Charisma checks with current conditions, optional bonuses and cancellation. Recorded caster/companion harm, dispelling, expiry and explicit correction remove only the original condition and mirrors; unrelated concentration/resources stay intact.",
+        "The DM handles friendly-acquaintance responses and records the recipient’s awareness of this original caster when ending; no obedience or NPC attitude is invented."
       ],
-      "missingMechanics": [
-        "Connect fresh caster/recipient eligibility, sensory and fighting facts to protected Wisdom/external saves and actual initial condition application; new captures currently refuse unreviewed effects.",
-        "Finish source-bound charmed effects and protected social-check, harmful-action ending, expiry/dispelling and required Charm Person awareness records.",
-        "Connect usable DM/mapped/desktop/phone controls and finish native-permission, multiplayer, cancellation and reload acceptance."
-      ],
+      "missingMechanics": [],
       "limitations": [
-        "Use advantage on the save if the caster or companions are fighting the target. Harm by the caster or companions ends this charm; relationship and notification details require DM adjudication."
+        "Original sensory/fighting/companion-harm facts and creature responses require explicit DM decisions. Unknown creature type and Intelligence are reviewed rather than guessed. Shared history uses public-safe notes; private or transformed creatures require separate DM handling.",
+        "Automatic harmful-event attribution, unusual geometry/body cases and disconnected-session processing remain later automation. Expired conditions stop granting benefits; retained ending decisions record required consequences even after cleanup. Old paid untyped declarations and custom content keep their original semantics."
       ],
       "sharedBlockers": [],
       "reviewedCode": [
@@ -5055,68 +5063,77 @@
         "combat/spellRiderTurnCasting.js",
         "combat/characterCombatCommands.js",
         "combat/monsterSpellcasting.js",
-        "tests/level1-charm-casting.test.mjs"
+        "tests/level1-charm-casting.test.mjs",
+        "spells/spellCharmResolution.js",
+        "spells/spellCharmEvents.js",
+        "spells/spellCharmPersistence.js",
+        "spells/spellCharmReviewControls.js",
+        "spells/spellCharmPanel.js",
+        "combat/savingThrowPersistence.js",
+        "combat/manualSavingThrowEvents.js",
+        "spells/spellOutcomePanel.js",
+        "effects/effectModel.js",
+        "tests/level1-charm-resolution.test.mjs",
+        "tests/level1-charm-lifecycle.test.mjs",
+        "tests/charm-effects-emulator.test.mjs",
+        "tests/level1-charms.spec.mjs",
+        "tests/mapped-charms.spec.mjs"
       ],
-      "guidedJudgmentReviewed": false,
+      "guidedJudgmentReviewed": true,
       "previousClassification": "partial",
       "playability": {
-        "reviewState": "pending-level-review",
+        "reviewState": "reviewed",
         "resolutionMode": "mixed",
-        "essentialBlockers": [
-          "Connect fresh caster/recipient eligibility, sensory and fighting facts to protected Wisdom/external saves and actual initial condition application; new captures currently refuse unreviewed effects.",
-          "Finish source-bound charmed effects and protected social-check, harmful-action ending, expiry/dispelling and required Charm Person awareness records.",
-          "Connect usable DM/mapped/desktop/phone controls and finish native-permission, multiplayer, cancellation and reload acceptance."
-        ],
+        "essentialBlockers": [],
         "deferredFeatures": [
-          "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
-          "Protected private-caster/target execution and records are not equivalent to the public path.",
-          "Durable turn/event/expiry processing after all DM clients disconnect is unfinished."
+          "Optional components, ammunition, equipment and hand enforcement remain deferred; future material/ammunition settings default disabled.",
+          "Private-caster/recipient execution, unusual transformed bodies, automatic harm attribution and disconnected-session recovery remain later work."
         ],
-        "executionPath": "spells/spellOutcomes.js",
+        "executionPath": "spells/spellOutcomePersistence.js",
         "requirements": {
           "casting": {
-            "state": "unreviewed",
-            "evidence": "Existing implementation retained; casting needs level-specific acceptance review."
+            "state": "verified",
+            "evidence": "Canonical owner payment and actual mapped casting pass. Typed new captures are isolated from incompatible mechanics; untyped old paid casts are retained."
           },
           "targeting": {
-            "state": "unreviewed",
-            "evidence": "Existing implementation retained; targeting needs level-specific acceptance review."
+            "state": "verified",
+            "evidence": "Slot-scaled distinct humanoids, caster range, every-pair range and sight reviewed; fresh moved/relinked preview rejects before payment."
           },
           "rolls": {
-            "state": "unreviewed",
-            "evidence": "Existing implementation retained; rolls needs level-specific acceptance review."
+            "state": "verified",
+            "evidence": "Protected Wisdom outcomes include fighting advantage, cancellation and explicit reasoned mode overrides. External saves require acknowledgment; original review and dice cannot be rewritten."
           },
           "damageHealing": {
-            "state": "unreviewed",
-            "evidence": "Existing implementation retained; damageHealing needs level-specific acceptance review."
+            "state": "not-applicable",
+            "evidence": "This charm deals no damage and grants no healing."
           },
           "effects": {
-            "state": "unreviewed",
-            "evidence": "Existing implementation retained; effects needs level-specific acceptance review."
+            "state": "verified",
+            "evidence": "Actual source-bound Charmed prevents harm toward its original charmer. Directed Charisma checks use actual source/recipient identity, current conditions and optional bonuses without deciding creature choices."
           },
           "resources": {
-            "state": "unreviewed",
-            "evidence": "Existing implementation retained; resources needs level-specific acceptance review."
+            "state": "verified",
+            "evidence": "Actual character/monster payment validates original typed rules, selected slot and slot-scaled targets. Retries and later commands do not spend another slot."
           },
           "actionEconomy": {
-            "state": "unreviewed",
-            "evidence": "Existing implementation retained; actionEconomy needs level-specific acceptance review."
+            "state": "verified",
+            "evidence": "Actual mapped casts spend one action and selected slot. Recording DM checks and endings does not charge another casting action."
           },
           "duration": {
-            "state": "unreviewed",
-            "evidence": "Existing implementation retained; duration needs level-specific acceptance review."
+            "state": "verified",
+            "evidence": "One-hour nonconcentration expiry anchors to actual payment, never delayed results. Late pending results cannot create an expired charm."
           },
           "cleanup": {
-            "state": "unreviewed",
-            "evidence": "Existing implementation retained; cleanup needs level-specific acceptance review."
+            "state": "verified",
+            "evidence": "Recorded original harm, dispelling or correction removes only its bound condition/mirrors. Automatic expiry stops benefits and retains the ending decision. Newer casts under reused IDs are preserved."
           },
           "persistence": {
-            "state": "unreviewed",
-            "evidence": "Existing implementation retained; persistence needs level-specific acceptance review."
+            "state": "verified",
+            "evidence": "Eight real-permission/native cases include two-DM save/result/check/end races, owner forgery rejection, SDK values and expiry. Desktop/phone controls and four actual mapped reload journeys pass; protected history survives recent cast pruning."
           },
           "dmResolution": {
-            "state": "unreviewed",
-            "evidence": "Existing implementation retained; dmResolution needs level-specific acceptance review."
+            "state": "dm-guided",
+            "evidence": "DM reviews sensory/fighting facts, determines friendly-acquaintance responses, records actual harm and acknowledges recipient awareness at ending. No obedience or attitude is invented."
           }
         }
       }

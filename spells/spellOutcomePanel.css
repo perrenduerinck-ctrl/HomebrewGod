@@ -71,3 +71,10 @@
 #spellOutcomesPanel [data-delayed-damage] input[type=checkbox] { width:auto; margin:0 6px 0 0; }
 #spellOutcomesPanel [data-delayed-damage] button { min-height:36px; }
 #spellOutcomesPanel [data-delayed-damage-manage] > summary { cursor:pointer; font-weight:600; }
+[data-charm-review], [data-charm-event] { min-width:0;max-width:100%;box-sizing:border-box; }
+[data-charm-review] label, [data-charm-event] label { display:block;margin:8px 0; }
+[data-charm-review] textarea, [data-charm-event] textarea,
+[data-charm-review] select, [data-charm-event] select,
+[data-charm-review] input:not([type=checkbox]), [data-charm-event] input:not([type=checkbox]) { display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box; }
+[data-charm-review] input[type=checkbox], [data-charm-event] input[type=checkbox] { width:auto;margin-right:6px; }
+[data-charm-event] button { min-height:36px;margin:6px 0; }

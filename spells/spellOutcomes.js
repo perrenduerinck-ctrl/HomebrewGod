@@ -1,3 +1,4 @@
+import {assertCharmReview} from './spellCharmResolution.js';
 import {captureCharm} from './spellCharmProfile.js';
 import {validCharmRequest} from './spellCharmRequest.js';
 import {captureHitPointPool} from './spellHitPointPool.js';
@@ -154,7 +155,8 @@ export function getSpellTargetAmounts(request, targetId, decisions={}, actor={},
  if(!validSpellSaveEndingCapture(request)||!validSpellSaveRulesCapture(request))throw Error('Review this saved spell’s cover rule and recorded saving throws.');
  if(!validSpellTargetFactsCapture(request)||!validSpellTargetLimitCapture(request)||!validSpellCasterExclusionCapture(request))throw Error('Invalid stored spell target limit.');
  if(request?.kind==='guided')throw new Error('Record this guided cast through the DM decision workflow; it has no automatic HP or condition results.');
- if(request.charm&&!effectContext.charmReview)throw Error('Review the actual charm creature, senses and fighting facts before applying its condition.');
+ if(request.charm&&decisions[targetId]?.outcome==='skip'){if(!validCharmRequest(request))throw Error('Review the saved charm rules before skipping this target.');return {damage:0,healing:0,temporaryHp:0,notes:'Target skipped.',riders:[],modifiers:[],conditions:[],removesConditions:[],results:[{unitId:targetId,outcome:'skip',adjustment:'normal',conditionStatus:'normal',damage:0}]};}
+ if(request.charm){const review=assertCharmReview(request,targetId,effectContext.charmReview);if(!review.eligible)return {damage:0,healing:0,temporaryHp:0,notes:review.reason,riders:[],modifiers:[],conditions:[],removesConditions:[],charmReview:review,results:[{unitId:targetId,outcome:'automatic',adjustment:'normal',conditionStatus:'normal',damage:0,targetEligibility:review.reason}]};const saved=request.saveRolls?.[targetId];if(saved&&decisions[targetId]?.outcome&&decisions[targetId].outcome!=='skip'&&decisions[targetId].outcome!==saved.outcome)throw Error('Use the protected charm saving throw outcome, or record a DM correction.');}
  if(request.hitPointPool&&!effectContext.hitPointPoolPlan)throw Error('Resolve the whole hit-point pool before applying an individual condition.');
  const currentTarget={...token,id:targetId},hasTargetBody=Object.keys(token).length>0;
  const activeEffects=(effectContext.effects||[]).filter(e=>(!hasTargetBody||!(e.targetTokenId||e.spell?.targetActorKey||e.timing?.spell?.targetActorKey||e.timing?.conditionBinding?.targetActorKey||e.targetCharacterId)||conditionEffectMatchesToken(e,currentTarget))&&(!effectContext.context||!getEffectExpirationReason(e,effectContext.context)));
