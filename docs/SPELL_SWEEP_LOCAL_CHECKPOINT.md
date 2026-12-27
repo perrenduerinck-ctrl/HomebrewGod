@@ -1,3 +1,7 @@
+# L1N checked implementation pushed — 2026-12-27
+
+Implementation 593468810720c5fd2d698984f77452dddabb78f1 is pushed on ai/level1-defenses-20261227. All focused and broad evidence below passed. This follow-up records the pushed state; no runtime changed. Review/exact-head CI and separate deployment verification are pending. Do not claim live. Current local/pushed counts remain Level 1 37/57 Playable (64.9%), catalog 88/368 (23.9%). Parent charm main/deployment still awaits final verification. Goal ACTIVE and no command/emulator running.
+
 # L1N Mage Armor accepted locally; publishing checked batch — 2026-12-27
 
 Goal ACTIVE for all 368 Playable in ascending levels and preserved later phases. Active tree HomebrewGod-level1-defenses-20261227 / ai/level1-defenses-20261227. Current checked work follows d953fc6f41d6e37e11296faf19b24906566f66a7. All command sessions are finished; no emulator remains running.

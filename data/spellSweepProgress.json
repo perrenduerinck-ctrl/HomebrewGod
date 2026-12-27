@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-27",
   "phase": 2,
   "phaseLabel": "Playable implementation sweep",
-  "releaseState": "Local L1N Mage Armor is individually accepted Playable after all focused and broad release gates: Level 1 37/57 (64.9%), 0 Partial / 20 Not Started; catalog 88/368 (23.9%), 67 Partial / 213 Not Started, Advanced/Complete 0. Not yet pushed, merged or live. Parent charm PR 140 passed all seven exact-head jobs and merged as 1f58cb36b54df9ced63b70d020f52864ea212944; separate main/deployment run 52143647902 remains pending final verification. Merged charm counts: Level 1 36/57 (63.2%), catalog 87/368 (23.6%). Independently confirmed-live illusion baseline remains Level 1 34/57 (59.6%), catalog 85/368 (23.1%).",
+  "releaseState": "Pushed L1N Mage Armor is individually accepted Playable after all focused and broad release gates: Level 1 37/57 (64.9%), 0 Partial / 20 Not Started; catalog 88/368 (23.9%), 67 Partial / 213 Not Started, Advanced/Complete 0. Checked implementation 593468810720c5fd2d698984f77452dddabb78f1 is pushed on ai/level1-defenses-20261227; review/exact-head CI pending, not merged or live. Parent charm PR 140 passed all seven exact-head jobs and merged as 1f58cb36b54df9ced63b70d020f52864ea212944; separate main/deployment run 52143647902 remains pending final verification. Merged charm counts: Level 1 36/57 (63.2%), catalog 87/368 (23.6%). Independently confirmed-live illusion baseline remains Level 1 34/57 (59.6%), catalog 85/368 (23.1%).",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -521,9 +521,9 @@
       "date": "2026-12-27",
       "summary": "Actual canonical Mage Armor casting, one willing touch recipient, reviewed unarmored base AC, current Dexterity/shield, actual effect and protected history, original payment-time eight-hour duration, caster-action dismissal, current-AC updates and armor/expiry/dispelling/correction cleanup are Playable. Shared attacks, map and sheet agree without rewriting saved base AC or losing focus.",
       "validation": "34 focused models; eight focused native permission/concurrency/SDK cases; seven panel/sheet and two actual mapped desktop/phone/reload journeys; all 2,643 summarized local model/regression cases, static/data/phase/Pages checks, 654 full native cases, 24 broader browser cases and three final app module checks pass. The map fixture was corrected to supported keyboard selection; no force click, security relaxation or weakened product assertion.",
-      "releaseState": "Checked locally; preparing push and review. Not merged or live."
+      "releaseState": "Checked implementation 593468810720c5fd2d698984f77452dddabb78f1 pushed; review/CI/deployment pending, not live."
     }
   ],
   "benchmark": "playable-first-v1",
-  "currentBatch": "L1N — Mage Armor Playable, checked locally; publishing before shared creature-ward work"
+  "currentBatch": "L1N — Mage Armor Playable and pushed; exact-head release checks pending"
 }
