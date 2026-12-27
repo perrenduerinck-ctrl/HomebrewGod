@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-27",
   "phase": 2,
   "phaseLabel": "Playable implementation sweep",
-  "releaseState": "Pushed L1N Mage Armor is individually accepted Playable after all focused and broad release gates: Level 1 37/57 (64.9%), 0 Partial / 20 Not Started; catalog 88/368 (23.9%), 67 Partial / 213 Not Started, Advanced/Complete 0. Checked implementation 593468810720c5fd2d698984f77452dddabb78f1 is pushed on ai/level1-defenses-20261227; review/exact-head CI pending, not merged or live. Parent charm PR 140 passed all seven exact-head jobs and merged as 1f58cb36b54df9ced63b70d020f52864ea212944; separate main/deployment run 52143647902 remains pending final verification. Merged charm counts: Level 1 36/57 (63.2%), catalog 87/368 (23.6%). Independently confirmed-live illusion baseline remains Level 1 34/57 (59.6%), catalog 85/368 (23.1%).",
+  "releaseState": "Charm PR140 is independently CONFIRMED LIVE at 1f58cb36b54df9ced63b70d020f52864ea212944: all seven main tests plus deployment run52143647902 success, SIX exact served files and THREE independent public module checks pass. Live Level1 36/57 Playable (63.2%), 0 Partial/21 Not Started; live catalog87/368 (23.6%),67 Partial/214 Not Started. Mage Armor PR141 is pushed at cda21b2a35aa25aaaa3dc887735eef71006af948 with full local gates passed and exact-head run52146940399 still running, not merged/live. Its candidate Level1 37/57 (64.9%), catalog88/368 (23.9%) remains separate. Local L1O unconnected catalog ward foundation adds no promotion. Advanced/Complete0.",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -162,7 +162,7 @@
     },
     "L1N found generic buff duration parsing converted hours to seconds before normalization capped the scalar at 9,999. Local parser now preserves the original hour/minute/day unit; Mage Armor 8-hour and actual-payment tests pass. Native/broader release acceptance still pending in L1N; no deployed fix is claimed."
   ],
-  "nextBatch": "Publish checked Mage Armor with exact-head CI and independently verified deployment. Finish Protection from Evil and Good through shared source-conditional defenses, then remaining Level 1 groups before Level 2. Optional enforcement, advanced interactions and polish remain later phases.",
+  "nextBatch": "Finish creature-ward new-condition prevention, source-verified saves against pre-existing conditions/possession, retained ongoing DM controls, original concentration cleanup, actual catalog recipe, native permissions/concurrency and mapped/reload acceptance. Reuse the checked defense framework; preserve Mage Armor PR141 unchanged while its exact-head checks run. Charm is independently confirmed live. Finish Mage exact-head CI/merge and independent deployment checks before calling that release live. Remaining Level1 groups precede Level2.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -522,8 +522,15 @@
       "summary": "Actual canonical Mage Armor casting, one willing touch recipient, reviewed unarmored base AC, current Dexterity/shield, actual effect and protected history, original payment-time eight-hour duration, caster-action dismissal, current-AC updates and armor/expiry/dispelling/correction cleanup are Playable. Shared attacks, map and sheet agree without rewriting saved base AC or losing focus.",
       "validation": "34 focused models; eight focused native permission/concurrency/SDK cases; seven panel/sheet and two actual mapped desktop/phone/reload journeys; all 2,643 summarized local model/regression cases, static/data/phase/Pages checks, 654 full native cases, 24 broader browser cases and three final app module checks pass. The map fixture was corrected to supported keyboard selection; no force click, security relaxation or weakened product assertion.",
       "releaseState": "Checked implementation 593468810720c5fd2d698984f77452dddabb78f1 pushed; review/CI/deployment pending, not live."
+    },
+    {
+      "id": "L1O — source-conditional creature-ward foundation",
+      "date": "2026-12-27",
+      "summary": "Isolated custom ward casting and willing-touch recipient review reuse versioned defense capture, source-bound ten-minute concentration effects/history and protected endings. Verified qualifying attackers receive disadvantage; unknown types require an explicit DM roll mode and existing advantage cancels normally. Wards never grant Mage Armor AC or use armor-only update/dismissal commands. Catalog Protection from Evil and Good stays Not Started until remaining essentials are connected.",
+      "validation": "Nine new focused ward models, 43 combined defense cases, 230 related casting/outcome/interruption cases and 88 shared attack/condition/rider regressions pass; imports pass. All eight preserved Mage Armor native permission/concurrency cases pass on this foundation. No native/mapped ward acceptance or full L1O release gate claimed.",
+      "releaseState": "Local only; no new promotion, push or deployment."
     }
   ],
   "benchmark": "playable-first-v1",
-  "currentBatch": "L1N — Mage Armor Playable and pushed; exact-head release checks pending"
+  "currentBatch": "L1O — creature-ward casting, recipient and attack foundation; catalog remains Not Started"
 }

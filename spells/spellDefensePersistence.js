@@ -12,19 +12,20 @@ const canonical=value=>JSON.stringify(value,(_key,row)=>row&&typeof row==='objec
 export async function commandDefense(deps){
  const {db,doc,serverTimestamp,roomCode,userUid,eventId,commandId,sourceKind,sourceActorId,operation,ending,update,getCurrentScope=()=>({roomCode,userUid})}=deps;
  if(![roomCode,userUid,commandId,sourceActorId].every(id)||!['characters','monsters'].includes(sourceKind)||typeof eventId!=='string'||!eventId||eventId.length>1000||!['update','end'].includes(operation))throw Error('Choose the original defense and an actual DM command.');
- if(operation==='end'&&(!ending||Object.keys(ending).some(key=>!['cause','note','armorConfirmed'].includes(key))||!['caster-dismissal','body-armor','duration','dispel','dm-correction'].includes(ending.cause)||!note(ending.note)))throw Error('Record the actual original defense ending and its reason.');
+ if(operation==='end'&&(!ending||Object.keys(ending).some(key=>!['cause','note','armorConfirmed'].includes(key))||!['caster-dismissal','body-armor','duration','dispel','dm-correction','concentration-ended'].includes(ending.cause)||!note(ending.note)))throw Error('Record the actual original defense ending and its reason.');
  if(operation==='update'&&(!update||Object.keys(update).some(key=>!['normalBaseAc','dexterityModifier','shieldBonus','wearingArmor','note'].includes(key))||!note(update.note)))throw Error('Record the current base AC, Dexterity, shield and no-body-armor review.');
  const intent=canonical({operation,ending:ending||null,update:update||null});
  return runActorTransaction(deps,async(transaction,capture)=>{
   const scope=()=>{const now=getCurrentScope();if(now.roomCode!==roomCode||now.userUid!==userUid)throw Error('The room or account changed. No defense decision was saved.');};scope();
   const roomRef=doc(db,'rooms',roomCode),roomSnap=await transaction.get(roomRef);if(!roomSnap.exists()||roomSnap.data().dmUid!==userUid)throw Error('Only the current room DM can approve defense updates or endings.');
   const room=roomSnap.data(),rows=cloneFirestoreData(readDefenseEvents(room)),event=rows.find(row=>row.id===eventId&&row.sourceActorKey===sourceKind+':'+sourceActorId);if(!event)throw Error('Choose the original protected defense source and result.');
+  if(event.profile.kind==='creature-ward'&&(operation==='update'||['caster-dismissal','body-armor'].includes(ending?.cause)))throw Error('This creature ward has no armor formula or Mage Armor-only ending. Use its actual concentration, duration or dispelling controls.');
   const prior=operation==='update'?event.updates.find(row=>row.commandId===commandId):event.ending?.commandId===commandId?event.ending:null;if(prior){if(prior.intent!==intent)throw Error('This command belongs to a different defense decision.');return {alreadyApplied:true,event:cloneFirestoreData(event)};}
   if(event.status!=='active')throw Error('This original defense ended or never affected the creature. Retain its result.');
   if(!Number.isFinite(room.worldTime)||room.worldTime<event.castAtWorldTime)throw Error('Review campaign time before recording this defense.');
   const effectRef=doc(db,'rooms',roomCode,'effects',event.effectId),effectSnap=await transaction.get(effectRef),record=effectSnap.exists()?normalizeEffectInstance({...effectSnap.data(),id:event.effectId}):null;
   const same=record?.type==='buff'&&record.spell?.castId===event.requestId&&record.spell.sourceActorKey===event.sourceActorKey&&record.sourceId===event.sourceTokenId&&record.spell.targetActorKey===event.targetActorKey&&record.targetTokenId===event.targetTokenId;
-  const intact=same&&!record.spell.defenseNeedsReview&&record.spell.defense?.version===1&&canonical(record.spell.defense.profile)===canonical(event.profile)&&canonical(record.spell.defenseReview)===canonical(currentDefenseReview(event))&&record.duration.expiresAtWorldTime===event.expiresAtWorldTime;
+  const intact=same&&!record.spell.defenseNeedsReview&&record.spell.defense?.version===1&&canonical(record.spell.defense.profile)===canonical(event.profile)&&canonical(record.spell.defenseReview)===canonical(currentDefenseReview(event))&&record.duration.expiresAtWorldTime===event.expiresAtWorldTime&&(event.profile.kind!=='creature-ward'||record.spell.concentrationActorKey===event.sourceActorKey&&record.spell.concentrationStartedAtMillis===event.concentrationStartedAtMillis);
   if(operation==='update'){
    if(!intact||room.worldTime>=event.expiresAtWorldTime)throw Error('The original defense ended or needs DM correction; do not recreate or extend it.');
    const split=event.targetActorKey.indexOf(':'),targetRef=doc(db,'rooms',roomCode,event.targetActorKey.slice(0,split),event.targetActorKey.slice(split+1)),tokenRef=doc(db,'rooms',roomCode,'tokens',event.targetTokenId),[actorSnap,tokenSnap]=await Promise.all([transaction.get(targetRef),transaction.get(tokenRef)]);if(!actorSnap.exists()||!tokenSnap.exists())throw Error('The original defense recipient was removed. Record an explicit correction.');
@@ -39,6 +40,11 @@ export async function commandDefense(deps){
   if(same&&!intact&&cause!=='dm-correction')throw Error('The saved defense rules changed; use an explicit DM correction.');
   if(cause==='body-armor'){
    const split=event.targetActorKey.indexOf(':'),actorSnap=await transaction.get(doc(db,'rooms',roomCode,event.targetActorKey.slice(0,split),event.targetActorKey.slice(split+1)));if(actorSnap.exists()&&actorSnap.data().visibility==='dm')throw Error('Private recipient facts need separate DM handling.');if(!actorSnap.exists()||!defenseBodyFacts(actorSnap.data()).wearingArmor&&ending.armorConfirmed!==true)throw Error('Confirm this actual creature donned body armor before recording that ending.');
+  }
+  if(cause==='concentration-ended'){
+   if(!event.profile.concentration)throw Error('This defense does not use concentration.');
+   const source=await transaction.get(doc(db,'rooms',roomCode,sourceKind,sourceActorId)),concentration=source.exists()?(sourceKind==='characters'?source.data().combat:source.data().spellcasting)?.concentration:null;
+   if(concentration?.spellId===event.spellId&&concentration.startedAtMillis===event.concentrationStartedAtMillis)throw Error('The original ward concentration is still active. End concentrating before recording this ending.');
   }
   let action=null,sourceActor=null,sourceRef=null;
   if(cause==='caster-dismissal'){

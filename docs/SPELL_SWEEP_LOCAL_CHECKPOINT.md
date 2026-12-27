@@ -1,3 +1,23 @@
+# Charm confirmed live; ward foundation regressions pass — 2026-12-27
+
+Goal ACTIVE. Current L1O foundation passes nine new ward models, 43 combined defense models, 230 casting/outcome/interruption cases, 88 shared attack regressions and eight preserved Mage Armor native cases. Imports pass. No active command or emulator. Catalog ward remains Not Started; conditions, old-condition saves, usable controls, actual recipe/native/mapped acceptance remain unfinished. No higher-level promotion.
+
+Charm PR140 is independently CONFIRMED LIVE at 1f58cb36b54df9ced63b70d020f52864ea212944: all seven main jobs and deploy job in run52143647902 passed, SIX exact served files and THREE public module checks passed. Live counts Level1 36/57 (63.2%), catalog87/368 (23.6%). PR140 and PR141 bodies updated. Mage Armor PR141 at cda21b2 exact-head run52146940399 remains running; candidate Level1 37/57 (64.9%), catalog88/368 (23.9%) is not merged/live. Frozen Mage source remains unchanged. Continue core ward implementation while checking that release.
+
+# L1O creature-ward foundation; Mage Armor release running — 2026-12-27
+
+Goal ACTIVE: all 368 Playable in ascending levels, with preserved later phases. Active workspace HomebrewGod-level1-creature-wards-20261227 / ai/level1-creature-wards-20261227, based on frozen Mage Armor cda21b2a35aa25aaaa3dc887735eef71006af948. Mage release source remains unchanged in HomebrewGod-level1-defenses-20261227. No catalog promotion from L1O.
+
+Local L1O accepts isolated typed custom creature wards with a distinct creature-ward-v1 capability and original concentration/duration/one-target profile. Recipient review requires actual willingness/touch, accepts armor and rejects irrelevant AC fields. Shared effects and protected history retain the ten-minute original concentration, actual owner payment/action and free verified original concentration ending. Mage Armor-only updates/body-armor endings/action dismissal are refused. Shared attacks apply qualifying-source disadvantage, cancel existing advantage once and require explicit DM mode for unknown source types. Original body/source identity and expiry are guarded. Nine new models, 43 combined defense models and 230 related casting/outcome/interruption cases pass; imports pass. One preserved Mage native run is in progress; collect its terminal result before another emulator.
+
+The actual Protection from Evil and Good catalog remains Not Started and unconnected. Finish source-qualified new-condition immunity, saves against actual pre-existing conditions/possession, protected retained DM decisions and usable ward controls, catalog recipe, native/mapped/reload acceptance and broad release checks. No saved/custom/old paid records were migrated. Cache cohort remains the parent basearmor release until the ward runtime is ready. Optional enforcement stays deferred/default disabled.
+
+Mage Armor PR141: exact head cda21b2a35aa25aaaa3dc887735eef71006af948, exact-head run52146940399 running; last static/security, authenticated account and movement jobs success, other four jobs running. Full local evidence is preserved in frozen defense tree: 34 focused models, 654 native cases, 24 broader browser cases, two actual mapped cases and three final module checks. Candidate counts Level1 37/57 (64.9%), catalog88/368 (23.9%); 0 Partial/20 Not Started at Level1, catalog67 Partial/213 Not Started, Advanced0 Complete0.
+
+Charm PR140 merged1f58cb36b54df9ced63b70d020f52864ea212944. Main run52143647902 has all seven test jobs successful; deploy job161248379830 is running final deployed-site checks. Independent proof in frozen HomebrewGod-level1-charms-20261227 passes SIX exact served files and THREE direct public module checks: output-confirm-charms-live-1f58cb3.log and output-confirm-charms-live-browser.log. Wait for successful deployment completion before marking fully live, then update PR140/141 bodies and persistent tracker. Last fully confirmed live remains PR139 illusions79c685b (Level1 34/57/catalog85/368). Never merge Mage until parent deployment is verified; exact-head Mage CI must pass first too.
+
+Do not stage .tools/logs/dist/test-results. Preserve historical checkpoints below.
+
 # L1N checked implementation pushed — 2026-12-27
 
 Implementation 593468810720c5fd2d698984f77452dddabb78f1 is pushed on ai/level1-defenses-20261227. All focused and broad evidence below passed. This follow-up records the pushed state; no runtime changed. Review/exact-head CI and separate deployment verification are pending. Do not claim live. Current local/pushed counts remain Level 1 37/57 Playable (64.9%), catalog 88/368 (23.9%). Parent charm main/deployment still awaits final verification. Goal ACTIVE and no command/emulator running.
