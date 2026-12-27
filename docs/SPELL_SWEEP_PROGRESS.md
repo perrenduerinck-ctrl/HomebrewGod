@@ -545,6 +545,14 @@ Validation: 16 focused ward models; 225 related save/outcome/lifecycle cases; el
 
 Release: Local only; no new catalog promotion or L1O publication.
 
+### L1N — shared defense retry correction — 2026-12-27
+
+Rejected commands had kept their disabled button after the unchanged render signature suppressed refresh. Invalidate that signature when the pending command ends, retain its original draft and restore retry; no resource, scope, concentration or permission guard changes.
+
+Validation: Actual Mage Armor exhausted-action retry reproduced red in the exact candidate, then all eight Mage Armor desktop/phone controls/sheet cases passed. Prior 654 native cases, 24 broader browser cases and complete local gates remain evidence for unchanged database/runtime paths. Cache/model and Pages checks rerun for the correction.
+
+Release: PR141 branch correction; fresh exact-head CI required before merge/deployment.
+
 ## Next batch
 
 Finish manual-condition immunity, possession guidance and remaining existing-condition save fallback, then actual catalog recipe, canonical class/native/mapped/reload acceptance and broad ward gates. Continue corrected Mage cb5a8d2/run52150514522 release verification separately; no old-head merge. Remaining Level1 groups precede Level2, optional enforcement/advanced/polish remain later.

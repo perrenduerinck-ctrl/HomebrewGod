@@ -1,3 +1,7 @@
+# L1O preserved while corrected Mage parent merged — 2026-12-27
+
+Goal ACTIVE. Saved ward condition/save/UI work87f19a31a073cdf16b7f2478fe5515aea0518562 is retained while merging corrected Mage parentcb5a8d22f70cc68e18774326f72d5f6e2f7f175b. Only progress/checkpoint/roadmap/generated-report metadata conflicted; retain the current ward state and both batch histories, regenerate reports, and inherit the parent actual retry regression. Runtime merged cleanly with the identical retry correction already present. Verify the merged metadata/models and all twelve ward/Mage control/sheet browser cases plus application module checks. No new spell promotion/publication. Mage exact-head run52150514522 still controls release; confirmed live remains charm1f58cb3.
+
 # L1O custom ward conditions/saves/UI pass; corrected Mage release pending — 2026-12-27
 
 Goal ACTIVE: all 368 Playable in ascending levels and preserved later phases. Active HomebrewGod-level1-creature-wards-20261227 / ai/level1-creature-wards-20261227, foundation dce352c3e71657771df33051d5d6c20748c69de1 plus current changes. No command/emulator is running.
