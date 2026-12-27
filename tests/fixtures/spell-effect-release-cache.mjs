@@ -1,5 +1,6 @@
 export const SPELL_EFFECT_CACHE_VERSION="level1-charms-20261227";
 export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
+  "characterCreator/selfTests.js",
   "spells/spellCharmPanel.js",
   "spells/spellCharmReviewControls.js",
   "spells/spellCharmPersistence.js",

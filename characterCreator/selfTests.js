@@ -9260,6 +9260,7 @@ export function runCharacterCreatorSelfTests(context) {
               );
             }
           ).length,
+        animalFriendshipUpcasting: DEFAULT_SPELLS.some((spell) => spell.id === 'animal-friendship' && /one additional beast/.test(spell.higherLevelDescription) && spell.higherLevelDescription === spell.scaling.higherLevelDescription),
         synchronized:
           DEFAULT_SPELLS.every(
             (spell) => {
@@ -9273,7 +9274,8 @@ export function runCharacterCreatorSelfTests(context) {
           )
       },
       {
-        higherLevelSpells: 103,
+        higherLevelSpells: 104,
+        animalFriendshipUpcasting: true,
         synchronized: true
       }
     );
