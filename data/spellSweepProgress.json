@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-27",
   "phase": 2,
   "phaseLabel": "Playable implementation sweep",
-  "releaseState": "Grease 901961d is independently confirmed live: all seven main jobs and deployment/deployed checks in run 52027327674, five exact served-source matches and three public module tests pass. Live Level 1: 30/57 Playable (52.6%), 3 Partial / 24 Not Started; catalog 81/368 (22.0%). Local L1K Sleep/Color Spray candidate: 32/57 Level 1 Playable (56.1%), 3 Partial / 22 Not Started; catalog 83/368 (22.6%), 70 Partial / 215 Not Started, Advanced/Complete 0. All release gates pass: 2,208 unit tests and static/data/phase/Pages checks, 609 native database tests, 32 focused models and seven actual mapped desktop/phone journeys. L1K is checked locally, not yet pushed or live.",
+  "releaseState": "L1L checked release candidate on ai/level1-illusions-20261227: Level 1 34/57 Playable (59.6%), 1 Partial / 22 Not Started; catalog 85/368 (23.1%), 68 Partial / 215 Not Started, Advanced/Complete 0. All 2,218 unit/static/data/phase/Pages gates, 613 native cases, 76 focused/related/cache models and nine browser journeys pass (four actual mapped desktop/phone lifecycles). Publication/merge status is reported separately in its release PR; these source counts are not proof of deployment. Previous Sleep/Color Spray PR 138 is pushed at 86d9792 with exact-head CI running. Independently confirmed live remains Grease 901961d: Level 1 30/57 (52.6%), catalog 81/368 (22.0%).",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -160,7 +160,7 @@
       "issue": "L1J records actual current-turn first entries, own-turn endings and outside-combat campaign-time entries; it does not invent missed turns or infer unknown surfaces. Historical crossings, changed/hidden/unlinked/transformed bodies, ambiguous footprints and distinct entries without advancing campaign time need recorded DM rulings and ordinary Effects controls. Improve a shared protected historical correction/recovery flow during later phases; preserve source cast and actual timing."
     }
   ],
-  "nextBatch": "Finish L1K broad regression gates and publication, then remaining Level 1 charm/illusion, buff/defense/rider, summon and movement groups. Higher-level implementation stays closed until all Level 1 spells are Playable.",
+  "nextBatch": "Publish the checked L1L candidate and verify its exact-head/deployment stages, then Charm Person and remaining Level 1 buff/defense/rider, summon, movement and control groups. Higher levels stay closed until all Level 1 spells are Playable.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -465,9 +465,16 @@
       "date": "2026-12-27",
       "summary": "Sleep and Color Spray are individually Playable locally. Level 1: 32 Playable / 3 Partial / 22 Not Started out of 57 (56.1%); catalog 83/368 (22.6%), 70 Partial / 215 Not Started, Advanced/Complete 0. Both share a whole-HP budget, fresh eligibility review, recorded tie decisions and protected receipts; Sleep has paid wake/damage/expiry with ordinary prone retained, and Color Spray ends on the original physical caster next-turn boundary.",
       "validation": "All final gates pass: 2,208 unit cases plus syntax/import/data/preset/audit/progress/phase/Pages-build gates (output-level1k-release-unit-final.log); 609 native database cases (output-level1k-full-native.log); 32 focused allocation/lifecycle models (output-level1k-models-current.log); eight focused native cases and seven actual desktop/phone mapped journeys (output-level1k-final-native-map.log). Earlier failures and red-before/green-after sphere-bound regression are preserved; no assertion was weakened.",
-      "releaseState": "Checked local candidate, not yet pushed or live. Previous Grease release independently confirmed live at 901961d."
+      "releaseState": "Pushed in PR 138 at 86d979256e34245b244cee249a41ed033c2074a6; exact-head CI running. Not yet merged or live. Previous Grease release is confirmed live."
+    },
+    {
+      "id": "L1L — Disguise Self and Silent Image guided illusion lifecycles",
+      "date": "2026-12-27",
+      "summary": "Both Level 1 illusions now have individually accepted DM-guided Playable lifecycles. Named bounds, actual caster/original image point, original DC, actual casting/payment, paid dismissal/movement, individual observer-review history, original duration/concentration and endings reuse existing systems. Marker/appearance edits and observer judgments stay explicitly DM-managed. Level 1 34/57 (59.6%); catalog 85/368 (23.1%).",
+      "validation": "10 focused lifecycle models and 76 related/cache models pass (output-level1l-related-models.log). Four real owner/DM permission/concurrency/SDK cases plus nine browser cases, including four actual mapped desktop/phone cast/control/reload journeys, pass (output-level1l-native-map-final.log). Earlier diagnostic failures from duplicate test command IDs, encounter reuse, token setup and an incorrect actor-ledger assertion are preserved; permission/action assertions remain intact. Full unit/static/data/phase/Pages gates pass with 2,218 unit cases (output-level1l-full-unit-static.log). Full native gate finished 613/613 with exit 0 (output-level1l-full-native.log).",
+      "releaseState": "Checked release candidate on ai/level1-illusions-20261227. Publication and merge status are recorded separately in its release PR; not confirmed live."
     }
   ],
   "benchmark": "playable-first-v1",
-  "currentBatch": "L1K — Sleep and Color Spray playable hit-point condition pools"
+  "currentBatch": "L1L — Disguise Self and Silent Image guided illusion lifecycles"
 }

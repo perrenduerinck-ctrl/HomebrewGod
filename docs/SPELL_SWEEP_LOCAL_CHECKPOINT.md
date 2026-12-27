@@ -1,3 +1,33 @@
+# L1L all gates passed; ready for publication — 2026-12-27
+
+Goal ACTIVE for all 368 Playable by ascending level and preserved later phases. Current illusion workspace/branch remains HomebrewGod-level1-illusions-20261227 / ai/level1-illusions-20261227, based on frozen pushed 86d9792. Runtime frozen. Full unit/static/data/phase/Pages gate: 2,218 cases, exit 0, session 67546 collected (output-level1l-full-unit-static.log). Full native gate: 613/613, exit 0, session 56206 collected (output-level1l-full-native.log). Focused 10 lifecycle/76 related models, four native and nine browser cases (four actual mapped desktop/phone cast/control/reloads) pass. No command session or emulator remains. Only the two changed spell fingerprints were re-audited.
+
+Counts: Level 1 34/57 Playable (59.6%), 1 Partial / 22 Not Started; catalog 85/368 (23.1%), 68 Partial / 215 Not Started; Advanced/Complete 0. Spell-specific DM controls retain individual observer decisions and actual image/appearance updates through normal play; no belief, identity, statistics or global visibility is invented. Saved old/manual/custom content stays intact. Optional enforcement deferred/default disabled.
+
+Release baseline: Grease 901961d independently confirmed live (30/57 Level 1; 81/368 catalog). Sleep/Color Spray PR 138 pushed at 86d979256e34245b244cee249a41ed033c2074a6. Its run 52030836868 last had four successful jobs and three browser/multiplayer jobs running. Do not merge until all exact-head checks pass; do not claim live before separate deployment and served-source proof.
+
+Next: explicit-stage/commit/push this checked L1L batch, create/attach PR based on ai/level1-hitpoint-controls-20261226 while PR 138 is open, then retarget to main only after the parent merge and identical-tree proof. Review the exact new head and preserve deployment ordering. After publishing, report 34/57 candidate vs actual confirmed-live counts. Continue Charm Person and all remaining Level 1 groups before higher levels; all later phases remain. PR 128 untouched.
+
+Historical evidence follows.
+
+# L1L full unit gates passed; database gate still running — 2026-12-27
+
+Full unit/static/data/phase/Pages gate finished and session 67546 collected, exit 0: 2,218 cases across 172 unit suites. Runtime remains frozen. Full native session 56206 is RUNNING, log output-level1l-full-native.log; do not restart on a timeout. The focused four native plus nine browser cases finished and session 91781 was collected, exit 0. No other command session is active. Current workspace/branch and accepted counts are unchanged below. PR 138 run 52030836868 last showed four successful jobs, three browser/multiplayer jobs still running; do not merge until exact-head checks all pass. Goal ACTIVE.
+
+# L1L accepted locally; broad release gates starting — 2026-12-27
+
+Goal ACTIVE for all 368 Playable in ascending levels and preserved later phases. Current workspace HomebrewGod-level1-illusions-20261227, branch ai/level1-illusions-20261227, based on frozen pushed Sleep/Color Spray 86d979256e34245b244cee249a41ed033c2074a6. Runtime frozen: two named profiles and a contextual illusion UI explanation reuse existing paid guided control/decision/cleanup engines; no rules, dependencies or production migrations.
+
+Individual acceptance: ten illusion lifecycle models; 76 related/cache models; four native actual owner payment/DM permission/concurrency/SDK/expiry cases; nine browser cases, including four actual mapped desktop/phone cast/control/reload journeys, all pass. Proof output-level1l-related-models.log, output-level1l-native-map-final.log and output-level1l-accepted-models.log. Earlier fixture failures preserved: reused command ID, reused encounter action ledger, invalid private-token setup and an assertion reading actionsRemaining from actor metadata instead of the actual turn document. No product assertion or safeguard weakened.
+
+Local candidate Level 1 34/57 Playable (59.6%), 1 Partial / 22 Not Started; catalog 85/368 (23.1%), 68 Partial / 215 Not Started, Advanced/Complete 0. DM-guided count 21; only these two changed profiles were re-audited. Appearance/image edits and observer actions/checks use normal DM controls or external play with retained specific decisions; no global belief/visibility is invented. Optional materials/ammo remain deferred/default disabled.
+
+Release: Grease 901961d is independently confirmed live (30/57 Level 1, 52.6%; catalog 81/368, 22.0%). PR 138 Sleep/Color Spray at 86d9792 is pushed; run 52030836868 is running. Exact-head prerequisite jobs must all pass before merge. Verify separate main/deploy and exact served files before any live claim. PR 128 stays untouched.
+
+Next: collect full unit/static/data/phase/Pages and full native gates, metadata-only evidence update, explicit commit/push/create/attach PR for L1L (stack on PR 138 branch until it merges, then retarget only after identical-tree proof). Continue remaining Level 1 before higher levels; preserve saved/custom declarations and all later phases.
+
+Historical evidence follows.
+
 # L1K all release gates passed; ready to push — 2026-12-27
 
 Goal ACTIVE for all 368 Playable in ascending levels, followed by the preserved later phases. Runtime frozen. Final full unit/static/data/phase/Pages gate exited 0 with 2,208 unit cases in output-level1k-release-unit-final.log. Full native gate exited 0 with 609/609 in output-level1k-full-native.log. Focused 32 models, eight native cases and seven actual mapped desktop/phone journeys pass. All sessions are terminal/collected; no emulator is running. Local candidate Level 1 32/57 Playable (56.1%), 3 Partial / 22 Not Started; catalog 83/368 (22.6%), 70 Partial / 215 Not Started, Advanced/Complete 0.

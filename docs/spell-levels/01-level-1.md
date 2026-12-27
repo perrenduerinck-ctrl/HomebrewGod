@@ -1,8 +1,8 @@
 # Level 1 playability checklist
 
-[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 22 / Partial: 3 / Playable: 32 / Advanced: 0 / Complete: 0
+[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 22 / Partial: 1 / Playable: 34 / Advanced: 0 / Complete: 0
 
-**Playable or better: 32/57 (56.1%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
+**Playable or better: 34/57 (59.6%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
 
 ## Immediate damage
 
@@ -1241,33 +1241,34 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 ## Illusions and disguises
 
-### Disguise Self — Partial
+### Disguise Self — Playable
 
-- **Present:** The shared guided declaration, source/resource snapshot, DM decision and duration/end records are available; the listed mechanical branches remain incomplete.
-- **Resolution:** mixed. Review: pending-level-review.
-- **Essential blockers:** Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient.
-- **Deferred automation / optional features:** Bind action-cost dismissal and the saved appearance to its caster; narrative inspection decisions remain DM-guided. Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **Present:** The actual caster declares a bounded apparent disguise, preserving its original body/equipment statistics. One canonical action and selected slot pay for a one-hour nonconcentration record with original spell DC. DM-reviewed physical inspection or external action-based Investigation results are retained for individual observers. Action dismissal spends the caster’s actual action; dispelling and expiry have separate endings.
+- **Resolution:** dm-guided. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Automatic visual appearance/image markers, per-observer see-through rendering, observer check/action integration in a single control, private automation and uncommon overlapping/changed-body interactions remain later work. Optional materials/equipment/hands/verbal enforcement and custom animations remain deferred; future materials/ammunition campaign enforcement defaults disabled.
+- **DM decisions and limits:** Actual apparent appearance and observer perception are DM-controlled. The DM checks height/limb limits and applies normal appearance/marker changes or descriptions, then records the result; no actor identity, equipment or voice is transformed. An observer examination uses that creature’s actual action and an Intelligence (Investigation) check against the saved original DC, using ordinary action/roll controls or external play. The DM records observer, total, action use and result in the specific observer-review operation. The recording itself is free and never charges the caster. Physical interaction can reveal the illusion without an examination roll; no automatic belief or social outcome is invented. Observer decisions are individual safe shared notes; private observers and perceptions stay in private DM conversation. Automatic per-observer rendering, marker restoration and off-map/private/unusual-body automation remain deferred. Older paid manual declarations retain their original schema, rules, duration and decisions.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Existing implementation retained; casting needs level-specific acceptance review. |
-| targeting | unreviewed | Existing implementation retained; targeting needs level-specific acceptance review. |
-| rolls | unreviewed | Existing implementation retained; rolls needs level-specific acceptance review. |
-| damageHealing | unreviewed | Existing implementation retained; damageHealing needs level-specific acceptance review. |
-| effects | unreviewed | Existing implementation retained; effects needs level-specific acceptance review. |
-| resources | unreviewed | Existing implementation retained; resources needs level-specific acceptance review. |
-| actionEconomy | unreviewed | Existing implementation retained; actionEconomy needs level-specific acceptance review. |
-| duration | unreviewed | Existing implementation retained; duration needs level-specific acceptance review. |
-| cleanup | unreviewed | Existing implementation retained; cleanup needs level-specific acceptance review. |
-| persistence | unreviewed | Existing implementation retained; persistence needs level-specific acceptance review. |
-| dmResolution | unreviewed | Existing implementation retained; dmResolution needs level-specific acceptance review. |
+| casting | verified | Four actual mapped Wizard journeys cover both spells at desktop/phone widths, actual mode and original location, payment, DM activation, later control and reload. Owner native upcasts validate the exact profile before spending. |
+| targeting | dm-guided | The actual mapped casting actor is preserved. DM declaration checks self-only apparent appearance, one-foot height difference and limb arrangement; physical statistics and inventory are unchanged. |
+| rolls | dm-guided | Neither illusion uses an initial attack or saving throw. Observer Intelligence (Investigation) uses the original saved spell DC; the named observer-review control retains actual external total, observer, action use and outcome. A model spends the real observer Action separately before retaining a failed examination; physical-interaction success requires no roll. |
+| damageHealing | not-applicable | These purely visual illusions cause no damage, healing or physical transformation; target HP remains unchanged in model/native/mapped lifecycles. |
+| effects | dm-guided | A retained caster-bound appearance declaration and individual examination results are actionable DM decisions. Dismissal or external ending restores the appropriate description/marker; overlapping records retain separate original expirations rather than inventing recast destruction. |
+| resources | verified | Actual owner native level-two and model base/upcast payments use the chosen class slot once. Later decisions, controls, no-effect, cancellation, expiry and reload never repay or refund the cast; forged mode costs reject before payment. |
+| actionEconomy | verified | Casting spends one actual Action. Dismissal fails on the spent turn and spends one new caster Action; external dispelling is free. Individual observer examination action use is separately DM-recorded, without charging the caster. |
+| duration | verified | One-hour nonconcentration timing is identical at base and higher slots and follows the actual caster. Related tests preserve unrelated concentration and independent overlapping disguise records. |
+| cleanup | dm-guided | Action/explicit ending, no-effect, cancellation and verified expiry preserve the original paid history. The DM restores/removes the actual appearance/image through normal controls or description and records it; later control is unavailable after settlement. |
+| persistence | verified | Four native permission/concurrency cases preserve Firestore timestamps/references and apply one protected decision/control under two DM clients. Forged DM/player room writes reject. Four mapped desktop/phone cast/control/reload journeys and five focused browser controls pass. |
+| dmResolution | dm-guided | The complete named checklist and specific observer/movement/dismissal operations are available in the actual shared result UI. Safe summaries, original DC, action costs and retained results are readable by owners, with DM-only approval. Ten lifecycle models and 76 related/cache models pass; no story outcomes are manufactured. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("disguise-self")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/levelOneIllusionModes.js](../../data/levelOneIllusionModes.js), [spells/controlledCantripPersistence.js](../../spells/controlledCantripPersistence.js), [tests/level1-illusions.test.mjs](../../tests/level1-illusions.test.mjs), [tests/fixtures/level1-illusions.mjs](../../tests/fixtures/level1-illusions.mjs), [tests/level1-illusions-emulator.test.mjs](../../tests/level1-illusions-emulator.test.mjs), [tests/level1-illusions.spec.mjs](../../tests/level1-illusions.spec.mjs), [tests/mapped-illusions.spec.mjs](../../tests/mapped-illusions.spec.mjs). Catalog selector: `getDefaultSpellById("disguise-self")`.
 
 ### Illusory Script — Playable
 
@@ -1298,33 +1299,34 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js). Catalog selector: `getDefaultSpellById("illusory-script")`.
 
-### Silent Image — Partial
+### Silent Image — Playable
 
-- **Present:** The shared guided declaration, source/resource snapshot, DM decision and duration/end records are available; the listed mechanical branches remain incomplete.
-- **Resolution:** mixed. Review: pending-level-review.
-- **Essential blockers:** Per-spell essential gameplay acceptance remains queued at this spell level; generic recipe/profile evidence is insufficient.
-- **Deferred automation / optional features:** Record later image-position changes while active and spend the caster’s movement action; active generic decisions currently only end/cancel. Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **Present:** The actual caster declares a purely visual image and original point within 60 feet, inside a 15-foot cube, with original spell DC and ten-minute concentration. Canonical action/slot payment, later action-cost movement, natural visual changes, individual observer decisions, concentration loss, expiry and retained cleanup records share the guided engine.
+- **Resolution:** dm-guided. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Automatic visual appearance/image markers, per-observer see-through rendering, observer check/action integration in a single control, private automation and uncommon overlapping/changed-body interactions remain later work. Optional materials/equipment/hands/verbal enforcement and custom animations remain deferred; future materials/ammunition campaign enforcement defaults disabled.
+- **DM decisions and limits:** The DM applies or describes the actual image/marker and later point changes, checking range, dimensions and purely visual motion. This image never becomes an actual creature, physical barrier, source of damage or global visibility override. An observer examination uses that creature’s actual action and an Intelligence (Investigation) check against the saved original DC, using ordinary action/roll controls or external play. The DM records observer, total, action use and result in the specific observer-review operation. The recording itself is free and never charges the caster. Physical interaction can reveal the illusion without an examination roll; no automatic belief or social outcome is invented. Observer decisions are individual safe shared notes; private observers and perceptions stay in private DM conversation. Automatic per-observer rendering, marker restoration and off-map/private/unusual-body automation remain deferred. Older paid manual declarations retain their original schema, rules, duration and decisions.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Existing implementation retained; casting needs level-specific acceptance review. |
-| targeting | unreviewed | Existing implementation retained; targeting needs level-specific acceptance review. |
-| rolls | unreviewed | Existing implementation retained; rolls needs level-specific acceptance review. |
-| damageHealing | unreviewed | Existing implementation retained; damageHealing needs level-specific acceptance review. |
-| effects | unreviewed | Existing implementation retained; effects needs level-specific acceptance review. |
-| resources | unreviewed | Existing implementation retained; resources needs level-specific acceptance review. |
-| actionEconomy | unreviewed | Existing implementation retained; actionEconomy needs level-specific acceptance review. |
-| duration | unreviewed | Existing implementation retained; duration needs level-specific acceptance review. |
-| cleanup | unreviewed | Existing implementation retained; cleanup needs level-specific acceptance review. |
-| persistence | unreviewed | Existing implementation retained; persistence needs level-specific acceptance review. |
-| dmResolution | unreviewed | Existing implementation retained; dmResolution needs level-specific acceptance review. |
+| casting | verified | Four actual mapped Wizard journeys cover both spells at desktop/phone widths, actual mode and original location, payment, DM activation, later control and reload. Owner native upcasts validate the exact profile before spending. |
+| targeting | dm-guided | The mapped original point and 60-foot/15-foot-cube constraints are retained with the original declaration. Actual image extent and moved point use the explicit DM geometry/marker workflow. |
+| rolls | dm-guided | Neither illusion uses an initial attack or saving throw. Observer Intelligence (Investigation) uses the original saved spell DC; the named observer-review control retains actual external total, observer, action use and outcome. A model spends the real observer Action separately before retaining a failed examination; physical-interaction success requires no roll. |
+| damageHealing | not-applicable | These purely visual illusions cause no damage, healing or physical transformation; target HP remains unchanged in model/native/mapped lifecycles. |
+| effects | dm-guided | A retained point/image declaration, actual movement result and individual discernment/see-through decisions are actionable DM records. Other observers are not silently changed. |
+| resources | verified | Actual owner native level-two and model base/upcast payments use the chosen class slot once. Later decisions, controls, no-effect, cancellation, expiry and reload never repay or refund the cast; forged mode costs reject before payment. |
+| actionEconomy | verified | Casting and later image movement each spend an actual caster Action; a second same-turn spend rejects. Observer examination action use belongs to the observer, with a real-action model and retained result; physical interaction recording is free. |
+| duration | verified | Original ten-minute concentration is identical at base and higher slots. Real mapped/native expiry and replacement concentration end this image without clearing a newer spell. |
+| cleanup | dm-guided | Action/explicit ending, no-effect, cancellation and verified expiry preserve the original paid history. The DM restores/removes the actual appearance/image through normal controls or description and records it; later control is unavailable after settlement. |
+| persistence | verified | Four native permission/concurrency cases preserve Firestore timestamps/references and apply one protected decision/control under two DM clients. Forged DM/player room writes reject. Four mapped desktop/phone cast/control/reload journeys and five focused browser controls pass. |
+| dmResolution | dm-guided | The complete named checklist and specific observer/movement/dismissal operations are available in the actual shared result UI. Safe summaries, original DC, action costs and retained results are readable by owners, with DM-only approval. Ten lifecycle models and 76 related/cache models pass; no story outcomes are manufactured. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("silent-image")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/levelOneIllusionModes.js](../../data/levelOneIllusionModes.js), [spells/controlledCantripPersistence.js](../../spells/controlledCantripPersistence.js), [tests/level1-illusions.test.mjs](../../tests/level1-illusions.test.mjs), [tests/fixtures/level1-illusions.mjs](../../tests/fixtures/level1-illusions.mjs), [tests/level1-illusions-emulator.test.mjs](../../tests/level1-illusions-emulator.test.mjs), [tests/level1-illusions.spec.mjs](../../tests/level1-illusions.spec.mjs), [tests/mapped-illusions.spec.mjs](../../tests/mapped-illusions.spec.mjs). Catalog selector: `getDefaultSpellById("silent-image")`.
 
 ## Information and communication
 
