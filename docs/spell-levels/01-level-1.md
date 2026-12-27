@@ -642,7 +642,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 ### Animal Friendship — Not Started
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
+- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present. Local L1M foundation restores canonical higher-slot target information and defines shared typed charm eligibility, sensory/fighting facts, duration, pairwise geometry, source-bound social benefit and ending rules. No new catalog casting/result recipe is connected yet.
 - **Resolution:** none. Review: pending-level-review.
 - **Essential blockers:** No spell-specific playable casting/control/cleanup workflow yet.
 - **Deferred automation / optional features:** Implement the actual target eligibility, saves/contests, behavior restrictions and repeat/ending rules. Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
@@ -666,7 +666,7 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("animal-friendship")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/spellCatalogRepairs.js](../../data/spellCatalogRepairs.js), [data/levelOneCharmProfiles.js](../../data/levelOneCharmProfiles.js), [spells/spellCharm.js](../../spells/spellCharm.js), [tests/level1-charm-rules.test.mjs](../../tests/level1-charm-rules.test.mjs). Catalog selector: `getDefaultSpellById("animal-friendship")`.
 
 ### Charm Person — Partial
 

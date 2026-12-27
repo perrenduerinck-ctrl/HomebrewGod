@@ -4632,10 +4632,11 @@
           "level": 1,
           "status": "not-started",
           "group": "condition-control",
-          "catalogFingerprint": "5262c897ced5c03cb12b631d2cdfec32664182c0cd9ab1f292dc5bd57883366c",
+          "catalogFingerprint": "93ce152258340bdd32c9536088eb7fc09e4ed36f624a1702bcdf58d7abdf2121",
           "reviewDepth": "catalog/profile baseline plus narrative-branch review",
           "implemented": [
-            "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present."
+            "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.",
+            "Local L1M foundation restores canonical higher-slot target information and defines shared typed charm eligibility, sensory/fighting facts, duration, pairwise geometry, source-bound social benefit and ending rules. No new catalog casting/result recipe is connected yet."
           ],
           "missingMechanics": [
             "No spell-specific playable casting/control/cleanup workflow yet."
@@ -4649,7 +4650,11 @@
             "spells/guidedSpellCasts.js",
             "spells/guidedSpellPanel.js",
             "spells/guidedSpellPersistence.js",
-            "spells/spellOutcomes.js"
+            "spells/spellOutcomes.js",
+            "data/spellCatalogRepairs.js",
+            "data/levelOneCharmProfiles.js",
+            "spells/spellCharm.js",
+            "tests/level1-charm-rules.test.mjs"
           ],
           "guidedJudgmentReviewed": false,
           "previousClassification": "not-started",
