@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-27",
   "phase": 2,
   "phaseLabel": "Playable implementation sweep",
-  "releaseState": "Charm PR140 is independently CONFIRMED LIVE at1f58cb36b54df9ced63b70d020f52864ea212944: seven main jobs plus deployment52143647902 success, six exact served source matches and three independent public module tests. Live Level1 36/57 (63.2%), catalog87/368 (23.6%). Mage Armor PR141 release branch includes a checked shared retry-button correction after its original cda21b2 candidate: an exhausted-action ending regression reproduced, then all eight controls/sheet browser cases passed after the refresh correction. Fresh exact-head CI required before merge; not live. Candidate Level1 37/57 (64.9%),0 Partial/20 Not Started; catalog88/368 (23.9%),67 Partial/213 Not Started,Advanced/Complete0.",
+  "releaseState": "Charm PR140 is independently CONFIRMED LIVE at1f58cb36b54df9ced63b70d020f52864ea212944: seven main jobs plus deployment52143647902, six exact served files and three public module tests passed. Live Level1 36/57 (63.2%),catalog87/368 (23.6%). Mage Armor PR141 includes the checked retry correction and a release-runner repair: cb5a8d2 run52150514522 passed six jobs but its last multiplayer shard was cancelled at the35-minute budget near85/86; this is not a passed release. CI now discovers all13 authenticated/mapped suites (including charms/defenses), retains one-worker isolated shards and allows50 minutes. New exact-head CI is required; not merged/live. Candidate Level1 37/57 (64.9%),0 Partial/20 Not Started; catalog88/368 (23.9%),67 Partial/213 Not Started,Advanced/Complete0.",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -529,6 +529,13 @@
       "summary": "Rejected commands had kept their disabled button after the unchanged render signature suppressed refresh. Invalidate that signature when the pending command ends, retain its original draft and restore retry; no resource, scope, concentration or permission guard changes.",
       "validation": "Actual Mage Armor exhausted-action retry reproduced red in the exact candidate, then all eight Mage Armor desktop/phone controls/sheet cases passed. Prior 654 native cases, 24 broader browser cases and complete local gates remain evidence for unchanged database/runtime paths. Cache/model and Pages checks rerun for the correction.",
       "releaseState": "PR141 branch correction; fresh exact-head CI required before merge/deployment."
+    },
+    {
+      "id": "L1N — complete multiplayer release discovery and budget",
+      "date": "2026-12-27",
+      "summary": "The last cb5a8d2 multiplayer job reached85/86 with no reported assertion failure but was cancelled by its35-minute deadline; no merge or live claim. The copied workflow list also omitted mapped charms/defenses. A checked runner discovers every mapped suite plus both authenticated base suites, retains isolated one-worker shards and supplies50 minutes. No tests or assertions removed.",
+      "validation": "Four release-discovery/argument/workflow regressions pass. Actual Firebase/Auth runner inventory completes successfully for shard2/2, listing89 tests and all13 suites at startup; mapped charm/defense direct inventory confirms six cases. Fresh full exact-head CI still required, not replaced by inventory.",
+      "releaseState": "PR141 release-runner correction; fresh exact-head tests/deployment required."
     }
   ],
   "benchmark": "playable-first-v1",

@@ -1,3 +1,9 @@
+# L1N release timeout and missing mapped-suite coverage corrected — 2026-12-27
+
+Goal ACTIVE. cb5a8d2 PR141 exact-head run52150514522 ended cancelled: six jobs success, last multiplayer shard reached85/86 near35 minutes with no logged assertion failure before its job budget expired; deployment skipped. Do not merge on that incomplete run. Workflow hard-coded test inventory also omitted mapped charms/defenses. New scripts/run-spell-multiplayer.mjs discovers every mapped suite plus both authenticated bases, retains one-worker isolated shards and allows50 minutes in CI. All thirteen suites are included. Four config/discovery tests and actual emulator-backed shard2 inventory (89 cases) pass. No product assertions, permissions or isolation weakened. Fresh exact-head CI/deployment still required. Runtime remains the checked Mage retry correction.
+
+Confirmed live remains charm1f58cb3 (Level1 36/57/catalog87/368), while Mage candidate remains37/57/catalog88/368. Active ward work is saved at275e186 plus uncommitted guided possession and concentration-cleanup changes in HomebrewGod-level1-creature-wards-20261227. Preserve them. No L1O catalog promotion/publication.
+
 # L1N genuine retry regression corrected before release — 2026-12-27
 
 Goal ACTIVE. Frozen Mage release was intentionally reopened for a genuine shared-panel bug discovered by L1O browser acceptance: a rejected command left its disabled button unchanged because the final state matched the pre-command render signature. The exact Mage candidate reproduces red on exhausted-action dismissal in output-level1n-retry-red.log. Clearing the render signature in finally restores retry while retaining the original DM draft and all gameplay guards. All EIGHT Mage controls/sheet cases pass in output-level1n-retry-reviewed.log. No database/resource/permission behavior changed. Fresh corrected-head CI required; do not merge old cda21b2.
