@@ -37,7 +37,7 @@ export async function prepareSpellTurnTransition(transaction,{db,doc,roomCode,cl
  return advanceSpellTurns(clock,previous,next,{fromToken,toToken,participants});
 }
 export function captureSpellTurnAnchor(request,room,sourceActorKey='') {
- if(request?.turnTimingVersion!==undefined&&request.turnTimingVersion!==1)throw Error('This saved turn timing version needs DM review.');
+ if(request?.turnTimingVersion!==undefined&&request.turnTimingVersion!==1||request?.poolTurnTimingVersion!==undefined&&request.poolTurnTimingVersion!==1)throw Error('This saved turn timing version needs DM review.');
  if(request?.kind==='guided'&&(!isGuidedSpellCast(request)||sourceActorKey&&request.sourceActorKey!==sourceActorKey))throw new Error('The guided cast does not belong to this casting creature.');
  if(room?.spellTurns?.schemaVersion!==1||!Array.isArray(request?.targets)){
   const source=sourceActorKey||request?.sourceActorKey||'',physicalRequired=request?.turnTimingVersion===1&&(room?.initiativeState?.combatActive||request?.castingContext?.initiative?.combatActive)&&(request.riders||[]).some(rule=>/^until-(start|end)-(source|target)-turn$/.test(rule.duration||'')&&(rule.duration.includes('source')?source.startsWith('monsters:'):request.targets?.some(target=>target.monsterId)));
@@ -46,7 +46,7 @@ export function captureSpellTurnAnchor(request,room,sourceActorKey='') {
  }
  const clock=normalizeSpellTurns(room.spellTurns),keys=[sourceActorKey||request.sourceActorKey||'token:'+request.sourceTokenId,...request.targets.map(t=>t.characterId?'characters:'+t.characterId:t.monsterId?'monsters:'+t.monsterId:'token:'+t.tokenId)];
  const captured={...request,sourceActorKey:sourceActorKey||request.sourceActorKey||'',castingContext:{...request.castingContext,worldTime:room.worldTime==null?Number(request.castingContext?.worldTime)||0:Number(room.worldTime)||0,initiative:{combatActive:room.initiativeState?.combatActive===true,currentCombatantId:room.initiativeState?.currentCombatantId||'',turnCounter:Number(room.initiativeState?.turnCounter)||0,initiativeOrder:(room.initiativeState?.initiativeOrder||[]).map(t=>({tokenId:t.tokenId||t.id||t}))},spellTurns:{schemaVersion:1,combatSerial:clock.combatSerial,revision:clock.revision,activeKey:clock.activeKey,tokens:Object.fromEntries([...new Set(keys)].map(key=>[key,clock.tokens[key]||{starts:0,ends:0}]))}}};
- if(request.turnTimingVersion===1){
+ if(request.turnTimingVersion===1||request.poolTurnTimingVersion===1){
   const current=captured.castingContext.initiative.currentCombatantId;
   if(!Object.hasOwn(clock.participants,current)){captured.castingContext.initiative.currentCombatantId='';captured.castingContext.spellTurns.activeKey='';}
   captured.castingContext.initiative.initiativeOrder=captured.castingContext.initiative.initiativeOrder.filter(row=>Object.hasOwn(clock.participants,row.tokenId));
@@ -60,13 +60,13 @@ export function captureSpellTurnAnchor(request,room,sourceActorKey='') {
 }
 export function prepareSpellTurnExpiry(request,rule,target) {
  const mode=rule?.duration,clock=request.castingContext?.spellTurns,initiative=request.castingContext?.initiative;
- if(request?.turnTimingVersion!==undefined&&request.turnTimingVersion!==1)throw Error('This saved turn timing version needs DM review.');
+ if(request?.turnTimingVersion!==undefined&&request.turnTimingVersion!==1||request?.poolTurnTimingVersion!==undefined&&request.poolTurnTimingVersion!==1)throw Error('This saved turn timing version needs DM review.');
  if(!initiative?.combatActive||!/^until-(start|end)-(source|target)-turn$/.test(mode||''))return null;
  const source=mode.includes('source'),tokenId=source?request.sourceTokenId:target.tokenId;
  const key=source?(request.sourceActorKey||'token:'+tokenId):target.characterId?'characters:'+target.characterId:target.monsterId?'monsters:'+target.monsterId:'token:'+tokenId;
  const phase=mode.includes('start')?'starts':'ends';
  const next=Boolean(rule.nextTurn||rule.nextSourceTurn&&source||rule.nextTargetTurn&&!source);
- if(request.turnTimingVersion===1&&key.startsWith('monsters:'))return capturePhysicalTurnExpiry({clock,initiative,key,tokenId,phase,nextTurn:next});
+ if((request.turnTimingVersion===1||request.poolTurnTimingVersion===1)&&key.startsWith('monsters:'))return capturePhysicalTurnExpiry({clock,initiative,key,tokenId,phase,nextTurn:next});
  if(clock?.schemaVersion!==1)return null;
  const count=integer(clock.tokens?.[key]?.[phase]);
  const extra=phase==='ends'&&next&&(initiative.currentCombatantId===tokenId||clock.activeKey===key)?2:1;

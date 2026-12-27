@@ -1,3 +1,4 @@
+import {assertHitPointPoolPayment} from '../spells/spellHitPointPoolRequest.js';
 import {registerControlledSpellAttack} from '../spells/controlledSpellAttacks.js';
 import {assertSelfOnlyPayment} from '../spells/selfSpellTargets.js';
 import {assertOptionalBonusPayment} from '../spells/spellOptionalBonus.js';
@@ -113,6 +114,7 @@ export function applyConfirmedMonsterSpellCast(monster = {}, reference = {}, spe
   assertReactionMovementPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.forcedMovement,{level:Number(selection.level??spellDefinition.level)||0,visibility:next.visibility});
   assertMovementDamagePayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.movementDamage,getSpellBehaviorSpec(spellDefinition).params?.forcedMovement,{level:Number(selection.level??spellDefinition.level)||0,visibility:next.visibility});
   assertPeriodicHealingPayment(selection.outcomeRequest,spellDefinition,selection,{visibility:next.visibility});
+  assertHitPointPoolPayment(selection.outcomeRequest,spellDefinition,getSpellBehaviorSpec(spellDefinition).params?.hitPointPool,{slotLevel:Number(selection.level??spellDefinition.level),visibility:next.visibility});
   const terrainProfile=getSpellBehaviorSpec(spellDefinition).params?.terrain;
   assertSpellTerrainPayment(selection.outcomeRequest,spellDefinition.id,terrainProfile,{slotLevel:Number(selection.level??spellDefinition.level),visibility:next.visibility,duration:[2,3].includes(terrainProfile?.version)?getPresetSpellDuration(spellDefinition,Number(selection.level??spellDefinition.level)):null,conditions:[2,3].includes(terrainProfile?.version)?captureSpellConditionDurations(getSpellBehavior(spellDefinition).conditions,spellDefinition):[]});
   assertLinkedTargetPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.linkedTargets,{maxTargets:getPresetTargetCount(spellDefinition,Number(selection.level??spellDefinition.level)),slotLevel:Number(selection.level??spellDefinition.level),visibility:next.visibility});

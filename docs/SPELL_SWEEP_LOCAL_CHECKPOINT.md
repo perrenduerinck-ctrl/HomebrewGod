@@ -1,3 +1,39 @@
+# L1K all release gates passed; ready to push — 2026-12-27
+
+Goal ACTIVE for all 368 Playable in ascending levels, followed by the preserved later phases. Runtime frozen. Final full unit/static/data/phase/Pages gate exited 0 with 2,208 unit cases in output-level1k-release-unit-final.log. Full native gate exited 0 with 609/609 in output-level1k-full-native.log. Focused 32 models, eight native cases and seven actual mapped desktop/phone journeys pass. All sessions are terminal/collected; no emulator is running. Local candidate Level 1 32/57 Playable (56.1%), 3 Partial / 22 Not Started; catalog 83/368 (22.6%), 70 Partial / 215 Not Started, Advanced/Complete 0.
+
+Grease PR 137 is independently CONFIRMED LIVE at 901961d76c1752827a5d6af3bf93f50a675707a7: all seven main jobs plus deployment/deployed checks passed in run 52027327674; five exact served files and three public module checks independently pass. Proof logs in frozen Grease tree: output-confirm-grease-live-901961d.log and output-confirm-grease-live-browser.log. Live Level 1 30/57 (52.6%), catalog 81/368 (22.0%). Hideous Laughter proof retained. L1K has not been pushed, merged or served.
+
+Next: refresh generated metadata, explicit-stage/commit/push checked L1K, create/attach PR against main 901961d, then exact-head CI and independent deployment proof. Continue remaining Level 1 before higher levels. Preserve logs and older/custom paid declarations; optional materials/ammo remain deferred/default disabled. PR 128 untouched.
+
+Historical evidence follows.
+
+# L1K runtime frozen; final unit gate running — 2026-12-27
+
+Goal ACTIVE, all 368 Playable by ascending level and preserved later phases. Full native gate has finished 609/609, exit 0 (output-level1k-full-native.log); no emulator is running. Focused model count is now 32 including saved renamed copies and older explicit manual-copy independence. Eight focused native/seven actual desktop/phone/tie/wake/damage/expiry/turn/reload journeys pass. Runtime source is frozen. Local Level 1 candidate: 32/57 Playable (56.1%), 3 Partial / 22 Not Started; catalog 83/368 (22.6%), Advanced/Complete 0.
+
+Unit retries found only old hard-coded supported/manual counts: exhaustive outcomes 76 -> 78, explicit manual recipes 280 -> 278 and result inventory 88 -> 90. All spells remain in the relevant tests; the two pool cases now supply the required whole-pool review rather than bypassing it. The remaining unit sequence passed with no failures (output-level1k-later-unit.log). A complete final static/unit/data/phase/build run is now running in output-level1k-release-unit-final.log; collect its live session handle and terminal result. Prior runs/logs are retained. No assertion or safety gate was weakened.
+
+Release: Laughter a6d8d35 is independently confirmed live (Level 1 29/57, 50.9%; catalog 80/368, 21.7%). Grease merged 901961d matches checked 832ef6a exactly; all seven main/deploy prerequisites in run 52027327674 are now green and its deployment job is in progress. Wait for deployment/deployed checks and served-source proof before a live claim or another main merge. PR bodies are updated. PR 128 remains untouched. L1K is local only.
+
+Next: collect final unit gate, verify Grease live, finalize metadata, commit/push/create/attach the L1K PR against main, then observe exact-head CI and separate deployment. Continue remaining Level 1 groups before higher levels.
+
+Historical evidence follows.
+
+# L1K local Playable acceptance; broad gates running — 2026-12-27
+
+Goal ACTIVE for all 368 Playable in ascending level order, then the preserved shared-bug/advanced/polish phases. Active workspace HomebrewGod-level1-hitpoint-controls-20261226. Runtime code is frozen for final validation. Local candidate: Level 1 32/57 Playable (56.1%), 3 Partial / 22 Not Started; catalog 83/368 (22.6%), 70 Partial / 215 Not Started; Advanced/Complete 0. Sleep and Color Spray have actual canonical casting/payment, whole-HP eligibility/tie decisions, protected receipts, ordinary conditions and original duration/cleanup. Sleep preserves ordinary prone when damage, expiry or another creature’s paid wake action ends unconsciousness. Color Spray uses the original caster’s physical next-turn ending.
+
+Focused evidence: 31 models (output-level1k-models-current.log); eight native and seven actual mapped desktop/phone/tie/wake/damage/expiry/turn/reload journeys (output-level1k-final-native-map.log), all terminal and collected. First map run caught rendering-only sphere height metadata leaking into strict area capture; a failing model reproduced it and the shared capture conversion is fixed. The phone fixture now opens actual mobile navigation before selecting Effects. Older reader/legacy content, unknown versions, native SDK values, current HP changes and player denial are checked. Later shape payment guard is covered by canonical native assertions and exhaustive outcome construction; no runtime source changes planned.
+
+Broader gates: native session 39443 is still running (output-level1k-full-native.log). The initial unit/static run 2563 failed only at the old exhaustive supported-outcome count (76 -> 78 after these two recipes). The same test now keeps both spells in its all-level/all-tier matrix and uses whole-pool review before per-target amounts; focused exhaustive run passes 169 cases (output-level1k-exhaustive-outcomes.log). A complete unit/static/data/build rerun is now running in output-level1k-full-unit-static-updated.log; collect its returned session handle and the native terminal result, never restart on timeout alone.
+
+Release: Hideous Laughter a6d8d35 is independently confirmed live after main run 51999071322, five exact served-source comparisons and three public module tests. Live Level 1 29/57 (50.9%), catalog 80/368 (21.7%). Grease PR 137 passed all exact-head checks and merged as 901961d76c1752827a5d6af3bf93f50a675707a7; git diff --quiet proves tree equals checked 832ef6a. Separate main/deployment run 52027327674 is running. Do not merge a later main change until it finishes and served-source proof passes. PR 136/137 bodies have current status. PR 128 remains untouched. L1K is local, not pushed/merged/live.
+
+Next: collect gates, fix genuine failures, update final evidence and release metadata, commit/push/create/attach the L1K PR against main, and verify each exact-head/deployment stage. Then continue remaining Level 1 groups before higher levels; optional materials/ammo remain deferred/default disabled.
+
+Historical evidence follows.
+
 # L1K foundation and release handoff — 2026-12-26
 
 Goal ACTIVE for all 368 Playable by ascending spell level and preserved later phases. Active workspace HomebrewGod-level1-hitpoint-controls-20261226, branch ai/level1-hitpoint-controls-20261226, based on checked pushed Grease 832ef6a. Runtime release source remains frozen in HomebrewGod-level1-grease-20261226. New local foundation only: data/levelOneHitPointProfiles.js, spells/spellHitPointPool.js and tests/spell-hitpoint-pool.test.mjs. Twelve tests pass (output-level1k-pool-foundation.log). Handles saved pool dice/upcasting, explicit eligibility, whole-HP sorting, meaningful boundary ties, character aliases and separate monster bodies. No recipe, casting/result/payment or wake/expiry/UI transaction path is connected. Sleep and Color Spray remain Not Started with exact blockers in the audit. No new count: pushed candidate Level 1 30/57 Playable (52.6%), 3 Partial / 24 Not Started; catalog 81/368 (22.0%).

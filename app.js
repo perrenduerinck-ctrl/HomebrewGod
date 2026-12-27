@@ -1,3 +1,5 @@
+import {wakeSleepingCreature} from './effects/conditionWakePersistence.js';
+import {captureConditionWakeReview} from './effects/conditionWake.js';
 import {roomMapViewFields} from './battleMap/mapViewIntent.js';
 import {prepareSpellMovementJournal} from './combat/spellMovementJournal.js';
 import {getWeaponCantripProfile,createWeaponCantripRequest,prepareWeaponCantripCastingGuard} from './spells/weaponCantrips.js';
@@ -6495,6 +6497,7 @@ function formatCastResolution(resolution, { preview = false } = {}) {
     );
   }
 
+  if(resolution.hitPointPool)parts.push('Hit-point pool: '+resolution.hitPointPool.formula+'; applies '+resolution.hitPointPool.conditionId+' to eligible creatures in HP order, not damage.');
   if (resolution.damage.length) {
     parts.push(
       `Damage: ${resolution.damage.join(" + ")}`
@@ -7804,6 +7807,10 @@ async function applyGameplayEffect(input, context = gameplayEffectContext()) {
   }
 }
 
+async function resolveSleepWakeAction(record,choice){
+  if(currentIsDM!==true||!currentRoomCode||!currentUser?.uid)throw Error('Only the current room DM can record this wake action.');
+  const roomCode=currentRoomCode,userUid=currentUser.uid;return wakeSleepingCreature({db,doc,runTransaction,serverTimestamp,roomCode,userUid,effectId:record.id,commandId:crypto.randomUUID(),review:captureConditionWakeReview(record,currentRoomData||{}),...choice,getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid})});
+}
 async function resolveSpellDamageSave(record,event){
  if(currentIsDM!==true||record.roomCode!==currentRoomCode)throw Error('Only the current room DM can resolve this save.');
  const roomCode=currentRoomCode,userUid=currentUser?.uid||'';const {resolveConditionDamageSave}=await import('./effects/conditionSavingThrowPersistence.js');if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw Error('The room or account changed.');const targetActorKey=record.spell.targetActorKey,token=findConditionTargetToken(record,tokenSystem?.getRoomTokens()||[]),deps={db,doc,runTransaction,serverTimestamp,roomCode,userUid,targetActorKey,effectId:record.id,damageEventId:event.id,targetTokenId:token?.id,getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''})};
@@ -12176,11 +12183,13 @@ function initializeApplicationShell() {
     getTimingHistory: () => latestSpellTurnHistory,
     getOptionalRollHistory: () => currentRoomData?.optionalRollEvents||[],
     getEscapeHistory: () => currentRoomData?.conditionEscapeReceipts||[],
+    getWakeHistory: () => currentRoomData?.conditionWakeReceipts||[],
     getAnimationOptions: () => battleMapAnimations?.library?.list?.() || [],
     onApply: applyGameplayEffect,
     onRemove: removeGameplayEffect,
     onResolveSave: resolveSpellConditionSave,
     onResolveDamageSave: resolveSpellDamageSave,
+    onWakeCondition: resolveSleepWakeAction,
     onReviewTurn: resolveGameplaySpellTurnReview,
     onUseOptionalBonus: useGameplayOptionalBonus
   });

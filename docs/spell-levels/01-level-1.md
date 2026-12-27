@@ -1,8 +1,8 @@
 # Level 1 playability checklist
 
-[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 24 / Partial: 3 / Playable: 30 / Advanced: 0 / Complete: 0
+[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 22 / Partial: 3 / Playable: 32 / Advanced: 0 / Complete: 0
 
-**Playable or better: 30/57 (52.6%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
+**Playable or better: 32/57 (56.1%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
 
 ## Immediate damage
 
@@ -697,33 +697,34 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js). Catalog selector: `getDefaultSpellById("charm-person")`.
 
-### Color Spray — Not Started
+### Color Spray — Playable
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present. L1K local-only shared hit-point pool model now validates saved dice/upcasting, reviewed eligibility, ascending whole-current-HP allocation, explicit boundary-tie ordering and physical identity. Twelve model tests pass. No casting recipe or transaction/UI path is connected, so this is still Not Started.
-- **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** Connect its 6d10 plus 2d10 per higher slot pool to actual casting/action/resource payment and original 15-foot cone, without dealing HP damage. Read the complete fresh physical target/HP roster; ignore unconscious creatures and creatures that cannot see, with recorded DM review of unknown facts and immunity/pool-budget exceptions. Apply ascending whole-HP allocation and explicit equal-HP boundary decisions atomically, retaining selected blinded effects and no partial damage. Capture the original caster’s next-turn ending and preserve it through physical-body/initiative changes, reload and cleanup. Finish protected receipts, cancellation/concurrent-DM behavior, UI and native/mapped acceptance before promotion.
+- **Present:** Canonical one-action casting pays the selected original slot once, captures 6d10 plus 2d10 per higher slot as an HP budget rather than damage, and retains the original 15-foot cone. The complete chosen public roster is reviewed using fresh current HP, physical body identity and actual eligibility. Whole HP are spent from lowest upward. A meaningful equal-HP boundary needs a recorded DM order; character aliases are one creature and distinct monster tokens sharing a template stay separate. No partial HP damage is applied. Unconscious creatures and creatures unable to see the flash are excluded. Unknown sight needs a DM choice. Eligible creatures are blinded until the original caster’s next turn ends; physical monster turn counters avoid template-alias early expiration. Outside initiative the original six-second deadline is retained. Protected DM result/wake receipts, fresh-review comparisons, current scope/role/body checks, native actor revisions and unknown-version refusal preserve multiplayer state. Replays do not roll/pay/apply again. UI shows pool allocation, recorded ties, eligibility and wake history. An explicit DM area-membership/condition-immunity budget ruling covers uncertain geometry and immunity exceptions. Acceptance: 31 pool/lifecycle models, eight focused native ownership/concurrency/SDK/action cases and seven actual mapped Wizard desktop/phone casting/reload/wake/damage/expiry/turn/tie journeys pass. Full unit/native release gates are pending.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
 - **Deferred automation / optional features:** Implement the actual target eligibility, saves/contests, behavior restrictions and repeat/ending rules. Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **DM decisions and limits:** The DM confirms complete original area membership, walls, unusual footprints, unknown creature facts and whether the flash can be seen. Condition-immunity pool-budget exceptions require an explicit recorded ruling; condition immunity still blocks the condition. Public automation covers at most 24 chosen targets and requires linked current bodies. Private/unlinked/transformed bodies or missing historical targets use an explicit recorded DM resolution and ordinary Effects controls; no hidden facts or story outcomes are fabricated. Unresolved results beyond the original lifetime are blocked for dismissal and a recorded historical correction. Unknown/replaced turn clocks use the existing DM timing-review flow. Older paid/custom/manual declarations retain their original fields. No pool, wake action, duration or targeting contract is silently reconstructed for legacy records.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Spell-specific casting is not implemented. |
-| targeting | unreviewed | Spell-specific targeting is not implemented. |
-| rolls | unreviewed | Spell-specific rolls is not implemented. |
-| damageHealing | unreviewed | Spell-specific damageHealing is not implemented. |
-| effects | unreviewed | Spell-specific effects is not implemented. |
-| resources | unreviewed | Spell-specific resources is not implemented. |
-| actionEconomy | unreviewed | Spell-specific actionEconomy is not implemented. |
-| duration | unreviewed | Spell-specific duration is not implemented. |
-| cleanup | unreviewed | Spell-specific cleanup is not implemented. |
-| persistence | unreviewed | Spell-specific persistence is not implemented. |
-| dmResolution | unreviewed | Spell-specific dmResolution is not implemented. |
+| casting | verified | Actual mapped Wizard casting plus real owner level-two canonical payment; selected shape/targets, action and slot are retained. |
+| targeting | dm-guided | Original area and target IDs are saved; fresh linked physical identities and HP are reviewed before applying the whole pool. Explicit original-area and eligibility rulings are recorded; private facts are not copied. |
+| rolls | verified | One bounded saved pool roll scales by two dice per higher slot. Every die/formula/total is validated; no attack or saving throw is invented. |
+| damageHealing | not-applicable | The roll is an HP budget, not damage/healing. Actual map/native checks preserve HP while applying conditions. |
+| effects | verified | Eligible creatures receive blinded with the original source-turn clock; sight and unconsciousness exclusions are reviewed. |
+| resources | verified | Canonical selected slots/upcasts are paid once. Result application, damage cleanup and expiry pay nothing again. |
+| actionEconomy | verified | Casting spends one action. Pool resolution and source-turn cleanup do not spend another action. |
+| duration | verified | Ends after the original caster’s next turn, using physical counters for shared-template monster bodies. The six-second outside-combat deadline begins at payment. |
+| cleanup | verified | The original source next-turn ending clears blinded. Other template bodies do not expire it early; reload preserves the clock. |
+| persistence | verified | Eight native tests cover real ownership, two concurrent DMs, protected receipts, native SDK values, stale HP review, paid wake/damage, player denial and unknown versions. Seven actual mapped journeys cover reload and desktop/phone lifecycle. |
+| dmResolution | dm-guided | The DM records complete area/eligibility facts, meaningful ties and condition-immunity budget choices. Unknown/private/historical cases remain explicitly guided rather than silently invented. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/levelOneHitPointProfiles.js](../../data/levelOneHitPointProfiles.js), [spells/spellHitPointPool.js](../../spells/spellHitPointPool.js). Catalog selector: `getDefaultSpellById("color-spray")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/levelOneHitPointProfiles.js](../../data/levelOneHitPointProfiles.js), [spells/spellHitPointPool.js](../../spells/spellHitPointPool.js), [spells/spellHitPointPoolRequest.js](../../spells/spellHitPointPoolRequest.js), [spells/spellHitPointPoolResolution.js](../../spells/spellHitPointPoolResolution.js), [spells/spellHitPointPoolControls.js](../../spells/spellHitPointPoolControls.js), [effects/conditionWake.js](../../effects/conditionWake.js), [effects/conditionWakePersistence.js](../../effects/conditionWakePersistence.js), [combat/spellTurnClock.js](../../combat/spellTurnClock.js), [combat/spellRiderTurnCasting.js](../../combat/spellRiderTurnCasting.js), [battleMap/castingSession.js](../../battleMap/castingSession.js). Catalog selector: `getDefaultSpellById("color-spray")`.
 
 ### Command — Not Started
 
@@ -810,33 +811,34 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [spells/spellSaveEnding.js](../../spells/spellSaveEnding.js), [spells/spellTargetLimits.js](../../spells/spellTargetLimits.js), [spells/spellOutcomeProtocol.js](../../spells/spellOutcomeProtocol.js), [effects/effectModel.js](../../effects/effectModel.js), [effects/conditionRepeatSaves.js](../../effects/conditionRepeatSaves.js), [effects/conditionDamageEvents.js](../../effects/conditionDamageEvents.js), [effects/conditionPersistence.js](../../effects/conditionPersistence.js), [effects/conditionRepeatSavePersistence.js](../../effects/conditionRepeatSavePersistence.js), [effects/conditionSavingThrowPersistence.js](../../effects/conditionSavingThrowPersistence.js), [combat/characterCombatCommands.js](../../combat/characterCombatCommands.js), [combat/monsterSpellcasting.js](../../combat/monsterSpellcasting.js), [tests/level1-laughter.test.mjs](../../tests/level1-laughter.test.mjs), [tests/level1-target-contracts-emulator.test.mjs](../../tests/level1-target-contracts-emulator.test.mjs), [tests/condition-bindings-emulator.test.mjs](../../tests/condition-bindings-emulator.test.mjs), [tests/mapped-laughter.spec.mjs](../../tests/mapped-laughter.spec.mjs), [tests/spell-save-ending.spec.mjs](../../tests/spell-save-ending.spec.mjs), [combat/spellRiderTurnCasting.js](../../combat/spellRiderTurnCasting.js). Catalog selector: `getDefaultSpellById("hideous-laughter")`.
 
-### Sleep — Not Started
+### Sleep — Playable
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present. L1K local-only shared hit-point pool model now validates saved dice/upcasting, reviewed eligibility, ascending whole-current-HP allocation, explicit boundary-tie ordering and physical identity. Twelve model tests pass. No casting recipe or transaction/UI path is connected, so this is still Not Started.
-- **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** Connect its 5d8 plus 2d8 per higher slot pool to actual casting/action/resource payment without treating the roll as HP damage. Capture the actual 20-foot-radius area and complete fresh physical target/HP roster; exclude unconscious, undead, charm-immune and magic-sleep-immune creatures with explicit DM review for unknown facts. Resolve condition-immunity pool-budget exceptions rather than guessing. Apply sorted whole-HP allocation and recorded equal-HP boundary decisions atomically, with original one-minute unconscious effects. End the original sleep effect on damage, expiration, or another creature spending an action to wake the sleeper; retain unrelated effects. Finish protected receipts, reload/cancellation/concurrent-DM behavior, UI and native/mapped acceptance before promotion.
+- **Present:** Canonical one-action casting pays the selected original slot once, captures 5d8 plus 2d8 per higher slot as an HP budget rather than damage, and retains the selected 20-foot-radius area. The complete chosen public roster is reviewed using fresh current HP, physical body identity and actual eligibility. Whole HP are spent from lowest upward. A meaningful equal-HP boundary needs a recorded DM order; character aliases are one creature and distinct monster tokens sharing a template stay separate. No partial HP damage is applied. Unconscious, undead, charm-immune and magic-sleep-immune targets are excluded; unknown facts require a DM choice. Failed eligibility costs no pool. Successful sleep applies ordinary prone plus one minute of unconsciousness from actual payment. Damage, verified expiry or another creature spending an action ends only the original unconscious effect; ordinary prone remains. Protected DM result/wake receipts, fresh-review comparisons, current scope/role/body checks, native actor revisions and unknown-version refusal preserve multiplayer state. Replays do not roll/pay/apply again. UI shows pool allocation, recorded ties, eligibility and wake history. An explicit DM area-membership/condition-immunity budget ruling covers uncertain geometry and immunity exceptions. Acceptance: 31 pool/lifecycle models, eight focused native ownership/concurrency/SDK/action cases and seven actual mapped Wizard desktop/phone casting/reload/wake/damage/expiry/turn/tie journeys pass. Full unit/native release gates are pending.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
 - **Deferred automation / optional features:** Implement the actual target eligibility, saves/contests, behavior restrictions and repeat/ending rules. Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **DM decisions and limits:** The DM confirms complete original area membership, walls, unusual footprints, unknown creature facts and whether the flash can be seen. Condition-immunity pool-budget exceptions require an explicit recorded ruling; condition immunity still blocks the condition. Public automation covers at most 24 chosen targets and requires linked current bodies. Private/unlinked/transformed bodies or missing historical targets use an explicit recorded DM resolution and ordinary Effects controls; no hidden facts or story outcomes are fabricated. Unresolved results beyond the original lifetime are blocked for dismissal and a recorded historical correction. Unknown/replaced turn clocks use the existing DM timing-review flow. Older paid/custom/manual declarations retain their original fields. No pool, wake action, duration or targeting contract is silently reconstructed for legacy records.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Spell-specific casting is not implemented. |
-| targeting | unreviewed | Spell-specific targeting is not implemented. |
-| rolls | unreviewed | Spell-specific rolls is not implemented. |
-| damageHealing | unreviewed | Spell-specific damageHealing is not implemented. |
-| effects | unreviewed | Spell-specific effects is not implemented. |
-| resources | unreviewed | Spell-specific resources is not implemented. |
-| actionEconomy | unreviewed | Spell-specific actionEconomy is not implemented. |
-| duration | unreviewed | Spell-specific duration is not implemented. |
-| cleanup | unreviewed | Spell-specific cleanup is not implemented. |
-| persistence | unreviewed | Spell-specific persistence is not implemented. |
-| dmResolution | unreviewed | Spell-specific dmResolution is not implemented. |
+| casting | verified | Actual mapped Wizard casting plus real owner level-two canonical payment; selected shape/targets, action and slot are retained. |
+| targeting | dm-guided | Original area and target IDs are saved; fresh linked physical identities and HP are reviewed before applying the whole pool. Explicit original-area and eligibility rulings are recorded; private facts are not copied. |
+| rolls | verified | One bounded saved pool roll scales by two dice per higher slot. Every die/formula/total is validated; no attack or saving throw is invented. |
+| damageHealing | not-applicable | The roll is an HP budget, not damage/healing. Actual map/native checks preserve HP while applying conditions. |
+| effects | verified | Eligible creatures receive ordinary prone and unconscious; unknown eligibility is reviewed. Condition immunity prevents accidental prone or unconscious effects. |
+| resources | verified | Canonical selected slots/upcasts are paid once. Result application, damage cleanup and expiry pay nothing again. |
+| actionEconomy | verified | Casting spends one action; a different waking creature spends its own action in the protected wake transaction. Replays and invalid/stale/private attempts spend nothing. |
+| duration | verified | One minute begins at actual owner payment. Source concentration is unnecessary; affected unconscious creatures lose their own concentration. |
+| cleanup | verified | Damage, original expiry and a recorded paid wake action remove the original unconscious effect and retain ordinary prone. Late pending results need dismissal/historical review. |
+| persistence | verified | Eight native tests cover real ownership, two concurrent DMs, protected receipts, native SDK values, stale HP review, paid wake/damage, player denial and unknown versions. Seven actual mapped journeys cover reload and desktop/phone lifecycle. |
+| dmResolution | dm-guided | The DM records complete area/eligibility facts, meaningful ties and condition-immunity budget choices. Unknown/private/historical cases remain explicitly guided rather than silently invented. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/levelOneHitPointProfiles.js](../../data/levelOneHitPointProfiles.js), [spells/spellHitPointPool.js](../../spells/spellHitPointPool.js). Catalog selector: `getDefaultSpellById("sleep")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/levelOneHitPointProfiles.js](../../data/levelOneHitPointProfiles.js), [spells/spellHitPointPool.js](../../spells/spellHitPointPool.js), [spells/spellHitPointPoolRequest.js](../../spells/spellHitPointPoolRequest.js), [spells/spellHitPointPoolResolution.js](../../spells/spellHitPointPoolResolution.js), [spells/spellHitPointPoolControls.js](../../spells/spellHitPointPoolControls.js), [effects/conditionWake.js](../../effects/conditionWake.js), [effects/conditionWakePersistence.js](../../effects/conditionWakePersistence.js), [combat/spellTurnClock.js](../../combat/spellTurnClock.js), [combat/spellRiderTurnCasting.js](../../combat/spellRiderTurnCasting.js), [battleMap/castingSession.js](../../battleMap/castingSession.js). Catalog selector: `getDefaultSpellById("sleep")`.
 
 ## Bonuses and defenses
 
