@@ -1,3 +1,4 @@
+import {normalizeWeaponBuffMetadata} from '../spells/spellWeaponBuff.js';
 import {normalizeWardManualSourceMetadata} from '../spells/spellWardManualReview.js';
 import {normalizeDefenseEffectMetadata} from '../spells/spellDefenseResolution.js';
 import {normalizeCharmMetadata} from '../spells/spellCharmProfile.js';
@@ -173,7 +174,7 @@ export function normalizeEffectInstance(value = {}) {
     definitionId,
     ...(spell ? {spell: Object.freeze({
       ...normalizeCharmMetadata(spell),
-      ...normalizeDefenseEffectMetadata(spell),
+      ...normalizeWeaponBuffMetadata(spell),...normalizeDefenseEffectMetadata(spell),
       ...normalizeSocialCheckMetadata(spell),
       ...normalizeSaveEndingMetadata(spell),
       ...normalizeConditionWakeMetadata(spell),

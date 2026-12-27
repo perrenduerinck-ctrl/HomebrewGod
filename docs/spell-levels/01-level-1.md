@@ -1,6 +1,6 @@
 # Level 1 playability checklist
 
-[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 19 / Partial: 0 / Playable: 38 / Advanced: 0 / Complete: 0
+[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 18 / Partial: 1 / Playable: 38 / Advanced: 0 / Complete: 0
 
 **Playable or better: 38/57 (66.7%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
 
@@ -265,33 +265,34 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 ## Weapon and hit riders
 
-### Divine Favor — Not Started
+### Divine Favor — Partial
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
-- **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** No spell-specific playable casting/control/cleanup workflow yet.
-- **Deferred automation / optional features:** Implement weapon/item linkage, hit or later triggers, original casting statistics, consumption and end/unequip/recast cleanup. Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **Present:** Canonical Paladin bonus-action payment and higher-slot casting create one original self-only one-minute concentration effect without dealing instant damage. Current native/body bindings and original cleanup are guarded; older explicitly manual paid declarations retain their original semantics. Actual recorded supported weapon attacks capture the active bonus once, retain immutable normal and critical dice in the protected weapon receipt, apply weapon and radiant defenses separately and then use one combined HP/condition-damage/concentration event. Misses do not consume the lasting buff. Weapon-cantrip initial damage includes the bonus without changing their original fire-leap or movement-thunder follow-ups. A separate DM-confirmed hit path retains actual target, hit/critical ruling, original attack-cost review and protected damage/ending history without spending another action or slot. Known recorded attacks already carrying the bonus cannot receive a duplicate guided copy. Legacy or separately resolved damage needs explicit combined-damage/concentration review. Twenty-eight focused model cases pass for current catalog/class casting, stale previews, compatibility, typed effects, criticals, saved hit receipts, replay/forgery rejection, one combined concentration check and weapon-cantrip regression. Native database and actual UI/map acceptance remain pending.
+- **Resolution:** mixed. Review: pending-level-review.
+- **Essential blockers:** Finish native permission/concurrency/SDK tests and actual desktop/phone result and weapon-hit controls, then full mapped Paladin casting/attack/cleanup/reload acceptance. Complete visible active-bonus guidance and verify the legacy/external hit decision flow, including already-resolved base damage and concentration saves. Run broad security, spell, source/cache, unit/static/data and build checks; publish only after exact-head release checks and verify deployment separately.
+- **Deferred automation / optional features:** Optional materials, ammunition, free hands and advanced component enforcement remain deferred; future material/ammunition campaign settings default disabled. Advanced private/transformed bodies and rare rule interactions remain later work.
+- **DM decisions and limits:** Ordinary supported recorded weapon hits include the spell bonus automatically in one damage event. Legacy/separately resolved hits need explicit retained DM review of their original attack and combined damage; that flow is not yet verified through controls. Private/transformed/unusual bodies require separate DM handling. Optional materials, equipment, ammunition and advanced component enforcement remain deferred.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Spell-specific casting is not implemented. |
-| targeting | unreviewed | Spell-specific targeting is not implemented. |
-| rolls | unreviewed | Spell-specific rolls is not implemented. |
-| damageHealing | unreviewed | Spell-specific damageHealing is not implemented. |
-| effects | unreviewed | Spell-specific effects is not implemented. |
-| resources | unreviewed | Spell-specific resources is not implemented. |
-| actionEconomy | unreviewed | Spell-specific actionEconomy is not implemented. |
-| duration | unreviewed | Spell-specific duration is not implemented. |
-| cleanup | unreviewed | Spell-specific cleanup is not implemented. |
-| persistence | unreviewed | Spell-specific persistence is not implemented. |
-| dmResolution | unreviewed | Spell-specific dmResolution is not implemented. |
+| casting | verified | Actual canonical Paladin level 1/2 payment models pass; native and mapped casting remain pending. |
+| targeting | verified | Only the original self creature gains the effect. Character aliases share the actor; physical monster bodies cannot borrow another body’s bonus. |
+| rolls | verified | Original recorded weapon hits retain their own attack and critical result; ordinary/critical spell dice are captured once. A miss deals no bonus damage. Guided legacy/external rolls remain to be checked through actual controls. |
+| damageHealing | verified | Weapon and radiant defenses apply separately before one combined HP event and concentration check. No healing is granted. |
+| effects | verified | One persistent original source-bound self buff survives misses and normal attacks; original source/body/profile/time checks and version rejection pass models. |
+| resources | verified | Actual normal slot pays once; upcasting adds no die or duration. Recorded hits and protected guided damage spend no new slot. |
+| actionEconomy | verified | Casting uses the actual bonus-action resource; weapon attacks use their ordinary workflow. The bonus itself creates no attack/action/reaction. |
+| duration | verified | One minute and original concentration are retained; expired or replacement concentration cannot create a new effect or hit. Already recorded damage is not cancelled by later original concentration ending. |
+| cleanup | verified | Original effect removal clears only matching original concentration and checks. A replacement spell and saved hit history remain. Actual sheet/map/expiration controls still require acceptance. |
+| persistence | unreviewed | Focused model receipts preserve immutable targets/dice, reject stripping or rewriting and retain dismissal. Native permission/concurrency/SDK and actual reload tests remain pending. |
+| dmResolution | unreviewed | Shared explicit hit/cost review is implemented in persistence, with source-bound saved rulings. The visible guided controls and legacy combined-concentration handling remain pending. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("divine-favor")`.
+Reviewed code: [data/levelOneWeaponBuffProfiles.js](../../data/levelOneWeaponBuffProfiles.js), [spells/spellWeaponBuff.js](../../spells/spellWeaponBuff.js), [spells/spellWeaponBuffRequest.js](../../spells/spellWeaponBuffRequest.js), [spells/spellWeaponAttackBonuses.js](../../spells/spellWeaponAttackBonuses.js), [spells/spellWeaponBuffHits.js](../../spells/spellWeaponBuffHits.js), [spells/spellWeaponBuffHitPersistence.js](../../spells/spellWeaponBuffHitPersistence.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomeProtocol.js](../../spells/spellOutcomeProtocol.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [combat/characterCombatCommands.js](../../combat/characterCombatCommands.js), [combat/monsterSpellcasting.js](../../combat/monsterSpellcasting.js), [combat/attackRollPersistence.js](../../combat/attackRollPersistence.js), [combat/weaponHitDamage.js](../../combat/weaponHitDamage.js), [spells/weaponCantrips.js](../../spells/weaponCantrips.js), [effects/effectModel.js](../../effects/effectModel.js), [effects/conditionPersistence.js](../../effects/conditionPersistence.js), [spells/spellOutcomePanel.js](../../spells/spellOutcomePanel.js), [tests/spell-weapon-buff.test.mjs](../../tests/spell-weapon-buff.test.mjs), [tests/spell-weapon-buff-casting.test.mjs](../../tests/spell-weapon-buff-casting.test.mjs), [tests/spell-weapon-buff-hits.test.mjs](../../tests/spell-weapon-buff-hits.test.mjs). Catalog selector: `getDefaultSpellById("divine-favor")`.
 
 ### Ensnaring Strike — Not Started
 

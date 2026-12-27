@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 93,
-  "manual": 275,
+  "supportedResults": 94,
+  "manual": 274,
   "groups": [
     {
       "id": "direct-damage",
@@ -14,7 +14,7 @@
       "id": "weapon-rider",
       "label": "Weapon and hit riders",
       "total": 15,
-      "supported": 0
+      "supported": 1
     },
     {
       "id": "recurring-area",
@@ -2081,7 +2081,7 @@
       "familyLabel": "Weapon and hit riders",
       "shape": "self",
       "triggers": [
-        "weapon hit / later event"
+        "automatic"
       ],
       "outcomes": [
         "damage"
@@ -2095,10 +2095,10 @@
         "paladin"
       ],
       "presets": [
-        "manual"
+        "weapon-buff"
       ],
-      "coverage": "manual",
-      "remaining": "Needs weapon-hit linkage, delayed triggers, and attack/action integration.",
+      "coverage": "supported-results",
+      "remaining": "Supported listed results. Cast once as a bonus action and retain the original one-minute concentration. Actual recorded weapon attacks capture the bonus with their existing base damage. Weapon and radiant defenses are separate; HP and concentration use one combined hit. Critical hits double the spell die once. Hits never spend another spell slot or action. Misses do not consume the lasting bonus. Legacy or separately resolved weapon hits need an explicit retained DM ruling; review their original damage and any already-resolved concentration saves together. Private or transformed creatures need separate DM handling. Optional components/equipment remain deferred.",
       "warnings": []
     },
     {

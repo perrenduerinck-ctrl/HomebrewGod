@@ -1,3 +1,4 @@
+import {clearConcentrationForSpell} from '../combat/concentrationChecks.js';
 import {rollSpellDice,validSavedSpellDiceRoll} from './spellDice.js';
 import {baseSpellDurationSeconds} from './spellDuration.js';
 import {DAMAGE_TYPES} from '../combat/damageResponses.js';
@@ -24,9 +25,9 @@ export function validWeaponBuffHitDamage(value,capture,hitKind){
 }
 export function assertWeaponBuffBinding(effect,{sourceActorKey,sourceTokenId,concentration,worldTime}={}){
  const spell=effect?.spell||effect?.timing?.spell||{},capture=spell.weaponBuff;
- if(effect?.type!=='buff'||spell.weaponBuffNeedsReview||!validWeaponBuffCapture(capture)||!actorKey(sourceActorKey)||!id(sourceTokenId)||spell.sourceActorKey!==sourceActorKey||spell.targetActorKey!==sourceActorKey||spell.concentrationActorKey!==sourceActorKey||!id(effect.id)||!id(spell.id)||!id(spell.castId)||!id(effect.sourceId)||effect.targetTokenId!==effect.sourceId)throw Error('Review the original self-only weapon bonus and its casting creature.');
+ if(effect?.type!=='buff'||spell.weaponBuffNeedsReview||!validWeaponBuffCapture(capture)||!actorKey(sourceActorKey)||!id(sourceTokenId)||spell.sourceActorKey!==sourceActorKey||spell.targetActorKey!==sourceActorKey||spell.concentrationActorKey!==sourceActorKey||!id(effect.id)||!id(spell.id)||!id(spell.castId)||!id(effect.sourceId)||!id(effect.targetTokenId))throw Error('Review the original self-only weapon bonus and its casting creature.');
  // Character aliases represent one creature; physical monster bodies do not.
- if(sourceActorKey.startsWith('monsters:')&&sourceTokenId!==effect.sourceId)throw Error('Use the original physical casting creature for this weapon bonus.');
+ if(sourceActorKey.startsWith('monsters:')&&(sourceTokenId!==effect.sourceId||effect.targetTokenId!==effect.sourceId))throw Error('Use the original physical casting creature for this weapon bonus.');
  if(!Number.isFinite(worldTime)||worldTime<0||effect.duration?.mode!=='world-time'||!Number.isFinite(effect.duration.expiresAtWorldTime)||effect.duration.expiresAtWorldTime< capture.profile.durationSeconds||worldTime<effect.duration.expiresAtWorldTime-capture.profile.durationSeconds||worldTime>=effect.duration.expiresAtWorldTime)throw Error('The original weapon bonus duration ended or needs a campaign-time review.');
  if(!Number.isSafeInteger(spell.concentrationStartedAtMillis)||spell.concentrationStartedAtMillis<0||concentration?.spellId!==spell.id||concentration.startedAtMillis!==spell.concentrationStartedAtMillis)throw Error('The original weapon bonus concentration ended.');
  return capture;
@@ -38,4 +39,9 @@ export function validWeaponBuffDefinition(spell,profile){
  const damage=spell.damage;if(!Array.isArray(damage)||damage.length!==1||damage[0].damageType!==profile.damage.damageType||!plain(damage[0].atSlotLevel)||Object.keys(damage[0].atCharacterLevel||{}).length)return false;
  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);if(spell.effects!==undefined&&(!Array.isArray(spell.effects)||spell.effects.length!==1||!exact(spell.effects[0],['type','damageType','atCharacterLevel','atSlotLevel'])||spell.effects[0].type!=='damage'||spell.effects[0].damageType!==damage[0].damageType||!same(spell.effects[0].atCharacterLevel,damage[0].atCharacterLevel)||!same(spell.effects[0].atSlotLevel,damage[0].atSlotLevel)))return false;
  const table=damage[0].atSlotLevel;return Object.keys(table).length>0&&Object.keys(table).length<=9&&Object.hasOwn(table,String(spell.level))&&Object.entries(table).every(([level,formula])=>/^[1-9]$/.test(level)&&Number(level)>=spell.level&&formula===profile.damage.dice);
+}
+
+export function finishWeaponBuffConcentration(state,record){
+ const spell=record?.spell||record?.timing?.spell||{};if(record?.type!=='buff'||spell.weaponBuffNeedsReview||!validWeaponBuffCapture(spell.weaponBuff)||!actorKey(spell.sourceActorKey)||spell.sourceActorKey!==spell.targetActorKey||spell.sourceActorKey!==spell.concentrationActorKey||!id(record.sourceId)||!id(record.targetTokenId)||spell.sourceActorKey.startsWith('monsters:')&&record.sourceId!==record.targetTokenId)return false;
+ return clearConcentrationForSpell(state,spell.id,spell.concentrationStartedAtMillis);
 }

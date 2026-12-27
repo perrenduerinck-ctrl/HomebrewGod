@@ -1,3 +1,4 @@
+import {captureWeaponAttackBonuses} from '../spells/spellWeaponAttackBonuses.js';
 import {assertControlledSpellAttackReceipt,controlledAttackPosition} from '../spells/controlledSpellAttacks.js';
 import {finishActivatedRider} from '../spells/spellRiderActivation.js';
 import {assertChargedProjectileReceipt,chargedProjectileAttackEffects,chargedProjectilePosition} from '../spells/chargedProjectiles.js';
@@ -84,6 +85,7 @@ export async function recordAttackRoll({db,doc,runTransaction,serverTimestamp,ro
   for(const effect of consumed){const owner=await readActor(effect.spell?.targetActorKey||'');if(owner){const state=stateFor(owner.value,owner.kind);state.effectConditions={...(state.effectConditions||{})};delete state.effectConditions[effect.id];if(state.spellHealingBlocks)delete state.spellHealingBlocks[effect.id];}await readToken(effect.targetTokenId);touchedTokens.add(effect.targetTokenId);}
   roll.consumedEffectIds=attackContext.consumeEffectIds;roll.recordedAtMillis=Date.now();request.attackRolls={...(request.attackRolls||{}),[unitId]:roll};
   if(options.weaponDamage){if(sourceKind!=='characters'||source.value.combat?.activeSpellForm||from.value.spellForm)throw Error('Use the current supported character body for automatic base weapon damage.');captureWeaponHitDamage(request,heldWeapon,weaponItem,roll,options.weaponDamage,damageRandom);}
+  captureWeaponAttackBonuses(request,{actor:{...source.value,id:sourceActorId},token:from.value,effects:ownEffects,worldTime:room.data().worldTime,recordedAtMillis:roll.recordedAtMillis,random:damageRandom});
   const weaponHitReceipts=saveWeaponHitReceipt(room.data(),request,{sourceActorKey:sourceKind+':'+sourceActorId,unitId});
   const repeatMarkers=await saveRepeatAttackRollReceipt(room.data(),request);
   scope();if(weaponHitReceipts)tx.update(doc(db,'rooms',roomCode),{weaponHitReceipts});if(repeatMarkers)tx.update(doc(db,'rooms',roomCode),{spellRepeatAttackMarkers:repeatMarkers});for(const effect of consumed){tx.delete(doc(db,'rooms',roomCode,'effects',effect.id));for(const token of tokens.values())if(token.value.effectConditions?.[effect.id]){token.value.effectConditions={...token.value.effectConditions};delete token.value.effectConditions[effect.id];}}
