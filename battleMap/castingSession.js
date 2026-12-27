@@ -1,3 +1,4 @@
+import {hitPointPoolFormula} from '../spells/spellHitPointPool.js';
 import {spellTargetIsCaster} from '../spells/spellCasterExclusion.js';
 import {linkedTargetSelection} from '../spells/spellLinkedTargets.js';
 import {getTemporaryHpAmountFormula} from '../spells/spellTemporaryHp.js';
@@ -244,7 +245,8 @@ export function createCastResolution({
           bonus: normalizedAttackBonus
         })
       : null,
-    damage: Object.freeze(damage),
+    ...(temporaryHpBehavior.supported&&temporaryHpBehavior.hitPointPool?{hitPointPool:{formula:hitPointPoolFormula(temporaryHpBehavior.hitPointPool,Number(slotLevel)),conditionId:temporaryHpBehavior.hitPointPool.conditionId}}:{}),
+    damage: Object.freeze(temporaryHpBehavior.supported&&temporaryHpBehavior.hitPointPool?[]:damage),
     healingPool:Boolean(temporaryHpBehavior.supported&&temporaryHpBehavior.healingPool),
     healing: Object.freeze(healing),
     concentration

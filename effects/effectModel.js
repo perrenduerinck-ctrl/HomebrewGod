@@ -1,3 +1,4 @@
+import {normalizeConditionWakeMetadata} from './conditionWake.js';
 import {normalizeSaveEndingMetadata} from '../spells/spellSaveEnding.js';
 import {normalizeSocialCheckMetadata} from '../spells/spellSocialInfluence.js';
 import {normalizeRiderActivationMetadata} from '../spells/spellRiderActivation.js';
@@ -170,6 +171,7 @@ export function normalizeEffectInstance(value = {}) {
     ...(spell ? {spell: Object.freeze({
       ...normalizeSocialCheckMetadata(spell),
       ...normalizeSaveEndingMetadata(spell),
+      ...normalizeConditionWakeMetadata(spell),
       ...normalizeRiderActivationMetadata(spell,text(value.sourceId,180)),
       ...normalizeTemporaryHpEffectMetadata(spell,value.duration),
       ...(spell.optionalBonus!==undefined||spell.optionalBonusNeedsReview?validOptionalBonusProfile(spell.optionalBonus)&&!spell.optionalBonusNeedsReview?{optionalBonus:{...spell.optionalBonus}}:{optionalBonus:null,optionalBonusNeedsReview:true}:{}),

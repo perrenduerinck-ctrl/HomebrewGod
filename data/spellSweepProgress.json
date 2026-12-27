@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-26",
+  "updatedAt": "2026-12-27",
   "phase": 2,
   "phaseLabel": "Playable implementation sweep",
-  "releaseState": "Confirmed live remains Entangle f58ec9c: Level 1 28/57 (49.1%), catalog 79/368 (21.5%). Hideous Laughter PR 136 is pushed at 43a33de; six PR jobs pass and its final multiplayer shard is running. Checked local Grease L1J candidate is 30/57 (52.6%), catalog 81/368 (22.0%): 2,176 unit/static/data/build, 601 native, three desktop/phone mapped journeys, seventeen spell models and final cache/import/build checks pass. Ready for a dependent PR; neither newer batch is claimed merged/live.",
+  "releaseState": "Grease 901961d is independently confirmed live: all seven main jobs and deployment/deployed checks in run 52027327674, five exact served-source matches and three public module tests pass. Live Level 1: 30/57 Playable (52.6%), 3 Partial / 24 Not Started; catalog 81/368 (22.0%). Local L1K Sleep/Color Spray candidate: 32/57 Level 1 Playable (56.1%), 3 Partial / 22 Not Started; catalog 83/368 (22.6%), 70 Partial / 215 Not Started, Advanced/Complete 0. All release gates pass: 2,208 unit tests and static/data/phase/Pages checks, 609 native database tests, 32 focused models and seven actual mapped desktop/phone journeys. L1K is checked locally, not yet pushed or live.",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -160,7 +160,7 @@
       "issue": "L1J records actual current-turn first entries, own-turn endings and outside-combat campaign-time entries; it does not invent missed turns or infer unknown surfaces. Historical crossings, changed/hidden/unlinked/transformed bodies, ambiguous footprints and distinct entries without advancing campaign time need recorded DM rulings and ordinary Effects controls. Improve a shared protected historical correction/recovery flow during later phases; preserve source cast and actual timing."
     }
   ],
-  "nextBatch": "Finish L1J release gates and publication, then remaining Level 1 illusion/charm, defense/rider, summon and movement groups. Do not begin higher levels until all Level 1 spells are Playable.",
+  "nextBatch": "Finish L1K broad regression gates and publication, then remaining Level 1 charm/illusion, buff/defense/rider, summon and movement groups. Higher-level implementation stays closed until all Level 1 spells are Playable.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -437,7 +437,7 @@
       "date": "2026-12-26",
       "summary": "No new Playable promotion. Level 1 candidate remains 28/57 Playable (49.1%), 5 Partial / 24 Not Started; catalog 79/368 (21.5%). Fresh casts have a local one-creature payment bound and older paid requests remain valid.",
       "validation": "Four target-bound/application/legacy models pass; native target-contract group 5 and existing condition-bindings group 86 pass (91). The fifth new model is intentionally failing: successful repeat-save condition removal retains original caster concentration. output-level1i-laughter-ending-red.log reproduces it. Do not call the whole L1I model suite passing or promote this spell.",
-      "releaseState": "Separate uncommitted local draft in HomebrewGod-level1-laughter-20261226; not pushed/merged/live. PR 135 Entangle is a frozen separate candidate at f3b5bf0, with source checked at 0a8ff07."
+      "releaseState": "Confirmed live a6d8d35 after workflow 51999071322, five exact served-source comparisons and three independent public module tests."
     },
     {
       "id": "L1I — Hideous Laughter lifecycle and typed original-spell endings",
@@ -451,9 +451,23 @@
       "date": "2026-12-26",
       "summary": "Grease reaches Playable through individual initial/later save, paid ground, original DC, movement and independent-prone lifecycle acceptance. Level 1: 30 Playable / 3 Partial / 24 Not Started out of 57 (52.6%), 0 Advanced/Complete. Catalog 81/368 Playable (22.0%), 70 Partial / 217 Not Started. No higher-level reclassification.",
       "validation": "Full local unit/static/data/phase/Pages build: 2,176 cases (output-level1j-full-unit-static-regenerated.log). Full native: 601 cases (output-level1j-full-native.log), including six Grease permission/concurrency/SDK/payment/outside-combat cases. Seventeen models pass (output-level1j-ground-model-final.log), two desktop mapped lifecycles and one phone lifecycle pass (output-level1j-ground-native-map-elevation.log, output-level1j-phone-map.log). Final cache tests and import/Pages build pass after adding the changed terrain module to the shared cache cohort. Earlier red fixture, elevation and generated-doc runs are retained; no test weakened.",
-      "releaseState": "Checked local candidate; ready for dependent PR publication behind PR 136. Not pushed, merged or live at source checkpoint."
+      "releaseState": "Merged as 901961d after exact-head success and identical-tree proof; separate deployment 52027327674 is running, not yet confirmed live."
+    },
+    {
+      "id": "L1K — Sleep and Color Spray shared hit-point condition pool foundation",
+      "date": "2026-12-26",
+      "summary": "Local-only foundation for two unfinished Level 1 spells. Twelve allocation models pass: distinct base/upcast dice, verified saved rolls, exact whole-HP ordering, explicit boundary-tie choices, exclusions/unknown facts, alias identity, independent monster bodies and input integrity. No executable catalog recipe is connected and neither spell is promoted.",
+      "validation": "node --test tests/spell-hitpoint-pool.test.mjs: 12/12 pass, output-level1k-pool-foundation.log. Casting, payment, real target reads, condition application/wake/expiry, UI, native and multiplayer acceptance are still required.",
+      "releaseState": "Local draft only, separate from the frozen pushed Grease candidate."
+    },
+    {
+      "id": "L1K — Sleep and Color Spray playable hit-point condition pools",
+      "date": "2026-12-27",
+      "summary": "Sleep and Color Spray are individually Playable locally. Level 1: 32 Playable / 3 Partial / 22 Not Started out of 57 (56.1%); catalog 83/368 (22.6%), 70 Partial / 215 Not Started, Advanced/Complete 0. Both share a whole-HP budget, fresh eligibility review, recorded tie decisions and protected receipts; Sleep has paid wake/damage/expiry with ordinary prone retained, and Color Spray ends on the original physical caster next-turn boundary.",
+      "validation": "All final gates pass: 2,208 unit cases plus syntax/import/data/preset/audit/progress/phase/Pages-build gates (output-level1k-release-unit-final.log); 609 native database cases (output-level1k-full-native.log); 32 focused allocation/lifecycle models (output-level1k-models-current.log); eight focused native cases and seven actual desktop/phone mapped journeys (output-level1k-final-native-map.log). Earlier failures and red-before/green-after sphere-bound regression are preserved; no assertion was weakened.",
+      "releaseState": "Checked local candidate, not yet pushed or live. Previous Grease release independently confirmed live at 901961d."
     }
   ],
   "benchmark": "playable-first-v1",
-  "currentBatch": "L1J — Grease persistent ground and recorded later Dexterity saves"
+  "currentBatch": "L1K — Sleep and Color Spray playable hit-point condition pools"
 }

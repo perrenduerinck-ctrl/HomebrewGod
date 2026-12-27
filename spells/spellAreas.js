@@ -20,7 +20,10 @@ export function captureSpellArea(geometry, metrics) {
 // Secondary environmental decisions need the actual placed cone or rotated
 // self cube, without granting those shapes recurring-area automation support.
 export function captureSpellFollowUpArea(geometry,metrics){
-  if(geometry?.shape!=='cone'&&!(geometry?.shape==='cube'&&geometry.directionalCube===true))return captureSpellArea(geometry,metrics);
+  if(geometry?.shape!=='cone'&&!(geometry?.shape==='cube'&&geometry.directionalCube===true)){
+    const area=captureSpellArea(geometry,metrics);
+    return area?{...area,verticalBounds:area.verticalBounds?{minFeet:area.verticalBounds.minFeet,maxFeet:area.verticalBounds.maxFeet}:null}:null;
+  }
   if(!(Number.isFinite(metrics?.width)&&metrics.width>0&&Number.isFinite(metrics?.height)&&metrics.height>0&&Number.isFinite(metrics.tokenPixels)&&metrics.tokenPixels>=0&&Number.isFinite(geometry.anchor?.x)&&Number.isFinite(geometry.anchor?.y)&&geometry.sizePixels>0&&geometry.sizeFeet>0&&geometry.sizeFeet<=1000&&Number.isFinite(geometry.directionRadians)&&Math.abs(geometry.directionRadians)<=Math.PI&&Number.isFinite(geometry.angleDegrees)))return null;
   if(geometry.shape==='cone'&&!(geometry.angleDegrees>0&&geometry.angleDegrees<=360)||geometry.shape==='cube'&&geometry.angleDegrees!==0)return null;
   const half=geometry.shape==='cube'?geometry.sizePixels/2:geometry.sizePixels;

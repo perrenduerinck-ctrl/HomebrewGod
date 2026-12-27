@@ -37,11 +37,13 @@ export function createEffectPanel({
   getTimingHistory = () => [],
   getOptionalRollHistory = () => [],
   getEscapeHistory = () => [],
+  getWakeHistory = () => [],
   getAnimationOptions = () => [],
   onApply = null,
   onRemove = null,
   onResolveSave = null,
   onResolveDamageSave = null,
+  onWakeCondition = null,
   onReviewTurn = null,
   onUseOptionalBonus = null
 } = {}) {
@@ -213,9 +215,13 @@ export function createEffectPanel({
     section.hidden=getIsDm()!==true||!rows.length;if(section.dataset.signature===signature)return;section.dataset.signature=signature;
     section.querySelector('[data-condition-escape-history-list]').replaceChildren(...rows.map(row=>{const item=document.createElement('p');item.dataset.conditionEscapeHistoryId=row.id;item.textContent=(row.targetName||row.targetTokenId)+' · '+(row.conditionName||'Spell condition')+' · '+String(row.ability).toUpperCase()+' check: '+row.total+' vs DC '+row.dc+' — '+(row.passed?'escaped':'condition remains')+'. '+(row.actionSpent===true?'Action spent.':'Action use reviewed by the DM.');return item;}));
   }
+  function renderWakeHistory(){
+    let section=root.querySelector('[data-condition-wake-history]');if(!section){section=document.createElement('details');section.dataset.conditionWakeHistory='';const title=document.createElement('summary');title.textContent='Recorded wake actions';section.append(title);root.append(section);}const rows=(getWakeHistory()||[]).filter(row=>!focusedTokenId||row.targetTokenId===focusedTokenId||row.wakerTokenId===focusedTokenId);section.hidden=getIsDm()!==true||!rows.length;for(const old of section.querySelectorAll('p'))old.remove();for(const row of rows.slice().reverse()){const item=document.createElement('p');item.textContent=(row.wakerName||row.wakerTokenId)+' woke '+(row.targetName||row.targetTokenId)+'. '+(row.actionSpent===true?'Action spent. ':'Action use reviewed outside initiative. ')+(row.note||'');section.append(item);}
+  }
   function renderActive() {
     renderOptionalHistory();
     renderEscapeHistory();
+    renderWakeHistory();
     renderTimingHistory();
     const list = root.querySelector("[data-gameplay-effect-list]");
     const records = runtime.getSnapshot().filter((record) => (
@@ -275,6 +281,10 @@ export function createEffectPanel({
         save.disabled=getIsDm()!==true;
         save.addEventListener('click',async()=>{const room=getRoomCode(),user=getUserId();save.dataset.repeatBusy='true';save.disabled=true;try{const passed=await onResolveSave(record);if(passed===null||room!==getRoomCode()||user!==getUserId())return;setStatus(passed?record.name+(record.spell.escapeCheck?' ended after its escape check.':' ended after its save.'):record.name+' remains active.');renderActive();}catch(error){if(room===getRoomCode()&&user===getUserId())setStatus(error.message);}finally{delete save.dataset.repeatBusy;refreshRepeatSaves();if(record.spell.escapeCheck)save.disabled=getIsDm()!==true;}});
         item.append(save);
+      }
+      if(record.spell?.wakeActionNeedsReview){const note=document.createElement('p');note.textContent='This saved wake-action rule needs DM review.';item.append(note);}
+      if(record.spell?.wakeActionVersion===1&&!record.spell.wakeActionNeedsReview&&onWakeCondition){
+        const controls=document.createElement('fieldset');controls.dataset.conditionWakeControls=record.id;const legend=document.createElement('legend');legend.textContent='Wake this sleeper with an action';const select=document.createElement('select');select.dataset.conditionWaker=record.id;select.setAttribute('aria-label','Creature using the wake action');const blank=document.createElement('option');blank.value='';blank.textContent='Choose another creature';select.append(blank);const target=(getTokens()||[]).find(token=>token.id===record.targetTokenId);for(const token of getTokens()||[]){if(token.id===record.targetTokenId||token.visibility==='dm'||token.spellForm||!token.linkedCharacterId&&!token.linkedMonsterId&&!token.linkedMonster?.id||target?.linkedCharacterId&&target.linkedCharacterId===token.linkedCharacterId)continue;const option=document.createElement('option');option.value=token.id;option.textContent=token.name||token.id;select.append(option);}const note=document.createElement('input');note.dataset.conditionWakeNote=record.id;note.maxLength=600;note.placeholder='Confirm how this creature reaches and shakes the sleeper.';note.setAttribute('aria-label','Wake action reach and method');const checkLabel=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.dataset.conditionWakeReviewed=record.id;checkLabel.append(check,document.createTextNode('I confirmed the reach, method and action used.'));const button=document.createElement('button');button.type='button';button.dataset.conditionWake=record.id;button.textContent='Use action: wake sleeper';button.disabled=getIsDm()!==true;button.addEventListener('click',async()=>{if(getIsDm()!==true)return;const room=getRoomCode(),user=getUserId();button.disabled=true;try{await onWakeCondition(record,{wakerTokenId:select.value,note:note.value,confirmed:check.checked});if(room===getRoomCode()&&user===getUserId()){setStatus('Original sleep condition ended; the wake action was recorded.');renderActive();}}catch(error){if(room===getRoomCode()&&user===getUserId())setStatus(error.message);}finally{button.disabled=getIsDm()!==true;}});controls.append(legend,select,note,checkLabel,button);item.append(controls);
       }
       if(record.spell?.damageSaveNeedsReview){const note=document.createElement('p');note.textContent='This saved damage-save rule needs DM review.';item.append(note);}
       const damageEvent=record.spell?.pendingDamageSaves?.[0];

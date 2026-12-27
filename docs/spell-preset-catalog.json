@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 88,
-  "manual": 280,
+  "supportedResults": 90,
+  "manual": 278,
   "groups": [
     {
       "id": "direct-damage",
@@ -50,7 +50,7 @@
       "id": "condition-control",
       "label": "Conditions and creature control",
       "total": 42,
-      "supported": 7
+      "supported": 9
     },
     {
       "id": "buff-defense",
@@ -1744,10 +1744,11 @@
       "familyLabel": "Conditions and creature control",
       "shape": "cone",
       "triggers": [
-        "cast / ongoing effect"
+        "always"
       ],
       "outcomes": [
-        "conditions and creature control"
+        "saved hit-point pool, whole-HP ordering and recorded tie/eligibility decisions; no HP damage",
+        "conditions: blinded"
       ],
       "duration": "1 round",
       "concentration": false,
@@ -1759,10 +1760,10 @@
         "wizard"
       ],
       "presets": [
-        "manual"
+        "condition-always"
       ],
-      "coverage": "manual",
-      "remaining": "Needs target restrictions, conditions, repeat saves/contests, and ending triggers.",
+      "coverage": "supported-results",
+      "remaining": "Supported listed results. The saved dice are a hit-point budget, not damage. The DM confirms the complete area roster, current HP, eligibility and any meaningful equal-HP boundary order before applying effects. Unknown facts and unusual/private bodies require a recorded DM ruling.",
       "warnings": []
     },
     {
@@ -3056,10 +3057,11 @@
       "familyLabel": "Conditions and creature control",
       "shape": "sphere",
       "triggers": [
-        "cast / ongoing effect"
+        "always"
       ],
       "outcomes": [
-        "damage"
+        "saved hit-point pool, whole-HP ordering and recorded tie/eligibility decisions; no HP damage",
+        "conditions: prone, unconscious"
       ],
       "duration": "1 minute",
       "concentration": false,
@@ -3072,10 +3074,10 @@
         "wizard"
       ],
       "presets": [
-        "manual"
+        "condition-always"
       ],
-      "coverage": "manual",
-      "remaining": "Needs target restrictions, conditions, repeat saves/contests, and ending triggers.",
+      "coverage": "supported-results",
+      "remaining": "Supported listed results. The saved dice are a hit-point budget, not damage. The DM confirms the complete area roster, current HP, eligibility and any meaningful equal-HP boundary order before applying effects. Unknown facts and unusual/private bodies require a recorded DM ruling.",
       "warnings": []
     },
     {
