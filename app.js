@@ -6528,6 +6528,7 @@ function formatCastResolution(resolution, { preview = false } = {}) {
 
   if (resolution.followupSave) parts.push(`${resolution.followupSave.ability.toUpperCase()} save${resolution.followupSave.dc === null ? "" : ` DC ${resolution.followupSave.dc}`} ${resolution.followupSave.timing}`);
   if (resolution.temporaryHp) parts.push(`Temporary HP: ${resolution.temporaryHp} (does not stack)`);
+  if (resolution.temporaryHpRetaliation) parts.push(`On a melee hit while this pool remains: ${resolution.temporaryHpRetaliation.amount} ${resolution.temporaryHpRetaliation.damageType} retaliation; no immediate damage from casting.`);
   if (resolution.resolutionNotes) parts.push(resolution.resolutionNotes);
   if (resolution.castingSourceName) parts.push(`Source: ${resolution.castingSourceName}`);
   if (resolution.slotLevel > 0) parts.push(`Cast level ${resolution.slotLevel}`);

@@ -1,3 +1,4 @@
+import {validTemporaryHpRetaliationProfile,validTemporaryHpRetaliationCapture} from './spellTemporaryHpRetaliation.js';
 import {isSupportedSpellDice} from './spellDice.js';
 import {baseSpellDurationSeconds} from './spellDuration.js';
 
@@ -17,7 +18,7 @@ function validTemporaryHpRoll(roll){
 }
 
 export function validTemporaryHpProfile(value){
- return value===undefined||Boolean(value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).every(key=>['version','amountSource','expireWithEffect'].includes(key))&&value.version===1&&value.amountSource==='temporary-hp-or-legacy-healing'&&value.expireWithEffect===true);
+ return value===undefined||Boolean(value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).every(key=>['version','amountSource','expireWithEffect',...(value.version===2?['retaliation']:[])].includes(key))&&[1,2].includes(value.version)&&(value.version===1||validTemporaryHpRetaliationProfile(value.retaliation))&&value.amountSource==='temporary-hp-or-legacy-healing'&&value.expireWithEffect===true);
 }
 
 // Older saved False Life copies used healing tables for their temporary HP.
@@ -52,10 +53,15 @@ export function getTemporaryHpSpellDuration(spell,profile){
  return Number.isInteger(seconds)&&seconds>0&&seconds<=86400?seconds:null;
 }
 
+export function assertTemporaryHpRetaliationPayment(request,spell,profile,{slotLevel,visibility}={}){
+ if(!request||request.kind==='guided'||profile?.version!==2&&request.temporaryHpPool?.version!==2)return;
+ if(visibility==='dm'||!validTemporaryHpProfile(profile)||profile.version!==2||!validTemporaryHpCapture(request)||request.temporaryHpPool?.version!==2||request.spellId!==spell.id||request.slotLevel!==slotLevel||request.temporaryHpRoll.formula!==getTemporaryHpAmountFormula(spell,profile,slotLevel)||request.temporaryHpPool.durationSeconds!==getTemporaryHpSpellDuration(spell,profile))throw Error('The original temporary-HP retaliation or selected resource changed. Preview this cast again before spending.');
+}
+
 export function validTemporaryHpCapture(request={}){
  const pool=request.temporaryHpPool,roll=request.temporaryHpRoll;
  if(pool===undefined)return roll===undefined&&request.schemaVersion!==2;
- return Boolean(request.schemaVersion===2&&pool&&typeof pool==='object'&&!Array.isArray(pool)&&Object.keys(pool).every(key=>['version','effectId','durationSeconds'].includes(key))&&pool.version===1&&id(pool.effectId)&&id(request.id)&&Number.isInteger(pool.durationSeconds)&&pool.durationSeconds>0&&pool.durationSeconds<=86400&&baseSpellDurationSeconds({duration:request.spellDuration})===pool.durationSeconds&&clock(request.castingContext?.worldTime)&&request.maxTargets===1&&request.targets?.length===1&&!request.concentration&&!request.stabilization&&!request.attack&&!request.save&&!request.areaPlacement&&!request.entity&&!request.forcedMovement&&!request.conditionalDamage&&!request.damagePool&&request.damage?.length===0&&request.healing?.length===0&&request.units?.length===0&&request.conditions?.length===0&&request.removesConditions?.length===0&&!request.modifiers?.length&&!request.riders?.length&&amount(request.temporaryHp)&&roll&&typeof roll==='object'&&!Array.isArray(roll)&&Object.keys(roll).every(key=>['formula','total','rolls'].includes(key))&&typeof roll.formula==='string'&&validTemporaryHpRoll(roll)&&roll.total===request.temporaryHp&&Array.isArray(roll.rolls)&&roll.rolls.length<=100&&roll.rolls.every(value=>Number.isInteger(value)&&value>=1&&value<=1000));
+ return Boolean((pool?.version===1&&request.schemaVersion===2||pool?.version===2&&request.schemaVersion===4&&validTemporaryHpRetaliationCapture(pool.retaliation)&&pool.retaliation.amount===request.temporaryHp&&request.capabilities?.includes('temporary-hp-retaliation-pool-v1'))&&pool&&typeof pool==='object'&&!Array.isArray(pool)&&Object.keys(pool).every(key=>['version','effectId','durationSeconds',...(pool.version===2?['retaliation']:[])].includes(key))&&id(pool.effectId)&&id(request.id)&&Number.isInteger(pool.durationSeconds)&&pool.durationSeconds>0&&pool.durationSeconds<=86400&&baseSpellDurationSeconds({duration:request.spellDuration})===pool.durationSeconds&&clock(request.castingContext?.worldTime)&&request.maxTargets===1&&request.targets?.length===1&&!request.concentration&&!request.stabilization&&!request.attack&&!request.save&&!request.areaPlacement&&!request.entity&&!request.forcedMovement&&!request.conditionalDamage&&!request.damagePool&&request.damage?.length===0&&request.healing?.length===0&&request.units?.length===0&&request.conditions?.length===0&&request.removesConditions?.length===0&&!request.modifiers?.length&&!request.riders?.length&&amount(request.temporaryHp)&&roll&&typeof roll==='object'&&!Array.isArray(roll)&&Object.keys(roll).every(key=>['formula','total','rolls'].includes(key))&&typeof roll.formula==='string'&&validTemporaryHpRoll(roll)&&roll.total===request.temporaryHp&&Array.isArray(roll.rolls)&&roll.rolls.length<=100&&roll.rolls.every(value=>Number.isInteger(value)&&value>=1&&value<=1000));
 }
 
 export function normalizeTemporaryHpEffectMetadata(spell={},duration){

@@ -41,7 +41,7 @@ test('multi-component and delayed effects retain their individual timing and sca
  const hunger=createCastResolution({spell:getDefaultSpellById('hunger-of-hadar'),slotLevel:5});assert.equal(hunger.damage.length,2);assert.match(hunger.damage[0],/Start.*2d6 cold/);assert.match(hunger.damage[1],/End.*2d6 acid/);assert.match(hunger.resolutionNotes,/Neither.*immediate/);
  const weapon=createCastResolution({spell:getDefaultSpellById('elemental-weapon'),slotLevel:7});assert.match(weapon.damage[0],/On weapon hit: 3d4/);
  const aura=createCastResolution({spell:getDefaultSpellById('aura-of-vitality'),slotLevel:5});assert.match(aura.healing[0],/bonus action.*2d6/);
- const armor=createCastResolution({spell:getDefaultSpellById('armor-of-agathys'),slotLevel:5});assert.equal(armor.temporaryHp,'25');assert.match(armor.damage[0],/25 cold/);
+ const armor=createCastResolution({spell:getDefaultSpellById('armor-of-agathys'),slotLevel:5});assert.equal(armor.temporaryHp,'25');assert.deepEqual(armor.damage,[],'casting the armor deals no immediate damage');assert.deepEqual(armor.temporaryHpRetaliation,{version:1,trigger:'melee-hit',damageType:'cold',amount:'25'});
 });
 
 test('summoning places a point and custom spell copies retain its controls and costly material',()=>{

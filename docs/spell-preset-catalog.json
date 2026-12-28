@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 94,
-  "manual": 274,
+  "supportedResults": 95,
+  "manual": 273,
   "groups": [
     {
       "id": "direct-damage",
@@ -38,7 +38,7 @@
       "id": "temporary-hp",
       "label": "Temporary and maximum HP",
       "total": 5,
-      "supported": 1
+      "supported": 2
     },
     {
       "id": "resurrection",
@@ -1568,7 +1568,7 @@
       "familyLabel": "Temporary and maximum HP",
       "shape": "self",
       "triggers": [
-        "cast / ongoing effect"
+        "automatic"
       ],
       "outcomes": [
         "temporary / maximum HP"
@@ -1582,9 +1582,9 @@
         "warlock"
       ],
       "presets": [
-        "manual"
+        "temporary-hp"
       ],
-      "coverage": "manual",
+      "coverage": "supported-results",
       "remaining": "Temporary HP, duration, and retaliation are linked; direct cold damage on cast is incorrect.",
       "warnings": []
     },
