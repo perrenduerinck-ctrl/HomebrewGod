@@ -13,7 +13,8 @@ export function captureWeaponAttackBonuses(request,{actor,token,effects,worldTim
  }
  if(!entries.length)return;if(entries.length>8)throw Error('Review the active weapon bonuses before rolling this attack.');
  if(request.sourceActorKey&&request.sourceActorKey!==sourceActorKey)throw Error('The original weapon attacker changed.');request.sourceActorKey=sourceActorKey;
- request.weaponHitBonuses={version:1,sourceActorKey,worldTime,recordedAtMillis,entries};request.capabilities.push('weapon-hit-bonuses-v1');request.notes+=' Spell bonuses on this hit: '+entries.map(row=>row.spellName+' '+row.capture.profile.damage.dice+' '+row.capture.profile.damage.damageType).join('; ')+'. They apply with this weapon hit.';
+ request.weaponHitBonuses={version:1,sourceActorKey,worldTime,recordedAtMillis,entries};request.capabilities.push('weapon-hit-bonuses-v1');const roll=request.attackRolls?.[request.targets[0].tokenId];if(roll?.notes)roll.notes=roll.notes.map(note=>note.replace('Additional riders remain separate.','Other uncaptured riders need a separate review.'));
+ request.notes+=' Spell bonuses on this hit: '+entries.map(row=>row.spellName+' '+row.capture.profile.damage.dice+' '+row.capture.profile.damage.damageType).join('; ')+'. They apply with this weapon hit.';
 }
 export function validWeaponAttackBonuses(request={}){
  const value=request.weaponHitBonuses;if(value===undefined)return true;

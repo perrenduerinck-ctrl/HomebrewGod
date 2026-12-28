@@ -26,8 +26,8 @@ export function resolveMonsterMultiattackSequence(action = {}, monster = {}) {
   const entries = Object.values(monster || {})
     .flatMap((value) => Array.isArray(value) ? value : [])
     .filter((entry) => entry && typeof entry === "object" && entry.name);
-  const animations = monster.actionAnimations || {};
-  return (Array.isArray(action.sequence) ? action.sequence : [])
+  const animations = monster?.actionAnimations || {};
+  return (Array.isArray(action?.sequence) ? action.sequence : [])
     .flatMap((step) => {
       const actionId = text(typeof step === "string" ? step : step?.actionId);
       const count = typeof step === "string"

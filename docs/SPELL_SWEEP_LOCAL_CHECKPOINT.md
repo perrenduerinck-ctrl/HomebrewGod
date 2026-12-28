@@ -1,3 +1,19 @@
+# L1P verified Divine Favor Playable candidate — 2026-12-27
+
+Goal ACTIVE: all 368 Playable by ascending level, followed by preserved shared bugs, advanced and polish phases. Active branch ai/level1-combat-buffs-20261227 contains checked Divine Favor, source-bound self buff and automatic supported weapon bonuses. Level1: 39 Playable /0 Partial /18 Not Started of57 (68.4%). Catalog90 Playable /67 Partial /211 Not Started of368 (24.5%); Advanced/Complete0; Cantrips45/45 Playable. These are checked candidate counts, not a live deployment claim.
+
+Acceptance: all676 native security/spell cases (including11 new canonical owner/DM/concurrency/SDK cases); all67 related browser cases; two real mapped desktop/phone Paladin journeys; full local static/unit/data/preset/progress/phase/Pages gates; all54 final audit/cache/runner/weapon-buff/shared metadata models pass. Thirty-four focused rules/casting/hit/shared cases are included. Exact melee controls, precise Enter/Space targeting, free Escape cancellation, original slot/bonus use, one combined HP/condition/concentration event, runtime module health, actual character-sheet source ending and reload are verified. Old manual/custom casts and both blade follow-ups remain intact. External actual rulings are record-only; concentrating targets cannot receive another separate automatic save.
+
+Actual mapped testing found and fixed ignored saved character AC and a null monster-only animation lookup on character actions. Three shared regressions reproduce red-before/green-after while preserving explicit token AC and real monster sequences. Source selection when pieces overlap is now precise through normal keyboard targeting; targeting cancellation remains free. The first ranged-control fixture error and pointer overlap were diagnosed from retained traces; no forced clicks or weakened assertions.
+
+Current module cohort is level1-weaponbuff-20261227, including every new buff module and combatActionPlan, all earlier aliases, matching startup, map and result styles. Native gate includes the eleven new cases; dynamic and legacy multiplayer suites include mapped-weapon-buffs. No emulator/browser/server process is running. Source/runtime is ready for explicit commit/push and exact-head release checks; stage only source/tests/docs, exclude .tools/logs/dist/test-results.
+
+Release verification: Mage PR141 is independently CONFIRMED LIVE at a3afe364a63a461baa3ad988ab1c283dfd965271 (all main/deploy52185286139, nine exact served files, three direct public module tests). Live Level1 37/57 (64.9%),catalog88/368 (23.9%). Ward PR142 passed seven exact-head jobs and merged as5ff979c432fb7553f032bc3f865fc582f03c18ba with identical tested tree; main/deploy52235825371 is running. Do not call Ward live before successful deployment and frozen Ward source/module verification. Ward candidate38/57/catalog89/368. L1P candidate39/57/catalog90/368 publication must remain separate. Standing user authorization permits checked publication without another permission question.
+
+Next: commit/push/create L1P review, report counts and exact remote state, monitor all7 jobs before merge. Verify Ward deployment independently first to avoid cancelling it. Then continue unfinished Level1 shared temporary-HP/retaliation and buffs in a separate checkout; do not alter the frozen checked candidates or start higher levels. All optional/advanced/private/rare/polish requirements remain preserved.
+
+Historical evidence follows.
+
 # L1P actual Divine Favor Partial; combined hits and nine native cases pass — 2026-12-27
 
 Goal ACTIVE: all 368 Playable in ascending levels, then shared bugs, advanced automation and polish. Active checkout HomebrewGod-level1-combat-buffs-20261227 / ai/level1-combat-buffs-20261227 at e215d73 plus current uncommitted implementation. Do not reset or lose this work. Separate frozen Ward head9be238b and Mage d911 releases remain unchanged.

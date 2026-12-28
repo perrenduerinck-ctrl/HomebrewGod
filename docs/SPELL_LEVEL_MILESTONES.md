@@ -8,14 +8,14 @@ Work order: **Cantrips → Level 1 → Levels 2–9 individually**. Advance when
 
 DM-guided describes the resolution method, not a separate completion rank. Narrative answers and judgments remain genuine DM decisions.
 
-Catalog: **89/368 (24.2%) Playable or better**. Fully Complete: **0/368 (0.0%)**. 279 preserved higher-level profiles still need per-spell essential acceptance review when their level becomes current.
+Catalog: **90/368 (24.5%) Playable or better**. Fully Complete: **0/368 (0.0%)**. 278 preserved higher-level profiles still need per-spell essential acceptance review when their level becomes current.
 
-**Current milestone: Level 1 — 38/57 (66.7%) Playable or better.**
+**Current milestone: Level 1 — 39/57 (68.4%) Playable or better.**
 
 | Milestone | Total | Not Started | Partial | Playable | Advanced | Complete | Playable or better | State |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | [Cantrips](spell-levels/00-cantrips.md) | 45 | 0 | 0 | 45 | 0 | 0 | 100.0% | Playable milestone met |
-| [Level 1](spell-levels/01-level-1.md) | 57 | 18 | 1 | 38 | 0 | 0 | 66.7% | Current |
+| [Level 1](spell-levels/01-level-1.md) | 57 | 18 | 0 | 39 | 0 | 0 | 68.4% | Current |
 | [Level 2](spell-levels/02-level-2.md) | 57 | 38 | 17 | 2 | 0 | 0 | 3.5% | Queued; existing work retained |
 | [Level 3](spell-levels/03-level-3.md) | 47 | 32 | 14 | 1 | 0 | 0 | 2.1% | Queued; existing work retained |
 | [Level 4](spell-levels/04-level-4.md) | 39 | 31 | 7 | 1 | 0 | 0 | 2.6% | Queued; existing work retained |
