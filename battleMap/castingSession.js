@@ -222,6 +222,7 @@ export function createCastResolution({
     ritual: cleanText(resourceKind) === "ritual",
     concentrationReplaced: cleanText(concentrationReplaced),
     temporaryHp: timedTemporaryHp?getTemporaryHpAmountFormula(spell,temporaryHpBehavior.temporaryHpProfile,slotLevel):tableValueAtLevel(spell.temporaryHpBySlotLevel, slotLevel),
+    temporaryHpRetaliation:timedTemporaryHp&&temporaryHpBehavior.temporaryHpProfile?.version===2?Object.freeze({version:1,trigger:'melee-hit',damageType:'cold',amount:getTemporaryHpAmountFormula(spell,temporaryHpBehavior.temporaryHpProfile,slotLevel)}):null,
     resolutionNotes: cleanText(spell.resolutionNotes),
     followupSave: spell.followupSaveAbility ? Object.freeze({ability: spell.followupSaveAbility, dc: normalizedSaveDc, timing: cleanText(spell.followupSaveTiming)}) : null,
     affectedTokens: Object.freeze(
@@ -246,7 +247,7 @@ export function createCastResolution({
         })
       : null,
     ...(temporaryHpBehavior.supported&&temporaryHpBehavior.hitPointPool?{hitPointPool:{formula:hitPointPoolFormula(temporaryHpBehavior.hitPointPool,Number(slotLevel)),conditionId:temporaryHpBehavior.hitPointPool.conditionId}}:{}),
-    damage: Object.freeze(temporaryHpBehavior.supported&&temporaryHpBehavior.hitPointPool?[]:damage),
+    damage: Object.freeze(timedTemporaryHp||temporaryHpBehavior.supported&&temporaryHpBehavior.hitPointPool?[]:damage),
     healingPool:Boolean(temporaryHpBehavior.supported&&temporaryHpBehavior.healingPool),
     healing: Object.freeze(healing),
     concentration

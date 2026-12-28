@@ -1,5 +1,6 @@
-export const SPELL_EFFECT_CACHE_VERSION="level1-weaponbuff-20261227";
+export const SPELL_EFFECT_CACHE_VERSION="level1-retaliation-20261228";
 export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
+  "spells/spellTemporaryHpRetaliation.js",
   "combat/combatActionPlan.js",
   "spells/spellWeaponBuffPanel.js",
   "spells/spellWeaponBuffHitPersistence.js",
@@ -224,5 +225,5 @@ export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
   "battleMap/floorSystem.js",
   "battleMap/mapViewIntent.js",
 ]);
-export const MAP_VIEW_CACHE_VERSION="level1-weaponbuff-20261227";
+export const MAP_VIEW_CACHE_VERSION="level1-retaliation-20261228";
 export function spellEffectCacheVersion(path,fallback){if(path.replace(/^\.\//,'')==='app.js')return MAP_VIEW_CACHE_VERSION;return SPELL_EFFECT_RELEASE_MODULES.includes(path.replace(/^\.\//,''))?SPELL_EFFECT_CACHE_VERSION:fallback;}

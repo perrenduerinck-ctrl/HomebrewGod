@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-27",
+  "updatedAt": "2026-12-28",
   "phase": 2,
   "phaseLabel": "Playable implementation sweep",
-  "releaseState": "At preparation of this checked L1P candidate: Mage Armor PR141 is independently CONFIRMED LIVE at a3afe364a63a461baa3ad988ab1c283dfd965271: all main tests/deployment52185286139, nine exact public sources and three public module checks passed. Confirmed-live Level1 37/57 (64.9%), catalog88/368 (23.9%). Ward PR142 passed all seven exact-head jobs and merged as5ff979c432fb7553f032bc3f865fc582f03c18ba with identical tested tree; main/deployment52235825371 remains pending, not confirmed live. Ward candidate Level1 38/57 (66.7%),catalog89/368 (24.2%). L1P Divine Favor now passes essential local acceptance: Level1 39 Playable /0 Partial /18 Not Started of57 (68.4%); catalog90 Playable /67 Partial /211 Not Started of368 (24.5%); Advanced/Complete0. Preparing checked L1P release; candidate counts are not a confirmed-live claim. Publication and current live status are recorded in the release PR; the 39/57 and90/368 figures describe this verified candidate.",
+  "releaseState": "At preparation of this checked L1Q candidate: Ward PR142 is independently CONFIRMED LIVE at5ff979c432fb7553f032bc3f865fc582f03c18ba (all main/deployment52235825371,32 exact public sources,three public module checks). Confirmed-live Level1 38/57 (66.7%),catalog89/368 (24.2%). Divine Favor PR143 is pushed at882b24c0ee711a4adf965a0e34b63780764ed0a8 with all local acceptance; all seven exact-head jobs52240887709 passed; merged as2e2a6ef376d2ec14e2ee9e6b5b1f2e07683eefdd with an identical tested tree; main/deployment52245556528 is pending, not confirmed live. L1Q Armor of Agathys passes essential local acceptance: Level1 40 Playable /0 Partial /17 Not Started of57 (70.2%); catalog91 Playable /67 Partial /210 Not Started of368 (24.7%); Advanced/Complete0. These are checked candidate counts, not confirmed-live figures. Current publication and live status are recorded in the release PR.",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -163,7 +163,7 @@
     },
     "L1N found generic buff duration parsing converted hours to seconds before normalization capped the scalar at 9,999. Local parser now preserves the original hour/minute/day unit; Mage Armor 8-hour and actual-payment tests pass. Native/broader release acceptance still pending in L1N; no deployed fix is claimed."
   ],
-  "nextBatch": "Publish/review checked Divine Favor, retain exact-head gates and independently verify Ward and subsequent deployments. Continue unfinished Level1 spells with shared temporary-HP/retaliation and common buff mechanics before Level2. Preserve old manual/custom content and deferred optional enforcement, private/rare interactions and polish phases.",
+  "nextBatch": "Finish the remaining17 Level1 spells before starting Level2: shared buffs/conditions, movement, summons/companions, charged consumables and other essential workflows. Armor of Agathys now reuses the existing spell-owned pool and protected result engine. Preserve higher-level implementations and old saved casts; defer optional components/equipment, rare interactions and polish.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -614,8 +614,22 @@
       "summary": "Divine Favor reaches Playable: one actual Paladin bonus-action cast, original self concentration, automatic supported weapon-hit capture, correct critical dice/typed defenses, one combined damage/save event, guarded external rulings, cleanup and reload. Weapon cantrip follow-ups and old manual/custom content remain intact. Shared map/combat AC, null-animation and precise keyboard-targeting fixes are included.",
       "validation": "34 focused weapon-buff/shared regressions, all676 native security/spell cases including11 new canonical cases, all67 related browser cases and two full mapped desktop/phone journeys pass. Full local static/unit/data/preset/progress/phase/Pages gates pass; final audit/cache metadata checks follow promotion. No tests, scopes, resource guards or assertions weakened.",
       "releaseState": "Verified local release candidate. Level1 39/57 (68.4%),catalog90/368 (24.5%). Not confirmed live; publication and exact-head checks remain separate."
+    },
+    {
+      "id": "L1Q — temporary-HP retaliation foundation and actual workflows",
+      "date": "2026-12-28",
+      "summary": "A versioned self-only action cast grants 5 temporary HP per actual selected slot level for one hour and deals no immediate damage. Explicit keep/replace choice preserves nonstacking pools; original grant ownership, expiration, exhaustion and replacement retain existing False Life semantics. Individual recorded melee hits capture flat cold retaliation from the spell-owned pool before consuming it. The exhausting hit still retaliates; later hits do not. Misses and ranged hits do not trigger; zero actual incoming damage can still trigger an actual melee hit. Durable DM-owned receipts retain the actual attacker, original attack/unit and original pool facts. Retaliation survives pool cleanup/reload, respects typed defenses, costs no extra resource or reaction, and rejects duplicate, changed and stripped results. 40 related focused models, eight native database/permission/concurrency/SDK cases, four desktop/phone actual controls and two full Warlock pact-slot map journeys pass. Broad regression gates remain pending.",
+      "validation": "Forty related model cases, eight native permission/concurrency/SDK cases, four actual desktop/phone controls and two actual mapped Warlock pact casts pass. The initial native test exposed an unsafe clone of saved SDK fields; the simulation now copies only its owned pool. Broader gates remain pending; existing data/rules are preserved.",
+      "releaseState": "Local only; Armor of Agathys remains Partial. No L1Q push."
+    },
+    {
+      "id": "L1Q — verified Armor of Agathys",
+      "date": "2026-12-28",
+      "summary": "Armor of Agathys reaches Playable: one original self action and selected normal/pact slot, scaled nonstacking one-hour temporary HP, protected per-melee-hit flat cold retaliation captured before exhaustion, ordinary typed defenses, original cleanup and durable reconnects. No extra action, reaction or slot is charged. Older paid manual/custom declarations remain intact.",
+      "validation": "All684 native security/spell cases pass with8 new canonical permission/concurrency/SDK cases;74 related browser cases;43 related focused models; two final actual desktop/phone Warlock pact journeys; full unit/static/data/preset/progress/phase/source ownership gates and Pages build. Initial final-suite test-data collision was fixed by sequential test invocations, preserving the rules and assertions. All-slot scaling, explicit no-instant-damage preview, flat critical behavior and old paid guided content have regressions. Final mapped tests wait for the actual automatic result-panel opening instead of racing it with an extra toggle; the earlier failed trace is retained.",
+      "releaseState": "Verified local candidate, not yet a push or live claim: Level1 40/57 (70.2%),catalog91/368 (24.7%). Exact-head checks, merge and independent deployment proof remain separate."
     }
   ],
   "benchmark": "playable-first-v1",
-  "currentBatch": "L1P — Divine Favor verified Playable locally; checked release preparation"
+  "currentBatch": "L1Q — Armor of Agathys verified Playable; checked release preparation"
 }

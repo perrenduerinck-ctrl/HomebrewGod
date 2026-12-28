@@ -1,8 +1,8 @@
 # Level 1 playability checklist
 
-[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 18 / Partial: 0 / Playable: 39 / Advanced: 0 / Complete: 0
+[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 17 / Partial: 0 / Playable: 40 / Advanced: 0 / Complete: 0
 
-**Playable or better: 39/57 (68.4%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
+**Playable or better: 40/57 (70.2%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
 
 ## Immediate damage
 
@@ -554,33 +554,34 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 ## Temporary and maximum HP
 
-### Armor of Agathys — Not Started
+### Armor of Agathys — Playable
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
-- **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** No spell-specific playable casting/control/cleanup workflow yet.
-- **Deferred automation / optional features:** Implement the exact current/temporary/maximum-HP rules, overlap, refresh/retaliation and cleanup. Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **Present:** A versioned self-only action cast grants 5 temporary HP per actual selected slot level for one hour and deals no immediate damage. Explicit keep/replace choice preserves nonstacking pools; original grant ownership, expiration, exhaustion and replacement retain existing False Life semantics. Individual recorded melee hits capture flat cold retaliation from the spell-owned pool before consuming it. The exhausting hit still retaliates; later hits do not. Misses and ranged hits do not trigger; zero actual incoming damage can still trigger an actual melee hit. Durable DM-owned receipts retain the actual attacker, original attack/unit and original pool facts. Retaliation survives pool cleanup/reload, respects typed defenses, costs no extra resource or reaction, and rejects duplicate, changed and stripped results. All684 native security/spell cases,74 related browser cases,43 related focused models and two final actual mapped desktop/phone Warlock journeys pass. The map verifies one level3 pact slot/action, explicit non-immediate retaliation preview, actual critical staff hit, final-pool exhaustion, automatic cleanup, reload with pending cold damage, one actual cold/concentration event and another reload. All-slot scaling, flat critical behavior and old paid guided declarations are preserved. Full local static/unit/data/preset/progress/phase/source ownership and Pages gates pass.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Optional material ingredients, ammunition, equipment/hands and advanced verbal/somatic enforcement; future material/ammunition settings default disabled. Private/transformed bodies, entirely unrecorded external hits and rare interactions remain guided/advanced work.
+- **DM decisions and limits:** Ordinary recorded melee attacks include this spell’s follow-up automatically. The DM confirms actual external hit outcomes through the attack-result flow; hits resolved entirely outside it, private/transformed bodies and unlinked creatures need separate DM resolution. Optional material/equipment enforcement and rare interactions remain deferred.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Spell-specific casting is not implemented. |
-| targeting | unreviewed | Spell-specific targeting is not implemented. |
-| rolls | unreviewed | Spell-specific rolls is not implemented. |
-| damageHealing | unreviewed | Spell-specific damageHealing is not implemented. |
-| effects | unreviewed | Spell-specific effects is not implemented. |
-| resources | unreviewed | Spell-specific resources is not implemented. |
-| actionEconomy | unreviewed | Spell-specific actionEconomy is not implemented. |
-| duration | unreviewed | Spell-specific duration is not implemented. |
-| cleanup | unreviewed | Spell-specific cleanup is not implemented. |
-| persistence | unreviewed | Spell-specific persistence is not implemented. |
-| dmResolution | unreviewed | Spell-specific dmResolution is not implemented. |
+| casting | verified | Actual canonical Warlock map casts use the selected pact slot; normal selected-slot models and native owner payment pass. |
+| targeting | verified | Only the original public self creature gains its owned pool. Retaliation targets the actual melee attacker and retains original body/actor bindings. |
+| rolls | verified | No roll on casting or flat retaliation. Actual recorded melee hit/critical outcomes trigger; misses and ranged attacks do not. The critical hit never doubles flat retaliation. |
+| damageHealing | verified | The pool is inspected before each hit, including zero incoming damage and the final exhausting hit. Cold resistance/immunity and one actual concentration damage event pass native tests. |
+| effects | verified | Nonstacking spell-owned temporary HP retain keep/replace, manual ownership release and original grant cleanup. |
+| resources | verified | One selected spell slot/upcast pays once; retaliation has slotLevel0 and no payment call. Actual mapped Warlock pact slot usage remains one after reconnect. |
+| actionEconomy | verified | One original action is spent; retaliation spends no action, reaction or spell slot. The original actual melee attack uses its ordinary action controls. |
+| duration | verified | Original one-hour campaign expiry is retained; expired/replaced/empty pools do not create further hits. |
+| cleanup | verified | Original pool cleanup does not erase a saved retaliation. The actual desktop/phone map automatically removes the exhausted effect, then reconnects with the cold result still pending. |
+| persistence | verified | All684 native security/spell cases pass, including8 new canonical permission/concurrency/SDK cases. All74 related browser cases, full local model/static/data gates and two final actual mapped desktop/phone Warlock pact casts pass through exhaustion, automatic effect cleanup, pending-result reload, cold damage and another reload. |
+| dmResolution | dm-guided | The existing actual attack outcome and result controls retain DM hit/miss and damage adjustments; protected actual retaliation can be applied or dismissed without invented attacks or extra costs. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("armor-of-agathys")`.
+Reviewed code: [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellTemporaryHp.js](../../spells/spellTemporaryHp.js), [spells/spellTemporaryHpRetaliation.js](../../spells/spellTemporaryHpRetaliation.js), [spells/spellTemporaryHpPersistence.js](../../spells/spellTemporaryHpPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomeProtocol.js](../../spells/spellOutcomeProtocol.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [spells/spellOutcomePanel.js](../../spells/spellOutcomePanel.js), [effects/effectModel.js](../../effects/effectModel.js), [combat/characterCombatCommands.js](../../combat/characterCombatCommands.js), [combat/monsterSpellcasting.js](../../combat/monsterSpellcasting.js), [battleMap/castingSession.js](../../battleMap/castingSession.js), [tests/spell-temporary-hp-retaliation.test.mjs](../../tests/spell-temporary-hp-retaliation.test.mjs), [tests/temporary-hp-retaliation-emulator.test.mjs](../../tests/temporary-hp-retaliation-emulator.test.mjs), [tests/level1-temporary-hp-retaliation.spec.mjs](../../tests/level1-temporary-hp-retaliation.spec.mjs), [tests/mapped-temporary-hp-retaliation.spec.mjs](../../tests/mapped-temporary-hp-retaliation.spec.mjs), [tests/additional-spells.test.mjs](../../tests/additional-spells.test.mjs), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js). Catalog selector: `getDefaultSpellById("armor-of-agathys")`.
 
 ### False Life — Playable
 
