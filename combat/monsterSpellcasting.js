@@ -1,3 +1,4 @@
+import {assertWeaponBuffPayment} from '../spells/spellWeaponBuffRequest.js';
 import {assertDefensePayment} from '../spells/spellDefenseRequest.js';
 import {assertCharmPayment} from '../spells/spellCharmRequest.js';
 import {assertHitPointPoolPayment} from '../spells/spellHitPointPoolRequest.js';
@@ -116,6 +117,7 @@ export function applyConfirmedMonsterSpellCast(monster = {}, reference = {}, spe
   assertReactionMovementPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.forcedMovement,{level:Number(selection.level??spellDefinition.level)||0,visibility:next.visibility});
   assertMovementDamagePayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.movementDamage,getSpellBehaviorSpec(spellDefinition).params?.forcedMovement,{level:Number(selection.level??spellDefinition.level)||0,visibility:next.visibility});
   assertPeriodicHealingPayment(selection.outcomeRequest,spellDefinition,selection,{visibility:next.visibility});
+  assertWeaponBuffPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.weaponBuff,{slotLevel:Number(selection.level??spellDefinition.level),visibility:next.visibility});
   assertDefensePayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.defense,{slotLevel:Number(selection.level??spellDefinition.level),visibility:next.visibility});
   assertCharmPayment(selection.outcomeRequest,spellDefinition.id,getSpellBehaviorSpec(spellDefinition).params?.charm,{slotLevel:Number(selection.level??spellDefinition.level),visibility:next.visibility});
   assertHitPointPoolPayment(selection.outcomeRequest,spellDefinition,getSpellBehaviorSpec(spellDefinition).params?.hitPointPool,{slotLevel:Number(selection.level??spellDefinition.level),visibility:next.visibility});

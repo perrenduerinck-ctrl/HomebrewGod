@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-27",
   "phase": 2,
   "phaseLabel": "Playable implementation sweep",
-  "releaseState": "Charm PR140 is independently CONFIRMED LIVE at 1f58cb36b54df9ced63b70d020f52864ea212944, with all main tests/deployment, six exact served sources and three public module checks. Confirmed-live Level 1: 36/57 (63.2%); catalog: 87/368 (23.6%). Mage Armor PR141 is pushed at d911d2ce6c6392673b8ee8de2372e665a43cdb9c; exact-head run 52180906606 last showed six successful jobs and one multiplayer shard still running, not merged/live. Earlier cb5 run was cancelled at its time limit and is not pass evidence. Local ward L1O now passes all essential acceptance: Level 1 38 Playable / 0 Partial / 19 Not Started of 57 (66.7%); catalog 89 Playable / 67 Partial / 212 Not Started of 368 (24.2%). Advanced and Complete remain zero. Preparing the checked ward release; local counts are not confirmed-live counts.",
+  "releaseState": "At preparation of this checked L1P candidate: Mage Armor PR141 is independently CONFIRMED LIVE at a3afe364a63a461baa3ad988ab1c283dfd965271: all main tests/deployment52185286139, nine exact public sources and three public module checks passed. Confirmed-live Level1 37/57 (64.9%), catalog88/368 (23.9%). Ward PR142 passed all seven exact-head jobs and merged as5ff979c432fb7553f032bc3f865fc582f03c18ba with identical tested tree; main/deployment52235825371 remains pending, not confirmed live. Ward candidate Level1 38/57 (66.7%),catalog89/368 (24.2%). L1P Divine Favor now passes essential local acceptance: Level1 39 Playable /0 Partial /18 Not Started of57 (68.4%); catalog90 Playable /67 Partial /211 Not Started of368 (24.5%); Advanced/Complete0. Preparing checked L1P release; candidate counts are not a confirmed-live claim. Publication and current live status are recorded in the release PR; the 39/57 and90/368 figures describe this verified candidate.",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -61,7 +61,8 @@
     "L1G local: typed automatic-success saving throws retain a protected DM receipt without rolling or consuming next-save/optional bonuses. Existing no-cover and automatic-failure behavior is preserved. Delayed/legacy reaction movement records the original DM resolution instead of charging a new current-turn reaction.",
     "L1H local: escape ability checks retain failed and successful totals, confirm/spend an actual Action, reject stale reviews and competing action use, preserve original ground/concentration and expose saved history without player write authority.",
     "L1I local: one-condition concentration spells can store a typed original-spell ending. Successful saves and verified expiry finish the exact source instance; ordinary lasting posture remains, current/newer concentration is protected, and old clients fail closed on the new repeat/damage metadata.",
-    "Local L1M: original charm review, protected saves and actual source-bound conditions reuse combat mechanics. Retained social checks and original ending/awareness commands preserve SDK values, owner security, concurrent resolution and reloads. Every-pair geometry is visible and enforced in selection."
+    "Local L1M: original charm review, protected saves and actual source-bound conditions reuse combat mechanics. Retained social checks and original ending/awareness commands preserve SDK values, owner security, concurrent resolution and reloads. Every-pair geometry is visible and enforced in selection.",
+    "Local L1P: recorded attacks now reuse the shared saved-AC fallback instead of replacing a known character combat AC with zero. Ordinary character actions safely skip monster-only animation lookup. Map targeting also supports focused Enter/Space activation with free Escape cancellation and ignores held-key repeat. Regressions reproduce the AC/null-animation failures before correction; desktop/phone full map journeys pass afterward."
   ],
   "knownBugs": [
     {
@@ -162,7 +163,7 @@
     },
     "L1N found generic buff duration parsing converted hours to seconds before normalization capped the scalar at 9,999. Local parser now preserves the original hour/minute/day unit; Mage Armor 8-hour and actual-payment tests pass. Native/broader release acceptance still pending in L1N; no deployed fix is claimed."
   ],
-  "nextBatch": "Push and review checked L1O ward, wait for exact-head gates, merge and verify deployment separately. Continue remaining Level 1 with shared combat buffs and temporary-HP/on-hit mechanics before Level 2. Preserve optional enforcement and rare-edge/polish work for later phases.",
+  "nextBatch": "Publish/review checked Divine Favor, retain exact-head gates and independently verify Ward and subsequent deployments. Continue unfinished Level1 spells with shared temporary-HP/retaliation and common buff mechanics before Level2. Preserve old manual/custom content and deferred optional enforcement, private/rare interactions and polish phases.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -578,8 +579,43 @@
       "summary": "Protection from Evil and Good reaches Playable using one shared typed ward: qualifying attacks, new fear/charm prevention, reviewed older-condition saves, guided possession decisions, original concentration cleanup and durable history. Old paid/manual/custom content is preserved. No automatic story outcome or control transfer is invented.",
       "validation": "30 focused ward models within 241 related catalog/audit cases, 64 complete-save-path cases, all 665 native security/spell cases including 19 defense cases, two actual mapped desktop/phone Cleric journeys and 37 related browser cases pass. Full static/unit/data/phase gates passed; merged runner/review/cache regressions, current imports and Pages build pass. Actual map fixtures now open their enclosing result panel and provide coherent class progression for the real sheet; no product assertion weakened.",
       "releaseState": "Verified locally; release preparation. Level 1 38/57 (66.7%); catalog 89/368 (24.2%). Not pushed or confirmed live yet."
+    },
+    {
+      "id": "L1P — weapon-hit bonus foundation",
+      "date": "2026-12-27",
+      "summary": "Strict versioned self-only weapon-hit bonus profile and immutable paid capture, ordinary/critical bonus dice, actual typed radiant defense reuse and original actor/body/concentration/time binding. Catalog Divine Favor damage data is interpreted as a lasting hit bonus rather than instant damage; its existing damage/effect aliases remain intact.",
+      "validation": "Six focused model cases pass for actual catalog compatibility, corrupted/future versions, isolation, misses/spell attacks, exact critical dice, typed defenses, aliases/physical copies, expiry and replacement concentration. No actual casting recipe or Playable promotion yet.",
+      "releaseState": "Local only on separate combat-buffs branch; checked Mage/ward candidates remain unchanged."
+    },
+    {
+      "id": "L1P — canonical weapon bonus and combined hit",
+      "date": "2026-12-27",
+      "summary": "Divine Favor is connected as Partial with real Paladin bonus-action/slot payment and original self effect. Supported recorded weapon hits capture its dice once, preserve the protected base hit and apply both components as one HP/concentration event. Weapon cantrip follow-ups remain unchanged; known hits cannot receive a second guided copy.",
+      "validation": "28 focused models and 223 related catalog/guided/outcome models pass. Two weapon-cantrip combination cases verify one initial concentration check while preserving movement-thunder/fire-leap captures. Actual native, browser, mapped and broad acceptance remain pending; recipe support alone is not Playable.",
+      "releaseState": "Local only. Level 1 38 Playable /1 Partial /18 Not Started (66.7%); catalog89/368 Playable (24.2%). Checked Mage and ward releases remain unchanged."
+    },
+    {
+      "id": "L1P — external resolution and actual controls",
+      "date": "2026-12-27",
+      "summary": "Legacy/separately resolved hits can retain actual final bonus damage and combined-save outcome without rolling or changing HP, checks, resources or scene control. An unresolved separate bonus rejects concentrating targets, directing them to the single combined recorded hit. Active buff guidance, guarded controls, focus retention, retry and owner history are connected.",
+      "validation": "31 focused models, all11 canonical native permission/concurrency/SDK cases and6 desktop/phone actual result-panel cases pass. The first map run cast the real Paladin spell and queued the real staff attack, then failed because its fixture looked for a ranged-only field; corrected melee navigation is under test. New release cache/alias and runner checks pass. No force clicks or product assertion weakening.",
+      "releaseState": "Local only; Divine Favor remains Partial until mapped and broad gates finish."
+    },
+    {
+      "id": "L1P — actual map regressions and broad acceptance",
+      "date": "2026-12-27",
+      "summary": "Real mapped Paladin casting and staff targeting exposed an ignored saved character AC and a null monster-animation lookup. Shared fixes preserve explicit token AC and real monster sequences. Precise Enter/Space targeting handles overlapping pieces; Escape before confirmation spends no action. The full map now proves original casting, one combined hit/save, actual sheet cleanup and reload.",
+      "validation": "Two actual desktop/phone map journeys pass, including a runtime module-health assertion. Three shared regressions are red-before/green-after. All67 related browser cases and full local static/unit/data/phase/Pages gates pass. Full native676 remains running in its original process; no Playable promotion until its terminal pass.",
+      "releaseState": "Local only. Divine Favor remains Partial while the final native gate finishes."
+    },
+    {
+      "id": "L1P — verified Divine Favor",
+      "date": "2026-12-27",
+      "summary": "Divine Favor reaches Playable: one actual Paladin bonus-action cast, original self concentration, automatic supported weapon-hit capture, correct critical dice/typed defenses, one combined damage/save event, guarded external rulings, cleanup and reload. Weapon cantrip follow-ups and old manual/custom content remain intact. Shared map/combat AC, null-animation and precise keyboard-targeting fixes are included.",
+      "validation": "34 focused weapon-buff/shared regressions, all676 native security/spell cases including11 new canonical cases, all67 related browser cases and two full mapped desktop/phone journeys pass. Full local static/unit/data/preset/progress/phase/Pages gates pass; final audit/cache metadata checks follow promotion. No tests, scopes, resource guards or assertions weakened.",
+      "releaseState": "Verified local release candidate. Level1 39/57 (68.4%),catalog90/368 (24.5%). Not confirmed live; publication and exact-head checks remain separate."
     }
   ],
   "benchmark": "playable-first-v1",
-  "currentBatch": "L1O — Protection from Evil and Good verified Playable locally; release preparation"
+  "currentBatch": "L1P — Divine Favor verified Playable locally; checked release preparation"
 }

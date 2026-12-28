@@ -8234,7 +8234,14 @@ async function beginCombatActionTargeting({
     if (event.key === "Escape") {
       cleanup({ lifecycle: "cancelled", message: `${lifecycle.actionName} targeting cancelled.` });
       text(E.templateStatus, "Combat action targeting cancelled.");
+      return;
     }
+    const token = event.target.closest?.(".hg-token[data-token-id]");
+    if (!["Enter", " "].includes(event.key) || !token || !E.battleMapSurface?.contains(token) ||
+        event.target.closest?.(".hg-token-delete, .hg-token-elevation-controls")) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (!event.repeat) void onClick(event);
   };
   const onClick = async (event) => {
     const targetElement = event.target.closest?.(".hg-token[data-token-id]");
@@ -8317,7 +8324,7 @@ async function beginCombatActionTargeting({
   document.addEventListener("keydown", onKeyDown, true);
   text(
     E.templateStatus,
-    `${action?.name || "Action"}: click a target token. Shift-click to collect multiple targets; Escape cancels.`
+    `${action?.name || "Action"}: click a target token, or focus it and press Enter or Space. Shift selects multiple targets; Escape cancels.`
   );
   return true;
 }

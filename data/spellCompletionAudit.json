@@ -6178,85 +6178,109 @@
     {
       "id": "divine-favor",
       "level": 1,
-      "status": "not-started",
+      "status": "playable",
       "group": "weapon-rider",
-      "catalogFingerprint": "9393750aa484c02ff36d735b881dc4f9218f419952874e3924fbc6bb57ac5fa3",
-      "reviewDepth": "catalog/profile baseline plus narrative-branch review",
+      "catalogFingerprint": "77517edad08307bdb6c0bd3d59ace384787516cb5596e80ed298efe00faed5e2",
+      "reviewDepth": "L1P individual essential acceptance: canonical Paladin payment, combined-hit and guided external resolution, full native/browsers, mapped sheet cleanup and reload",
       "implemented": [
-        "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present."
+        "Canonical Paladin bonus-action payment and higher-slot casting create one original self-only one-minute concentration effect without dealing instant damage. Current native/body bindings and original cleanup are guarded; older explicitly manual paid declarations retain their original semantics.",
+        "Actual recorded supported weapon attacks capture the active bonus once, retain immutable normal and critical dice in the protected weapon receipt, apply weapon and radiant defenses separately and then use one combined HP/condition-damage/concentration event. Misses do not consume the lasting buff. Weapon-cantrip initial damage includes the bonus without changing their original fire-leap or movement-thunder follow-ups.",
+        "A separate DM-confirmed hit path retains actual target, hit/critical ruling, original attack-cost review and protected damage/ending history without spending another action or slot. Known recorded attacks already carrying the bonus cannot receive a duplicate guided copy. Legacy or separately resolved damage needs explicit combined-damage/concentration review.",
+        "Thirty-one focused models, eleven canonical native permission/concurrency/SDK cases and six desktop/phone actual result-panel cases pass. Native ordinary/critical attacks create one combined damage/save event. Actual controls retain focus, restore retry, keep owner history and record external results without touching already-resolved HP or saves. Canonical mapped and broader regression gates remain pending.",
+        "Actual desktop/phone Paladin map journeys pass through bonus-action slot use, exact weapon targeting, one combined weapon/radiant HP event and concentration check, original character-sheet concentration ending and reload. All676 native security/spell cases, 67 related browser cases and full local static/unit/data/phase/Pages gates pass. Saved character AC fallback and character-action animation lookup have red-before/green-after shared regressions; keyboard targeting supports precise overlapping-token activation and free cancellation."
       ],
-      "missingMechanics": [
-        "No spell-specific playable casting/control/cleanup workflow yet."
+      "missingMechanics": [],
+      "limitations": [
+        "Ordinary supported recorded weapon hits automatically include the bonus in one combined event. Legacy/separately resolved hits record actual external damage and combined concentration outcomes without another HP write. Unresolved separate bonuses against concentrating targets are rejected; use the actual recorded weapon attack or retain a completed external ruling instead.",
+        "Private/transformed/unusual bodies require separate DM handling. Optional materials, equipment, ammunition and advanced component enforcement remain deferred."
       ],
-      "limitations": [],
       "sharedBlockers": [],
       "reviewedCode": [
-        "data/defaultSpells.js",
-        "data/spellExecutionRecipes.js",
+        "data/levelOneWeaponBuffProfiles.js",
+        "spells/spellWeaponBuff.js",
+        "spells/spellWeaponBuffRequest.js",
+        "spells/spellWeaponAttackBonuses.js",
+        "spells/spellWeaponBuffHits.js",
+        "spells/spellWeaponBuffHitPersistence.js",
         "spells/spellBehaviorPresets.js",
-        "spells/guidedSpellCasts.js",
-        "spells/guidedSpellPanel.js",
-        "spells/guidedSpellPersistence.js",
-        "spells/spellOutcomes.js"
+        "spells/spellOutcomes.js",
+        "spells/spellOutcomeProtocol.js",
+        "spells/spellOutcomePersistence.js",
+        "combat/characterCombatCommands.js",
+        "combat/monsterSpellcasting.js",
+        "combat/attackRollPersistence.js",
+        "combat/weaponHitDamage.js",
+        "spells/weaponCantrips.js",
+        "effects/effectModel.js",
+        "effects/conditionPersistence.js",
+        "spells/spellOutcomePanel.js",
+        "tests/spell-weapon-buff.test.mjs",
+        "tests/spell-weapon-buff-casting.test.mjs",
+        "tests/spell-weapon-buff-hits.test.mjs",
+        "spells/spellWeaponBuffPanel.js",
+        "tests/weapon-buffs-emulator.test.mjs",
+        "tests/level1-weapon-buffs.spec.mjs",
+        "tests/mapped-weapon-buffs.spec.mjs",
+        "combat/attackRolls.js",
+        "combat/combatActionPlan.js",
+        "tests/spell-combat-regressions.test.mjs",
+        "app.js"
       ],
-      "guidedJudgmentReviewed": false,
+      "guidedJudgmentReviewed": true,
       "previousClassification": "not-started",
       "playability": {
-        "reviewState": "pending-level-review",
-        "resolutionMode": "none",
-        "essentialBlockers": [
-          "No spell-specific playable casting/control/cleanup workflow yet."
-        ],
+        "reviewState": "reviewed",
+        "resolutionMode": "mixed",
+        "essentialBlockers": [],
         "deferredFeatures": [
-          "Implement weapon/item linkage, hit or later triggers, original casting statistics, consumption and end/unequip/recast cleanup.",
-          "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
-          "Protected private-caster/target execution and records are not equivalent to the public path."
+          "Optional materials, ammunition, free hands and advanced component enforcement remain deferred; future material/ammunition campaign settings default disabled.",
+          "Advanced private/transformed bodies and rare rule interactions remain later work."
         ],
-        "executionPath": "spells/spellOutcomes.js",
+        "executionPath": "spells/spellOutcomePersistence.js",
         "requirements": {
           "casting": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific casting is not implemented."
+            "state": "verified",
+            "evidence": "Canonical Paladin level1/2 payment models, eleven native permission cases and two actual desktop/phone map casting journeys pass."
           },
           "targeting": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific targeting is not implemented."
+            "state": "verified",
+            "evidence": "Only the original self creature gains the effect. Character aliases share the actor; physical monster bodies cannot borrow another body’s bonus."
           },
           "rolls": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific rolls is not implemented."
+            "state": "verified",
+            "evidence": "Original recorded weapon hits retain their own attack and critical result; ordinary/critical spell dice are captured once. A miss deals no bonus damage. Guided legacy/external rolls remain to be checked through actual controls."
           },
           "damageHealing": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific damageHealing is not implemented."
+            "state": "verified",
+            "evidence": "Weapon and radiant defenses apply separately before one combined HP event and concentration check. No healing is granted."
           },
           "effects": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific effects is not implemented."
+            "state": "verified",
+            "evidence": "One persistent original source-bound self buff survives misses and normal attacks; original source/body/profile/time checks and version rejection pass models."
           },
           "resources": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific resources is not implemented."
+            "state": "verified",
+            "evidence": "Actual normal slot pays once; upcasting adds no die or duration. Recorded hits and protected guided damage spend no new slot."
           },
           "actionEconomy": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific actionEconomy is not implemented."
+            "state": "verified",
+            "evidence": "Casting uses the actual bonus-action resource; weapon attacks use their ordinary workflow. The bonus itself creates no attack/action/reaction."
           },
           "duration": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific duration is not implemented."
+            "state": "verified",
+            "evidence": "One minute and original concentration are retained; expired or replacement concentration cannot create a new effect or hit. Already recorded damage is not cancelled by later original concentration ending."
           },
           "cleanup": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific cleanup is not implemented."
+            "state": "verified",
+            "evidence": "Original effect removal clears only matching original concentration and checks; newer spells survive. Actual sheet ending, automatic map cleanup and reload pass on desktop/phone. External rulings remain readable after cleanup."
           },
           "persistence": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific persistence is not implemented."
+            "state": "verified",
+            "evidence": "All676 native security/spell cases pass, including11 canonical weapon-buff permission/concurrency/SDK cases. All67 related browser cases and two actual mapped desktop/phone Paladin journeys pass through original casting, combined damage/save, source sheet cleanup and reload. Full static/unit/data/phase and Pages gates pass."
           },
           "dmResolution": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific dmResolution is not implemented."
+            "state": "dm-guided",
+            "evidence": "Guarded actual hit/cost review, explicit external final damage/concentration outcome, retained history and cleanup work through actual desktop/phone controls and native transactions. No dice, HP, save or scene outcome is invented for already-resolved events."
           }
         }
       }

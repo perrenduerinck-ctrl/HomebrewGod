@@ -92,3 +92,11 @@
 [data-ward-possession-event] :is(input:not([type="checkbox"]),textarea,select) { box-sizing:border-box;width:100%;max-width:100%;min-width:0; }
 [data-ward-possession-event] button { min-height:36px;margin:.4rem 0; }
 [data-ward-possession-history] { border-top:1px solid #344360;padding-top:.5rem;overflow-wrap:anywhere; }
+
+[data-weapon-buff], [data-weapon-buff-history] { border:1px solid #344360;border-radius:.6rem;padding:.7rem;margin:.6rem 0;min-width:0;overflow-wrap:anywhere; }
+[data-weapon-buff] fieldset, [data-weapon-buff-external] { display:grid;gap:.6rem;min-width:0; }
+[data-weapon-buff] label { display:grid;gap:.3rem;min-width:0; }
+[data-weapon-buff] label:has(input[type="checkbox"]) { display:flex;align-items:flex-start;gap:.5rem; }
+[data-weapon-buff] input[type="checkbox"] { flex:0 0 auto;width:auto; }
+[data-weapon-buff] input, [data-weapon-buff] select, [data-weapon-buff] textarea { max-width:100%;min-width:0;box-sizing:border-box; }
+[data-weapon-buff-external][hidden] { display:none; }
