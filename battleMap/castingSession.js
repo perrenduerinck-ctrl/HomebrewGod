@@ -223,6 +223,7 @@ export function createCastResolution({
     concentrationReplaced: cleanText(concentrationReplaced),
     temporaryHp: timedTemporaryHp?getTemporaryHpAmountFormula(spell,temporaryHpBehavior.temporaryHpProfile,slotLevel):tableValueAtLevel(spell.temporaryHpBySlotLevel, slotLevel),
     temporaryHpRetaliation:timedTemporaryHp&&temporaryHpBehavior.temporaryHpProfile?.version===2?Object.freeze({version:1,trigger:'melee-hit',damageType:'cold',amount:getTemporaryHpAmountFormula(spell,temporaryHpBehavior.temporaryHpProfile,slotLevel)}):null,
+    ...(temporaryHpBehavior.supported&&temporaryHpBehavior.mobility?{mobility:structuredClone(temporaryHpBehavior.mobility)}:{}),
     resolutionNotes: cleanText(spell.resolutionNotes),
     followupSave: spell.followupSaveAbility ? Object.freeze({ability: spell.followupSaveAbility, dc: normalizedSaveDc, timing: cleanText(spell.followupSaveTiming)}) : null,
     affectedTokens: Object.freeze(

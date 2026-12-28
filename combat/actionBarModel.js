@@ -1,3 +1,4 @@
+import {readJumpMobility,scaleJumpDistances} from '../spells/spellMobilityProfile.js';
 import {
   collectCharacterActions,
   collectCharacterInventory,
@@ -65,22 +66,25 @@ export function getCharacterMovementModes(character = {}, token = {}) {
     .filter((mode) => mode.speed > 0);
 }
 
-export function getLegacyJumpProfile(character = {}) {
+export function getLegacyJumpProfile(character = {},{effects=[],token={},worldTime}={}) {
   const strength = Math.max(1, Math.round(number(
     character?.abilities?.scores?.str ?? character?.abilities?.strength ?? character?.abilities?.str,
     10
   )));
   const modifier = Math.floor((strength - 10) / 2);
+  const targetActorKey=token.linkedCharacterId?'characters:'+token.linkedCharacterId:token.linkedMonsterId||token.linkedMonster?.id?'monsters:'+(token.linkedMonsterId||token.linkedMonster.id):character.id?'characters:'+character.id:'';
+  const mobility=readJumpMobility(effects,{targetActorKey,tokenId:token.id,worldTime});
   const runningLong = strength;
   const runningHigh = Math.max(0, 3 + modifier);
-  return Object.freeze({
+  const base={
     strength,
     modifier,
     runningLong,
-    standingLong: Math.floor(runningLong / 2),
+    standingLong: runningLong / 2,
     runningHigh,
-    standingHigh: Math.floor(runningHigh / 2)
-  });
+    standingHigh: runningHigh / 2
+  };
+  return Object.freeze(mobility.needsReview?{...base,needsReview:true,reason:mobility.reason}:mobility.multiplier===1?base:scaleJumpDistances(base,mobility));
 }
 
 function fastItem(item, raw) {
@@ -148,7 +152,7 @@ function monsterEntries(monster = {}) {
   return [...actions, ...spells];
 }
 
-export function buildCombatActionBarModel({ token = {}, actor = null, actorKind = "generic" } = {}) {
+export function buildCombatActionBarModel({ token = {}, actor = null, actorKind = "generic", effects=[], context={} } = {}) {
   const isCharacter = actorKind === "character" && actor;
   const actions = isCharacter ? collectCharacterActions(actor) : [];
   const inventory = isCharacter ? collectCharacterInventory(actor).entries : [];
@@ -194,7 +198,7 @@ export function buildCombatActionBarModel({ token = {}, actor = null, actorKind 
     favorites: favoriteEntries,
     favoriteKeys: favorites,
     movementModes: getCharacterMovementModes(actor || {}, token),
-    jump: isCharacter ? getLegacyJumpProfile(actor) : null
+    jump: actor&&['character','monster'].includes(actorKind) ? getLegacyJumpProfile(actor,{effects,token,worldTime:context.worldTime}) : null
   });
 }
 

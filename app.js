@@ -1,3 +1,4 @@
+import {createJumpMapControls} from './combat/jumpMapControls.js';
 import {previewCombatArmorClass} from './effects/armorClass.js';
 import {wakeSleepingCreature} from './effects/conditionWakePersistence.js';
 import {captureConditionWakeReview} from './effects/conditionWake.js';
@@ -2292,93 +2293,13 @@ function maybeHandleRequestedTurnAdvance(room) {
   });
 }
 
-function beginJumpTargeting({ token, model, actionKey = "", actionAttemptId = "", actionName = "Jump" } = {}) {
-  const jump = model?.jump;
-  if (!jump) throw new Error("Jump distance needs a linked character's Strength score.");
-  if (movementSystem?.getState?.().combatActive !== true) {
-    return {
-      message: `Jump: STR ${jump.strength}. Outside initiative, use normal token movement; in combat, Jump previews and spends movement.`
-    };
-  }
-  const container = tokenSystem?.getTokenContainerForCurrentView?.();
-  if (!container) throw new Error("The current map is not ready for jump targeting.");
-  let release = () => false;
-  const lifecycle = {
-    actionKey,
-    actionAttemptId,
-    sourceTokenId: token.id,
-    actorName: token.name || "Token",
-    actionName
-  };
-  dispatchCombatActionLifecycle(lifecycle, "targeting", `${actionName} targeting started.`);
-  const cleanup = () => {
-    container.removeEventListener("click", onClick, true);
-    document.removeEventListener("keydown", onKeyDown, true);
-  };
-  const onKeyDown = (event) => {
-    if (event.key !== "Escape") return;
-    cleanup();
-    release();
-    dispatchCombatActionLifecycle(lifecycle, "cancelled", `${actionName} targeting cancelled.`);
-    combatActionBarSystem?.setStatus?.("Jump targeting cancelled.");
-  };
-  const onClick = (event) => {
-    if (event.target.closest?.(".hg-combat-action-bar, #battleTopBar")) return;
-    const rect = container.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const endPosition = {
-      x: Math.max(0, Math.min(100, (event.clientX - rect.left) / rect.width * 100)),
-      y: Math.max(0, Math.min(100, (event.clientY - rect.top) / rect.height * 100)),
-      elevation: Number(token.elevation) || 0
-    };
-    const measurement = {
-      viewportWidth: rect.width,
-      viewportHeight: rect.height,
-      pixelsPerSquare: getBattleMapGridPixelSize(),
-      feetPerSquare: getRulerFeetPerSquare()
-    };
-    const distanceFeet = deriveMovementDistance({ startPosition: token, endPosition, measurement });
-    if (distanceFeet > jump.runningLong) {
-      combatActionBarSystem?.setStatus?.(
-        `That landing is ${distanceFeet} ft away. Running long jump maximum: ${jump.runningLong} ft; standing: ${jump.standingLong} ft.`,
-        "error"
-      );
-      return;
-    }
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    movementSystem.previewMove({
-      tokenId: token.id,
-      turnKey: movementSystem.getState().movementTurnKey,
-      startPosition: token,
-      endPosition,
-      distanceFeet,
-      measurement
-    });
-    cleanup();
-    release();
-    dispatchCombatActionLifecycle(lifecycle, "awaiting", `${actionName} movement preview is awaiting confirmation.`);
-    tokenSystem.render(currentRoomData || {});
-    combatActionBarSystem?.setStatus?.(
-      `Jump preview: ${distanceFeet} ft. Confirm it in Movement. High jump: ${jump.runningHigh} ft running / ${jump.standingHigh} ft standing.`,
-      "success"
-    );
-  };
-  release = mapInteractionController.acquire({
-    id: "combat-jump",
-    label: "Jump targeting",
-    cancel: () => {
-      cleanup();
-      dispatchCombatActionLifecycle(lifecycle, "cancelled", `${actionName} targeting cancelled.`);
-    }
-  });
-  container.addEventListener("click", onClick, true);
-  document.addEventListener("keydown", onKeyDown, true);
-  return {
-    state: "targeting",
-    message: `Jump: STR ${jump.strength}. Click a landing point within ${jump.runningLong} ft (standing ${jump.standingLong} ft); Escape cancels.`
-  };
+let jumpMapControls=null;
+function ensureJumpMapControls(){
+ if(jumpMapControls)return jumpMapControls;
+ jumpMapControls=createJumpMapControls({document,getRoomCode:()=>currentRoomCode,getUserUid:()=>currentUser?.uid||'',getRoomData:()=>currentRoomData||{},getContainer:()=>tokenSystem?.getTokenContainerForCurrentView?.(),getTokens:()=>tokenSystem?.getRoomTokens?.()||[],getEffects:getGameplayEffectsForToken,getMovement:()=>movementSystem?.getState?.(),getMeasurement:container=>({viewportWidth:container.clientWidth,viewportHeight:container.clientHeight,pixelsPerSquare:getBattleMapGridPixelSize(),feetPerSquare:getRulerFeetPerSquare()}),getDependencies:()=>({db,doc,runTransaction,serverTimestamp,roomCode:currentRoomCode,userUid:currentUser?.uid||'',getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''}),areaSources:(spellOutcomePanelSystem?.getAreas()||[]).map(entry=>({kind:entry.source.kind,id:entry.source.id}))}),acquireInteraction:options=>mapInteractionController.acquire(options),dispatchLifecycle:dispatchCombatActionLifecycle,onSubmitted:submission=>ensureSpellOutcomePanel()?.revealJumpRequest(submission),onNotice:(message,tone='')=>combatActionBarSystem?.setStatus?.(message,tone)});
+ return jumpMapControls;
 }
+async function beginJumpTargeting(options={}){return ensureJumpMapControls().begin(options);}
 
 function longCastingMutator(actorKind, command) {
   const mutate = (remote, context) => applyLongCastingCommand(remote, { ...command, actorKind }, context);
@@ -6529,6 +6450,7 @@ function formatCastResolution(resolution, { preview = false } = {}) {
   if (resolution.followupSave) parts.push(`${resolution.followupSave.ability.toUpperCase()} save${resolution.followupSave.dc === null ? "" : ` DC ${resolution.followupSave.dc}`} ${resolution.followupSave.timing}`);
   if (resolution.temporaryHp) parts.push(`Temporary HP: ${resolution.temporaryHp} (does not stack)`);
   if (resolution.temporaryHpRetaliation) parts.push(`On a melee hit while this pool remains: ${resolution.temporaryHpRetaliation.amount} ${resolution.temporaryHpRetaliation.damageType} retaliation; no immediate damage from casting.`);
+  if(resolution.mobility?.kind==='jump-distance')parts.push(`Jump distances ×${resolution.mobility.multiplier} for one minute; ordinary speed and movement still apply.`);
   if (resolution.resolutionNotes) parts.push(resolution.resolutionNotes);
   if (resolution.castingSourceName) parts.push(`Source: ${resolution.castingSourceName}`);
   if (resolution.slotLevel > 0) parts.push(`Cast level ${resolution.slotLevel}`);
@@ -7660,6 +7582,7 @@ function ensureSpellOutcomePanel() {
   const root=document.getElementById("spellOutcomesPanel");if(!root)return null;
   spellOutcomePanelSystem=createSpellOutcomePanel({root,db,collection,doc,onSnapshot,runTransaction,serverTimestamp,
     getRoomCode:()=>currentRoomCode,getUserUid:()=>currentUser?.uid,getIsDm:()=>currentIsDM,
+    onJumpPreview:request=>ensureJumpMapControls().preview(request),onHideJumpPreview:()=>jumpMapControls?.hide(),onJumpResolved:receipt=>ensureJumpMapControls().resolved(receipt),
     getReactionWindows:()=>Array.isArray(currentRoomData?.reactionWindows)?currentRoomData.reactionWindows:[],
     getCastInterruptions:()=>Array.isArray(currentRoomData?.castInterruptions)?currentRoomData.castInterruptions:[],
     onInterruptionReveal:()=>{if(activeSpellCastingSession?.getState()?.phase==='confirmed')cancelActiveSpellCasting();},

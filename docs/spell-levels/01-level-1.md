@@ -1,8 +1,8 @@
 # Level 1 playability checklist
 
-[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 17 / Partial: 0 / Playable: 40 / Advanced: 0 / Complete: 0
+[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 16 / Partial: 0 / Playable: 41 / Advanced: 0 / Complete: 0
 
-**Playable or better: 40/57 (70.2%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
+**Playable or better: 41/57 (71.9%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
 
 ## Immediate damage
 
@@ -1130,33 +1130,34 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("expeditious-retreat")`.
 
-### Jump — Not Started
+### Jump — Playable
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
-- **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** No spell-specific playable casting/control/cleanup workflow yet.
-- **Deferred automation / optional features:** Implement actual destination/path/distance, passengers, movement modes and ending behavior. Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **Present:** One action and the actual selected spell slot pay for the original touch cast. The saved public recipient gains tripled jump distances for the original minute; higher slots do not add speed, movement, damage or healing. Actual Strength and the same active profile drive running/standing long/high limits, including fractional feet and nonstacking duplicate spells. Public monster bodies remain distinct; unknown versions and clocks require review. The map offers an explicit plan, Escape/cancel, passive route preview and owner request or direct DM review. Actual run-up, obstacles, support, landing and any separate falling outcome are recorded. Fresh effect, time, body, turn, position, Strength, terrain and remaining movement are checked again at approval. Protected original-declaration receipts charge normal movement exactly once, retain supported elevation and survive reconnect. Cancellation/rejection spend no movement; neither movement approval nor spell cleanup spends another action/reaction/slot. 693 native security/spell cases,93 related browser cases,51 focused models and2 final actual mapped desktop/phone Druid journeys pass, with9 focused native Jump cases and12 direct UI cases. Full local static/data/unit/phase/source-ownership gates and Pages build pass. Only the Jump fingerprint is re-audited; older paid guided casts and all unrelated catalog evidence remain intact.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Optional material/ammunition/equipment and advanced component enforcement; material/ammunition campaign settings will default disabled. Private/transformed bodies, unusual interactions and visual polish remain later work.
+- **DM decisions and limits:** The DM reviews the actual physical arc, obstacles, support, run-up, unusual Athletics requirements and falling consequences; the map line is a proposal, not a simulated flight path. Outside initiative use ordinary map controls with the displayed limits. Airborne frightened-path interactions and nonlinear movement-trigger riders require separate recorded DM resolution through ordinary controls; this batch does not infer these rare interactions automatically. Private/transformed bodies and optional component/equipment enforcement remain later work.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Spell-specific casting is not implemented. |
-| targeting | unreviewed | Spell-specific targeting is not implemented. |
-| rolls | unreviewed | Spell-specific rolls is not implemented. |
-| damageHealing | unreviewed | Spell-specific damageHealing is not implemented. |
-| effects | unreviewed | Spell-specific effects is not implemented. |
-| resources | unreviewed | Spell-specific resources is not implemented. |
-| actionEconomy | unreviewed | Spell-specific actionEconomy is not implemented. |
-| duration | unreviewed | Spell-specific duration is not implemented. |
-| cleanup | unreviewed | Spell-specific cleanup is not implemented. |
-| persistence | unreviewed | Spell-specific persistence is not implemented. |
-| dmResolution | unreviewed | Spell-specific dmResolution is not implemented. |
+| casting | verified | Actual canonical Druid map casts and real owner payment select one normal spell slot and one action; invalid captures reject before spending. |
+| targeting | dm-guided | The actual selected touch recipient is confirmed. Running/standing long/high route, paid run-up, obstacles and supported landing receive a recorded DM decision; actual character and public monster body bindings are revalidated. |
+| rolls | dm-guided | Jump has no attack or save. Any actual Athletics requirement and falling consequence are included in the DM route ruling and ordinary recorded controls; no fictional roll or automatic arc is invented. |
+| damageHealing | not-applicable | Casting Jump changes jump distances, with no intrinsic damage or healing. Separate actual falling consequences remain a DM route ruling and ordinary damage entry. |
+| effects | verified | The same original timed profile triples actual Strength-based long/high distances, preserves fractional halves and never adds speed or movement. Duplicate effects choose the strongest multiplier without multiplication. |
+| resources | verified | Canonical owner native casts at levels1/2 and all-slot inventory models pass; mapped class payment spends one selected slot. Approval, cancellation, rejection and cleanup spend no additional slot. |
+| actionEconomy | verified | Original casting spends one action. Each approved jump spends only its current ordinary movement budget; ten feet of actual run-up must already be paid for running declarations. No bonus action or reaction is minted. |
+| duration | verified | Original one-minute campaign time is retained. Late application cannot create a fresh minute; stale boosted approval after expiry rejects without movement. Jump requires no concentration. |
+| cleanup | verified | Removing/expiring the owned buff restores ordinary limits and preserves unrelated fields. Actual desktop/phone map journeys confirm automatic effect expiry and retained jump history after reload. |
+| persistence | verified | 693 native security/spell cases pass, including9 actual Jump permission/concurrency/SDK/public-monster cases. Two competing DMs charge once; owner cannot forge protected authority.93 related browser cases and2 final full map journeys pass through cancellation, approval, movement, expiry and reconnect. |
+| dmResolution | dm-guided | Actual owner requests and DM approvals/rejections retain original intent, review and outcomes. Pending stale requests keep the ruling for retry/reject. Route previews do not capture input or alter map images; focus-safe controls survive background updates. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("jump")`.
+Reviewed code: [data/levelOneMobilityProfiles.js](../../data/levelOneMobilityProfiles.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellMobilityProfile.js](../../spells/spellMobilityProfile.js), [spells/spellMobilityRequest.js](../../spells/spellMobilityRequest.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomeProtocol.js](../../spells/spellOutcomeProtocol.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [spells/spellOutcomePanel.js](../../spells/spellOutcomePanel.js), [effects/effectModel.js](../../effects/effectModel.js), [combat/characterCombatCommands.js](../../combat/characterCombatCommands.js), [combat/monsterSpellcasting.js](../../combat/monsterSpellcasting.js), [combat/actionBarModel.js](../../combat/actionBarModel.js), [combat/actionBar.js](../../combat/actionBar.js), [battleMap/castingSession.js](../../battleMap/castingSession.js), [app.js](../../app.js), [tests/spell-mobility-profile.test.mjs](../../tests/spell-mobility-profile.test.mjs), [tests/spell-mobility-casting.test.mjs](../../tests/spell-mobility-casting.test.mjs), [combat/jumpMovement.js](../../combat/jumpMovement.js), [combat/jumpRequests.js](../../combat/jumpRequests.js), [combat/jumpPersistence.js](../../combat/jumpPersistence.js), [combat/jumpMapControls.js](../../combat/jumpMapControls.js), [combat/jumpPlanDialog.js](../../combat/jumpPlanDialog.js), [combat/jumpPanel.js](../../combat/jumpPanel.js), [tests/jump-movement.test.mjs](../../tests/jump-movement.test.mjs), [tests/jump-requests.test.mjs](../../tests/jump-requests.test.mjs), [tests/mobility-spells-emulator.test.mjs](../../tests/mobility-spells-emulator.test.mjs), [tests/level1-mobility.spec.mjs](../../tests/level1-mobility.spec.mjs), [tests/mapped-mobility.spec.mjs](../../tests/mapped-mobility.spec.mjs), [tests/fixtures/mobility-spells.mjs](../../tests/fixtures/mobility-spells.mjs). Catalog selector: `getDefaultSpellById("jump")`.
 
 ### Longstrider — Playable
 

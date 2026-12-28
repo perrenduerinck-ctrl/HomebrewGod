@@ -7,18 +7,18 @@
   "currentLevel": 1,
   "total": 368,
   "counts": {
-    "not-started": 210,
+    "not-started": 209,
     "partial": 67,
-    "playable": 91,
+    "playable": 92,
     "advanced": 0,
     "complete": 0
   },
-  "playableOrBetter": 91,
-  "playablePercent": 24.72826086956522,
+  "playableOrBetter": 92,
+  "playablePercent": 25,
   "completePercent": 0,
   "dmGuidedWorkflows": 21,
-  "pendingEssentialReviews": 277,
-  "supportedRecipes": 95,
+  "pendingEssentialReviews": 276,
+  "supportedRecipes": 96,
   "levels": [
     {
       "level": 0,
@@ -4513,14 +4513,14 @@
       "label": "Level 1",
       "total": 57,
       "counts": {
-        "not-started": 17,
+        "not-started": 16,
         "partial": 0,
-        "playable": 40,
+        "playable": 41,
         "advanced": 0,
         "complete": 0
       },
-      "playableOrBetter": 40,
-      "playablePercent": 70.17543859649123,
+      "playableOrBetter": 41,
+      "playablePercent": 71.9298245614035,
       "completePercent": 0,
       "ready": false,
       "spells": [
@@ -8297,90 +8297,115 @@
         {
           "id": "jump",
           "level": 1,
-          "status": "not-started",
+          "status": "playable",
           "group": "movement",
-          "catalogFingerprint": "ec00dd864c86554e130f6ac62cf1e3e12462cb93b365497efa8421486b214c01",
-          "reviewDepth": "catalog/profile baseline plus narrative-branch review",
+          "catalogFingerprint": "993f2a38c45515c34acb600445b3fdda79eb690183b896f21626752aea28f7f2",
+          "reviewDepth": "L1R individual essential acceptance: canonical paid touch cast, fresh standing/running long/high map requests, recorded DM approval, protected movement and reload/cleanup",
           "implemented": [
-            "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present."
+            "One action and the actual selected spell slot pay for the original touch cast. The saved public recipient gains tripled jump distances for the original minute; higher slots do not add speed, movement, damage or healing.",
+            "Actual Strength and the same active profile drive running/standing long/high limits, including fractional feet and nonstacking duplicate spells. Public monster bodies remain distinct; unknown versions and clocks require review.",
+            "The map offers an explicit plan, Escape/cancel, passive route preview and owner request or direct DM review. Actual run-up, obstacles, support, landing and any separate falling outcome are recorded. Fresh effect, time, body, turn, position, Strength, terrain and remaining movement are checked again at approval.",
+            "Protected original-declaration receipts charge normal movement exactly once, retain supported elevation and survive reconnect. Cancellation/rejection spend no movement; neither movement approval nor spell cleanup spends another action/reaction/slot.",
+            "693 native security/spell cases,93 related browser cases,51 focused models and2 final actual mapped desktop/phone Druid journeys pass, with9 focused native Jump cases and12 direct UI cases. Full local static/data/unit/phase/source-ownership gates and Pages build pass. Only the Jump fingerprint is re-audited; older paid guided casts and all unrelated catalog evidence remain intact."
           ],
-          "missingMechanics": [
-            "No spell-specific playable casting/control/cleanup workflow yet."
+          "missingMechanics": [],
+          "limitations": [
+            "The DM reviews the actual physical arc, obstacles, support, run-up, unusual Athletics requirements and falling consequences; the map line is a proposal, not a simulated flight path. Outside initiative use ordinary map controls with the displayed limits.",
+            "Airborne frightened-path interactions and nonlinear movement-trigger riders require separate recorded DM resolution through ordinary controls; this batch does not infer these rare interactions automatically. Private/transformed bodies and optional component/equipment enforcement remain later work."
           ],
-          "limitations": [],
           "sharedBlockers": [],
           "reviewedCode": [
-            "data/defaultSpells.js",
+            "data/levelOneMobilityProfiles.js",
             "data/spellExecutionRecipes.js",
+            "spells/spellMobilityProfile.js",
+            "spells/spellMobilityRequest.js",
             "spells/spellBehaviorPresets.js",
-            "spells/guidedSpellCasts.js",
-            "spells/guidedSpellPanel.js",
-            "spells/guidedSpellPersistence.js",
-            "spells/spellOutcomes.js"
+            "spells/spellOutcomes.js",
+            "spells/spellOutcomeProtocol.js",
+            "spells/spellOutcomePersistence.js",
+            "spells/spellOutcomePanel.js",
+            "effects/effectModel.js",
+            "combat/characterCombatCommands.js",
+            "combat/monsterSpellcasting.js",
+            "combat/actionBarModel.js",
+            "combat/actionBar.js",
+            "battleMap/castingSession.js",
+            "app.js",
+            "tests/spell-mobility-profile.test.mjs",
+            "tests/spell-mobility-casting.test.mjs",
+            "combat/jumpMovement.js",
+            "combat/jumpRequests.js",
+            "combat/jumpPersistence.js",
+            "combat/jumpMapControls.js",
+            "combat/jumpPlanDialog.js",
+            "combat/jumpPanel.js",
+            "tests/jump-movement.test.mjs",
+            "tests/jump-requests.test.mjs",
+            "tests/mobility-spells-emulator.test.mjs",
+            "tests/level1-mobility.spec.mjs",
+            "tests/mapped-mobility.spec.mjs",
+            "tests/fixtures/mobility-spells.mjs"
           ],
-          "guidedJudgmentReviewed": false,
+          "guidedJudgmentReviewed": true,
           "previousClassification": "not-started",
           "playability": {
-            "reviewState": "pending-level-review",
-            "resolutionMode": "none",
-            "essentialBlockers": [
-              "No spell-specific playable casting/control/cleanup workflow yet."
-            ],
+            "reviewState": "reviewed",
+            "resolutionMode": "mixed",
+            "essentialBlockers": [],
             "deferredFeatures": [
-              "Implement actual destination/path/distance, passengers, movement modes and ending behavior.",
-              "Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
-              "Protected private-caster/target execution and records are not equivalent to the public path."
+              "Optional material/ammunition/equipment and advanced component enforcement; material/ammunition campaign settings will default disabled.",
+              "Private/transformed bodies, unusual interactions and visual polish remain later work."
             ],
-            "executionPath": "spells/spellOutcomes.js",
+            "executionPath": "spells/spellOutcomePersistence.js",
             "requirements": {
               "casting": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific casting is not implemented."
+                "state": "verified",
+                "evidence": "Actual canonical Druid map casts and real owner payment select one normal spell slot and one action; invalid captures reject before spending."
               },
               "targeting": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific targeting is not implemented."
+                "state": "dm-guided",
+                "evidence": "The actual selected touch recipient is confirmed. Running/standing long/high route, paid run-up, obstacles and supported landing receive a recorded DM decision; actual character and public monster body bindings are revalidated."
               },
               "rolls": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific rolls is not implemented."
+                "state": "dm-guided",
+                "evidence": "Jump has no attack or save. Any actual Athletics requirement and falling consequence are included in the DM route ruling and ordinary recorded controls; no fictional roll or automatic arc is invented."
               },
               "damageHealing": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific damageHealing is not implemented."
+                "state": "not-applicable",
+                "evidence": "Casting Jump changes jump distances, with no intrinsic damage or healing. Separate actual falling consequences remain a DM route ruling and ordinary damage entry."
               },
               "effects": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific effects is not implemented."
+                "state": "verified",
+                "evidence": "The same original timed profile triples actual Strength-based long/high distances, preserves fractional halves and never adds speed or movement. Duplicate effects choose the strongest multiplier without multiplication."
               },
               "resources": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific resources is not implemented."
+                "state": "verified",
+                "evidence": "Canonical owner native casts at levels1/2 and all-slot inventory models pass; mapped class payment spends one selected slot. Approval, cancellation, rejection and cleanup spend no additional slot."
               },
               "actionEconomy": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific actionEconomy is not implemented."
+                "state": "verified",
+                "evidence": "Original casting spends one action. Each approved jump spends only its current ordinary movement budget; ten feet of actual run-up must already be paid for running declarations. No bonus action or reaction is minted."
               },
               "duration": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific duration is not implemented."
+                "state": "verified",
+                "evidence": "Original one-minute campaign time is retained. Late application cannot create a fresh minute; stale boosted approval after expiry rejects without movement. Jump requires no concentration."
               },
               "cleanup": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific cleanup is not implemented."
+                "state": "verified",
+                "evidence": "Removing/expiring the owned buff restores ordinary limits and preserves unrelated fields. Actual desktop/phone map journeys confirm automatic effect expiry and retained jump history after reload."
               },
               "persistence": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific persistence is not implemented."
+                "state": "verified",
+                "evidence": "693 native security/spell cases pass, including9 actual Jump permission/concurrency/SDK/public-monster cases. Two competing DMs charge once; owner cannot forge protected authority.93 related browser cases and2 final full map journeys pass through cancellation, approval, movement, expiry and reconnect."
               },
               "dmResolution": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific dmResolution is not implemented."
+                "state": "dm-guided",
+                "evidence": "Actual owner requests and DM approvals/rejections retain original intent, review and outcomes. Pending stale requests keep the ruling for retry/reject. Route previews do not capture input or alter map images; focus-safe controls survive background updates."
               }
             }
           },
           "name": "Jump",
-          "recipeSupported": false
+          "recipeSupported": true
         },
         {
           "id": "longstrider",
