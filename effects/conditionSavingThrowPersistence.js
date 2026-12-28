@@ -1,3 +1,4 @@
+import {readCreatureWardExistingSave} from '../spells/spellCreatureWardPersistence.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {readSavingThrowActor} from '../combat/savingThrowActors.js';
 import {prepareSavingThrowConsumption} from '../combat/savingThrowConsumption.js';
@@ -35,11 +36,13 @@ export async function resolveConditionDamageSave(deps){
   if(!effects.some(effect=>effect.id===effectId))throw Error('The condition expired or its concentration ended before this save.');
   const profile=record.spell.damageSave,savingActor=await readSavingThrowActor(tx,{db,doc,roomCode,actor,kind,actorKey:targetActorKey,token}),derived=getActorSavingThrowBonus(savingActor.actor,savingActor.kind,profile.ability),known=Number.isInteger(derived)&&Math.abs(derived)<=100?derived:null;
   if(known!==null&&bonus!==null&&bonus!==known)throw Error('The creature now has a known saving throw bonus. Review its current statistics before rolling.');
-  const extra=profile.rollMode==='normal'?[]:[{id:'damage-save-rule',type:'buff',modifiers:[{kind:'saving-throw',mode:profile.rollMode,ability:profile.ability}]}],savingContext=getSavingThrowContext({ability:profile.ability,actor:savingActor.actor,token,effects:[...effects,...extra],bonus:known??bonus});
+  const wardSave=await readCreatureWardExistingSave(tx,{...deps,record,actor,token,effects,saveAbility:profile.ability});
+  const extra=profile.rollMode==='normal'?[]:[{id:'damage-save-rule',type:'buff',modifiers:[{kind:'saving-throw',mode:profile.rollMode,ability:profile.ability}]}],savingContext=getSavingThrowContext({ability:profile.ability,actor:savingActor.actor,token,effects:[...effects,...extra,...wardSave.effects],bonus:known??bonus});
   if(!savingContext.automaticFailure&&known===null&&bonus===null)throw Object.assign(Error('Confirm the target '+profile.ability.toUpperCase()+' saving throw bonus.'),{code:'condition-save-bonus-required'});
   // Retain the same d20 and extra-die results through transaction conflicts.
   if(!dice&&!savingContext.automaticFailure)dice=[1+Math.floor(random()*20),1+Math.floor(random()*20)];
   const roll=resolveSavingThrow({dice:dice||[],dc:record.spell.saveDc,context:savingContext,extraDice:savingContext.automaticFailure?[]:recordDice(savingContext.bonusDice),optionalChoice:deps.optionalChoice||null});
+  roll.notes.push(...wardSave.notes);
   roll.notes.push('Saving throw triggered by '+event.damage+' damage; the spell grants '+profile.rollMode+'.');if(known===null&&bonus!==null)roll.notes.push('DM confirmed saving throw bonus '+bonus+'.');roll.recordedAtMillis=Date.now();
   const passed=roll.outcome==='saved',prepared=passed?await prepareConditionMutation(tx,{db,doc,roomCode,userUid,record,remove:true,successfulSave:true,serverTimestamp,captureActorRevision:capture}):null,nextActor=prepared?.character||prepared?.monster||actor,nextState=(nextActor[stateKey]||={}),receipt={targetActorKey,targetTokenId:tokenId,effectId,damageEventId,passed,roll,...(record.spell.saveEndingVersion===1?{spellEnding:{version:1,spellId:record.spell.id,castId:record.spell.castId,sourceActorKey:record.spell.concentrationActorKey,startedAtMillis:record.spell.concentrationStartedAtMillis,ended:prepared?.concentrationEnded===true}}:{}),createdAtMillis:Date.now(),resolvedByUid:userUid};
   const actors=new Map([[targetActorKey,{ref:actorRef,value:nextActor,kind,id,revision:Number(actorSnap.data().revision)||0,touched:false}]]),tokens=new Map([[tokenId,{ref:doc(db,'rooms',roomCode,'tokens',tokenId),value:cloneFirestoreData(token),touched:false}]]);

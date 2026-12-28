@@ -1,3 +1,6 @@
+import {readCombatEffects} from './combatEffects.js';
+import {reviewCreatureWardCondition,finishCreatureWardConcentration} from '../spells/spellCreatureWard.js';
+import {getSpellTargetEligibility} from '../spells/spellConditionRules.js';
 import {finishSaveEnding} from '../spells/spellSaveEnding.js';
 import {finishActivatedRider} from '../spells/spellRiderActivation.js';
 import {getEffectExpirationReason} from './effectDuration.js';
@@ -12,7 +15,7 @@ import { applyMonsterConcentrationEvent } from "../combat/monsterSpellcasting.js
 import { getSpellcasterBlockReason } from "../spells/spellCastingRules.js";
 
 // Prepare every read before the caller writes the effect and companion records.
-export async function prepareConditionMutation(transaction, { db, doc, roomCode, userUid, record, tokenCollection = "tokens", remove = false, serverTimestamp, captureActorRevision = null, automaticReason = "", successfulSave = false }) {
+export async function prepareConditionMutation(transaction, { db, doc, roomCode, userUid, record, tokenCollection = "tokens", remove = false, serverTimestamp, captureActorRevision = null, automaticReason = "", successfulSave = false, wardSourceReview = null }) {
   const storedSnapshot=await transaction.get(doc(db,'rooms',roomCode,'effects',record.id));
   const stored=storedSnapshot.exists()?normalizeEffectInstance({...storedSnapshot.data(),id:record.id}):null;
   if(storedSnapshot.exists()&&!stored)throw Error('This saved condition needs DM review before changing its origin.');
@@ -79,6 +82,19 @@ export async function prepareConditionMutation(transaction, { db, doc, roomCode,
     }
     if(!record)throw Error('The condition origin needs a valid public source and target reference.');
   }
+  if(!remove&&tokenCollection==='tokens'&&record.type==='condition'&&['charmed','frightened'].includes(record.definitionId)&&(!stored||stored.type!=='condition'||stored.definitionId!==record.definitionId)){
+    const currentToken={...token,id:record.targetTokenId},targetActor=actorSnapshot?.exists()?actorSnapshot.data():{},effects=await readCombatEffects(transaction,{db,doc,roomCode,token:currentToken,context:{worldTime:room.data().worldTime,initiative:room.data().initiativeState,spellTurns:room.data().spellTurns}});
+    if(effects.some(effect=>(effect.spell||effect.timing?.spell)?.defense?.profile?.kind==='creature-ward'||(effect.spell||effect.timing?.spell)?.defenseNeedsReview)){
+    let sourceToken={},sourceActor={};if(record.sourceId){const source=await transaction.get(doc(db,'rooms',roomCode,'tokens',record.sourceId));if(source.exists())sourceToken={...source.data(),id:record.sourceId};const sourceKey=conditionActorKey(sourceToken);if(sourceToken.visibility==='dm')throw Error('A private condition source needs separate DM handling.');if(sourceKey){const split=sourceKey.indexOf(':'),source=await transaction.get(doc(db,'rooms',roomCode,sourceKey.slice(0,split),sourceKey.slice(split+1)));if(!source.exists()||source.data().visibility==='dm')throw Error('Use an available public original condition source.');sourceActor=source.data();}}
+    if(wardSourceReview!==null&&(!wardSourceReview||typeof wardSourceReview!=='object'||Array.isArray(wardSourceReview)||Object.keys(wardSourceReview).some(key=>!['creatureType','note'].includes(key))))throw Error('Record a supported source type and actual DM review for this ward.');
+    if(sourceToken.spellForm||sourceActor.combat?.activeSpellForm||sourceActor.spellcasting?.activeSpellForm)throw Error('The condition source changed body. Use a recorded separate DM source review.');
+    const nonCreature=wardSourceReview?.creatureType==='non-creature';if(nonCreature&&(conditionActorKey(sourceToken)||typeof wardSourceReview.note!=='string'||!wardSourceReview.note.trim()||wardSourceReview.note.length>1000))throw Error('Review an actual unlinked environmental source and record why it is not a creature; a known creature source cannot be reclassified.');
+    const review=nonCreature?{prevented:false,notes:['The DM confirmed a non-creature source; this creature ward does not prevent its condition.']}:reviewCreatureWardCondition({sourceActor,sourceToken,targetActor,targetToken:currentToken,targetEffects:effects,conditionId:record.definitionId,sourceCreatureType:wardSourceReview?.creatureType||'',sourceReviewNote:wardSourceReview?.note||''});if(review.prevented)throw Object.assign(Error(review.notes.join(' ')),{code:'creature-ward-prevented'});
+    const timing={...record.timing};delete timing.wardSourceReview;delete timing.wardSourceReviewNeedsReview;
+    if(review.notes.length){const type=nonCreature?'non-creature':getSpellTargetEligibility({actor:sourceActor,token:sourceToken,choice:wardSourceReview?.creatureType||''}).creatureType;if(type)timing.wardSourceReview={version:1,method:'manual-condition-source',sourceTokenId:record.sourceId,sourceActorKey:conditionActorKey(sourceToken),targetTokenId:record.targetTokenId,targetActorKey:conditionActorKey(currentToken),creatureType:type,note:wardSourceReview?.note?.trim()||'The current public source creature type was verified before applying this condition; the ward does not protect against it.'};}
+    record=normalizeEffectInstance({...record,timing});
+    }
+  }
   const temporaryHpTokenPatch={};
   let actor = null;const extraReferencePatches={};
   if (actorSnapshot?.exists()) {
@@ -95,8 +111,9 @@ export async function prepareConditionMutation(transaction, { db, doc, roomCode,
   }
   let activationSource=null,concentrationEnded=false;const endsDeclaredSpell=successfulSave||automaticReason==='world-time-expired';
   if(endsDeclaredSpell&&(spell?.saveEndingVersion!==undefined||spell?.saveEndingNeedsReview))finishSaveEnding(null,record);
-  if(remove&&stored&&(spell?.activationVersion===1||endsDeclaredSpell&&(spell?.saveEndingVersion!==undefined||spell?.saveEndingNeedsReview))){
-    const finish=state=>{const finished=endsDeclaredSpell&&spell?.saveEndingVersion!==undefined?finishSaveEnding(state,record):finishActivatedRider(state,record);concentrationEnded ||= finished;return finished;};
+  const endsCreatureWard=remove&&stored&&spell?.defense?.profile?.kind==='creature-ward'&&!spell.defenseNeedsReview;
+  if(remove&&stored&&(endsCreatureWard||spell?.activationVersion===1||endsDeclaredSpell&&(spell?.saveEndingVersion!==undefined||spell?.saveEndingNeedsReview))){
+    const finish=state=>{const finished=endsCreatureWard?finishCreatureWardConcentration(state,record):endsDeclaredSpell&&spell?.saveEndingVersion!==undefined?finishSaveEnding(state,record):finishActivatedRider(state,record);concentrationEnded ||= finished;return finished;};
     const sourceKey=spell.concentrationActorKey||'',sourceSplit=sourceKey.indexOf(':'),sourceKind=sourceKey.slice(0,sourceSplit),sourceId=sourceKey.slice(sourceSplit+1);
     if(sourceKey===key&&actor)finish(kind==='characters'?actor.combat:actor.spellcasting);
     else if(['characters','monsters'].includes(sourceKind)&&sourceId&&sourceId.length<=180&&!sourceId.includes('/')){

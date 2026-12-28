@@ -1,0 +1,42 @@
+import {cloneFirestoreData} from '../shared/firestoreData.js';
+import {runActorTransaction} from '../combat/actorTransaction.js';
+import {normalizeEffectInstance} from '../effects/effectModel.js';
+import {conditionActorKey} from '../effects/conditionSourceRules.js';
+import {getSpellTargetEligibility} from './spellConditionRules.js';
+import {creatureWardInteraction} from './spellDefenses.js';
+import {creatureWardsForRecipient} from './spellCreatureWard.js';
+import {readDefenseEvents,currentDefenseReview,assertDefenseEventBytes} from './spellDefenseEvents.js';
+import {validWardPossessionInput} from './spellWardPossessionProfile.js';
+const id=v=>typeof v==='string'&&v.length>0&&v.length<=180&&!v.includes('/');
+const note=v=>typeof v==='string'&&v.trim().length>0&&v.length<=1000;
+const canonical=v=>JSON.stringify(v,(_k,row)=>row&&typeof row==='object'&&!Array.isArray(row)?Object.fromEntries(Object.entries(row).sort(([a],[b])=>a.localeCompare(b))):row);
+export async function commandWardPossession(deps){
+ const {db,doc,serverTimestamp,roomCode,userUid,eventId,commandId,operation='record',decision,decisionId='',endingNote='',getCurrentScope=()=>({roomCode,userUid})}=deps;
+ if(![roomCode,userUid,commandId].every(id)||typeof eventId!=='string'||!eventId||eventId.length>1000||!['record','end'].includes(operation)||operation==='record'&&!validWardPossessionInput(decision)||operation==='end'&&(!decisionId||decisionId.length>180||!note(endingNote)))throw Error('Choose the original ward and record an actual shared possession ruling or ending.');
+ const intent=canonical(operation==='record'?decision:{decisionId,endingNote:endingNote.trim()});
+ return runActorTransaction(deps,async tx=>{
+  const scope=()=>{const now=getCurrentScope();if(now.roomCode!==roomCode||now.userUid!==userUid)throw Error('The room or account changed; no possession decision was saved.');};scope();
+  const roomRef=doc(db,'rooms',roomCode),roomSnapshot=await tx.get(roomRef);if(!roomSnapshot.exists()||roomSnapshot.data().dmUid!==userUid)throw Error('Only the current room DM can record ward possession decisions.');
+  const room=roomSnapshot.data(),rows=cloneFirestoreData(readDefenseEvents(room)),event=rows.find(v=>v.id===eventId);if(!event||event.profile.kind!=='creature-ward')throw Error('Choose the original creature ward rather than an armor defense.');
+  const history=event.possessionDecisions??=[];
+  if(operation==='end'){
+   const previous=history.find(v=>v.id===decisionId);if(!previous||previous.possessionState==='not-present')throw Error('Choose a recorded actual possession before recording its ending.');if(previous.ending){if(previous.ending.intent!==intent)throw Error('This possession ending is already recorded. Retain its original decision.');return {alreadyApplied:true,decision:cloneFirestoreData(previous)};}
+   if(!Number.isFinite(room.worldTime)||room.worldTime<previous.atWorldTime)throw Error('Review campaign time before recording this actual ending.');
+   previous.ending={commandId,intent,note:endingNote.trim(),byUid:userUid,atWorldTime:room.worldTime};assertDefenseEventBytes(rows);scope();tx.update(roomRef,{spellDefenseEvents:rows,updatedAt:serverTimestamp()});return {alreadyApplied:false,decision:cloneFirestoreData(previous)};
+  }
+  const prior=history.find(v=>v.id===decision.opportunityId||v.commandId===commandId);if(prior){if(prior.id!==decision.opportunityId||prior.intent!==intent)throw Error('This encounter event already has a different possession ruling. Retain it and record a separate correction.');return {alreadyApplied:true,decision:cloneFirestoreData(prior)};}
+  if(event.status!=='active'||!Number.isFinite(room.worldTime)||room.worldTime<event.castAtWorldTime||room.worldTime>=event.expiresAtWorldTime)throw Error('The original ward ended; it cannot protect a new attempt or grant another save benefit.');
+  const effectSnapshot=await tx.get(doc(db,'rooms',roomCode,'effects',event.effectId)),effect=effectSnapshot.exists()?normalizeEffectInstance({...effectSnapshot.data(),id:event.effectId}):null,sourceSplit=event.sourceActorKey.indexOf(':'),targetSplit=event.targetActorKey.indexOf(':');
+  const [casterSnapshot,targetSnapshot,targetTokenSnapshot]=await Promise.all([tx.get(doc(db,'rooms',roomCode,event.sourceActorKey.slice(0,sourceSplit),event.sourceActorKey.slice(sourceSplit+1))),tx.get(doc(db,'rooms',roomCode,event.targetActorKey.slice(0,targetSplit),event.targetActorKey.slice(targetSplit+1))),tx.get(doc(db,'rooms',roomCode,'tokens',event.targetTokenId))]);
+  if(!effect||!casterSnapshot.exists()||!targetSnapshot.exists()||!targetTokenSnapshot.exists()||casterSnapshot.data().visibility==='dm'||effect.spell?.castId!==event.requestId||effect.spell.sourceActorKey!==event.sourceActorKey||effect.sourceId!==event.sourceTokenId||effect.targetTokenId!==event.targetTokenId||effect.spell.targetActorKey!==event.targetActorKey||effect.spell.concentrationActorKey!==event.sourceActorKey||effect.spell.concentrationStartedAtMillis!==event.concentrationStartedAtMillis||effect.duration.expiresAtWorldTime!==event.expiresAtWorldTime||canonical(effect.spell.defense?.profile)!==canonical(event.profile)||canonical(effect.spell.defenseReview)!==canonical(currentDefenseReview(event)))throw Error('The original ward or recipient changed. Review its actual source-bound protection.');
+  const concentration=(event.sourceActorKey.startsWith('characters:')?casterSnapshot.data().combat:casterSnapshot.data().spellcasting)?.concentration;
+  if(!creatureWardsForRecipient({actor:targetSnapshot.data(),token:{...targetTokenSnapshot.data(),id:event.targetTokenId},effects:[effect],context:{worldTime:room.worldTime,concentrationByActor:{[event.sourceActorKey]:concentration}}}).length)throw Error('The original ward concentration or duration ended.');
+  let sourceToken={},sourceActor={},sourceActorKey='',sourceVerified=false;
+  if(decision.sourceTokenId){const snapshot=await tx.get(doc(db,'rooms',roomCode,'tokens',decision.sourceTokenId));if(!snapshot.exists()||snapshot.data().visibility==='dm'||snapshot.data().spellForm)throw Error('Choose an available public original possession source or use a shared external-source review.');sourceToken={...snapshot.data(),id:decision.sourceTokenId};sourceVerified=true;sourceActorKey=conditionActorKey(sourceToken);if(sourceActorKey){const split=sourceActorKey.indexOf(':'),snapshot=await tx.get(doc(db,'rooms',roomCode,sourceActorKey.slice(0,split),sourceActorKey.slice(split+1)));if(!snapshot.exists()||snapshot.data().visibility==='dm'||snapshot.data().combat?.activeSpellForm||snapshot.data().spellcasting?.activeSpellForm)throw Error('The original source body or visibility needs separate DM review.');sourceActor=snapshot.data();}}
+  const nonCreature=decision.sourceCreatureType==='non-creature';if(nonCreature&&sourceActorKey)throw Error('A known creature source cannot be reclassified as an environmental source.');
+  const interaction=nonCreature?{preventCondition:false,saveAdvantage:false}:creatureWardInteraction(event.profile,{kind:decision.kind==='new-attempt'?'new-condition':'existing-condition-save',conditionId:'possessed',sourceActor,sourceToken,sourceCreatureType:decision.sourceCreatureType,originalSourceVerified:decision.existingReviewed});
+  if(interaction.needsReview)throw Error(interaction.reason);if(interaction.saveAdvantage&&!decision.advantageReviewed)throw Error('Confirm that the actual external save included this ward advantage and ordinary advantage/disadvantage cancellation.');
+  const sourceCreatureType=nonCreature?'non-creature':getSpellTargetEligibility({actor:sourceActor,token:sourceToken,choice:decision.sourceCreatureType}).creatureType;
+  const row={version:1,id:decision.opportunityId,commandId,intent,kind:decision.kind,sourceTokenId:decision.sourceTokenId,sourceActorKey,sourceCreatureType,sourceVerified,existingReviewed:decision.existingReviewed,eligibleSave:decision.eligibleSave,modifiersReviewed:decision.modifiersReviewed,advantageReviewed:decision.advantageReviewed,externalOutcome:decision.externalOutcome,wardResult:interaction.preventCondition?'prevented':interaction.saveAdvantage?'advantage':'ordinary',possessionState:interaction.preventCondition?'not-present':decision.possessionState,note:decision.note.trim(),byUid:userUid,atWorldTime:room.worldTime,ending:null};history.push(row);assertDefenseEventBytes(rows);scope();tx.update(roomRef,{spellDefenseEvents:rows,updatedAt:serverTimestamp()});return {alreadyApplied:false,decision:cloneFirestoreData(row)};
+ });
+}

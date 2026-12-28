@@ -43,7 +43,7 @@ export function createEffectPersistence({
       const userUid=text(getUserId(),180),scope=()=>({roomCode:text(getRoomId(),32).toUpperCase(),userUid:text(getUserId(),180)});
       await runActorTransaction({db,doc,runTransaction,roomCode,userUid,getCurrentScope:scope}, async (transaction,captureActorRevision) => {
         if(scope().roomCode!==roomCode||scope().userUid!==userUid)throw Error('The room or account changed.');
-        target = await prepareTargetMutation(transaction, record, false,captureActorRevision);
+        target = await prepareTargetMutation(transaction, record, false,captureActorRevision,value.wardSourceReview?{wardSourceReview:value.wardSourceReview}:{});
         if(scope().roomCode!==roomCode||scope().userUid!==userUid)throw Error('The room or account changed.');
         committedRecord=target?.record||record;
         transaction.set(path(roomCode, record.id), {...serializeEffectInstance(committedRecord),updatedAt:serverTimestamp()});

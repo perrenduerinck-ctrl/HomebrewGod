@@ -8414,20 +8414,22 @@
     {
       "id": "protection-from-evil-and-good",
       "level": 1,
-      "status": "not-started",
+      "status": "playable",
       "group": "buff-defense",
-      "catalogFingerprint": "7f4417d491e97292440bae2189ffebfae93d739f92222bfdc16389d1d9e2b24a",
-      "reviewDepth": "L1N actual catalog and existing AC/condition-engine review plus local unconnected shared foundation",
+      "catalogFingerprint": "614baf652cb0853ae9582a58969900082c7897e8ba3f753d436a3d1e7de62c50",
+      "reviewDepth": "L1O individual essential acceptance with actual class casting, canonical native multiplayer, mapped attack/possession/sheet/reload and broad regressions",
       "implemented": [
-        "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.",
-        "Local L1N pure defense profiles and recipient/source rules now have focused model coverage. Mage Armor uses a base-AC formula before separate spell bonuses, retains a stronger ordinary formula and distinguishes shields from body armor. The creature ward scopes incoming attacks/new conditions/existing-condition saves to verified qualifying source types without curing old conditions. An isolated custom base-armor request/payment/timing contract is present, but no catalog recipe, actual applied defense or DM control flow is connected."
+        "The actual catalog uses an isolated typed-defense recipe with one willing touch creature, armor allowed, actual class slot/action payment and a distinct capability. Higher slots retain one target and the same original ten-minute concentration deadline. Canonical level1/2 class-payment models pass; stale newly paid guided previews remain rejected, while older explicitly manual paid records and authored copies retain their guided declaration.",
+        "Actual source-bound ward effects and protected history drive qualifying-source attack disadvantage, normal cancellation, saved-result and manual fear/charm prevention, and retained unknown-source reviews. Environmental manual sources can be reviewed without inventing a creature or overriding a known source. Existing conditions are not cured.",
+        "Existing repeat and damage-triggered condition saves read their original public source and require a retained earlier-condition/opportunity DM review before ward advantage. Shared save rules retain automatic failures, advantage cancellation, modifiers, one-use consumption, original successful cleanup and concurrent receipts. Both app entry points share one bounded review flow.",
+        "Guided possession decisions retain actual public/external source facts, computed ward protection, an acknowledged actual external save where one is already allowed, DM scene state and later explicit possession ending. No controller, creature action or narrative outcome is invented. Actual possession cleanup can be recorded after the ward itself ends.",
+        "Ending the sole original ward clears only matching concentration and pending checks; newer concentration and native SDK values remain intact. Actual catalog acceptance passed 30 focused ward models within 241 related catalog/audit cases, all 665 native security/spell cases including 19 defense cases, two full mapped desktop/phone journeys and 37 related browser cases. Current release cache aliases, imports and Pages build pass. This is verified local Playable acceptance, not a live deployment claim."
       ],
-      "missingMechanics": [
-        "Connect actual willing touch casting/concentration and a source-bound protected defense effect.",
-        "Apply incoming-attack disadvantage and new charm/fear/possession prevention only for the verified qualifying creature types; unknown source facts need a recorded DM decision.",
-        "Apply advantage on new saves against verified existing qualifying effects without curing them; finish duration/concentration/removal, DM controls and native/mapped/reload acceptance."
+      "missingMechanics": [],
+      "limitations": [
+        "Willing touch, unknown creature source facts and whether an original condition predates the ward use retained DM review. The ward does not cure an existing condition, create a new saving throw or transfer character control. Guided possession records retain actual external saves, scene state and later endings.",
+        "Private/transformed/unusual sources require separate DM handling. Older paid manual declarations and custom definitions retain their authored semantics. Optional components, equipment and material enforcement remain deferred."
       ],
-      "limitations": [],
       "sharedBlockers": [],
       "reviewedCode": [
         "data/defaultSpells.js",
@@ -8443,68 +8445,89 @@
         "spells/spellDefenseRequest.js",
         "combat/spellRiderTurnCasting.js",
         "tests/level1-defenses.test.mjs",
-        "tests/level1-defense-request.test.mjs"
+        "tests/level1-defense-request.test.mjs",
+        "spells/spellCreatureWard.js",
+        "tests/level1-creature-ward.test.mjs",
+        "spells/spellCreatureWardControls.js",
+        "spells/spellCreatureWardPersistence.js",
+        "effects/conditionRepeatSavePersistence.js",
+        "spells/spellOutcomePersistence.js",
+        "spells/spellDefenseReviewControls.js",
+        "spells/spellDefensePanel.js",
+        "spells/spellOutcomePanel.js",
+        "app.js",
+        "tests/level1-creature-ward.spec.mjs",
+        "tests/defense-effects-emulator.test.mjs",
+        "spells/spellWardManualReview.js",
+        "effects/conditionPersistence.js",
+        "effects/effectModel.js",
+        "effects/effectPersistence.js",
+        "effects/effectPanel.js",
+        "spells/spellWardPossessionProfile.js",
+        "spells/spellWardPossessionPersistence.js",
+        "spells/spellWardPossessionPanel.js",
+        "effects/conditionSaveReview.js",
+        "effects/conditionSavingThrowPersistence.js",
+        "tests/condition-save-review.test.mjs",
+        "tests/mapped-creature-wards.spec.mjs",
+        "tests/fixtures/mapped-control-cast.mjs",
+        "tests/fixtures/spell-effect-release-cache.mjs"
       ],
-      "guidedJudgmentReviewed": false,
+      "guidedJudgmentReviewed": true,
       "previousClassification": "not-started",
       "playability": {
-        "reviewState": "pending-level-review",
-        "resolutionMode": "none",
-        "essentialBlockers": [
-          "Connect actual willing touch casting/concentration and a source-bound protected defense effect.",
-          "Apply incoming-attack disadvantage and new charm/fear/possession prevention only for the verified qualifying creature types; unknown source facts need a recorded DM decision.",
-          "Apply advantage on new saves against verified existing qualifying effects without curing them; finish duration/concentration/removal, DM controls and native/mapped/reload acceptance."
-        ],
+        "reviewState": "reviewed",
+        "resolutionMode": "mixed",
+        "essentialBlockers": [],
         "deferredFeatures": [
-          "Implement the actual bonuses/defenses, qualifying rolls/damage, consumption/stacking and ending rules.",
-          "Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
-          "Protected private-caster/target execution and records are not equivalent to the public path."
+          "Optional materials, ammunition, free hands and advanced component enforcement remain deferred; future material/ammunition campaign settings default disabled.",
+          "Advanced private/transformed-body automation, disconnected-session recovery and rare interactions remain later work."
         ],
-        "executionPath": "spells/spellOutcomes.js",
+        "executionPath": "spells/spellOutcomePersistence.js",
         "requirements": {
           "casting": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific casting is not implemented."
+            "state": "verified",
+            "evidence": "Actual catalog Wizard level 1/2 payment models and native owner payment pass; a coherent Cleric casts through the real map controls on desktop and phone."
           },
           "targeting": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific targeting is not implemented."
+            "state": "verified",
+            "evidence": "One willing touch recipient is reviewed with fresh public source/recipient identity; body armor is allowed, and unsupported/private/body changes require separate DM handling."
           },
           "rolls": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific rolls is not implemented."
+            "state": "verified",
+            "evidence": "The initial ward has no attack/save. Qualifying attacks gain disadvantage; original old-condition repeat/damage saves gain reviewed advantage with normal cancellation. Guided possession saves retain actual external outcomes and reviews."
           },
           "damageHealing": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific damageHealing is not implemented."
+            "state": "not-applicable",
+            "evidence": "The ward itself deals no damage and grants no healing; unrelated damage/conditions retain their ordinary results."
           },
           "effects": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific effects is not implemented."
+            "state": "verified",
+            "evidence": "Saved spell results and actual manual Effects respect qualifying charm/fear prevention, preserve unrelated conditions and retain unknown-source decisions. Possession uses explicit protected DM rulings rather than fabricated control."
           },
           "resources": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific resources is not implemented."
+            "state": "verified",
+            "evidence": "Canonical selected slots pay once; higher slots keep one target and ten minutes. Subsequent rulings/endings spend no second slot. Older paid explicit manual declarations remain guided."
           },
           "actionEconomy": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific actionEconomy is not implemented."
+            "state": "verified",
+            "evidence": "Casting uses the original actual action; source/concentration decisions are free. Mage Armor-only action dismissal/armor formulas cannot apply to a creature ward."
           },
           "duration": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific duration is not implemented."
+            "state": "verified",
+            "evidence": "Ten-minute concentration is anchored to actual payment. Effects stop on original source concentration ending or expiry; no later review extends it."
           },
           "cleanup": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific cleanup is not implemented."
+            "state": "verified",
+            "evidence": "Original effect/mirror cleanup also clears only its matching concentration and checks. Guided possession endings retain actual scene cleanup after the ward ends, without curing older conditions automatically."
           },
           "persistence": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific persistence is not implemented."
+            "state": "verified",
+            "evidence": "All 665 native rules/spell regressions pass, including 19 defense permission/concurrency/SDK cases. Two canonical desktop/phone map journeys retain actual payment, attack mode, possession ruling, sheet concentration ending and cleanup through reload; 37 related browser cases pass."
           },
           "dmResolution": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific dmResolution is not implemented."
+            "state": "dm-guided",
+            "evidence": "Original willingness/touch, unknown source facts, real pre-existing save opportunities and possession scene outcomes use retained DM review, source-bound history and explicit later cleanup. Private/unusual bodies remain separate DM handling."
           }
         }
       }

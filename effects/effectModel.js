@@ -1,3 +1,4 @@
+import {normalizeWardManualSourceMetadata} from '../spells/spellWardManualReview.js';
 import {normalizeDefenseEffectMetadata} from '../spells/spellDefenseResolution.js';
 import {normalizeCharmMetadata} from '../spells/spellCharmProfile.js';
 import {normalizeConditionWakeMetadata} from './conditionWake.js';
@@ -206,6 +207,7 @@ export function normalizeEffectInstance(value = {}) {
     targetCharacterId: text(value.targetCharacterId, 180),
     duration: normalizeEffectDuration(value.duration),
     timing: Object.freeze({
+      ...normalizeWardManualSourceMetadata(value.timing,{sourceTokenId:text(value.sourceId,180),targetTokenId}),
       ...(normalizeSpellTurnReviewHistory(value.timing?.spellTurnReview)?{spellTurnReview:normalizeSpellTurnReviewHistory(value.timing.spellTurnReview)}:{}),
       ...(conditionBinding?{conditionBinding}:{}),
       apply: text(value.timing?.apply, 40) || "immediate",

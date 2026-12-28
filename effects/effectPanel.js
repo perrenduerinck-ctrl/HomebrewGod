@@ -1,3 +1,6 @@
+import {SPELL_CREATURE_TYPES} from '../spells/spellConditionRules.js';
+import {conditionEffectMatchesToken} from './conditionSourceRules.js';
+import {getEffectExpirationReason} from './effectDuration.js';
 import {spellTurnReviewReason,spellTurnReviewSignature} from './spellTurnReviewModel.js';
 import {conditionRepeatOpportunity,describeConditionRepeatReview} from './conditionRepeatSaves.js';
 import {captureConditionBinding} from './conditionSourceRules.js';
@@ -71,6 +74,7 @@ export function createEffectPanel({
           <label data-duration-value>Value<input data-effect-field="durationValue" type="number" min="1" max="9999" value="1"></label>
           <label data-duration-unit>World-time unit<select data-effect-field="durationUnit"><option>minutes</option><option>seconds</option><option>hours</option><option>days</option></select></label>
         </div>
+        <fieldset data-ward-manual-review hidden style="min-width:0"><legend>Creature-ward source review</legend><p>This target has a creature ward. Known source types are checked automatically. For an unknown source, record the actual type and circumstances; the ward never cures an existing condition.</p><label>Unknown source classification<select data-effect-field="wardSourceCreatureType"><option value="">Use the known source type, or confirm below</option>${SPELL_CREATURE_TYPES.map(type=>`<option value="${type}">${label(type)}</option>`).join('')}<option value="non-creature">Environmental or other non-creature source</option></select></label><label>Source review<textarea data-effect-field="wardSourceReviewNote" rows="2" maxlength="1000"></textarea></label></fieldset>
         <details class="hg-effect-advanced"><summary>Custom modifiers and animation IDs</summary>
           <div class="hg-effect-modifier-builder">
             <label>Modifier<select data-effect-modifier="kind">${EFFECT_MODIFIER_KINDS.map((value) => `<option value="${value}">${label(value)}</option>`).join("")}</select></label>
@@ -105,6 +109,9 @@ export function createEffectPanel({
 
   const setStatus = (message) => { status.textContent = message || ""; };
 
+  let wardDraftScope='';
+  function clearWardSourceDraft(){field('wardSourceCreatureType').value='';field('wardSourceReviewNote').value='';}
+  function refreshWardSourceReview(){const scope=JSON.stringify([getRoomCode(),getUserId()]);if(scope!==wardDraftScope){wardDraftScope=scope;clearWardSourceDraft();}const token=getTokens().find(token=>token.id===targetSelect.value),condition=typeSelect.value==='condition'&&['charmed','frightened'].includes(definitionSelect.value),ward=token&&runtime.getSnapshot().some(effect=>(effect.spell||effect.timing?.spell)?.defense?.profile?.kind==='creature-ward'&&conditionEffectMatchesToken(effect,token)&&!getEffectExpirationReason(effect,getContext()));root.querySelector('[data-ward-manual-review]').hidden=!condition||!ward;}
   function renderModifierList() {
     modifierList.replaceChildren(...customModifiers.map((modifier, index) => {
       const item = document.createElement("span");
@@ -219,6 +226,7 @@ export function createEffectPanel({
     let section=root.querySelector('[data-condition-wake-history]');if(!section){section=document.createElement('details');section.dataset.conditionWakeHistory='';const title=document.createElement('summary');title.textContent='Recorded wake actions';section.append(title);root.append(section);}const rows=(getWakeHistory()||[]).filter(row=>!focusedTokenId||row.targetTokenId===focusedTokenId||row.wakerTokenId===focusedTokenId);section.hidden=getIsDm()!==true||!rows.length;for(const old of section.querySelectorAll('p'))old.remove();for(const row of rows.slice().reverse()){const item=document.createElement('p');item.textContent=(row.wakerName||row.wakerTokenId)+' woke '+(row.targetName||row.targetTokenId)+'. '+(row.actionSpent===true?'Action spent. ':'Action use reviewed outside initiative. ')+(row.note||'');section.append(item);}
   }
   function renderActive() {
+    refreshWardSourceReview();
     renderOptionalHistory();
     renderEscapeHistory();
     renderWakeHistory();
@@ -251,6 +259,8 @@ export function createEffectPanel({
       copy.append(title, detail);
       heading.append(icon, copy);
       item.append(heading);
+      if(record.timing?.wardSourceReview){const note=document.createElement('p');note.dataset.wardManualSourceHistory=record.id;note.textContent='Ward source review · '+record.timing.wardSourceReview.creatureType+': '+record.timing.wardSourceReview.note;item.append(note);}
+      if(record.timing?.wardSourceReviewNeedsReview){const note=document.createElement('p');note.textContent='This older ward source review needs DM verification.';item.append(note);}
       if (record.modifiers.length) {
         const summary = document.createElement("small");
         summary.textContent = record.modifiers.map((modifier) =>
@@ -315,7 +325,7 @@ export function createEffectPanel({
     refreshTokens();
     refreshAnimations();
     renderActive();
-    const controls = form.querySelectorAll("input, select, button");
+    const controls = form.querySelectorAll("input, textarea, select, button");
     controls.forEach((control) => {
       control.disabled = getIsDm() !== true;
     });
@@ -323,8 +333,9 @@ export function createEffectPanel({
     updateDurationFields();
   }
 
-  targetSelect.addEventListener("change", () => { targetNeedsChoice = !targetSelect.value; });
-  definitionSelect.addEventListener("change", updateDefinitionFields);
+  targetSelect.addEventListener("change", () => { targetNeedsChoice = !targetSelect.value;clearWardSourceDraft();refreshWardSourceReview(); });
+  sourceSelect.addEventListener("change",()=>{clearWardSourceDraft();refreshWardSourceReview();});
+  definitionSelect.addEventListener("change",()=>{updateDefinitionFields();clearWardSourceDraft();refreshWardSourceReview();});
   field("durationMode").addEventListener("change", updateDurationFields);
   root.querySelector('[data-effect-action="add-modifier"]').addEventListener("click", () => {
     const kind = root.querySelector('[data-effect-modifier="kind"]').value;
@@ -372,6 +383,7 @@ export function createEffectPanel({
       if(input.type==='condition'){
         const tokens=getTokens();input.timing={conditionBinding:captureConditionBinding({sourceToken:tokens.find(token=>token.id===input.sourceId),targetToken:tokens.find(token=>token.id===input.targetTokenId),sourceTokenId:input.sourceId,targetTokenId:input.targetTokenId})};
       }
+      if(!root.querySelector('[data-ward-manual-review]').hidden&&field('wardSourceCreatureType').value)input.wardSourceReview={creatureType:field('wardSourceCreatureType').value,note:field('wardSourceReviewNote').value};
       const applied = onApply
         ? await onApply(input, getContext())
         : runtime.applyEffect(input, getContext());

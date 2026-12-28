@@ -1,3 +1,4 @@
+import {creatureWardAttackContext} from '../spells/spellCreatureWard.js';
 import {resolveCombatArmorClass} from '../effects/armorClass.js';
 import {riderActivationState} from '../spells/spellRiderActivation.js';
 import {spellTurnReviewReason} from '../effects/spellTurnReviewModel.js';
@@ -19,7 +20,8 @@ export function getAttackRollContext({attacker={},target={},attackerToken={},tar
  const ownEffects=own.map(e=>({...e,modifiers:(e.modifiers||[]).filter(m=>matches(m,category,e,targetToken))}));
  const delayedStates=new Map(other.filter(effect=>effect.modifiers?.some(m=>m.kind==='deferred-incoming-attack-roll'&&matches(m,category,effect,attackerToken))).map(effect=>[effect.id,riderActivationState(effect,timingContext)]));
  const incoming=other.map(e=>({...e,modifiers:(e.modifiers||[]).filter(m=>(m.kind==='incoming-attack-roll'||m.kind==='deferred-incoming-attack-roll'&&delayedStates.get(e.id)?.active)&&matches(m,category,e,attackerToken)).map(m=>({...m,kind:'attack-roll'}))}));
- const modes=[],notes=[];
+ const modes=[],notes=[],ward=creatureWardAttackContext({attacker,attackerToken,target,targetToken,targetEffects,timingContext}),wardNotes=ward.interactions.filter(row=>row.attackDisadvantage).map(row=>row.reason);
+ if(ward.disadvantage)modes.push('disadvantage');for(const row of ward.interactions)if(row.needsReview)notes.push(row.reason);
  if(rangedAttack){if(nearbyThreat===null)notes.push('Confirm whether a hostile creature within 5 feet can see and threaten the ranged attacker.');else if(nearbyThreat)modes.push('disadvantage');}
  const mode=resolveRollMode('attack-roll',[...ownEffects,...incoming]);
  // Keep advantage/disadvantage sources separate so cancellation remains correct
@@ -35,7 +37,7 @@ export function getAttackRollContext({attacker={},target={},attackerToken={},tar
  const effectiveAc=resolveCombatArmorClass({actor:target,token:targetToken,effects:other,normalBaseAc:Number(targetToken.armorClass??target.armorClass??target.ac)||0}).armorClass;
  const consume=[...own.filter(e=>e.spell?.consumeOn==='attack-made'&&(e.modifiers||[]).some(m=>m.kind==='attack-roll'&&matches(m,category,e,targetToken))),...other.filter(e=>e.spell?.consumeOn==='attack-against-target'&&(e.modifiers||[]).some(m=>(m.kind==='incoming-attack-roll'||m.kind==='deferred-incoming-attack-roll'&&delayedStates.get(e.id)?.active)&&matches(m,category,e,attackerToken)))].map(e=>e.id);
  const relevant=[...ownEffects.filter(effect=>effect.modifiers?.some(m=>['attack-roll','attack-roll-die'].includes(m.kind))),...incoming.filter(effect=>effect.modifiers?.length),...other.filter(effect=>effect.modifiers?.some(m=>m.kind==='ac'))],timingReview=[...[...delayedStates.values()].filter(state=>state.needsReview).map(state=>state.reason),...(timingContext?relevant.map(effect=>spellTurnReviewReason([...own,...other].find(original=>original.id===effect.id)||effect,timingContext)):[])].find(Boolean)||'';
- return {...(timingReview?{timingReview}:{}),charmRestriction,bonusDice:getRollDiceModifiers(own,'attack-roll-die',{category}),rollMode,notes,armorClass:effectiveAc>0?effectiveAc:null,criticalOnHit:withinFiveFeet===true&&['paralyzed','unconscious'].some(id=>targetConditions.has(id)),consumeEffectIds:[...new Set(consume)]};
+ return {...(wardNotes.length?{wardNotes}:{}),...(timingReview?{timingReview}:{}),charmRestriction,bonusDice:getRollDiceModifiers(own,'attack-roll-die',{category}),rollMode,notes,armorClass:effectiveAc>0?effectiveAc:null,criticalOnHit:withinFiveFeet===true&&['paralyzed','unconscious'].some(id=>targetConditions.has(id)),consumeEffectIds:[...new Set(consume)]};
 }
 
 export function resolveAttackRoll({dice,bonus,context,rollMode='auto',extraDice=[],conditionReview=''}) {
@@ -47,7 +49,7 @@ export function resolveAttackRoll({dice,bonus,context,rollMode='auto',extraDice=
  const natural=mode==='advantage'?Math.max(...dice):mode==='disadvantage'?Math.min(...dice):dice[0],total=natural+bonus+resolveRollDice(context.bonusDice,extraDice);
  const hit=natural===20||natural!==1&&context.armorClass!==null&&total>=context.armorClass;
  const outcome=natural===1?'miss':hit?(natural===20||context.criticalOnHit?'critical':'hit'):context.armorClass===null?'unresolved':'miss';
- return {dice:[...dice],mode,natural,bonus,total,armorClass:context.armorClass,outcome,notes:[...context.notes,...(charmReviewNote?[charmReviewNote]:[]),...extraDice.map(d=>describeRecordedRollDice([d]))],...(extraDice.length?{extraDice}:{} )};
+ return {dice:[...dice],mode,natural,bonus,total,armorClass:context.armorClass,outcome,notes:[...context.notes,...(context.wardNotes||[]),...(charmReviewNote?[charmReviewNote]:[]),...extraDice.map(d=>describeRecordedRollDice([d]))],...(extraDice.length?{extraDice}:{} )};
 }
 
 export function validSavedAttackRolls(value,unitIds=[]) {
