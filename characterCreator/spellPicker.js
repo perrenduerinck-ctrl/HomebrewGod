@@ -58,10 +58,21 @@ export function createCreatorSpellPickerState() {
     selectedOnly: false,
     availableOnly: true,
     openLevels: new Set(),
+    closedLevels: new Set(),
     visibleByLevel: new Map(),
     expandedSpellIds: new Set(),
     searchTimerId: null
   };
+}
+
+export function setCreatorSpellLevelOpen(state, level, open) {
+  if (open) {
+    state.closedLevels.delete(level);
+    state.openLevels.add(level);
+  } else {
+    state.openLevels.delete(level);
+    state.closedLevels.add(level);
+  }
 }
 
 export function getCreatorSpellSearchText(spell) {
@@ -201,10 +212,12 @@ export function getCreatorSpellPickerGroups({
           (!selectedOnly || selected) &&
           (selected || pickerState.availableOnly === false || !isAvailable || isAvailable(spell));
       });
-      const open = query || selectedOnly
-        ? matches.length > 0
-        : pickerState.openLevels.has(level) ||
-          selectedSpells.length > 0;
+      const open = pickerState.closedLevels?.has(level)
+        ? false
+        : query || selectedOnly
+          ? matches.length > 0
+          : pickerState.openLevels.has(level) ||
+            selectedSpells.length > 0;
       const visibleLimit = Math.max(
         CREATOR_SPELL_BATCH_SIZE,
         Number(

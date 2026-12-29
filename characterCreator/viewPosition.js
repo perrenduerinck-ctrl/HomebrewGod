@@ -31,7 +31,8 @@ export function captureCreatorViewPosition(root, target) {
   for (let element=target.parentElement;element && element!==doc.documentElement;element=element.parentElement) {
     if (element.scrollTop || element.scrollLeft) ancestors.push({element,identity:identify(element),top:element.scrollTop,left:element.scrollLeft});
   }
-  const opened = Array.from(root.querySelectorAll("details[open]")).map(element => ({identity:identify(element),summary:element.querySelector(":scope > summary")?.textContent.trim()}));
+  const toggledDetails = target.closest?.("summary")?.parentElement;
+  const opened = Array.from(root.querySelectorAll("details[open]")).filter(element => element !== toggledDetails).map(element => ({identity:identify(element),summary:element.querySelector(":scope > summary")?.textContent.trim()}));
   return () => {
     if (target.isConnected) return;
     for (const entry of opened) {

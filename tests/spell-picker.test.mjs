@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   createCreatorSpellPickerState,
+  setCreatorSpellLevelOpen,
   CREATOR_SPELL_BATCH_SIZE,
   CREATOR_SPELL_SEARCH_DEBOUNCE_MS,
   getCreatorSpellPickerGroups,
@@ -79,6 +80,23 @@ test("search indexes required spell metadata and uses a 200ms debounce", () => {
     isSelected: () => false
   }).flatMap((group) => group.visibleSpells);
   assert.deepEqual(matches.map((entry) => entry.id), ["spell-137"]);
+});
+
+test("an explicit close wins over selected spells, search and selected-only defaults", () => {
+  const state = createCreatorSpellPickerState();
+  const spells = makeSpells();
+  const groups = () => getCreatorSpellPickerGroups({spells, state, isSelected: spell => spell.id === 'spell-1'});
+  assert.equal(groups()[1].open, true);
+  setCreatorSpellLevelOpen(state, 1, false);
+  for (const filter of [{}, {query:'spell'}, {query:'', selectedOnly:true}]) {
+    Object.assign(state, filter);
+    assert.equal(groups()[1].open, false);
+    assert.deepEqual(groups()[1].visibleSpells, []);
+    assert.equal(groups()[1].selectedCount, 1);
+  }
+  setCreatorSpellLevelOpen(state, 1, true);
+  assert.equal(groups()[1].open, true);
+  assert(groups()[1].visibleSpells.some(spell => spell.id === 'spell-1'));
 });
 
 test("availability filtering preserves selected spells and explicitly exposes the full catalog",()=>{

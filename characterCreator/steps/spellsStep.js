@@ -3,6 +3,7 @@ import { getSpellbookProgress, chooseSpellbookAcquisition, normalizeSpellbookAcq
 import { renderClassSpellChoices, getSpellChoiceActions } from "../spellSelectionSummary.js";
 import {
   createCreatorSpellPickerState,
+  setCreatorSpellLevelOpen,
   CREATOR_SPELL_BATCH_SIZE,
   CREATOR_SPELL_SEARCH_DEBOUNCE_MS
 } from "../spellPicker.js";
@@ -1219,17 +1220,20 @@ export function createSpellsStep(
     const isSearch = target?.dataset?.ccActionInput === "filter-default-spells";
     const isSelectedOnly = target?.matches?.("[data-hg-selected-spells-only]");
     if (target?.matches?.("[data-cc-show-unavailable]")) {
-      if (event?.type === "change") { section16SpellPickerState.availableOnly = !target.checked; refreshSection16SpellPicker(); }
+      if (event?.type === "change") { section16SpellPickerState.closedLevels.clear(); section16SpellPickerState.availableOnly = !target.checked; refreshSection16SpellPicker(); }
       return true;
     }
     if (!isSearch && !isSelectedOnly) return false;
     if (isSelectedOnly && event?.type !== "change") return false;
     if (isSelectedOnly) {
+      section16SpellPickerState.closedLevels.clear();
       section16SpellPickerState.selectedOnly = target.checked;
       refreshSection16SpellPicker();
       return true;
     }
-    section16SpellPickerState.query = cleanString(target.value).toLowerCase();
+    const query = cleanString(target.value).toLowerCase();
+    if (query !== section16SpellPickerState.query) section16SpellPickerState.closedLevels.clear();
+    section16SpellPickerState.query = query;
     clearTimeout(section16SpellPickerState.searchTimerId);
     section16SpellPickerState.searchTimerId = setTimeout(
       refreshSection16SpellPicker,
@@ -1322,9 +1326,10 @@ export function createSpellsStep(
     const control = findSection16ActionElement(...values);
     const action = control?.dataset?.ccAction;
     const level = Math.max(0, Math.min(9, safeNumber(control?.dataset?.spellLevel, 0)));
+    const event = values.map(value => value?.event || value).find(value => typeof value?.preventDefault === "function");
     if (action === "toggle-spell-level") {
-      if (control.closest("details")?.open) section16SpellPickerState.openLevels.delete(level);
-      else section16SpellPickerState.openLevels.add(level);
+      event?.preventDefault();
+      setCreatorSpellLevelOpen(section16SpellPickerState, level, !control.closest("details")?.open);
       refreshSection16SpellPicker();
       return;
     }
