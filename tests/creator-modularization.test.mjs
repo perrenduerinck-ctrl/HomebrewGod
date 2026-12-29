@@ -198,6 +198,11 @@ test("characterCreator/index.js remains the browser-facing coordinator", () => {
     /import\(\s*"\.\/characterCreator\/index\.js(?:\?[^"']+)?"\s*\)/
   );
   const imports = JSON.parse(index.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
+  for (const path of ['./characterCreator/spellPicker.js', './characterCreator/steps/spellsStep.js', './characterCreator/viewPosition.js']) {
+    const current = path + '?v=creator-spell-dropdown-20261229';
+    assert.equal(imports[path], current);
+    for (const [key, value] of Object.entries(imports)) if (key.split('?')[0] === path) assert.equal(value, current, key);
+  }
   assert.equal(imports['./characterCreator/index.js'],'./characterCreator/index.js?v='+SPELL_EFFECT_CACHE_VERSION);
   assert.equal(imports['./characterCreator/index.js?v=maximum-hp-core-20261209'],imports['./characterCreator/index.js']);
   assert.equal(imports['./characterCreator/fieldLimits.js?v=creator-fix-pass-20260730'],imports['./characterCreator/fieldLimits.js']);
@@ -213,7 +218,7 @@ test("characterCreator/index.js remains the browser-facing coordinator", () => {
     ["./characterCreator/steps/finishStep.js", "./characterCreator/steps/finishStep.js?v=dm-preview-class-state-20260829"]
   ]) {
     assert.equal(imports[bare], imports[legacy], bare + " must load one coordinated release module");
-    const legacySuffix = bare.endsWith("spellSources.js") ? "?v=spell-targets-and-grants-20261124" : bare.endsWith("persistence.base.js") ? "?v=maximum-hp-core-20261209" : bare.endsWith("spellsStep.js") ? "?v=compact-spell-sheet-20261121" : bare.endsWith("/classStep.js") ? "?v=creator-choice-audit-20261122" : bare.endsWith("multiclassStep.js") ? "?v=bard-cleric-choices-20261122" : "?v=spell-readiness-20261121";
+    const legacySuffix = bare.endsWith("spellSources.js") ? "?v=spell-targets-and-grants-20261124" : bare.endsWith("persistence.base.js") ? "?v=maximum-hp-core-20261209" : bare.endsWith("spellsStep.js") ? "?v=creator-spell-dropdown-20261229" : bare.endsWith("/classStep.js") ? "?v=creator-choice-audit-20261122" : bare.endsWith("multiclassStep.js") ? "?v=bard-cleric-choices-20261122" : "?v=spell-readiness-20261121";
     assert.equal(imports[bare], bare+"?v="+spellEffectCacheVersion(bare,legacySuffix.slice(3)));
   }
 });
