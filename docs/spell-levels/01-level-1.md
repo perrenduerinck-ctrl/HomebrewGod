@@ -1,8 +1,8 @@
 # Level 1 playability checklist
 
-[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 15 / Partial: 0 / Playable: 42 / Advanced: 0 / Complete: 0
+[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 14 / Partial: 0 / Playable: 43 / Advanced: 0 / Complete: 0
 
-**Playable or better: 42/57 (73.7%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
+**Playable or better: 43/57 (75.4%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
 
 ## Immediate damage
 
@@ -929,33 +929,34 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("faerie-fire")`.
 
-### Feather Fall — Not Started
+### Feather Fall — Playable
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
-- **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** No spell-specific playable casting/control/cleanup workflow yet.
-- **Deferred automation / optional features:** Implement the actual bonuses/defenses, qualifying rolls/damage, consumption/stacking and ending rules. Typed verbal/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **Present:** One original reaction and selected slot or public monster daily use capture up to five actual DM-recorded falling creatures. Fresh public body, casting position, map, floor, elevation and 3D60-foot range are checked before payment; no sight or willingness clause is invented. Original source-bound one-minute protection is applied from payment time with no concentration, damage, healing, speed or ordinary movement grant. Higher slots retain the five-target/rate/duration limits. Saved original guided casts are preserved. DM-only protected falling episodes and actual descent/landing records cap descent at60feet per six-second round without multiplying overlapping casts. Actual fractional/short landings remove that body’s applicable protection, retain unrelated conditions and HP, and record forced rather than willing movement. Unknown ground stays unknown. Expiry while airborne, actual catches, ordinary falls and corrections have an explicit recorded DM conclusion after ordinary HP/condition/position resolution; damage is not invented or applied twice. 20 focused falling models,694 full registered native spell cases,85 related browser cases and2 actual mapped Wizard desktop/phone journeys pass. After final unknown-coordinate hardening,83 acceptance/cache checks plus8 focused native and8 desktop/phone direct/mapped cases pass. Registered local static/data/unit/phase/source-ownership gates and the final Pages build pass. Blank, missing, null, boolean and numeric-string positions/heights remain unknown or invalid instead of being silently converted to zero. Actual typed source/target positions are required before recording, paying or resolving the fall.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Typed verbal/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path. Advanced automatic gravity, unusual airborne paths/area interactions and optional enforcement remain later work.
+- **DM decisions and limits:** The DM records actual falling, clear vertical route, obstacles, support and ground height. Source/recipient heights and map scale must be known before the automated mapped reaction. Unusual footprints and unavailable/private/transformed bodies require their separate recorded DM workflow. Ordinary falling speed/damage, catches and exceptional corrections remain actual DM decisions using existing HP/condition/position controls, followed by the retained ending record. No flight, horizontal drift, universal damage immunity or narrative outcome is simulated. Six-second descent windows follow campaign time; the DM advances time for the next round. Rare overlapping environmental/area interactions and historical corrections remain deferred.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Spell-specific casting is not implemented. |
-| targeting | unreviewed | Spell-specific targeting is not implemented. |
-| rolls | unreviewed | Spell-specific rolls is not implemented. |
-| damageHealing | unreviewed | Spell-specific damageHealing is not implemented. |
-| effects | unreviewed | Spell-specific effects is not implemented. |
-| resources | unreviewed | Spell-specific resources is not implemented. |
-| actionEconomy | unreviewed | Spell-specific actionEconomy is not implemented. |
-| duration | unreviewed | Spell-specific duration is not implemented. |
-| cleanup | unreviewed | Spell-specific cleanup is not implemented. |
-| persistence | unreviewed | Spell-specific persistence is not implemented. |
-| dmResolution | unreviewed | Spell-specific dmResolution is not implemented. |
+| casting | verified | Two actual mapped Wizard desktop/phone journeys cast the canonical spell, confirm the actual reaction trigger, pay one selected slot and retain the paid result through reload. |
+| targeting | verified | Five separate actual falling bodies, including identical monster templates, are accepted; six reject. Fresh prepayment positions, protected episode, map/floor/body and 3D60-foot range are checked. Missing events/stale heights reject with no writes. |
+| rolls | not-applicable | Feather Fall intrinsically requires no attack roll or saving throw. |
+| damageHealing | not-applicable | The spell intrinsically deals no damage or healing. Its actual protected landing prevents falling damage only. Ordinary falling/correction HP is a recorded DM decision through existing controls. |
+| effects | verified | Original timed protection limits descent to60feet per round without ordinary movement/speed grants. Nonstacking copies, separate bodies, fractional/short landings and explicit optional prone landing preserve unrelated conditions. |
+| resources | verified | Actual native owner level1/2 selected-slot casts and a public monster daily-use cast preserve SDK timestamps/references and spend exactly one resource. A late result cannot grant a fresh minute. |
+| actionEconomy | verified | Native actual owner off-turn reaction retains the existing source action and active target turn. Original reaction cannot be reused. Mapped on-turn casting spends a reaction and leaves the action. |
+| duration | verified | Original nonconcentration one-minute effect uses payment time. Known expiry denies protection/descent; overlapping effects do not multiply rate or reset the original falling round window. |
+| cleanup | verified | Actual mapped safe landing removes only that body’s applicable safe-fall buffs. Unrelated conditions/HP remain. Airborne expiry leaves a recorded actual DM ending rather than silent immunity or discarded history. |
+| persistence | verified | All694 registered native spell cases pass, including eight final Feather Fall owner/DM/concurrency/off-turn/monster-use/SDK checks.85 related browser cases pass. Two actual canonical mapped desktop/phone Wizard journeys retain exact paid casting, episode/descent, reload and landing cleanup. All registered local static/data/unit/phase/source-ownership gates pass, with catalog matrix86, guided270 and preset98 baseline checks extended to include Feather Fall. |
+| dmResolution | dm-guided | Actual protected DM falling records, recipient decisions, route/support rulings, safe landing and recorded ordinary-fall/catch/correction conclusions exist. Unknown physical/narrative facts remain actual DM choices. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("feather-fall")`.
+Reviewed code: [data/levelOneFallingProfiles.js](../../data/levelOneFallingProfiles.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellFallingProfile.js](../../spells/spellFallingProfile.js), [spells/spellFallingCapture.js](../../spells/spellFallingCapture.js), [spells/spellMobilityRequest.js](../../spells/spellMobilityRequest.js), [combat/spellRiderTurnCasting.js](../../combat/spellRiderTurnCasting.js), [combat/fallingEvents.js](../../combat/fallingEvents.js), [combat/fallingPersistence.js](../../combat/fallingPersistence.js), [combat/fallingPanel.js](../../combat/fallingPanel.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [spells/spellOutcomePanel.js](../../spells/spellOutcomePanel.js), [tests/falling-events.test.mjs](../../tests/falling-events.test.mjs), [tests/spell-falling-casting.test.mjs](../../tests/spell-falling-casting.test.mjs), [tests/falling-spells-emulator.test.mjs](../../tests/falling-spells-emulator.test.mjs), [tests/level1-falling.spec.mjs](../../tests/level1-falling.spec.mjs), [tests/mapped-falling.spec.mjs](../../tests/mapped-falling.spec.mjs). Catalog selector: `getDefaultSpellById("feather-fall")`.
 
 ### Mage Armor — Playable
 

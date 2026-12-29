@@ -6457,6 +6457,7 @@ function formatCastResolution(resolution, { preview = false } = {}) {
   if (resolution.followupSave) parts.push(`${resolution.followupSave.ability.toUpperCase()} save${resolution.followupSave.dc === null ? "" : ` DC ${resolution.followupSave.dc}`} ${resolution.followupSave.timing}`);
   if (resolution.temporaryHp) parts.push(`Temporary HP: ${resolution.temporaryHp} (does not stack)`);
   if (resolution.temporaryHpRetaliation) parts.push(`On a melee hit while this pool remains: ${resolution.temporaryHpRetaliation.amount} ${resolution.temporaryHpRetaliation.damageType} retaliation; no immediate damage from casting.`);
+  if(resolution.mobility?.kind==='safe-fall')parts.push('Up to five recorded falling creatures within 60 feet; protection lasts one minute or until each lands. Resolve actual descent in Falling creatures.');
   if(resolution.mobility?.kind==='jump-distance')parts.push(`Jump distances ×${resolution.mobility.multiplier} for one minute; ordinary speed and movement still apply.`);
   if(resolution.mobility?.kind==='bonus-dash')parts.push('An initial Dash uses the original casting turn. Later turns may use Bonus-action Dash while concentrating for ten minutes; no additional spell slot is spent.');
   if (resolution.resolutionNotes) parts.push(resolution.resolutionNotes);

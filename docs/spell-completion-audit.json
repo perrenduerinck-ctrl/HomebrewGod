@@ -2,23 +2,23 @@
   "schemaVersion": 2,
   "benchmark": "playable-first-v1",
   "primaryMilestone": "playable",
-  "reviewedAt": "2026-12-27",
+  "reviewedAt": "2026-12-29",
   "reviewBasis": "Preserved individual cantrip and narrative-workflow review plus C01–C14a release evidence; revised essential Playable acceptance with explicit DM resolution. Optional enforcement/advanced automation deferred. Higher-level generic profiles remain pending individual review. Local Friends work is separately identified; no new live release is claimed. L1C reuses prior acceptance evidence and verifies three senses, four target-bound buffs and Alarm through actual focused native/model/browser checks; no higher-level re-audit or optional enforcement required. L1D environment utilities accepted through 12 model, 5 native and 10 desktop/phone cases. L1E verifies Burning Hands and Thunderwave damage plus original-area environmental tasks; bounded cone/directional-cube capture and safe native secondary actor copies are tested. Actual authenticated named-map acceptance: 12 cantrip casts, 11 Level 1 casts/modes/rituals and all nine unchanged creator/multiclass journeys now pass, retaining their prior effects/duration/cleanup evidence. L1G individually verifies Dissonant Whispers through mapped Bard casting, limited-use monster payment, saved Wisdom/deafness outcomes, current-speed target reaction movement and explicit DM alternate/historical/legacy decisions. No higher-level spell reclassification. L1H verifies Entangle ground, recorded action-paid escape and original-cast cleanup through actual mapped/native/UI flows; higher-level work remains unchanged. L1I individually verifies Hideous Laughter initial/repeat/damage/expiry endings and one-creature payment using preserved condition foundations. Higher-level generic profiles remain pending individual review. L1J individually verifies Grease initial/later saves, persistent nonconcentration ground, original DC, real payment, duplicate-safe trigger receipts and independent prone cleanup; full local release gates pass (2,176 unit/static/data/build, 601 native, three actual mapped desktop/phone journeys). No new live claim. L1K individually verifies Sleep and Color Spray whole-HP pool casting/payment, recorded eligibility/ties, ordinary conditions, paid wake/damage/expiry and original physical caster turn cleanup. Thirty-one models, eight focused native cases and seven actual mapped desktop/phone journeys pass; broader release gates are pending. No higher-level promotion. L1N individually verifies Mage Armor actual casting/payment, original eligibility, shared base-AC projection, eight-hour timing, action dismissal, protected history/current-AC updates, native permissions/concurrency and actual mapped desktop/phone sheet/reload cleanup. All broad local gates pass. No higher-level reclassification.",
   "currentLevel": 1,
   "total": 368,
   "counts": {
-    "not-started": 208,
+    "not-started": 207,
     "partial": 67,
-    "playable": 93,
+    "playable": 94,
     "advanced": 0,
     "complete": 0
   },
-  "playableOrBetter": 93,
-  "playablePercent": 25.27173913043478,
+  "playableOrBetter": 94,
+  "playablePercent": 25.543478260869566,
   "completePercent": 0,
   "dmGuidedWorkflows": 21,
-  "pendingEssentialReviews": 275,
-  "supportedRecipes": 97,
+  "pendingEssentialReviews": 274,
+  "supportedRecipes": 98,
   "levels": [
     {
       "level": 0,
@@ -4513,14 +4513,14 @@
       "label": "Level 1",
       "total": 57,
       "counts": {
-        "not-started": 15,
+        "not-started": 14,
         "partial": 0,
-        "playable": 42,
+        "playable": 43,
         "advanced": 0,
         "complete": 0
       },
-      "playableOrBetter": 42,
-      "playablePercent": 73.6842105263158,
+      "playableOrBetter": 43,
+      "playablePercent": 75.43859649122807,
       "completePercent": 0,
       "ready": false,
       "spells": [
@@ -6967,90 +6967,105 @@
         {
           "id": "feather-fall",
           "level": 1,
-          "status": "not-started",
+          "status": "playable",
           "group": "buff-defense",
-          "catalogFingerprint": "c3882ec99efaddeabd4fe7c446e3fe83346b14ada06925bb0133ce0af42ff505",
-          "reviewDepth": "catalog/profile baseline plus narrative-branch review",
+          "catalogFingerprint": "a1d47053bd662105f7afa1a0ea57cd765b28c481575da823f230d7e6b1105b80",
+          "reviewDepth": "individual reaction/falling/body/range/payment/duration/landing/native/UI and mapped lifecycle",
           "implemented": [
-            "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present."
+            "One original reaction and selected slot or public monster daily use capture up to five actual DM-recorded falling creatures. Fresh public body, casting position, map, floor, elevation and 3D60-foot range are checked before payment; no sight or willingness clause is invented.",
+            "Original source-bound one-minute protection is applied from payment time with no concentration, damage, healing, speed or ordinary movement grant. Higher slots retain the five-target/rate/duration limits. Saved original guided casts are preserved.",
+            "DM-only protected falling episodes and actual descent/landing records cap descent at60feet per six-second round without multiplying overlapping casts. Actual fractional/short landings remove that body’s applicable protection, retain unrelated conditions and HP, and record forced rather than willing movement.",
+            "Unknown ground stays unknown. Expiry while airborne, actual catches, ordinary falls and corrections have an explicit recorded DM conclusion after ordinary HP/condition/position resolution; damage is not invented or applied twice.",
+            "20 focused falling models,694 full registered native spell cases,85 related browser cases and2 actual mapped Wizard desktop/phone journeys pass. After final unknown-coordinate hardening,83 acceptance/cache checks plus8 focused native and8 desktop/phone direct/mapped cases pass. Registered local static/data/unit/phase/source-ownership gates and the final Pages build pass.",
+            "Blank, missing, null, boolean and numeric-string positions/heights remain unknown or invalid instead of being silently converted to zero. Actual typed source/target positions are required before recording, paying or resolving the fall."
           ],
-          "missingMechanics": [
-            "No spell-specific playable casting/control/cleanup workflow yet."
+          "missingMechanics": [],
+          "limitations": [
+            "The DM records actual falling, clear vertical route, obstacles, support and ground height. Source/recipient heights and map scale must be known before the automated mapped reaction. Unusual footprints and unavailable/private/transformed bodies require their separate recorded DM workflow.",
+            "Ordinary falling speed/damage, catches and exceptional corrections remain actual DM decisions using existing HP/condition/position controls, followed by the retained ending record. No flight, horizontal drift, universal damage immunity or narrative outcome is simulated.",
+            "Six-second descent windows follow campaign time; the DM advances time for the next round. Rare overlapping environmental/area interactions and historical corrections remain deferred."
           ],
-          "limitations": [],
           "sharedBlockers": [],
           "reviewedCode": [
-            "data/defaultSpells.js",
+            "data/levelOneFallingProfiles.js",
             "data/spellExecutionRecipes.js",
-            "spells/spellBehaviorPresets.js",
-            "spells/guidedSpellCasts.js",
-            "spells/guidedSpellPanel.js",
-            "spells/guidedSpellPersistence.js",
-            "spells/spellOutcomes.js"
+            "spells/spellFallingProfile.js",
+            "spells/spellFallingCapture.js",
+            "spells/spellMobilityRequest.js",
+            "combat/spellRiderTurnCasting.js",
+            "combat/fallingEvents.js",
+            "combat/fallingPersistence.js",
+            "combat/fallingPanel.js",
+            "spells/spellOutcomes.js",
+            "spells/spellOutcomePersistence.js",
+            "spells/spellOutcomePanel.js",
+            "tests/falling-events.test.mjs",
+            "tests/spell-falling-casting.test.mjs",
+            "tests/falling-spells-emulator.test.mjs",
+            "tests/level1-falling.spec.mjs",
+            "tests/mapped-falling.spec.mjs"
           ],
-          "guidedJudgmentReviewed": false,
+          "guidedJudgmentReviewed": true,
           "previousClassification": "not-started",
           "playability": {
-            "reviewState": "pending-level-review",
-            "resolutionMode": "none",
-            "essentialBlockers": [
-              "No spell-specific playable casting/control/cleanup workflow yet."
-            ],
+            "reviewState": "reviewed",
+            "resolutionMode": "mixed",
+            "essentialBlockers": [],
             "deferredFeatures": [
-              "Implement the actual bonuses/defenses, qualifying rolls/damage, consumption/stacking and ending rules.",
               "Typed verbal/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
-              "Protected private-caster/target execution and records are not equivalent to the public path."
+              "Protected private-caster/target execution and records are not equivalent to the public path.",
+              "Advanced automatic gravity, unusual airborne paths/area interactions and optional enforcement remain later work."
             ],
             "executionPath": "spells/spellOutcomes.js",
             "requirements": {
               "casting": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific casting is not implemented."
+                "state": "verified",
+                "evidence": "Two actual mapped Wizard desktop/phone journeys cast the canonical spell, confirm the actual reaction trigger, pay one selected slot and retain the paid result through reload."
               },
               "targeting": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific targeting is not implemented."
+                "state": "verified",
+                "evidence": "Five separate actual falling bodies, including identical monster templates, are accepted; six reject. Fresh prepayment positions, protected episode, map/floor/body and 3D60-foot range are checked. Missing events/stale heights reject with no writes."
               },
               "rolls": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific rolls is not implemented."
+                "state": "not-applicable",
+                "evidence": "Feather Fall intrinsically requires no attack roll or saving throw."
               },
               "damageHealing": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific damageHealing is not implemented."
+                "state": "not-applicable",
+                "evidence": "The spell intrinsically deals no damage or healing. Its actual protected landing prevents falling damage only. Ordinary falling/correction HP is a recorded DM decision through existing controls."
               },
               "effects": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific effects is not implemented."
+                "state": "verified",
+                "evidence": "Original timed protection limits descent to60feet per round without ordinary movement/speed grants. Nonstacking copies, separate bodies, fractional/short landings and explicit optional prone landing preserve unrelated conditions."
               },
               "resources": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific resources is not implemented."
+                "state": "verified",
+                "evidence": "Actual native owner level1/2 selected-slot casts and a public monster daily-use cast preserve SDK timestamps/references and spend exactly one resource. A late result cannot grant a fresh minute."
               },
               "actionEconomy": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific actionEconomy is not implemented."
+                "state": "verified",
+                "evidence": "Native actual owner off-turn reaction retains the existing source action and active target turn. Original reaction cannot be reused. Mapped on-turn casting spends a reaction and leaves the action."
               },
               "duration": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific duration is not implemented."
+                "state": "verified",
+                "evidence": "Original nonconcentration one-minute effect uses payment time. Known expiry denies protection/descent; overlapping effects do not multiply rate or reset the original falling round window."
               },
               "cleanup": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific cleanup is not implemented."
+                "state": "verified",
+                "evidence": "Actual mapped safe landing removes only that body’s applicable safe-fall buffs. Unrelated conditions/HP remain. Airborne expiry leaves a recorded actual DM ending rather than silent immunity or discarded history."
               },
               "persistence": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific persistence is not implemented."
+                "state": "verified",
+                "evidence": "All694 registered native spell cases pass, including eight final Feather Fall owner/DM/concurrency/off-turn/monster-use/SDK checks.85 related browser cases pass. Two actual canonical mapped desktop/phone Wizard journeys retain exact paid casting, episode/descent, reload and landing cleanup. All registered local static/data/unit/phase/source-ownership gates pass, with catalog matrix86, guided270 and preset98 baseline checks extended to include Feather Fall."
               },
               "dmResolution": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific dmResolution is not implemented."
+                "state": "dm-guided",
+                "evidence": "Actual protected DM falling records, recipient decisions, route/support rulings, safe landing and recorded ordinary-fall/catch/correction conclusions exist. Unknown physical/narrative facts remain actual DM choices."
               }
             }
           },
           "name": "Feather Fall",
-          "recipeSupported": false
+          "recipeSupported": true
         },
         {
           "id": "find-familiar",
