@@ -207,6 +207,12 @@
   flex-shrink: 0;
 }
 
+/* Paid results must remain interactive when a long casting preview overlaps
+   them on a small screen. Reaction windows keep their higher dedicated layer. */
+#battleMapScreen #spellOutcomesPanel:has([data-spell-outcome]):not(.has-cast-interruption) {
+  z-index: 8100;
+}
+
 #battleMapScreen .sr-only {
   position: absolute;
   width: 1px;
