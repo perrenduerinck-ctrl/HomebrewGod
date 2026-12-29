@@ -1,4 +1,5 @@
 import {readJumpMobility,scaleJumpDistances} from '../spells/spellMobilityProfile.js';
+import {readBonusDashBenefits} from '../spells/spellBonusDash.js';
 import {
   collectCharacterActions,
   collectCharacterInventory,
@@ -184,13 +185,15 @@ export function buildCombatActionBarModel({ token = {}, actor = null, actorKind 
   const spells = actorKind === "monster" ? monsterSpells : characterSpells;
   const presentedAbilities = actorKind === "monster" ? monsterAbilities : abilities;
   const favorites = new Set((actor?.uiPreferences?.combatActionBarFavorites || []).map((favorite) => text(favorite?.key)));
-  const all = [...UNIVERSAL_COMBAT_ACTIONS, ...weapons, ...spells, ...presentedAbilities, ...items];
+  const mobility=actor&&['character','monster'].includes(actorKind)?readBonusDashBenefits(effects,{actor,token,worldTime:context.worldTime}):{benefits:[]};
+  const universal=mobility.benefits?.length?[...UNIVERSAL_COMBAT_ACTIONS,entry('universal',{}, {id:'spell-dash',name:'Bonus-action Dash',resource:'bonus',effectId:mobility.benefits[0].effectId,summary:'Use the original active movement spell to Dash with one bonus action. No additional spell slot is spent.'})]:UNIVERSAL_COMBAT_ACTIONS;
+  const all = [...universal, ...weapons, ...spells, ...presentedAbilities, ...items];
   const favoriteEntries = all.filter((action) => favorites.has(action.key));
   return Object.freeze({
     token,
     actor,
     actorKind,
-    universal: UNIVERSAL_COMBAT_ACTIONS,
+    universal,
     weapons,
     spells,
     abilities: presentedAbilities,

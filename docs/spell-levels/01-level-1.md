@@ -1,8 +1,8 @@
 # Level 1 playability checklist
 
-[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 16 / Partial: 0 / Playable: 41 / Advanced: 0 / Complete: 0
+[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 15 / Partial: 0 / Playable: 42 / Advanced: 0 / Complete: 0
 
-**Playable or better: 41/57 (71.9%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
+**Playable or better: 42/57 (73.7%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
 
 ## Immediate damage
 
@@ -1102,33 +1102,34 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 ## Movement and teleportation
 
-### Expeditious Retreat — Not Started
+### Expeditious Retreat — Playable
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
-- **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** No spell-specific playable casting/control/cleanup workflow yet.
-- **Deferred automation / optional features:** Implement actual destination/path/distance, passengers, movement modes and ending behavior. Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **Present:** The original self-only action uses one bonus action and the selected spell slot (or actual monster daily use), grants its initial Dash only in its actual casting turn, and retains original ten-minute concentration. A delayed old-turn outcome records no initial movement in the new turn. Later bonus Dashes use the active original source-bound effect. Owner proposals spend nothing; current DM approval pays one fresh bonus action and no new spell slot, action or reaction. Protected receipts bind original requests; cancellation, rejection, concurrent DMs and replay are handled without partial or duplicate grants. Actual speed, mode, conditions, zero HP, concentration, body, map, turn and remaining bonus action are checked again at approval. Ordinary action Dash and spell Dash combine in either order, retain distance already spent, survive current speed/mode changes and reset next turn. The hotbar labels actual speed separately from earned movement. Original-effect removal/expiry clears only its own concentration, preserves a replacement concentration, and retains movement already earned in that turn. Public monster bodies remain distinct; actual daily uses and native saved fields are preserved. Older paid guided casts retain their original recorded decision and cleanup flow. 710 broad native security/spell cases and102 related browser cases pass.14 final focused native cases additionally verify the last zero-HP guard, canonical/custom slots, public monster/daily use, concurrency, SDK values and original cleanup.95 final related models and2 final actual mapped desktop/phone Wizard journeys pass through initial/later Dash, ordinary Dash, paid movement, correct speed display, expiry/concentration cleanup and reload. All static/data/unit/phase/source-ownership and Pages gates pass; Windows command length and import-scanner false positives in ignored one-off edit scripts were handled without changing application coverage.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Implement actual destination/path/distance, passengers, movement modes and ending behavior. Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path. Larger/longer encounter history, unusual extra actions, private/transformed bodies and visual polish remain shared/advanced work.
+- **DM decisions and limits:** The spell grants Dash rather than extra base speed, flight or a new action. Outside initiative its initial use is recorded as untracked and the DM uses ordinary map controls. Private/transformed creatures and unusual interactions remain explicit later work. The shared movement engine retains its bounded speed and history limits; larger/longer encounter history and unusual extra-action combinations belong to the shared/advanced phases. Optional components/equipment and visual polish remain deferred.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Spell-specific casting is not implemented. |
-| targeting | unreviewed | Spell-specific targeting is not implemented. |
-| rolls | unreviewed | Spell-specific rolls is not implemented. |
-| damageHealing | unreviewed | Spell-specific damageHealing is not implemented. |
-| effects | unreviewed | Spell-specific effects is not implemented. |
-| resources | unreviewed | Spell-specific resources is not implemented. |
-| actionEconomy | unreviewed | Spell-specific actionEconomy is not implemented. |
-| duration | unreviewed | Spell-specific duration is not implemented. |
-| cleanup | unreviewed | Spell-specific cleanup is not implemented. |
-| persistence | unreviewed | Spell-specific persistence is not implemented. |
-| dmResolution | unreviewed | Spell-specific dmResolution is not implemented. |
+| casting | verified | Actual canonical Wizard map casts and native canonical/custom selected-slot casts pay one original bonus action; monster payment spends its actual daily use. |
+| targeting | verified | Self-only profile, distinct capability and original public actor/body checks pass through actual map and native character/monster paths. Another monster body cannot borrow the benefit. |
+| rolls | not-applicable | This movement spell has no intrinsic attack roll or saving throw. |
+| damageHealing | not-applicable | This spell grants Dash and has no intrinsic damage or healing. |
+| effects | verified | Initial Dash applies only to its original casting turn. Later uses check the same original effect and concentration; current mode speed is added once without changing base speed or other action resources. |
+| resources | verified | One selected slot/daily use pays originally. Later uses spend no new spell slot; upcasting changes neither movement nor duration. Rejected, cancelled, stale and replayed requests do not partially spend. |
+| actionEconomy | verified | Original casting spends one bonus action, while each later approved use spends one actual current bonus action. Ordinary action Dash combines separately; zero HP, incapacitation, used bonuses and concurrent approvals cannot mint resources. |
+| duration | verified | Original ten-minute world time and exact concentration identity are retained. Unknown/backward time, expiry, lost concentration and delayed initial turns cannot create a fresh grant or extend duration. |
+| cleanup | verified | Native, model and actual mapped expiry remove the effect and only its original concentration. Replacement concentration and saved movement/history remain. The next turn resets the earned spell Dash. |
+| persistence | verified | 710 broad native security/spell cases,14 final native bonus-Dash cases,102 related browser cases,95 final models and2 final canonical mapped desktop/phone journeys pass. SDK timestamps/references, protected original request receipts, current resources and reloads remain dependable. |
+| dmResolution | verified | Owners can request/cancel; actual DM approve/reject controls retain reasons and history. Approval revalidates current facts and resources. Direct DM use follows the same guarded transaction. Older paid guided declarations keep their original recorded workflow. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("expeditious-retreat")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/levelOneMobilityProfiles.js](../../data/levelOneMobilityProfiles.js), [spells/spellMobilityProfile.js](../../spells/spellMobilityProfile.js), [spells/spellMobilityRequest.js](../../spells/spellMobilityRequest.js), [spells/spellBonusDash.js](../../spells/spellBonusDash.js), [spells/spellBonusDashPersistence.js](../../spells/spellBonusDashPersistence.js), [spells/spellDashRequests.js](../../spells/spellDashRequests.js), [spells/spellDashUsePersistence.js](../../spells/spellDashUsePersistence.js), [spells/spellDashPanel.js](../../spells/spellDashPanel.js), [spells/spellOutcomeProtocol.js](../../spells/spellOutcomeProtocol.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [spells/spellOutcomePanel.js](../../spells/spellOutcomePanel.js), [combat/movementSystem.js](../../combat/movementSystem.js), [combat/actionBarModel.js](../../combat/actionBarModel.js), [app.js](../../app.js), [firestore.rules](../../firestore.rules), [tests/spell-bonus-dash.test.mjs](../../tests/spell-bonus-dash.test.mjs), [tests/spell-dash-requests.test.mjs](../../tests/spell-dash-requests.test.mjs), [tests/spell-dash-movement.test.mjs](../../tests/spell-dash-movement.test.mjs), [tests/spell-dash-movement-emulator.test.mjs](../../tests/spell-dash-movement-emulator.test.mjs), [tests/bonus-dash-spells-emulator.test.mjs](../../tests/bonus-dash-spells-emulator.test.mjs), [tests/level1-bonus-dash.spec.mjs](../../tests/level1-bonus-dash.spec.mjs), [effects/conditionPersistence.js](../../effects/conditionPersistence.js), [combat/actionBar.js](../../combat/actionBar.js), [tests/mapped-bonus-dash.spec.mjs](../../tests/mapped-bonus-dash.spec.mjs), [tests/fixtures/bonus-dash-spells.mjs](../../tests/fixtures/bonus-dash-spells.mjs). Catalog selector: `getDefaultSpellById("expeditious-retreat")`.
 
 ### Jump — Playable
 

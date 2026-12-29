@@ -1,5 +1,10 @@
-export const SPELL_EFFECT_CACHE_VERSION="level1-mobility-20261228";
+export const SPELL_EFFECT_CACHE_VERSION="level1-bonusdash-20261228";
 export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
+  "spells/spellDashPanel.js",
+  "spells/spellDashUsePersistence.js",
+  "spells/spellDashRequests.js",
+  "spells/spellBonusDashPersistence.js",
+  "spells/spellBonusDash.js",
   "combat/actionBarModel.js",
   "combat/actionBar.js",
   "combat/jumpMapControls.js",
@@ -236,5 +241,5 @@ export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
   "battleMap/floorSystem.js",
   "battleMap/mapViewIntent.js",
 ]);
-export const MAP_VIEW_CACHE_VERSION="level1-mobility-20261228";
+export const MAP_VIEW_CACHE_VERSION="level1-bonusdash-20261228";
 export function spellEffectCacheVersion(path,fallback){if(path.replace(/^\.\//,'')==='app.js')return MAP_VIEW_CACHE_VERSION;return SPELL_EFFECT_RELEASE_MODULES.includes(path.replace(/^\.\//,''))?SPELL_EFFECT_CACHE_VERSION:fallback;}
