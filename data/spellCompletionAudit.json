@@ -6487,17 +6487,22 @@
     {
       "id": "expeditious-retreat",
       "level": 1,
-      "status": "not-started",
+      "status": "playable",
       "group": "movement",
-      "catalogFingerprint": "b13055208a6aa1d9c2bfb7a2b25a29c3948b2aef7f75044c07a73d2dd4133a7a",
-      "reviewDepth": "catalog/profile baseline plus narrative-branch review",
+      "catalogFingerprint": "d51fc689c431f800855a06158f5a90a99e24e69f21ab703183a6354818c223d8",
+      "reviewDepth": "L1S individual essential acceptance: canonical bonus-action casting, original/later Dash, protected current-turn resources, actual owner/DM/monster controls, cleanup and mapped reconnect",
       "implemented": [
-        "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present."
+        "The original self-only action uses one bonus action and the selected spell slot (or actual monster daily use), grants its initial Dash only in its actual casting turn, and retains original ten-minute concentration. A delayed old-turn outcome records no initial movement in the new turn.",
+        "Later bonus Dashes use the active original source-bound effect. Owner proposals spend nothing; current DM approval pays one fresh bonus action and no new spell slot, action or reaction. Protected receipts bind original requests; cancellation, rejection, concurrent DMs and replay are handled without partial or duplicate grants.",
+        "Actual speed, mode, conditions, zero HP, concentration, body, map, turn and remaining bonus action are checked again at approval. Ordinary action Dash and spell Dash combine in either order, retain distance already spent, survive current speed/mode changes and reset next turn. The hotbar labels actual speed separately from earned movement.",
+        "Original-effect removal/expiry clears only its own concentration, preserves a replacement concentration, and retains movement already earned in that turn. Public monster bodies remain distinct; actual daily uses and native saved fields are preserved. Older paid guided casts retain their original recorded decision and cleanup flow.",
+        "710 broad native security/spell cases and102 related browser cases pass.14 final focused native cases additionally verify the last zero-HP guard, canonical/custom slots, public monster/daily use, concurrency, SDK values and original cleanup.95 final related models and2 final actual mapped desktop/phone Wizard journeys pass through initial/later Dash, ordinary Dash, paid movement, correct speed display, expiry/concentration cleanup and reload. All static/data/unit/phase/source-ownership and Pages gates pass; Windows command length and import-scanner false positives in ignored one-off edit scripts were handled without changing application coverage."
       ],
-      "missingMechanics": [
-        "No spell-specific playable casting/control/cleanup workflow yet."
+      "missingMechanics": [],
+      "limitations": [
+        "The spell grants Dash rather than extra base speed, flight or a new action. Outside initiative its initial use is recorded as untracked and the DM uses ordinary map controls. Private/transformed creatures and unusual interactions remain explicit later work.",
+        "The shared movement engine retains its bounded speed and history limits; larger/longer encounter history and unusual extra-action combinations belong to the shared/advanced phases. Optional components/equipment and visual polish remain deferred."
       ],
-      "limitations": [],
       "sharedBlockers": [],
       "reviewedCode": [
         "data/defaultSpells.js",
@@ -6506,66 +6511,90 @@
         "spells/guidedSpellCasts.js",
         "spells/guidedSpellPanel.js",
         "spells/guidedSpellPersistence.js",
-        "spells/spellOutcomes.js"
+        "spells/spellOutcomes.js",
+        "data/levelOneMobilityProfiles.js",
+        "spells/spellMobilityProfile.js",
+        "spells/spellMobilityRequest.js",
+        "spells/spellBonusDash.js",
+        "spells/spellBonusDashPersistence.js",
+        "spells/spellDashRequests.js",
+        "spells/spellDashUsePersistence.js",
+        "spells/spellDashPanel.js",
+        "spells/spellOutcomeProtocol.js",
+        "spells/spellOutcomePersistence.js",
+        "spells/spellOutcomePanel.js",
+        "combat/movementSystem.js",
+        "combat/actionBarModel.js",
+        "app.js",
+        "firestore.rules",
+        "tests/spell-bonus-dash.test.mjs",
+        "tests/spell-dash-requests.test.mjs",
+        "tests/spell-dash-movement.test.mjs",
+        "tests/spell-dash-movement-emulator.test.mjs",
+        "tests/bonus-dash-spells-emulator.test.mjs",
+        "tests/level1-bonus-dash.spec.mjs",
+        "effects/conditionPersistence.js",
+        "combat/actionBar.js",
+        "tests/mapped-bonus-dash.spec.mjs",
+        "tests/fixtures/bonus-dash-spells.mjs"
       ],
-      "guidedJudgmentReviewed": false,
+      "guidedJudgmentReviewed": true,
       "previousClassification": "not-started",
       "playability": {
-        "reviewState": "pending-level-review",
-        "resolutionMode": "none",
-        "essentialBlockers": [
-          "No spell-specific playable casting/control/cleanup workflow yet."
-        ],
+        "reviewState": "reviewed",
+        "resolutionMode": "mixed",
+        "essentialBlockers": [],
         "deferredFeatures": [
           "Implement actual destination/path/distance, passengers, movement modes and ending behavior.",
           "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
-          "Protected private-caster/target execution and records are not equivalent to the public path."
+          "Protected private-caster/target execution and records are not equivalent to the public path.",
+          "Larger/longer encounter history, unusual extra actions, private/transformed bodies and visual polish remain shared/advanced work."
         ],
-        "executionPath": "spells/spellOutcomes.js",
+        "executionPath": "spells/spellOutcomePersistence.js",
         "requirements": {
           "casting": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific casting is not implemented."
+            "state": "verified",
+            "evidence": "Actual canonical Wizard map casts and native canonical/custom selected-slot casts pay one original bonus action; monster payment spends its actual daily use."
           },
           "targeting": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific targeting is not implemented."
+            "state": "verified",
+            "evidence": "Self-only profile, distinct capability and original public actor/body checks pass through actual map and native character/monster paths. Another monster body cannot borrow the benefit."
           },
           "rolls": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific rolls is not implemented."
+            "state": "not-applicable",
+            "evidence": "This movement spell has no intrinsic attack roll or saving throw."
           },
           "damageHealing": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific damageHealing is not implemented."
+            "state": "not-applicable",
+            "evidence": "This spell grants Dash and has no intrinsic damage or healing."
           },
           "effects": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific effects is not implemented."
+            "state": "verified",
+            "evidence": "Initial Dash applies only to its original casting turn. Later uses check the same original effect and concentration; current mode speed is added once without changing base speed or other action resources."
           },
           "resources": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific resources is not implemented."
+            "state": "verified",
+            "evidence": "One selected slot/daily use pays originally. Later uses spend no new spell slot; upcasting changes neither movement nor duration. Rejected, cancelled, stale and replayed requests do not partially spend."
           },
           "actionEconomy": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific actionEconomy is not implemented."
+            "state": "verified",
+            "evidence": "Original casting spends one bonus action, while each later approved use spends one actual current bonus action. Ordinary action Dash combines separately; zero HP, incapacitation, used bonuses and concurrent approvals cannot mint resources."
           },
           "duration": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific duration is not implemented."
+            "state": "verified",
+            "evidence": "Original ten-minute world time and exact concentration identity are retained. Unknown/backward time, expiry, lost concentration and delayed initial turns cannot create a fresh grant or extend duration."
           },
           "cleanup": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific cleanup is not implemented."
+            "state": "verified",
+            "evidence": "Native, model and actual mapped expiry remove the effect and only its original concentration. Replacement concentration and saved movement/history remain. The next turn resets the earned spell Dash."
           },
           "persistence": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific persistence is not implemented."
+            "state": "verified",
+            "evidence": "710 broad native security/spell cases,14 final native bonus-Dash cases,102 related browser cases,95 final models and2 final canonical mapped desktop/phone journeys pass. SDK timestamps/references, protected original request receipts, current resources and reloads remain dependable."
           },
           "dmResolution": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific dmResolution is not implemented."
+            "state": "verified",
+            "evidence": "Owners can request/cancel; actual DM approve/reject controls retain reasons and history. Approval revalidates current facts and resources. Direct DM use follows the same guarded transaction. Older paid guided declarations keep their original recorded workflow."
           }
         }
       }

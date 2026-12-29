@@ -1,4 +1,5 @@
 import {createJumpMapControls} from './combat/jumpMapControls.js';
+import {submitSpellDashRequest,resolveSpellDashRequest} from './spells/spellDashUsePersistence.js';
 import {previewCombatArmorClass} from './effects/armorClass.js';
 import {wakeSleepingCreature} from './effects/conditionWakePersistence.js';
 import {captureConditionWakeReview} from './effects/conditionWake.js';
@@ -2372,6 +2373,12 @@ async function executeCombatActionBarEntry(action, context) {
     void ensureStandingController().retry();const receipt=(Array.isArray(currentRoomData?.standingReceipts)?currentRoomData.standingReceipts:[]).find(r=>r.id===submitted.request.id),latest=standingRowsForToken(token).find(r=>r.id===submitted.request.id);return {message:receipt?.message||latest?.reason||(latest?.status==='cancelled'?'Standing request cancelled.':'Standing requested. Waiting for the DM; you can cancel while it is pending.')};
   }
 
+  if(action.kind==='universal'&&action.id==='spell-dash'){
+    if(!currentRoomCode||!currentUser)throw Error('Open the actual caster’s room before using a spell Dash.');
+    const dependencies={db,doc,runTransaction,serverTimestamp,roomCode:currentRoomCode,userUid:currentUser.uid,getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''})},submission=await submitSpellDashRequest({...dependencies,tokenId:token.id,effectId:action.effectId});
+    if(submission.direct){const result=await resolveSpellDashRequest({...dependencies,sourceKind:submission.sourceKind,sourceActorId:submission.sourceActorId,requestId:submission.request.id,directRequest:submission.request});return {message:result.event.reason};}
+    ensureSpellOutcomePanel()?.revealSpellDashRequest();return {message:'Bonus-action Dash requested. Waiting for DM approval; no bonus action or movement has been spent.'};
+  }
   if (action.kind === "universal") {
     if (action.id === "move") {
       return { state: "awaiting", message: "Move ready. Drag the token; the existing movement preview will measure and confirm it." };
@@ -6451,6 +6458,7 @@ function formatCastResolution(resolution, { preview = false } = {}) {
   if (resolution.temporaryHp) parts.push(`Temporary HP: ${resolution.temporaryHp} (does not stack)`);
   if (resolution.temporaryHpRetaliation) parts.push(`On a melee hit while this pool remains: ${resolution.temporaryHpRetaliation.amount} ${resolution.temporaryHpRetaliation.damageType} retaliation; no immediate damage from casting.`);
   if(resolution.mobility?.kind==='jump-distance')parts.push(`Jump distances ×${resolution.mobility.multiplier} for one minute; ordinary speed and movement still apply.`);
+  if(resolution.mobility?.kind==='bonus-dash')parts.push('An initial Dash uses the original casting turn. Later turns may use Bonus-action Dash while concentrating for ten minutes; no additional spell slot is spent.');
   if (resolution.resolutionNotes) parts.push(resolution.resolutionNotes);
   if (resolution.castingSourceName) parts.push(`Source: ${resolution.castingSourceName}`);
   if (resolution.slotLevel > 0) parts.push(`Cast level ${resolution.slotLevel}`);

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 96,
-  "manual": 272,
+  "supportedResults": 97,
+  "manual": 271,
   "groups": [
     {
       "id": "direct-damage",
@@ -74,7 +74,7 @@
       "id": "movement",
       "label": "Movement and teleportation",
       "total": 22,
-      "supported": 3
+      "supported": 4
     },
     {
       "id": "summon",
@@ -2166,7 +2166,7 @@
       "familyLabel": "Movement and teleportation",
       "shape": "self",
       "triggers": [
-        "cast / movement or destination"
+        "automatic"
       ],
       "outcomes": [
         "movement and teleportation"
@@ -2183,10 +2183,10 @@
         "artificer"
       ],
       "presets": [
-        "manual"
+        "mobility-buff"
       ],
-      "coverage": "manual",
-      "remaining": "Needs destinations, distance/path checks, passenger choices, and movement modes.",
+      "coverage": "supported-results",
+      "remaining": "Supported listed results. One original bonus-action cast grants an initial Dash in its actual casting turn and a concentrated ten-minute benefit. Higher slots do not increase speed or duration. A delayed old-turn result cannot grant movement in a new turn. On subsequent turns use Bonus-action Dash on the actual caster’s combat hotbar. Each approved use spends one current bonus action and no new spell slot. The ordinary action Dash remains separately available. Current movement mode, speed, conditions, concentration, body and turn are checked again.",
       "warnings": []
     },
     {

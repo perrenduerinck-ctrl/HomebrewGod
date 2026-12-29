@@ -4,7 +4,7 @@ import {
 
 export const MIN_BASE_MOVEMENT_SPEED = 0;
 export const MAX_BASE_MOVEMENT_SPEED = 100;
-export const MAX_TURN_MOVEMENT_BUDGET = 200;
+export const MAX_TURN_MOVEMENT_BUDGET = 300;
 export const DEFAULT_BASE_MOVEMENT_SPEED = 30;
 
 function finiteNumber(value, fallback = 0) {
@@ -179,6 +179,9 @@ export function normalizeMovementState(source = {}) {
     baseSpeed
   );
   const dashCount = Math.max(0, Math.min(1, Math.round(finiteNumber(value.dashCount, 0))));
+  // Only a separately authorized spell-use transaction may grant this budget.
+  // Omit zero in persisted legacy states so existing saved turns stay readable.
+  const spellDashCount = value.spellDashCount === 1 ? 1 : 0;
   const movementSpent = roundDistance(
     Math.min(
       MAX_TURN_MOVEMENT_BUDGET,
@@ -223,6 +226,7 @@ export function normalizeMovementState(source = {}) {
     movementMode,
     movementModeBaseSpeed,
     dashCount,
+    ...(spellDashCount ? {spellDashCount} : {}),
     movementRemaining,
     movementSpent,
     movementTurnKey: cleanText(value.movementTurnKey) || null,
@@ -293,13 +297,14 @@ export function synchronizeMovementState(
       ...current,
       // Live effects may change speed; distance already spent is never reset.
       // Callers without authoritative speed retain the captured budget.
-      baseSpeed: recalculateSpeed ? speed * (1 + current.dashCount) : current.baseSpeed,
+      baseSpeed: recalculateSpeed ? speed * (1 + current.dashCount + (current.spellDashCount||0)) : current.baseSpeed,
       movementMode: current.movementMode,
       movementModeBaseSpeed: recalculateSpeed ? speed : current.movementModeBaseSpeed,
       dashCount: current.dashCount,
+      ...(current.spellDashCount ? {spellDashCount:current.spellDashCount} : {}),
       movementRemaining: Math.max(
         0,
-        (recalculateSpeed ? speed * (1 + current.dashCount) : current.baseSpeed) - current.movementSpent
+        (recalculateSpeed ? speed * (1 + current.dashCount + (current.spellDashCount||0)) : current.baseSpeed) - current.movementSpent
       ),
       activeTokenName:
         cleanText(activeToken?.name ?? combatant?.name) ||
@@ -342,7 +347,7 @@ export function applyMovementMode(currentState, { mode = "walk", speed } = {}) {
   }
   const movementModeBaseSpeed = normalizeBaseMovementSpeed(speed, 0);
   if (movementModeBaseSpeed <= 0) throw new Error("That movement mode has no usable speed.");
-  const baseSpeed = movementModeBaseSpeed * (1 + state.dashCount);
+  const baseSpeed = movementModeBaseSpeed * (1 + state.dashCount + (state.spellDashCount||0));
   if (state.movementSpent > baseSpeed) {
     throw new Error("You have already moved farther than that mode allows this turn.");
   }
@@ -377,6 +382,17 @@ export function applyMovementDash(currentState) {
     movementRemaining: state.movementRemaining + increase,
     pendingMovement: null
   });
+}
+
+// This is only budget arithmetic. The spell-use caller must independently
+// validate its actual source/effect, turn, resource payment and protected receipt.
+export function applySpellMovementDash(currentState) {
+  const state=normalizeMovementState(currentState);
+  if(!state.combatActive)throw Error('Spell Dash is only tracked during active initiative.');
+  if(state.spellDashCount===1)throw Error('A spell Dash has already increased movement this turn.');
+  const increase=normalizeBaseMovementSpeed(state.movementModeBaseSpeed,state.baseSpeed);
+  if(increase<=0)throw Error('A Dash cannot grant movement while the current speed is zero.');
+  return normalizeMovementState({...state,spellDashCount:1,baseSpeed:state.baseSpeed+increase,movementRemaining:state.movementRemaining+increase,pendingMovement:null});
 }
 
 export function createPendingMovement(
@@ -486,6 +502,7 @@ export function toRoomMovementFields(value) {
       movementMode: state.movementMode,
       movementModeBaseSpeed: state.movementModeBaseSpeed,
       dashCount: state.dashCount,
+      ...(state.spellDashCount ? {spellDashCount:state.spellDashCount} : {}),
       movementRemaining: state.movementRemaining,
       movementSpent: state.movementSpent,
       movementTurnKey: state.movementTurnKey,
