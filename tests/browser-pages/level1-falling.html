@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Falling controls verification</title><style>body{background:#121827;color:#f4f4ff;font:16px system-ui;margin:12px}main{max-width:900px;margin:auto}label{display:block;margin:12px 0}input,select,button{font:inherit;max-width:100%;box-sizing:border-box}input[type=text],input[type=number],select{width:100%}button{margin:8px 0}details{padding:10px;border:1px solid #667;margin:10px 0;overflow-wrap:anywhere}</style></head><body><main><details id="results" open></details><p id="notice" role="status"></p><button id="next-round">Advance six seconds</button><button id="expire">Advance to expiry</button><button id="owner">View as owner</button><button id="dm">View as DM</button></main><script type="module">
+import {fallingMemory} from '../fixtures/falling-spells.mjs';
+import {createSpellOutcomePanel} from '../../spells/spellOutcomePanel.js';
+import {cloneFirestoreData} from '../../shared/firestoreData.js';
+const f=fallingMemory(),listeners=new Set();let isDm=true;const uid=()=>isDm?'dm':'owner';
+f.read('characters','enemy').ownerUid='owner';f.read('tokens','target-token').ownerUid='owner';
+const snapshot=path=>({id:path.split('/').at(-1),metadata:{hasPendingWrites:false},exists:()=>f.store.has(path),data:()=>cloneFirestoreData(f.store.get(path)),docs:path.split('/').length%2===1?[...f.store].filter(([key])=>key.startsWith(path+'/')&&!key.slice(path.length+1).includes('/')).map(([key])=>snapshot(key)):undefined});
+const publish=()=>{for(const l of [...listeners])l.callback(snapshot(l.path));};
+const onSnapshot=(path,...args)=>{const l={path,callback:args.find(a=>typeof a==='function')};listeners.add(l);queueMicrotask(()=>{if(listeners.has(l))l.callback(snapshot(path));});return()=>listeners.delete(l);};
+const tokens=()=>[...f.store].filter(([path])=>path.startsWith('rooms/PROJECTILES/tokens/')).map(([,row])=>cloneFirestoreData(row));
+const transaction=async(db,fn)=>{const result=await f.deps.runTransaction(db,fn);publish();return result;};
+const panel=createSpellOutcomePanel({root:document.querySelector('#results'),...f.deps,runTransaction:transaction,collection:(_,...parts)=>parts.join('/'),onSnapshot,getRoomCode:()=>f.deps.roomCode,getUserUid:uid,getIsDm:()=>isDm,getRoomData:()=>f.read(),getContext:()=>({worldTime:f.read().worldTime,initiative:f.read().initiativeState,mapId:'map'}),getTokens:tokens,getAllEffects:f.effects,getEffects:id=>f.effects().filter(e=>e.targetTokenId===id)});
+panel.connect();await f.pay();publish();panel.refresh();panel.revealRequest('fall-cast');
+function refresh(){publish();panel.refresh();}
+document.querySelector('#next-round').onclick=()=>{f.read().worldTime+=6;refresh();};document.querySelector('#expire').onclick=()=>{f.read().worldTime=160;refresh();};for(const role of ['owner','dm'])document.querySelector('#'+role).onclick=()=>{isDm=role==='dm';panel.connect();refresh();document.querySelector('#results').open=true;};
+window.fallingTest={read:(...path)=>cloneFirestoreData(f.read(...path)),effects:f.effects,refresh,advanceTime(seconds){f.read().worldTime+=seconds;refresh();},reload(){const copied=cloneFirestoreData([...f.store]);f.store.clear();for(const [key,row]of copied)f.store.set(key,row);panel.stop();panel.connect();refresh();document.querySelector('#results').open=true;}};
+document.body.dataset.testStatus='passed';
+</script></body></html>

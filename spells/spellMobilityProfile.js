@@ -1,4 +1,5 @@
 import {baseSpellDurationSeconds} from './spellDuration.js';
+import {validFallingProfile,validFallingDefinition} from './spellFallingProfile.js';
 
 const plain=value=>Boolean(value&&typeof value==='object'&&!Array.isArray(value));
 const exact=(value,keys)=>plain(value)&&Object.keys(value).length===keys.length&&Object.keys(value).every(key=>keys.includes(key));
@@ -8,6 +9,7 @@ const clock=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0&&va
 const common=['version','kind','targeting','durationSeconds','concentration'];
 
 export function validMobilityProfile(profile){
+ if(profile?.kind==='safe-fall')return validFallingProfile(profile);
  if(!plain(profile)||profile.version!==1)return false;
  if(profile.kind==='jump-distance')return exact(profile,[...common,'multiplier'])&&profile.targeting==='touch'&&profile.durationSeconds===60&&profile.concentration===false&&Number.isInteger(profile.multiplier)&&profile.multiplier>=2&&profile.multiplier<=10;
  if(profile.kind==='bonus-dash')return exact(profile,[...common,'initialDash'])&&profile.targeting==='self'&&profile.durationSeconds===600&&profile.concentration===true&&profile.initialDash===true;
@@ -15,6 +17,7 @@ export function validMobilityProfile(profile){
 }
 
 export function validMobilityDefinition(spell,profile){
+ if(profile?.kind==='safe-fall')return validFallingDefinition(spell,profile);
  if(!validMobilityProfile(profile)||!plain(spell)||!Number.isInteger(spell.level)||spell.level<1||spell.level>9||spell.ritual||spell.concentration!==profile.concentration||spell.targeting?.duration?.concentration!==profile.concentration||baseSpellDurationSeconds(spell)!==profile.durationSeconds||baseSpellDurationSeconds({duration:spell.duration})!==profile.durationSeconds||spell.attackType||spell.saveAbility||spell.targeting?.attack||spell.targeting?.save||spell.targeting?.area||spell.areaOfEffect||spell.damageDice||spell.healingDice||spell.condition||spell.followupSaveAbility||spell.placementOnly||['damage','healing','effects','conditions','summonForms'].some(key=>spell[key]!==undefined&&(!Array.isArray(spell[key])||spell[key].length))||Object.keys(spell.temporaryHpBySlotLevel||{}).length)return false;
  if(profile.targeting==='touch')return /^1 action$/i.test(spell.castingTime||'')&&/^Touch$/i.test(spell.range||'')&&spell.targeting.range?.type==='touch'&&spell.targeting.target?.type==='creature';
  return /^1 bonus action$/i.test(spell.castingTime||'')&&/^Self$/i.test(spell.range||'')&&spell.targeting.range?.type==='self'&&spell.targeting.target?.type==='self';

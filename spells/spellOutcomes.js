@@ -1,4 +1,5 @@
 import {captureMobility} from './spellMobilityProfile.js';
+import {captureSafeFall} from './spellFallingCapture.js';
 import {validMobilityRequest} from './spellMobilityRequest.js';
 import {validTemporaryHpRetaliationRequest} from './spellTemporaryHpRetaliation.js';
 import {validWeaponAttackBonuses,weaponAttackBonusComponents} from './spellWeaponAttackBonuses.js';
@@ -137,7 +138,7 @@ export function createSpellOutcomeRequest({id,spell,slot,target,casterToken,toke
  if(retaliationHp){request.schemaVersion=4;request.capabilities=[...(request.capabilities||[]),'temporary-hp-retaliation-pool-v1'];}
  if(support.optionalBonus){request.optionalBonus=clone(support.optionalBonus);request.sourceActorKey=key(casterToken);request.schemaVersion=4;request.capabilities=[...(request.capabilities||[]),'optional-bonus-v1'];}
  if(targetLimit){request.maxTargets=targetLimit.maximum;request.schemaVersion=4;request.targetLimit=targetLimit;request.capabilities=[...(request.capabilities||[]),'target-limit-v1'];}
- if(support.mobility){request.mobility=captureMobility(support.mobility);request.sourceActorKey=key(casterToken);request.schemaVersion=4;request.capabilities=[...(request.capabilities||[]),'mobility-v1'];}
+ if(support.mobility){request.mobility=captureMobility(support.mobility);request.sourceActorKey=key(casterToken);request.schemaVersion=4;request.capabilities=[...(request.capabilities||[]),'mobility-v1',...(support.mobility.kind==='bonus-dash'?['bonus-dash-v1']:[]),...(support.mobility.kind==='safe-fall'?['safe-fall-v1']:[])];if(support.mobility.kind==='safe-fall')request.safeFall=captureSafeFall(request,{casterToken,tokens,metrics:areaMetrics});}
  if(support.weaponBuff){request.weaponBuff=captureWeaponBuff(support.weaponBuff);request.sourceActorKey=key(casterToken);request.schemaVersion=4;request.capabilities=[...(request.capabilities||[]),'weapon-buff-v1'];}
  if(support.defense){request.defense=captureDefense(support.defense);request.sourceActorKey=key(casterToken);request.schemaVersion=4;request.capabilities=[...(request.capabilities||[]),'defense-v1',...(support.defense.kind==='creature-ward'?['creature-ward-v1']:[])];}
  if(support.charm){request.charm=captureCharm(support.charm);request.sourceActorKey=key(casterToken);request.schemaVersion=4;request.capabilities=[...(request.capabilities||[]),'charm-v1'];}

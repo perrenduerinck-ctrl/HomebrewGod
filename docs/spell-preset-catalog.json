@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 96,
-  "manual": 272,
+  "supportedResults": 98,
+  "manual": 270,
   "groups": [
     {
       "id": "direct-damage",
@@ -56,7 +56,7 @@
       "id": "buff-defense",
       "label": "Bonuses and defenses",
       "total": 35,
-      "supported": 12
+      "supported": 13
     },
     {
       "id": "aura",
@@ -74,7 +74,7 @@
       "id": "movement",
       "label": "Movement and teleportation",
       "total": 22,
-      "supported": 3
+      "supported": 4
     },
     {
       "id": "summon",
@@ -2166,7 +2166,7 @@
       "familyLabel": "Movement and teleportation",
       "shape": "self",
       "triggers": [
-        "cast / movement or destination"
+        "automatic"
       ],
       "outcomes": [
         "movement and teleportation"
@@ -2183,10 +2183,10 @@
         "artificer"
       ],
       "presets": [
-        "manual"
+        "mobility-buff"
       ],
-      "coverage": "manual",
-      "remaining": "Needs destinations, distance/path checks, passenger choices, and movement modes.",
+      "coverage": "supported-results",
+      "remaining": "Supported listed results. One original bonus-action cast grants an initial Dash in its actual casting turn and a concentrated ten-minute benefit. Higher slots do not increase speed or duration. A delayed old-turn result cannot grant movement in a new turn. On subsequent turns use Bonus-action Dash on the actual caster’s combat hotbar. Each approved use spends one current bonus action and no new spell slot. The ordinary action Dash remains separately available. Current movement mode, speed, conditions, concentration, body and turn are checked again.",
       "warnings": []
     },
     {
@@ -2256,7 +2256,7 @@
       "familyLabel": "Bonuses and defenses",
       "shape": "creature",
       "triggers": [
-        "cast / ongoing effect"
+        "automatic"
       ],
       "outcomes": [
         "bonuses and defenses"
@@ -2273,10 +2273,10 @@
         "artificer"
       ],
       "presets": [
-        "manual"
+        "mobility-buff"
       ],
-      "coverage": "manual",
-      "remaining": "Needs bonuses/defenses, stacking, duration, and ending triggers.",
+      "coverage": "supported-results",
+      "remaining": "Supported listed results. Use one actual reaction and selected spell slot when a creature falls. The DM first records actual falling creatures and their elevations in Falling creatures. Choose up to five falling creatures within 60 feet, including elevation; sight and willingness are not added requirements. Higher slots do not change the limit or duration. Original paid protection lasts one minute and ends separately for each recipient on landing. The DM records the actual clear vertical route and support. Safe descent is limited to 60 feet per six-second round, spends no ordinary movement and prevents only falling damage on an actual protected landing. Overlapping copies never multiply descent speed. The option to land on feet does not remove unrelated existing prone or other conditions. Expiry while airborne, catches, ordinary falling and corrections use the recorded DM ending with ordinary HP/condition/position controls. No automatic flight, horizontal movement, normal-fall speed, damage or environment facts are invented. Private/transformed bodies require their separate DM workflow.",
       "warnings": []
     },
     {

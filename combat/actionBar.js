@@ -216,8 +216,8 @@ export function createCombatActionBar({
     const values = [];
     if (Number(selectedToken.maxHp) > 0) values.push(`HP ${selectedToken.currentHp}/${selectedToken.maxHp}`);
     if (Number(selectedToken.armorClass) > 0) values.push(`AC ${selectedToken.armorClass}`);
-    const modeSpeed = Number(movement.baseSpeed || selectedToken.movementSpeed || selectedToken.baseSpeed || 0);
-    if (modeSpeed > 0) values.push(`Speed ${modeSpeed} ft`);
+    const modeSpeed = Number(movement.combatActive ? movement.movementModeBaseSpeed : selectedToken.movementSpeed ?? selectedToken.baseSpeed);
+    if (Number.isFinite(modeSpeed) && modeSpeed >= 0) values.push(`Speed ${modeSpeed} ft`);
     stats.textContent = values.join(" · ");
     details.append(name, stats);
     const effects = getEffects(selectedToken.id) || [];

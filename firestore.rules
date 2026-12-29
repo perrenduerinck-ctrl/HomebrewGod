@@ -266,6 +266,11 @@ service cloud.firestore {
         );
     }
 
+    function preservesSpellDashBudget(movement, previous) {
+      return movement.get('spellDashCount', 0) in [0, 1]
+        && movement.get('spellDashCount', 0) == previous.get('spellDashCount', 0);
+    }
+
     function validPlayerMovementRoomUpdate(roomCode) {
       let changed = request.resource.data.diff(resource.data).affectedKeys();
       let movement = request.resource.data.get('movementState', {});
@@ -285,7 +290,8 @@ service cloud.firestore {
         && movement.get('activeTokenId', '')
           == previous.get('activeTokenId', '')
         && movement.get('baseSpeed', -1) >= 0
-        && movement.get('baseSpeed', 201) <= 200
+        && movement.get('baseSpeed', 301) <= 300
+        && preservesSpellDashBudget(movement, previous)
         && movement.get('baseSpeed', -1)
           == previous.get('baseSpeed', -2)
         && movement.get('movementMode', 'walk')
@@ -345,9 +351,10 @@ service cloud.firestore {
         && speed <= 100
         && movement.get('movementModeBaseSpeed', -1) == speed
         && movement.get('dashCount', -1) == previous.get('dashCount', 0)
+        && preservesSpellDashBudget(movement, previous)
         && movement.get('movementSpent', -1) == previous.get('movementSpent', -2)
         && movement.get('baseSpeed', -1)
-          == speed * (1 + movement.get('dashCount', 0))
+          == speed * (1 + movement.get('dashCount', 0) + movement.get('spellDashCount', 0))
         && movement.get('movementRemaining', -1)
           == movement.get('baseSpeed', 0) - movement.get('movementSpent', 0)
         && movement.get('lastConfirmedPosition', {})
@@ -371,6 +378,7 @@ service cloud.firestore {
         && movement.get('movementModeBaseSpeed', -1)
           == previous.get('movementModeBaseSpeed', -2)
         && previous.get('dashCount', 0) == 0
+        && preservesSpellDashBudget(movement, previous)
         && movement.get('dashCount', -1) == 1
         && movement.get('movementSpent', -1) == previous.get('movementSpent', -2)
         && movement.get('baseSpeed', -1)
@@ -378,6 +386,17 @@ service cloud.firestore {
         && movement.get('movementRemaining', -1)
           == previous.get('movementRemaining', 0) + previous.get('movementModeBaseSpeed', 0)
         && getAfter(combatTurnPath(roomCode, tokenId)).data.get('lastCommand', '') == 'dash';
+    }
+
+    function validPlayerMovementWrite(roomCode) {
+      let movement = request.resource.data.get('movementState', {});
+      let previous = resource.data.get('movementState', {});
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['movementState', 'updatedAt'])
+        && (movement.get('dashCount', 0) != previous.get('dashCount', 0)
+          ? validPlayerDashRoomUpdate(roomCode)
+          : movement.get('movementSpent', 0) != previous.get('movementSpent', 0)
+            ? validPlayerMovementRoomUpdate(roomCode)
+            : validPlayerMovementModeRoomUpdate(roomCode));
     }
 
     function validPlayerTurnAdvanceRequest(roomCode) {
@@ -1634,9 +1653,7 @@ service cloud.firestore {
             || deletionLifecycleFieldsOnly()
           )
         )
-        || validPlayerMovementRoomUpdate(roomCode)
-        || validPlayerMovementModeRoomUpdate(roomCode)
-        || validPlayerDashRoomUpdate(roomCode)
+        || validPlayerMovementWrite(roomCode)
         || validPlayerTurnAdvanceRequest(roomCode);
 
       allow delete:
