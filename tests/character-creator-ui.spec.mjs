@@ -938,6 +938,45 @@ async function importSpellAuditCharacter(page, character) {
   await page.locator('[data-cc-action="import-json-text"]').click();
   await page.locator('.hg-character-step-button[data-step-id="spells"]').click();
 }
+
+for (const width of [1366, 390]) {
+  test(`spell-level menus repeatedly open and close with selections and filters, width ${width}`, async ({page}) => {
+    await page.setViewportSize({width, height: 900});
+    await openSpellAuditCharacter(page, "wizard");
+    const level = number => page.locator(`[data-cc-spell-level="${number}"]`);
+    const summary = number => level(number).locator(':scope > summary');
+    for (let repeat = 0; repeat < 3; repeat++) {
+      await summary(1).click(); await expect(level(1)).toHaveAttribute('open', '');
+      await expect(level(1).locator('article[data-spell-id]').first()).toBeVisible();
+      await summary(1).click(); await expect(level(1)).not.toHaveAttribute('open', '');
+    }
+    await page.locator('#ccDefaultSpellSearch').fill('Fire Bolt');
+    await page.locator('article[data-spell-id="fire-bolt"]').getByRole('button', {name:'Learn Cantrip', exact:true}).click();
+    await page.locator('#ccDefaultSpellSearch').fill('');
+    await expect(level(0)).toHaveAttribute('open', '');
+    for (let repeat = 0; repeat < 3; repeat++) {
+      await summary(0).click(); await expect(level(0)).not.toHaveAttribute('open', '');
+      await summary(0).click(); await expect(level(0)).toHaveAttribute('open', '');
+    }
+    await page.locator('#ccDefaultSpellSearch').fill('Fire Bolt');
+    await expect(level(0).locator('article[data-spell-id="fire-bolt"]')).toBeVisible();
+    await summary(0).click(); await expect(level(0)).not.toHaveAttribute('open', '');
+    await summary(0).click(); await expect(level(0)).toHaveAttribute('open', '');
+    await page.locator('#ccDefaultSpellSearch').fill('Ray of Frost');
+    await expect(level(0).locator('article[data-spell-id="ray-of-frost"]')).toBeVisible();
+    await summary(0).focus(); await page.keyboard.press('Enter');
+    await expect(level(0)).not.toHaveAttribute('open', ''); await expect(summary(0)).toBeFocused();
+    await page.keyboard.press('Space'); await expect(level(0)).toHaveAttribute('open', '');
+    await page.locator('#ccDefaultSpellSearch').fill('');
+    await page.locator('[data-hg-selected-spells-only]').check();
+    await expect(level(0)).toHaveAttribute('open', '');
+    await summary(0).click(); await expect(level(0)).not.toHaveAttribute('open', '');
+    await summary(0).click(); await expect(level(0)).toHaveAttribute('open', '');
+    await expect(level(0).getByRole('button', {name:'Remove Cantrip', exact:true})).toBeVisible();
+    const saved = await exportSpellAuditCharacter(page);
+    expect(JSON.stringify(saved.magic)).toContain('fire-bolt');
+  });
+}
 test("spell readiness distinguishes missing Bard choices from invalid spell rules",async({page})=>{
   await openSpellAuditCharacter(page,"bard");
   await expect(page.locator('[data-cc-spell-readiness]')).toContainText("Valid draft");
