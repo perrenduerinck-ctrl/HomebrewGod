@@ -1,5 +1,16 @@
-export const SPELL_EFFECT_CACHE_VERSION="level1-retaliation-20261228";
+export const SPELL_EFFECT_CACHE_VERSION="level1-mobility-20261228";
 export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
+  "combat/actionBarModel.js",
+  "combat/actionBar.js",
+  "combat/jumpMapControls.js",
+  "combat/jumpPanel.js",
+  "combat/jumpPlanDialog.js",
+  "combat/jumpPersistence.js",
+  "combat/jumpRequests.js",
+  "combat/jumpMovement.js",
+  "spells/spellMobilityRequest.js",
+  "spells/spellMobilityProfile.js",
+  "data/levelOneMobilityProfiles.js",
   "spells/spellTemporaryHpRetaliation.js",
   "combat/combatActionPlan.js",
   "spells/spellWeaponBuffPanel.js",
@@ -225,5 +236,5 @@ export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
   "battleMap/floorSystem.js",
   "battleMap/mapViewIntent.js",
 ]);
-export const MAP_VIEW_CACHE_VERSION="level1-retaliation-20261228";
+export const MAP_VIEW_CACHE_VERSION="level1-mobility-20261228";
 export function spellEffectCacheVersion(path,fallback){if(path.replace(/^\.\//,'')==='app.js')return MAP_VIEW_CACHE_VERSION;return SPELL_EFFECT_RELEASE_MODULES.includes(path.replace(/^\.\//,''))?SPELL_EFFECT_CACHE_VERSION:fallback;}

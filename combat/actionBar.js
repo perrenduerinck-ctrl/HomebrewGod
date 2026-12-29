@@ -184,7 +184,7 @@ export function createCombatActionBar({
   }
 
   function currentModel() {
-    return buildCombatActionBarModel({ token: selectedToken || {}, actor, actorKind });
+    return buildCombatActionBarModel({ token: selectedToken || {}, actor, actorKind, effects:selectedToken?getEffects(selectedToken.id)||[]:[],context:{worldTime:getCastingContext()?.room?.worldTime} });
   }
 
   function isTurnUsable(action = null) {

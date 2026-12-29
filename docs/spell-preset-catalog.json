@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 95,
-  "manual": 273,
+  "supportedResults": 96,
+  "manual": 272,
   "groups": [
     {
       "id": "direct-damage",
@@ -74,7 +74,7 @@
       "id": "movement",
       "label": "Movement and teleportation",
       "total": 22,
-      "supported": 2
+      "supported": 3
     },
     {
       "id": "summon",
@@ -2697,7 +2697,7 @@
       "familyLabel": "Movement and teleportation",
       "shape": "creature",
       "triggers": [
-        "cast / movement or destination"
+        "automatic"
       ],
       "outcomes": [
         "movement and teleportation"
@@ -2715,10 +2715,10 @@
         "artificer"
       ],
       "presets": [
-        "manual"
+        "mobility-buff"
       ],
-      "coverage": "manual",
-      "remaining": "Needs destinations, distance/path checks, passenger choices, and movement modes.",
+      "coverage": "supported-results",
+      "remaining": "Supported listed results. Touch one actual creature. Jump distance is tripled for one minute; speed and the remaining movement budget do not increase. Higher slots do not grant another target, a larger multiplier or a longer duration. Running jumps need the actual ten-foot on-foot run-up. Standing jumps use half the ordinary running distance before the multiplier. Terrain, obstacles, support, reach and the actual path need a DM review; high-jump placement and current movement must remain consistent.",
       "warnings": []
     },
     {
