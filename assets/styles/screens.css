@@ -719,3 +719,30 @@
   transform: translate(50%, -10px);
   transition: opacity 180ms ease 900ms, transform 180ms ease 900ms;
 }
+
+/* Tile artwork meets at the grid edge. Keep the current placement anchor
+   visible on its label instead of drawing a frame over the map image. */
+#puzzleMapBoard .map-tile {
+  box-sizing: border-box;
+  width: var(--puzzle-tile-size, 320px);
+  height: var(--puzzle-tile-size, 320px);
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+#puzzleMapBoard .map-tile.is-active {
+  outline: none;
+  box-shadow: none;
+  z-index: auto;
+}
+#puzzleMapBoard .map-tile.is-active .puzzle-tile-label {
+  border-color: #76b9ff;
+  background: rgba(10, 38, 68, .94);
+  color: #fff;
+}
+#puzzleMapBoard .map-tile.is-active .puzzle-tile-label::before {
+  content: "Selected · ";
+  font-weight: 700;
+}
