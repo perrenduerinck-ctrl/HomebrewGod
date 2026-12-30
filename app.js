@@ -1,3 +1,4 @@
+import {addCharacterToCurrentMap} from './tokens/characterMapPlacement.js';
 import {createJumpMapControls} from './combat/jumpMapControls.js';
 import {submitSpellDashRequest,resolveSpellDashRequest} from './spells/spellDashUsePersistence.js';
 import {previewCombatArmorClass} from './effects/armorClass.js';
@@ -8143,6 +8144,9 @@ async function beginCombatActionTargeting({
   }
 
   clearCombatActionTargeting();
+  // Keep the previous result history, but clear its expanded panel from the
+  // map while the player chooses the next weapon/action target.
+  spellOutcomePanelSystem?.collapse();
   const lifecycle = {
     actionKey,
     actionAttemptId,
@@ -13404,6 +13408,17 @@ async function initCharacterCreatorSystem() {
       );
     },
 
+    getCharacterMapPlacement: function (characterId) {
+      return {supported:typeof tokenSystem?.createCharacterLinkedToken==='function',roomCode:currentRoomCode,isDm:currentIsDM===true,hasMap:Boolean(tokenSystem?.getCurrentTokenTarget?.().mapMode),existingTokenId:tokenSystem?.getCharacterLinkedToken?.(characterId,{currentViewOnly:true,requireControl:true})?.id||''};
+    },
+    loadCharacterMapToken: characterId => tokenSystem?.loadCharacterLinkedToken?.(characterId,{currentViewOnly:true,requireControl:true}),
+    addCharacterToMap: character => addCharacterToCurrentMap({
+      character,getScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||'',viewKey:JSON.stringify([currentRoomData?.currentMap?.id||currentRoomData?.currentMapId||'',tokenSystem?.getCurrentTokenTarget?.()])}),
+      findToken:value=>tokenSystem.loadCharacterLinkedToken(value,{currentViewOnly:true,requireControl:true}),
+      createToken:value=>tokenSystem.createCharacterLinkedToken(value,{allowPlaceholder:true}),
+      showMap:()=>{navigateMainScreen('battle');closeBattleMapMenus();tokenSystem.render(currentRoomData||{});},
+      selectToken:token=>{tokenSystem.render(currentRoomData||{});tokenSystem.setSelectedToken(token,'character-sheet-map');}
+    }),
     createCharacterLinkedToken: function (character) {
       if (
         !tokenSystem ||

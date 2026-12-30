@@ -1,5 +1,6 @@
 export const SPELL_EFFECT_CACHE_VERSION="level1-outline-20261230";
 export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
+  "tokens/characterMapPlacement.js",
   "data/levelOneOutlineProfiles.js",
   "spells/spellOutlineProfile.js",
   "spells/spellOutlineRequest.js",
@@ -252,4 +253,4 @@ export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
 ]);
 export const MAP_VIEW_CACHE_VERSION="level1-outline-20261230";
 export const CONTROLLED_REPLAY_CACHE_VERSION="controlled-spell-replay-20261230";
-export function spellEffectCacheVersion(path,fallback){if(path.replace(/^\.\//,'')==='spells/controlledCantripPersistence.js')return CONTROLLED_REPLAY_CACHE_VERSION;if(path.replace(/^\.\//,'')==='app.js')return MAP_VIEW_CACHE_VERSION;return SPELL_EFFECT_RELEASE_MODULES.includes(path.replace(/^\.\//,''))?SPELL_EFFECT_CACHE_VERSION:fallback;}
+export function spellEffectCacheVersion(path,fallback){if(["app.js","characterCreator/index.js","characterSheet/index.js","tokens/index.js","battleMap/floorSystem.js","battleMap/mapViewIntent.js","tokens/characterMapPlacement.js"].includes(path.replace(/^\.\//,'')))return MAP_VIEW_CACHE_VERSION;if(path.replace(/^\.\//,'')==='spells/controlledCantripPersistence.js')return CONTROLLED_REPLAY_CACHE_VERSION;if(path.replace(/^\.\//,'')==='app.js')return MAP_VIEW_CACHE_VERSION;return SPELL_EFFECT_RELEASE_MODULES.includes(path.replace(/^\.\//,''))?SPELL_EFFECT_CACHE_VERSION:fallback;}

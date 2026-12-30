@@ -1,0 +1,9 @@
+import {test,expect} from '@playwright/test';
+for(const width of [1366,390])test(`map action explains availability and retains the character during a pending placement, width ${width}`,async({page})=>{
+ await page.setViewportSize({width,height:900});await page.goto('tests/browser-pages/character-map-action.html');await expect(page.locator('body')).toHaveAttribute('data-test-status','passed');const action=page.locator('[data-character-sheet-action="add-to-map"]'),help=page.locator('[data-sheet-map-placement-help]');await expect(action).toBeVisible();await expect(action).toBeEnabled();
+ await page.evaluate(()=>window.mapActionTest.change({portrait:''}));await expect(action).toBeEnabled();await expect(action).toHaveAttribute('title',/initial/);
+ await page.evaluate(()=>window.mapActionTest.change({portrait:'https://example.test/hero.svg',mapPlacement:{isDm:false}}));await expect(action).toBeDisabled();await expect(help).toContainText('DM needs to add');
+ await page.evaluate(()=>window.mapActionTest.change({mapPlacement:{isDm:true,hasMap:false}}));await expect(action).toBeDisabled();await expect(help).toContainText('Load a battle map or puzzle map');
+ await page.evaluate(()=>window.mapActionTest.change({dirty:true,mapPlacement:{hasMap:true}}));await expect(action).toHaveText('Save & Add to Current Map');await action.click();await expect(action).toBeDisabled();await page.evaluate(()=>document.querySelector('[data-character-sheet-action="add-to-map"]').click());expect(await page.evaluate(()=>window.mapActionTest.calls)).toBe(1);
+ await page.evaluate(()=>window.mapActionTest.finish());await expect(action).toHaveText('View on Current Map');await expect(action).toBeEnabled();await expect(page.locator('.hg-character-sheet-heading h1')).toHaveText('Mira');expect(await page.evaluate(()=>window.mapActionTest.character.combat.currentHp)).toBe(8);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
