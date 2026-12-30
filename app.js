@@ -1,3 +1,4 @@
+import {addCharacterToCurrentMap} from './tokens/characterMapPlacement.js';
 import {createJumpMapControls} from './combat/jumpMapControls.js';
 import {submitSpellDashRequest,resolveSpellDashRequest} from './spells/spellDashUsePersistence.js';
 import {previewCombatArmorClass} from './effects/armorClass.js';
@@ -6494,13 +6495,16 @@ function collectSpellProjectileCandidates(sessionState,repeatPlacement={}) {
 function renderSpellProjectileTargets(sessionState, preview) {
   const container = document.getElementById("spellProjectileTargets");
   if (!container) return;
-  container.classList.toggle("hidden", !(preview?.projectileProfile||preview?.targetSelection||preview?.damageTypeChoices));
-  if (!preview?.projectileProfile&&!preview?.targetSelection&&!preview?.damageTypeChoices) { container.replaceChildren(); delete container.dataset.signature; return; }
+  container.classList.toggle("hidden", !(preview?.projectileProfile||preview?.targetSelection||preview?.damageTypeChoices||sessionState.outlineProfile));
+  if (!preview?.projectileProfile&&!preview?.targetSelection&&!preview?.damageTypeChoices&&!sessionState.outlineProfile) { container.replaceChildren(); delete container.dataset.signature; return; }
   const candidates = sessionState.target?.availableTokens || [];
-  const signature = JSON.stringify([preview.projectiles,preview.targetSelection,preview.damageTypeChoices,preview.declaredDamageChoices,candidates, sessionState.phase]);
+  const signature = JSON.stringify([preview.projectiles,preview.targetSelection,preview.damageTypeChoices,preview.declaredDamageChoices,sessionState.outlineColor,sessionState.outlineProfile,candidates, sessionState.phase]);
   if (container.dataset.signature === signature) return;
   container.dataset.signature = signature;
   container.replaceChildren();
+  if(sessionState.outlineProfile){
+    const label=document.createElement('label'),select=document.createElement('select');label.append(document.createTextNode('Outline color '));select.dataset.spellOutlineColor='';select.add(new Option('Choose outline color',''));for(const color of sessionState.outlineProfile.colors)select.add(new Option(color,color));select.value=sessionState.outlineColor||'';select.disabled=['confirming','confirmed'].includes(sessionState.phase);select.addEventListener('change',()=>{const focused=document.activeElement===select;activeSpellCastingSession?.setOutlineColor(select.value);renderSpellCastingPanel();if(focused)container.querySelector('[data-spell-outline-color]')?.focus({preventScroll:true});});label.append(select);container.append(label);const note=document.createElement('p');note.textContent='Place the original twenty-foot cube. Creatures present make one Dexterity save; objects do not save. The DM records all original objects and ten-foot dim-light sources, then restores this cast’s lighting when its minute or concentration ends. Later entrants are not added.';container.append(note);
+  }
   for(const row of preview.damageTypeChoices?.components||[]){
     const label=document.createElement('label'),select=document.createElement('select');label.append(document.createTextNode(row.label+' '));select.dataset.spellDamageChoice=String(row.index);select.add(new Option('Choose damage type',''));for(const type of row.types)select.add(new Option(type,type));select.value=preview.declaredDamageChoices?.[row.index]||'';select.disabled=['confirming','confirmed'].includes(sessionState.phase);select.addEventListener('change',()=>{activeSpellCastingSession?.setDamageChoice(row.index,select.value);renderSpellCastingPanel();});label.append(select);container.append(label);
   }
@@ -8140,6 +8144,9 @@ async function beginCombatActionTargeting({
   }
 
   clearCombatActionTargeting();
+  // Keep the previous result history, but clear its expanded panel from the
+  // map while the player chooses the next weapon/action target.
+  spellOutcomePanelSystem?.collapse();
   const lifecycle = {
     actionKey,
     actionAttemptId,
@@ -13401,6 +13408,17 @@ async function initCharacterCreatorSystem() {
       );
     },
 
+    getCharacterMapPlacement: function (characterId) {
+      return {supported:typeof tokenSystem?.createCharacterLinkedToken==='function',roomCode:currentRoomCode,isDm:currentIsDM===true,hasMap:Boolean(tokenSystem?.getCurrentTokenTarget?.().mapMode),existingTokenId:tokenSystem?.getCharacterLinkedToken?.(characterId,{currentViewOnly:true,requireControl:true})?.id||''};
+    },
+    loadCharacterMapToken: characterId => tokenSystem?.loadCharacterLinkedToken?.(characterId,{currentViewOnly:true,requireControl:true}),
+    addCharacterToMap: character => addCharacterToCurrentMap({
+      character,getScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||'',viewKey:JSON.stringify([currentRoomData?.currentMap?.id||currentRoomData?.currentMapId||'',tokenSystem?.getCurrentTokenTarget?.()])}),
+      findToken:value=>tokenSystem.loadCharacterLinkedToken(value,{currentViewOnly:true,requireControl:true}),
+      createToken:value=>tokenSystem.createCharacterLinkedToken(value,{allowPlaceholder:true}),
+      showMap:()=>{navigateMainScreen('battle');closeBattleMapMenus();tokenSystem.render(currentRoomData||{});},
+      selectToken:token=>{tokenSystem.render(currentRoomData||{});tokenSystem.setSelectedToken(token,'character-sheet-map');}
+    }),
     createCharacterLinkedToken: function (character) {
       if (
         !tokenSystem ||

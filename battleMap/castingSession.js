@@ -283,6 +283,9 @@ export function createSpellCastingSession({
   }
   function setLinkedPrimaryTarget(id=''){if(['confirming','confirmed','cancelled','idle'].includes(phase))return getState();linkedPrimaryTargetId=cleanText(id);confirmationError='';refreshLinkedTargetPhase();return getState();}
 
+  let outlineColor = "";
+  const outlineReady=()=>!getSpellBehavior(spell||{}).outline||getSpellBehavior(spell).outline.colors.includes(outlineColor);
+  function setOutlineColor(color){if(["idle","confirming","confirmed","cancelled"].includes(phase))return getState();const profile=getSpellBehavior(spell).outline;if(!profile||color!==""&&!profile.colors.includes(color))throw Error("Choose blue, green or violet for the original outline.");outlineColor=color;if(target)target=Object.freeze({...target,outlineColor});confirmationError="";return getState();}
   let declaredDamageChoices = {};
   function damageChoicesReady(){
     if(!spell)return true;const profile=getSpellBehavior(spell).damageChoices;if(!profile)return true;
@@ -310,9 +313,10 @@ export function createSpellCastingSession({
       resolution,
       confirmationError,
       declaredDamageChoices:Object.freeze({...declaredDamageChoices}),
+      outlineColor,outlineProfile:getSpellBehavior(spell||{}).outline||null,
       canConfirm:
         phase === "target-selected" &&
-        damageChoicesReady() &&
+        damageChoicesReady() && outlineReady() &&
         target?.validRange !== false &&
         (
           finiteInteger(spell?.level, 0, 0) === 0 ||
@@ -362,6 +366,7 @@ export function createSpellCastingSession({
     creatureTargetIds = null;
     linkedPrimaryTargetId = '';
     declaredDamageChoices = {};
+    outlineColor = "";
     resolution = null;
     confirmationError = "";
     phase = "previewing";
@@ -424,6 +429,7 @@ export function createSpellCastingSession({
         : null,
       ...(getSpellBehavior(spell).repeatAttack?{repeatAttackPoint:repeatAttackPoint&&['x','y','elevation'].every(key=>typeof repeatAttackPoint[key]==='number'&&Number.isFinite(repeatAttackPoint[key]))&&repeatAttackPoint.x>=0&&repeatAttackPoint.x<=100&&repeatAttackPoint.y>=0&&repeatAttackPoint.y<=100&&Math.abs(repeatAttackPoint.elevation)<=10000?Object.freeze({...repeatAttackPoint}):null}:{}),
       geometry,
+      ...(getSpellBehavior(spell).outline?{outlineColor}:{}),
       ...(getSpellBehavior(spell).damageChoices?{declaredDamageChoices:Object.freeze({...declaredDamageChoices})}:{})
     });
     phase = locked === true && validRange !== false && validTarget !== false
@@ -528,6 +534,7 @@ export function createSpellCastingSession({
       });
     }
 
+    if(!outlineReady()){confirmationError='Choose blue, green or violet for the original outline before casting.';return Object.freeze({ok:false,error:confirmationError,state:getState()});}
     if(!damageChoicesReady()){confirmationError='Choose the spell’s damage type before casting.';return Object.freeze({ok:false,error:confirmationError,state:getState()});}
     const castTarget = resolvedTarget(slot);
     if(castTarget.targetSelection&&!castTarget.targetSelection.valid){confirmationError=castTarget.targetSelection.reason||'Choose one to '+castTarget.targetSelection.max+' available creatures in range.';return Object.freeze({ok:false,error:confirmationError,state:getState()});}
@@ -642,6 +649,7 @@ export function createSpellCastingSession({
     characterLevel = 1;
     projectileTargetIds = [];
     declaredDamageChoices = {};
+    outlineColor = "";
     return getState();
   }
 
@@ -656,6 +664,7 @@ export function createSpellCastingSession({
     setCreatureTargets,
     setLinkedPrimaryTarget,
     setDamageChoice,
+    setOutlineColor,
     updateTarget
   });
 }

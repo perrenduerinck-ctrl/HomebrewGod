@@ -987,6 +987,12 @@ test("spell readiness distinguishes missing Bard choices from invalid spell rule
   const jump=page.locator('[data-cc-readiness-issues] [data-cc-issue]').first(); await jump.click();
   await expect(page.locator('#characterWizardStepTitle')).toHaveText("Spells / Features");
 });
+
+for(const width of [1366,390])test(`spell-level keyboard focus survives a pending search refresh, width ${width}`,async({page})=>{
+ await page.setViewportSize({width,height:900});await openSpellAuditCharacter(page,'wizard');const level=page.locator('[data-cc-spell-level="0"]'),summary=level.locator(':scope > summary');if(!await level.evaluate(el=>el.open))await summary.click();await expect(level).toHaveAttribute('open','');await page.clock.install();await page.clock.pauseAt(new Date());
+ await page.locator('#ccDefaultSpellSearch').fill('Ray of Frost');await summary.focus();await page.keyboard.press('Enter');await expect(level).not.toHaveAttribute('open','');await expect(summary).toBeFocused();
+ await page.clock.runFor(500);await expect(summary).toBeFocused();await page.keyboard.press('Space');await expect(level).toHaveAttribute('open','');await expect(summary).toBeFocused();
+});
 test("Wizard spellbook free choices and copied spells survive export and legacy history review",async({page})=>{
   await openSpellAuditCharacter(page);
   for(const [id,name] of [["magic-missile","Magic Missile"],["shield","Shield"],["mage-armor","Mage Armor"],["detect-magic","Detect Magic"],["identify","Identify"],["sleep","Sleep"],["alarm","Alarm"]]) {
