@@ -1078,6 +1078,10 @@ export function createSpellsStep(
 
 
   function refreshSection16SpellPicker() {
+    // Every immediate refresh already uses the latest query. A queued search
+    // refresh would redraw this same choice again and detach keyboard focus.
+    clearTimeout(section16SpellPickerState.searchTimerId);
+    section16SpellPickerState.searchTimerId = null;
     return refreshSpellPickerView(
       section16SpellPickerState,
       section16SelectedSpellSourceIds

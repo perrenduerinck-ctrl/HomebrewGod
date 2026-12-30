@@ -239,4 +239,5 @@ export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
   "battleMap/mapViewIntent.js",
 ]);
 export const MAP_VIEW_CACHE_VERSION=CHARACTER_MAP_CACHE_VERSION;
-export function spellEffectCacheVersion(path,fallback){if(["app.js","characterCreator/index.js","characterSheet/index.js","tokens/index.js","battleMap/floorSystem.js","battleMap/mapViewIntent.js","tokens/characterMapPlacement.js"].includes(path.replace(/^\.\//,"")))return CHARACTER_MAP_CACHE_VERSION;if(path.replace(/^\.\//,'')==='app.js')return MAP_VIEW_CACHE_VERSION;return SPELL_EFFECT_RELEASE_MODULES.includes(path.replace(/^\.\//,''))?SPELL_EFFECT_CACHE_VERSION:fallback;}
+export const CONTROLLED_REPLAY_CACHE_VERSION="controlled-spell-replay-20261230";
+export function spellEffectCacheVersion(path,fallback){if(path.replace(/^\.\//,'')==='spells/controlledCantripPersistence.js')return CONTROLLED_REPLAY_CACHE_VERSION;if(["app.js","characterCreator/index.js","characterSheet/index.js","tokens/index.js","battleMap/floorSystem.js","battleMap/mapViewIntent.js","tokens/characterMapPlacement.js"].includes(path.replace(/^\.\//,"")))return CHARACTER_MAP_CACHE_VERSION;if(path.replace(/^\.\//,'')==='app.js')return MAP_VIEW_CACHE_VERSION;return SPELL_EFFECT_RELEASE_MODULES.includes(path.replace(/^\.\//,''))?SPELL_EFFECT_CACHE_VERSION:fallback;}

@@ -50,6 +50,7 @@ test('map navigation startup, floor aliases and stylesheet load the matching rep
  }
  assert.equal(imports['./app.js?v=level1-secondary-20261223'],imports['./app.js']);
  assert(html.includes('./assets/styles/screens.css?v='+appVersion));
+ assert(html.includes('./assets/styles/screens.css?v='+appVersion+'&amp;layout=spell-results-split-20261230'));
  const pkg=JSON.parse(await read('package.json'));
  assert(pkg.scripts['test:stage8:browser'].includes('tests/puzzle-map-navigation.spec.mjs'));
 });
