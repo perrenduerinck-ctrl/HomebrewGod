@@ -7,6 +7,25 @@ import {controlledCantripMemory} from './fixtures/controlled-cantrips.mjs';
 import {controlledCantripHistory} from '../spells/controlledCantripPersistence.js';
 import {recordGuidedSpellDecision} from '../spells/guidedSpellPersistence.js';
 
+for(const spellId of ['mage-hand','dancing-lights'])test(spellId+' duplicate control proves the committed receipt after an older room read sees a newer spent turn',async()=>{
+ const f=controlledCantripMemory(spellId);await f.pay();await f.activate();f.nextTurn('target-token');f.nextTurn('caster-token');const roomBefore=structuredClone(f.read());const first=await f.command(),before=structuredClone([...f.store]);let stale=true;
+ const runTransaction=(db,fn)=>f.deps.runTransaction(db,tx=>fn({...tx,get:async path=>{if(stale&&path==='rooms/PROJECTILES'){stale=false;return {exists:()=>true,data:()=>structuredClone(roomBefore)};}return tx.get(path);}}));
+ const replay=await f.command({runTransaction});assert.equal(replay.alreadyRecorded,true);assert.deepEqual(replay.receipt,first.receipt);assert.deepEqual([...f.store],before,'A receipt proof performs no new writes or action grant.');
+});
+
+test('a spent control without the identical command receipt cannot be recovered as a free action',async()=>{
+ for(const changed of [{commandId:'unrelated-command'},{summary:'Different actual decision'}]){const f=controlledCantripMemory();await f.pay();await f.activate();f.nextTurn('target-token');f.nextTurn('caster-token');const roomBefore=structuredClone(f.read());await f.command();const before=structuredClone([...f.store]);let stale=true;
+  const runTransaction=(db,fn)=>f.deps.runTransaction(db,tx=>fn({...tx,get:async path=>{if(stale&&path==='rooms/PROJECTILES'){stale=false;return {exists:()=>true,data:()=>structuredClone(roomBefore)};}return tx.get(path);}}));
+  await assert.rejects(f.command({...changed,runTransaction}),/No Action remains/);assert.deepEqual([...f.store],before);
+ }
+});
+
+test('changed account scope prevents a duplicate receipt proof from acknowledging a paid control',async()=>{
+ const f=controlledCantripMemory();await f.pay();await f.activate();f.nextTurn('target-token');f.nextTurn('caster-token');const roomBefore=structuredClone(f.read());await f.command();const before=structuredClone([...f.store]);let transaction=0,scope={roomCode:'PROJECTILES',userUid:'dm'};
+ const runTransaction=(db,fn)=>{transaction++;if(transaction===2)scope={roomCode:'PROJECTILES',userUid:'other'};return f.deps.runTransaction(db,tx=>fn({...tx,get:async path=>transaction===1&&path==='rooms/PROJECTILES'?{exists:()=>true,data:()=>structuredClone(roomBefore)}:tx.get(path)}));};
+ await assert.rejects(f.command({runTransaction,getCurrentScope:()=>scope}),/No Action remains/);assert.deepEqual([...f.store],before);
+});
+
 for(const id of ['mage-hand','light','dancing-lights'])test(id+' retains actual casting, control cost, readable history and explicit cleanup',async()=>{
  const f=controlledCantripMemory(id);await f.pay();await f.activate();const actor=f.read('characters','caster');assert.equal(actor.combat.spellOutcomes[0].guided.status,'active');assert.equal(f.read('combatTurns','caster-token').actionsRemaining,0);
  if(id==='mage-hand'){await assert.rejects(f.command(),/action/i);f.nextTurn('target-token');f.nextTurn('caster-token');}

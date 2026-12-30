@@ -19,7 +19,7 @@ export async function recordControlledCantripAction(d){
  if(!['characters','monsters'].includes(d.sourceKind)||!['sourceActorId','requestId','commandId','operation'].every(key=>id(d[key]))||d.reviewedRules!==true||typeof d.summary!=='string'||!d.summary.trim()||d.summary.length>3000)throw Error('Review the spell limits and record its actual location, interaction or ending.');
  const intent=optionalRollSignature({sourceKind:d.sourceKind,sourceActorId:d.sourceActorId,requestId:d.requestId,operation:d.operation,summary:d.summary.trim(),...(d.contextReview?{contextReview:d.contextReview}:{}),...(d.operation==='hurl'?{targetTokenId:d.targetTokenId||'',reviewedDistanceFeet:d.reviewedDistanceFeet??null,reviewedCharacterLevel:d.reviewedCharacterLevel??null}:{})});
  const randomValues=[];let cursor=0;const random=()=>randomValues[cursor]??(randomValues[cursor]=(d.random||Math.random)());
- return runActorTransaction(d,async(tx,capture)=>{
+ try{return await runActorTransaction(d,async(tx,capture)=>{
   cursor=0;const draw=()=>{const value=random();cursor++;return value;};
   const scope=()=>{const now=d.getCurrentScope?.()||d;if(now.roomCode!==d.roomCode||now.userUid!==d.userUid)throw Error('The room or account changed.');};scope();
   const roomRef=d.doc(d.db,'rooms',d.roomCode),sourceRef=d.doc(d.db,'rooms',d.roomCode,d.sourceKind,d.sourceActorId),[roomSnap,sourceSnap]=await Promise.all([tx.get(roomRef),tx.get(sourceRef)]);
@@ -57,5 +57,20 @@ export async function recordControlledCantripAction(d){
   tx.update(sourceRef,{[d.sourceKind==='characters'?'combat':'spellcasting']:state,revision:(Number(sourceSnap.data().revision)||0)+1,updatedAtMillis:atMillis,updatedAt:d.serverTimestamp()});
   if(economy)tx.set(economyRef,{...toCombatTurnDocument(economy),updatedAt:d.serverTimestamp()});
   tx.update(roomRef,{controlledCantripEvents:next,updatedAt:d.serverTimestamp()});return {alreadyRecorded:false,receipt};
- });
+ });}catch(error){
+  // Optimistic web transactions can read an older room receipt list and a
+  // newer spent turn before reaching their commit/retry boundary. Recover only
+  // a proven identical committed command; never grant or retry another action.
+  if(!/^No (?:Action|Bonus Action) remains this turn\.$/i.test(error.message||''))throw error;
+  try{
+   const prior=await d.runTransaction(d.db,async tx=>{
+    const current=d.getCurrentScope?.()||d;if(current.roomCode!==d.roomCode||current.userUid!==d.userUid)return null;
+    const snap=await tx.get(d.doc(d.db,'rooms',d.roomCode));if(!snap.exists()||snap.data().dmUid!==d.userUid)return null;
+    const receipt=controlledCantripHistory(snap.data()).find(row=>row.id===d.commandId&&row.intent===intent&&row.byUid===d.userUid);
+    const after=d.getCurrentScope?.()||d;return after.roomCode===d.roomCode&&after.userUid===d.userUid&&receipt?clone(receipt):null;
+   });
+   if(prior)return {alreadyRecorded:true,receipt:prior};
+  }catch{/* A failed proof never converts an action failure into success. */}
+  throw error;
+ }
 }
