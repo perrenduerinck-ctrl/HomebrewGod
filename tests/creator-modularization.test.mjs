@@ -203,7 +203,7 @@ test("characterCreator/index.js remains the browser-facing coordinator", () => {
     assert.equal(imports[path], current);
     for (const [key, value] of Object.entries(imports)) if (key.split('?')[0] === path) assert.equal(value, current, key);
   }
-  assert.equal(imports['./characterCreator/index.js'],'./characterCreator/index.js?v='+SPELL_EFFECT_CACHE_VERSION);
+  assert.equal(imports['./characterCreator/index.js'],'./characterCreator/index.js?v='+spellEffectCacheVersion('characterCreator/index.js'));
   assert.equal(imports['./characterCreator/index.js?v=maximum-hp-core-20261209'],imports['./characterCreator/index.js']);
   assert.equal(imports['./characterCreator/fieldLimits.js?v=creator-fix-pass-20260730'],imports['./characterCreator/fieldLimits.js']);
   for (const [bare, legacy] of [

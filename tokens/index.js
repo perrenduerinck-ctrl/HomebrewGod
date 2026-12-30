@@ -2571,7 +2571,8 @@ export function createTokenSystem(options) {
   }
 
   async function createCharacterLinkedToken(
-    character
+    character,
+    {allowPlaceholder=false} = {}
   ) {
     const roomCode =
       deps.getCurrentRoomCode
@@ -2612,7 +2613,7 @@ export function createTokenSystem(options) {
       );
     }
 
-    if (!fields.portrait.url) {
+    if (!fields.portrait.url && !allowPlaceholder) {
       throw new Error(
         "Add and save a character portrait before creating its linked token."
       );
@@ -3773,6 +3774,7 @@ export function createTokenSystem(options) {
     deleteAutomationSummon,
     restoreAutomationTransform,
     getCharacterLinkedToken,
+    getCurrentTokenTarget: () => ({...getCurrentTokenTarget(deps.getCurrentRoomData?.() || lastRenderedRoom || {})}),
     loadCharacterLinkedToken,
     getRoomTokens,
     getSelectedToken,

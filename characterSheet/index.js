@@ -1,3 +1,4 @@
+import {characterMapPlacementState} from '../tokens/characterMapPlacement.js';
 import {previewCombatArmorClass} from '../effects/armorClass.js';
 import {DAMAGE_TYPES} from '../combat/damageResponses.js';
 import {calculateWeaponStatistics,formatWeaponDamage} from '../combat/weaponStatistics.js';
@@ -9179,6 +9180,8 @@ export function createCharacterSheetView(options = {}) {
 
         return false;
       },
+    onAddToMap: typeof options.onAddToMap==='function'?options.onAddToMap:()=>false,
+    onCheckMapPlacement: typeof options.onCheckMapPlacement==='function'?options.onCheckMapPlacement:()=>null,
     onSyncLinkedToken:
       typeof options.onSyncLinkedToken === "function"
         ? options.onSyncLinkedToken
@@ -9384,6 +9387,7 @@ export function createCharacterSheetView(options = {}) {
     const canTrack = Boolean(
       savedCharacterId
     );
+    const mapPlacement=characterMapPlacementState({...sheetContext.mapPlacement,characterId:savedCharacterId,portraitUrl,dirty:sheetContext.dirty===true,busy:state.isSaving});
     mainSummary.canTrack = canTrack;
     const saveStatus = !savedCharacterId
       ? "Preview only \u2014 save this character to track gameplay"
@@ -9471,6 +9475,7 @@ export function createCharacterSheetView(options = {}) {
           </div>
 
           <div class="hg-character-sheet-toolbar hg-sheet-no-print">
+            <button type="button" data-character-sheet-action="add-to-map" aria-describedby="hg-sheet-map-placement-help" title="${escapeHtml(mapPlacement.reason)}" ${mapPlacement.available?'':'disabled'}>${escapeHtml(mapPlacement.label)}</button>
             <button
               type="button"
               class="hg-sheet-toolbar-rest"
@@ -9523,6 +9528,8 @@ export function createCharacterSheetView(options = {}) {
             >${escapeHtml(returnLabel)}</button>
           </div>
         </header>
+
+        <p id="hg-sheet-map-placement-help" class="small hg-sheet-no-print" data-sheet-map-placement-help ${mapPlacement.available&&!sheetContext.dirty?'hidden':''}>${escapeHtml(mapPlacement.reason)}</p>
 
         ${canTrack ? "" : `
           <div class="hg-sheet-callout hg-sheet-no-print" role="status">
@@ -9727,6 +9734,8 @@ export function createCharacterSheetView(options = {}) {
   }
 
   function updateSaveStatusOnly() {
+    const mapAction=state.root?.querySelector('[data-character-sheet-action="add-to-map"]');
+    if(mapAction){const context=deps.getSheetContext()||{},placement=characterMapPlacementState({...context.mapPlacement,characterId:firstText(context.characterId,state.character?.id,state.character?.docId,state.character?.firestoreDocumentId),portraitUrl:buildCharacterSheetPresentation(state.character).portraitUrl,dirty:context.dirty===true,busy:state.isSaving});mapAction.disabled=!placement.available;mapAction.textContent=placement.label;const help=state.root.querySelector('[data-sheet-map-placement-help]');mapAction.title=placement.reason;if(help){help.textContent=placement.reason;help.hidden=placement.available&&context.dirty!==true;}}
     const status =
       state.root?.querySelector(
         "[data-sheet-save-status]"
@@ -10468,6 +10477,11 @@ export function createCharacterSheetView(options = {}) {
       return;
     }
 
+    if(action==='add-to-map'){
+      if(state.isSaving)return;
+      runTrackedAction(async()=>{const result=await deps.onAddToMap(state.character);return result===false?false:true;},'Character is on the current map.');
+      return;
+    }
     if (action === "sync-linked-token") {
       runTrackedAction(
         () => deps.onSyncLinkedToken(
@@ -10673,6 +10687,7 @@ export function createCharacterSheetView(options = {}) {
     return api;
   }
 
+  let mapPlacementCheck=0;
   function open(character) {
     const source = character || deps.getCharacter() || {};
 
@@ -10699,10 +10714,18 @@ export function createCharacterSheetView(options = {}) {
       deps.setStatus("Character sheet opened.");
     }
 
+    // Map listeners intentionally stop off-screen. Check this saved character
+    // once on opening; update only its action, preserving tab/focus and draft.
+    const check=++mapPlacementCheck;
+    Promise.resolve().then(()=>deps.onCheckMapPlacement()).then(()=>{
+      if(state.isOpen&&check===mapPlacementCheck)updateSaveStatusOnly();
+    }).catch(error=>{if(state.isOpen&&check===mapPlacementCheck)deps.setStatus(error?.message||'The current map token could not be checked.');});
+
     return state.character;
   }
 
   function close() {
+    mapPlacementCheck++;
     state.isOpen = false;
     cleanupPrintContent();
 

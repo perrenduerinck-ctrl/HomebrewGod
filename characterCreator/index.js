@@ -247,6 +247,9 @@ export function createCharacterCreator(options = {}) {
 
     createCharacterLinkedToken:
       options.createCharacterLinkedToken,
+    getCharacterMapPlacement: options.getCharacterMapPlacement,
+    loadCharacterMapToken: options.loadCharacterMapToken,
+    addCharacterToMap: options.addCharacterToMap,
 
     syncLinkedCharacterTokens:
       options.syncLinkedCharacterTokens,
@@ -37864,6 +37867,7 @@ export function createCharacterCreator(options = {}) {
         setStatus,
         getSheetContext: () => {
           return {
+            mapPlacement: deps.getCharacterMapPlacement?.(creatorState.currentCharacterId) || {},
             combatArmor: deps.getCharacterCombatArmor?.({characterId:creatorState.currentCharacterId,character:creatorState.draft}) || null,
             characterId:
               creatorState
@@ -38031,6 +38035,15 @@ export function createCharacterCreator(options = {}) {
           handleSection17SheetGameplayAction,
         onExportJson: () => {
           return exportSection18Json();
+        },
+        onCheckMapPlacement: () => deps.loadCharacterMapToken?.(creatorState.currentCharacterId),
+        onAddToMap: async () => {
+          const roomCode=deps.getCurrentRoomCode?.(),userUid=deps.getCurrentUserUid?.(),characterId=creatorState.currentCharacterId;
+          if(typeof deps.addCharacterToMap!=='function')throw Error('Map token controls are unavailable.');
+          if(creatorState.dirty===true&&!(await handleSection18Save()))return false;
+          if(deps.getCurrentRoomCode?.()!==roomCode||deps.getCurrentUserUid?.()!==userUid||creatorState.currentCharacterId!==characterId)throw Error('The room, account or character changed. Open this character again.');
+          await deps.addCharacterToMap({...getCharacterSnapshot(),id:characterId,docId:characterId,firestoreDocumentId:characterId});
+          return true;
         },
         onSyncLinkedToken:
           async () => {
