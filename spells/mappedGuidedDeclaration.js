@@ -17,7 +17,10 @@ export function buildMappedGuidedDeclaration({spell,sourceToken,selectedTokens=[
  const mode=modes.find(row=>row.id===selectedId);
  let targets=['illusion','environment','information','special'].includes(behavior.family)?[]:selectedTokens;
  let description=selectedTokens.map(name).join(', ');
- if(behavior.socialInfluence){
+ if(mode?.consumable){
+  if(!sourceToken?.id)throw Error('Choose the actual mapped caster before creating this finite supply.');
+  targets=[sourceToken];description='The actual caster '+name(sourceToken)+' and the original finite supply created in its hands. No creature is healed by creation.';
+ }else if(behavior.socialInfluence){
   if(!recipientScope||!nonhostileConfirmed)throw Error('Choose one creature and confirm it is not hostile; the DM reviews eligibility.');
   const recipient=publicTokens(tokens).find(token=>token.id===recipientScope.targetTokenId);
   if(!recipient)throw Error('The selected creature is no longer public or available. Choose it again.');

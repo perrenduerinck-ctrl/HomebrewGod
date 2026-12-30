@@ -14,6 +14,7 @@ import {validOptionalBonusProfile} from './spellOptionalBonus.js';
 import {validSpellGuidedModes} from './spellGuidedModes.js';
 import {validGuidedEnvironmentDefinition} from './guidedEnvironmentBounds.js';
 import {validGuidedCompanionDefinition} from './guidedCompanionDefinition.js';
+import {validSpellConsumableDefinition} from './spellConsumableDefinition.js';
 import {validSpellSaveEndingDefinition} from './spellSaveEnding.js';
 import {validSpellSaveRulesProfile} from './spellSaveRules.js';
 import {validSpellTargetFactsProfile} from './spellTargetFacts.js';
@@ -117,7 +118,7 @@ export function validateSpellBehavior(spell={}) {
   if(params.weaponCantrip!==undefined&&!getWeaponCantripProfile(spell))errors.push('Weapon cantrips require their known action, melee weapon, duration and isolated profile.');
   if(params.chargedProjectiles!==undefined&&(!validChargedProjectileProfile(params.chargedProjectiles)||Number(spell.level)!==0||spell.concentration||spell.targeting?.duration?.concentration||!/^1 minute$/i.test(spell.duration||'')||params.guidedModes||params.heldWeapon||params.duration||records(spell.healing).length||records(spell.effects).some(row=>row.type!=='damage')))errors.push('Enchanted projectiles require their known one-minute cantrip profile without combined effects.');
   if(params.heldWeapon!==undefined&&(!validHeldWeaponProfile(params.heldWeapon)||Number(spell.level)!==0||spell.concentration||spell.targeting?.duration?.concentration||!/^1 minute$/i.test(spell.duration||'')||params.guidedModes||params.duration||records(spell.damage).length||records(spell.healing).length||records(spell.effects).length))errors.push('Held-weapon enchantments require their known cantrip profile without combined outcomes.');
-  if(params.guidedModes!==undefined&&(!validSpellGuidedModes(params.guidedModes)||!validGuidedEnvironmentDefinition(spell,params.guidedModes)||!validGuidedCompanionDefinition(spell,params.guidedModes)||params.guidedModes.modes.some(mode=>mode.duration.concentration!==Boolean(spell.concentration||spell.targeting?.duration?.concentration))))errors.push('Named spell effects require a valid bounded mode profile matching the original range, placement, duration and effects.');
+  if(params.guidedModes!==undefined&&(!validSpellGuidedModes(params.guidedModes)||!validGuidedEnvironmentDefinition(spell,params.guidedModes)||!validGuidedCompanionDefinition(spell,params.guidedModes)||!validSpellConsumableDefinition(spell,params.guidedModes)||params.guidedModes.modes.some(mode=>mode.duration.concentration!==Boolean(spell.concentration||spell.targeting?.duration?.concentration))))errors.push('Named spell effects require a valid bounded mode profile matching the original range, placement, duration and effects.');
  for(const key of Object.keys(params))if(!['duration','manualRules','guidedModes','heldWeapon','chargedProjectiles','weaponCantrip','socialInfluence'].includes(key))errors.push('Unknown manual spell preset setting: '+key+'.');
   if(params.manualRules!=null&&(!Array.isArray(params.manualRules)||params.manualRules.length>24||params.manualRules.some(rule=>typeof rule!=='string'||rule.length>3000)))errors.push('Manual rules must be a bounded list of instructions.');
   return spec.presets.length===1?errors:[...errors,'Manual handling cannot be combined with automated presets.'];

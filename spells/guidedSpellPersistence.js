@@ -9,6 +9,7 @@ import {clearConcentrationForSpell} from '../combat/concentrationChecks.js';
 import {activateGuidedSpellMode,isGuidedSpellCast,decideGuidedSpellCast,stopGuidedSpellCast,guidedSpellCastEnding} from './guidedSpellCasts.js';
 import {decideGuidedEnvironmentCleanup} from './guidedEnvironmentCleanup.js';
 import {prepareGuidedCompanionActivation,prepareGuidedCompanionCleanup} from './guidedCompanionPersistence.js';
+import {prepareSpellConsumableActivation} from './spellConsumableCasting.js';
 const copy=cloneFirestoreData;
 const note=value=>typeof value==='string'&&value.trim().length>0&&value.length<=500;
 const stateFor=(actor,kind)=>kind==='characters'?(actor.combat ||= {}):(actor.spellcasting ||= {});
@@ -51,7 +52,7 @@ export async function recordGuidedSpellDecision(d){
    decision={commandId,byUid:d.userUid,...ending,atMillis};
   }else{
    const prior=request.guided.decisions.find(row=>row.commandId===commandId);
-   if(prior){if(request.guided.mode?.mode.control?.attack?.initial===true&&d.outcome==='resolved'){const receipt=controlledCantripHistory(room).find(row=>row.id===commandId),expected=optionalRollSignature({castId:request.id,targetTokenId:d.targetTokenId||request.targets[0]?.tokenId,summary:String(d.summary||'').trim(),reviewedDistanceFeet:d.reviewedDistanceFeet,reviewedCharacterLevel:d.reviewedCharacterLevel??null});if(!receipt||receipt.intent!==expected)throw Error('This initial hurl command belongs to a different target, range or original level.');}const summary=String(d.summary||'').trim()+(note(d.contextReview)?'\nDM context review: '+d.contextReview.trim():'');const result=decideGuidedSpellCast(request,{commandId,byUid:d.userUid,outcome:d.outcome,summary,reviewedRules:d.reviewedRules,atMillis});return {changed:false,...result};}
+   if(prior){if(request.guided.mode?.mode.control?.attack?.initial===true&&d.outcome==='resolved'){const receipt=controlledCantripHistory(room).find(row=>row.id===commandId),expected=optionalRollSignature({castId:request.id,targetTokenId:d.targetTokenId||request.targets[0]?.tokenId,summary:String(d.summary||'').trim(),reviewedDistanceFeet:d.reviewedDistanceFeet,reviewedCharacterLevel:d.reviewedCharacterLevel??null});if(!receipt||receipt.intent!==expected)throw Error('This initial hurl command belongs to a different target, range or original level.');}const summary=String(d.summary||'').trim()+(note(d.contextReview)?'\nDM context review: '+d.contextReview.trim():'');const result=decideGuidedSpellCast(request,{commandId,byUid:d.userUid,outcome:d.outcome,summary,reviewedRules:d.reviewedRules,atMillis,...(request.guided.mode?.version===4&&d.outcome==='ongoing'?{quantity:d.quantity}:{})});return {changed:false,...result};}
    if(ending)throw Error('This spell ended. Refresh its duration or concentration tracking before recording an outcome.');
    if(request.sourceTokenId){
     const tokenSnap=await tx.get(d.doc(d.db,'rooms',d.roomCode,'tokens',request.sourceTokenId)),token=tokenSnap.data();
@@ -61,7 +62,7 @@ export async function recordGuidedSpellDecision(d){
    if(contextReview&&!note(d.contextReview))throw Error(contextReview.trim()+' Record the DM context review to continue.');
    if(d.contextReview&&!note(d.contextReview))throw Error('Keep the DM context review within 500 characters.');
    const summary=String(d.summary||'').trim()+(note(d.contextReview)?'\nDM context review: '+d.contextReview.trim():'');
-   decision={commandId,byUid:d.userUid,outcome:d.outcome,summary,reviewedRules:d.reviewedRules,atMillis};
+   decision={commandId,byUid:d.userUid,outcome:d.outcome,summary,reviewedRules:d.reviewedRules,atMillis,...(request.guided.mode?.version===4&&d.outcome==='ongoing'?{quantity:d.quantity}:{})};
    if(request.status==='pending'&&d.outcome!=='cancelled')assertCastInterruptionReleased(castInterruptionRows(room),d.sourceKind,d.sourceActorId,request);
   }
   let controlRows=null;
@@ -74,11 +75,12 @@ export async function recordGuidedSpellDecision(d){
   const result=d.sync===true?stopGuidedSpellCast(request,decision):decideGuidedSpellCast(request,decision);
   const next=result.record,socialRows=await prepareGuidedSocialEvent(tx,{db:d.db,doc:d.doc,roomCode:d.roomCode,room,request,next,userUid:d.userUid,commandId});if(closed.receipt)next.interruption=closed.receipt;
   const companionActivation=await prepareGuidedCompanionActivation(tx,{d,room,actor,request,next});
+  const consumablePools=prepareSpellConsumableActivation({room,actor,request,next,commandId,userUid:d.userUid,atMillis});
   if(next.guided.status!=='active'&&next.concentration)clearConcentrationForSpell(state,next.spellId,next.concentrationStartedAtMillis);
   state.spellOutcomes=activateGuidedSpellMode(state.spellOutcomes,state.spellOutcomes.findIndex(row=>row.id===request.id),next,{commandId,byUid:d.userUid,atMillis,worldTime:room.worldTime});assertScope();
   const revision=room.guidedSpellDecisionRevision??0;if(!Number.isSafeInteger(revision)||revision<0||revision>=Number.MAX_SAFE_INTEGER)throw Error('The room decision history needs DM review.');
   tx.update(sourceRef,{[d.sourceKind==='characters'?'combat':'spellcasting']:state,revision:(Number(sourceSnap.data().revision)||0)+1,updatedAtMillis:atMillis,updatedAt:d.serverTimestamp()});
-  tx.update(roomRef,{...(controlRows?{controlledCantripEvents:controlRows}:{}),...(socialRows?{socialInfluences:socialRows}:{}),...(closed.receipt?{castInterruptions:closed.rows}:{}),guidedSpellDecisionRevision:revision+1,updatedAt:d.serverTimestamp()});
+  tx.update(roomRef,{...(controlRows?{controlledCantripEvents:controlRows}:{}),...(socialRows?{socialInfluences:socialRows}:{}),...(consumablePools?{spellConsumablePools:consumablePools}:{}),...(closed.receipt?{castInterruptions:closed.rows}:{}),guidedSpellDecisionRevision:revision+1,updatedAt:d.serverTimestamp()});
   companionActivation?.write();
   return {changed:true,record:copy(next)};
  });
