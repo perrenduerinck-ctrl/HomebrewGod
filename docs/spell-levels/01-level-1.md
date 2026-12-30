@@ -1,8 +1,8 @@
 # Level 1 playability checklist
 
-[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 13 / Partial: 0 / Playable: 44 / Advanced: 0 / Complete: 0
+[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 12 / Partial: 0 / Playable: 45 / Advanced: 0 / Complete: 0
 
-**Playable or better: 44/57 (77.2%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
+**Playable or better: 45/57 (78.9%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
 
 ## Immediate damage
 
@@ -1218,33 +1218,34 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("find-familiar")`.
 
-### Unseen Servant — Not Started
+### Unseen Servant — Playable
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
-- **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** No spell-specific playable casting/control/cleanup workflow yet.
-- **Deferred automation / optional features:** Implement creature selection/stat blocks, quantity, placement, authority, initiative/actions and cleanup. Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **Present:** Fixed AC10,1HP,Strength2 invisible non-attacking force with an original source/cast-bound token, original point/map and independent one-hour duration. Actual owner payment has fresh mapped-body and campaign-clock guards; actual DM activation creates one body atomically. Recasts retain separate servants. New commands and out-of-range task commands pay one actual caster bonus action; protected original movement/task-distance reviews, free existing-task progress and actual zero-HP endings are retained. Original-ended cleanup deletes only its exact bound body. A relinked/private/changed body requires actual DM restoration/context and is never automatically deleted. Other servants, creatures, completed tasks, newer concentration and native actor metadata survive. Sixty model and old guided/environment cases plus six real owner/DM/concurrency/SDK/permission cases pass against unchanged backend rules. Three actual Wizard desktop/phone map journeys pass, including normal/upcast/606-second ritual, source/body creation, paid command controls, reload and original expiry/cleanup. A separate18-case mapped/persistent-environment/overlap run also passes actual DM force dragging in combat after fixing its missing creature-turn path. Final independent-context checks pass102 model/legacy/movement cases,16 native cases and7 mapped/old-guided UI journeys. Free task/destruction survives removed caster bodies; actual paid new commands still require the real caster, and changed floor/map requires an explicit DM context review without migrating the original capture. All225 registered local gate commands were exercised:219pass,6 unchanged comparisons to the separate unpublished parent Firebase.js rules remain recorded. Import-helper false-positive and stale generated preset inventory were corrected and their original gates pass. Full broad source checks pass327native and99browser cases; the Pages build passes. Three actual Wizard desktop/phone normal/upcast/ritual map journeys pass against the built Pages artifact itself, including current packaged-source and96-Playable manifest checks, token creation, commands, actual DM movement, reload and cleanup.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Optional material/equipment/ammunition enforcement, automatic invisible-force task judgment, unusual interactions and visual polish remain later phases. Automatic orphan cleanup after deliberate source deletion and automatic geometry/visibility/task adjudication are deferred; exact original-body safeguards and recorded ordinary DM resolution remain. Automatic orphan cleanup after deliberate source deletion and automatic geometry/visibility/task adjudication are deferred; exact original-body safeguards and recorded ordinary DM resolution remain.
+- **DM decisions and limits:** Actual ground, occupancy, invisible-force perception, simple tasks and object interactions are genuine DM judgments using ordinary map/object controls. The known marker does not grant sight. No independent creature turn or attack is invented; moving the caster alone is not an out-of-range command. Actual marker paths are DM-managed; bounded command movement/task distances are reviewed and recorded, not automatically inferred from terrain. The force has no ordinary creature movement budget. Private-equivalent automation, automatic orphan recovery after deliberate source-record deletion, special senses and unusual interactions remain later work; use actual DM map/world controls and preserve private facts. Private-equivalent automation, automatic orphan recovery after deliberate source-record deletion, special senses and unusual interactions remain later work; use actual DM map/world controls and preserve private facts.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Spell-specific casting is not implemented. |
-| targeting | unreviewed | Spell-specific targeting is not implemented. |
-| rolls | unreviewed | Spell-specific rolls is not implemented. |
-| damageHealing | unreviewed | Spell-specific damageHealing is not implemented. |
-| effects | unreviewed | Spell-specific effects is not implemented. |
-| resources | unreviewed | Spell-specific resources is not implemented. |
-| actionEconomy | unreviewed | Spell-specific actionEconomy is not implemented. |
-| duration | unreviewed | Spell-specific duration is not implemented. |
-| cleanup | unreviewed | Spell-specific cleanup is not implemented. |
-| persistence | unreviewed | Spell-specific persistence is not implemented. |
-| dmResolution | unreviewed | Spell-specific dmResolution is not implemented. |
+| casting | verified | Three actual Wizard desktop/phone normal/upcast/606-second ritual casting journeys pass, including original point, one selected action/slot and real DM token creation. Final changed-context actual interface journeys also pass. |
+| targeting | dm-guided | The original ground point and view are captured; fresh public caster/map guards reject stale bodies before payment. The DM reviews actual ground, occupancy and range. |
+| rolls | not-applicable | This spell makes no attack or save, and its force cannot attack. |
+| damageHealing | not-applicable | No intrinsic damage/healing. The actual force has1HP and a recorded zero-HP ending. |
+| effects | dm-guided | One bound invisible-force marker with actual AC10,1HP andStrength2 is created by DM activation. Simple tasks use actual DM object/world changes and retained commands. |
+| resources | verified | Native original selected slot is spent once; commands, task progress, ending and cleanup do not spend another slot. |
+| actionEconomy | verified | Casting spends one action. Native competing commands spend one bonus action/receipt; existing task progress and actual destruction/cleanup are free. |
+| duration | verified | Fresh authoritative payment time anchors one original hour without concentration. Independent casts do not replace or end each other. |
+| cleanup | verified | Native original-expiry/competing cleanup removes only its original body and preserves relinked real actors, newer concentration and other tokens. |
+| persistence | verified | 327 broad native and99 desktop/phone creator/map/movement/old-spell cases pass. Final102 model,16 native and7 real interface journeys verify the independent-context fixes, original replay, changed-map review, SDK fields, cleanup and reload. |
+| dmResolution | dm-guided | Actual fixed force rules and recorded bounded movement/task distances surround genuine DM ground, occupancy, path, invisible-force, simple-task and world-change decisions. Normal DM marker placement works in combat without creating a creature turn. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("unseen-servant")`.
+Reviewed code: [data/levelOneCompanionModes.js](../../data/levelOneCompanionModes.js), [spells/guidedCompanion.js](../../spells/guidedCompanion.js), [spells/guidedCompanionDefinition.js](../../spells/guidedCompanionDefinition.js), [spells/guidedCompanionCasting.js](../../spells/guidedCompanionCasting.js), [spells/guidedCompanionPersistence.js](../../spells/guidedCompanionPersistence.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/controlledCantripPersistence.js](../../spells/controlledCantripPersistence.js), [tests/guided-companion.test.mjs](../../tests/guided-companion.test.mjs), [tests/level1-companions.test.mjs](../../tests/level1-companions.test.mjs), [tests/companions-emulator.test.mjs](../../tests/companions-emulator.test.mjs), [tests/mapped-companions.spec.mjs](../../tests/mapped-companions.spec.mjs), [combat/movementSystem.js](../../combat/movementSystem.js). Catalog selector: `getDefaultSpellById("unseen-servant")`.
 
 ## Illusions and disguises
 

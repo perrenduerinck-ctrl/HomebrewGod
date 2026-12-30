@@ -1,4 +1,5 @@
 import {prepareControlledSpellAttack} from './controlledSpellAttackPersistence.js';
+import {reviewGuidedCompanionOperation} from './guidedCompanionPersistence.js';
 import {cloneFirestoreData as clone} from '../shared/firestoreData.js';
 import {runActorTransaction} from '../combat/actorTransaction.js';
 import {isGuidedSpellCast,guidedSpellCastEnding,decideGuidedSpellCast} from './guidedSpellCasts.js';
@@ -17,7 +18,7 @@ export function controlledCantripHistory(room={}){
 }
 export async function recordControlledCantripAction(d){
  if(!['characters','monsters'].includes(d.sourceKind)||!['sourceActorId','requestId','commandId','operation'].every(key=>id(d[key]))||d.reviewedRules!==true||typeof d.summary!=='string'||!d.summary.trim()||d.summary.length>3000)throw Error('Review the spell limits and record its actual location, interaction or ending.');
- const intent=optionalRollSignature({sourceKind:d.sourceKind,sourceActorId:d.sourceActorId,requestId:d.requestId,operation:d.operation,summary:d.summary.trim(),...(d.contextReview?{contextReview:d.contextReview}:{}),...(d.operation==='hurl'?{targetTokenId:d.targetTokenId||'',reviewedDistanceFeet:d.reviewedDistanceFeet??null,reviewedCharacterLevel:d.reviewedCharacterLevel??null}:{})});
+ const intent=optionalRollSignature({sourceKind:d.sourceKind,sourceActorId:d.sourceActorId,requestId:d.requestId,operation:d.operation,summary:d.summary.trim(),...(d.contextReview?{contextReview:d.contextReview}:{}),...(d.companionReview!==undefined?{companionReview:d.companionReview}:{}),...(d.operation==='hurl'?{targetTokenId:d.targetTokenId||'',reviewedDistanceFeet:d.reviewedDistanceFeet??null,reviewedCharacterLevel:d.reviewedCharacterLevel??null}:{})});
  const randomValues=[];let cursor=0;const random=()=>randomValues[cursor]??(randomValues[cursor]=(d.random||Math.random)());
  try{return await runActorTransaction(d,async(tx,capture)=>{
   cursor=0;const draw=()=>{const value=random();cursor++;return value;};
@@ -30,15 +31,17 @@ export async function recordControlledCantripAction(d){
   const actor=clone(sourceSnap.data()),state=d.sourceKind==='characters'?(actor.combat||={}):(actor.spellcasting||={}),index=state.spellOutcomes?.findIndex(row=>row.id===d.requestId),request=index>=0?state.spellOutcomes[index]:null;
   if(!isGuidedSpellCast(request)||request.sourceActorKey!==d.sourceKind+':'+d.sourceActorId||request.guided.context.roomCode!==d.roomCode||request.guided.status!=='active'||guidedSpellCastEnding(request,state,{worldTime:room.worldTime})||!validControlledCantrip(request.guided.mode?.mode.control))throw Error('This controlled spell ended or needs a current reviewed cast.');
   const operation=request.guided.mode.mode.control.operations.find(row=>row.id===d.operation);if(!operation)throw Error('Choose an operation from the original spell profile.');
-  const observation=request.guided.mode.mode.control.contextPolicy==='dm-observation';
-  const fixed=request.guided.mode.mode.control.contextPolicy==='dm-fixed-effect';
+  await reviewGuidedCompanionOperation(tx,{d,request});
+  const observation=request.guided.mode.mode.control.contextPolicy==='dm-observation'||request.guided.mode.version===3;
+  const fixed=request.guided.mode.mode.control.contextPolicy==='dm-fixed-effect'||request.guided.mode.version===3&&operation.cost==='free';
   const tokenSnap=request.sourceTokenId?await tx.get(d.doc(d.db,'rooms',d.roomCode,'tokens',request.sourceTokenId)):null,token=tokenSnap?.data();
+  if(request.guided.mode.version===3&&operation.cost!=='free'&&!tokenSnap?.exists())throw Error('A new servant command needs its actual mapped caster; a context review cannot replace the casting body.');
   if(!fixed&&tokenSnap?.exists()&&(token.visibility==='dm'||token.spellForm||linked(token)!==request.sourceActorKey))throw Error('The caster or map changed. Use the actual public caster for this shared spell; private or transformed bodies need separate DM resolution.');
   const changed=(!fixed&&(!tokenSnap?.exists()||String(token.sceneId||'')!==request.sceneId||String(token.floorId||'')!==request.floorId))||request.mapId&&String(room.currentMap?.id||room.currentMapId||'')!==request.mapId;
   if(changed&&(!(observation||fixed)||typeof d.contextReview!=='string'||!d.contextReview.trim()||d.contextReview.length>500))throw Error('The caster or map changed. Record the actual DM location/context review for this observation, or use the spell ending workflow.');
   if(d.contextReview!==undefined&&(typeof d.contextReview!=='string'||d.contextReview.length>500))throw Error('Keep the DM context review within 500 characters.');
   if(!tokenSnap?.exists()&&operation.cost!=='free'&&room.initiativeState?.combatActive)throw Error('An action-costed observation needs the caster’s actual mapped current turn.');
-  // A passive fixed ward is independent of its caster's present body and turn.
+  // A passive fixed effect or existing force task is independent of its caster's body and turn.
   // It never reads or copies a moved/private/relinked caster token into history.
   const actualToken=!fixed&&tokenSnap?.exists()?{...token,id:request.sourceTokenId}:{};
   const context={worldTime:room.worldTime,initiative:room.initiativeState||{},spellTurns:room.spellTurns},effects=!fixed&&tokenSnap?.exists()?await readCombatEffectContext(tx,{db:d.db,doc:d.doc,roomCode:d.roomCode,token:actualToken,context}):{effects:[],inactiveEffectIds:[]};
