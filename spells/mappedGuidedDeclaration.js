@@ -1,5 +1,6 @@
 import {getSpellBehavior} from './spellBehaviorPresets.js';
 import {captureSocialCheckScope} from './spellSocialInfluence.js';
+import {guidedEnvironmentBounds} from './guidedEnvironmentBounds.js';
 
 const publicTokens=tokens=>(tokens||[]).filter(token=>token?.id&&token.visibility!=='dm'&&token.collection!=='dmTokens');
 const name=token=>String(token?.name||token?.id||'Caster').slice(0,180);
@@ -35,14 +36,16 @@ export function createMappedGuidedDeclarationControls({root,intentInput,spell,ge
  if(!root||!intentInput)return null;
  const behavior=getSpellBehavior(spell),modes=behavior.guidedModes?.modes||[],social=Boolean(behavior.socialInfluence),document=root.ownerDocument;
  const section=document.createElement('section');section.dataset.mappedGuidedControls='';
- let modeSelect=null,recipientSelect=null,nonhostile=null,recipientScope=null;
+ let modeSelect=null,recipientSelect=null,nonhostile=null,recipientScope=null,slotLevel=spell.level;
+ const boundsNote=document.createElement('p');boundsNote.dataset.mappedEnvironmentBounds='';boundsNote.hidden=true;
+ const updateBounds=()=>{const mode=modes.find(row=>row.id===modeSelect?.value),bounds=guidedEnvironmentBounds({mode:{mode},resourceSelection:{level:slotLevel}});boundsNote.hidden=!bounds;boundsNote.textContent=bounds?'Selected '+bounds.shape+' '+bounds.sizeKind+': '+bounds.sizeFeet+' feet; placement range: '+bounds.rangeFeet+' feet. The DM reviews actual placement and environmental changes.':'';};
  if(modes.length){
   const label=document.createElement('label');label.textContent='Spell effect';modeSelect=document.createElement('select');modeSelect.dataset.mappedGuidedMode='';
   if(modes.length>1){const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Choose an effect';modeSelect.append(placeholder);}
   for(const mode of modes){const option=document.createElement('option');option.value=mode.id;option.textContent=mode.label;modeSelect.append(option);}
   label.append(modeSelect);section.append(label);
   const details=document.createElement('details'),summary=document.createElement('summary'),note=document.createElement('p');summary.textContent='Effect rules';details.append(summary,note);section.append(details);
-  const update=()=>{const mode=modes.find(row=>row.id===modeSelect.value);note.textContent=mode?mode.instructions+' '+mode.prompts.join(' '):'Choose the actual effect before confirming.';};update();modeSelect.addEventListener('change',()=>{update();onChange();});
+  const update=()=>{const mode=modes.find(row=>row.id===modeSelect.value);note.textContent=mode?mode.instructions+' '+mode.prompts.join(' '):'Choose the actual effect before confirming.';updateBounds();};update();modeSelect.addEventListener('change',()=>{update();onChange();});
  }
  if(social){
   const label=document.createElement('label');label.textContent='Creature receiving this benefit';recipientSelect=document.createElement('select');recipientSelect.dataset.mappedGuidedRecipient='';const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Choose a public creature';recipientSelect.append(placeholder);
@@ -50,11 +53,13 @@ export function createMappedGuidedDeclarationControls({root,intentInput,spell,ge
   recipientSelect.addEventListener('change',()=>{recipientScope=scopes.get(recipientSelect.value)||null;onChange();});label.append(recipientSelect);section.append(label);
   const confirm=document.createElement('label');nonhostile=document.createElement('input');nonhostile.type='checkbox';nonhostile.dataset.mappedGuidedNonhostile='';confirm.append(nonhostile,document.createTextNode(' This creature is not hostile; the DM will check eligibility.'));nonhostile.addEventListener('change',onChange);section.append(confirm);
  }
- section.hidden=!modes.length&&!social;intentInput.parentElement.after(section);
+ section.append(boundsNote);section.hidden=!modes.length&&!social;intentInput.parentElement.after(section);
  return {
   ready:()=>Boolean((!modeSelect||modeSelect.value)&&(!social||recipientScope&&nonhostile.checked)),
   reason:()=>modeSelect&&!modeSelect.value?'Choose the spell effect before confirming the cast.':social&&(!recipientScope||!nonhostile.checked)?'Choose the creature and confirm it is not hostile.':'',
   duration:()=>modes.find(mode=>mode.id===modeSelect?.value)?.duration||null,
+  environmentBounds:()=>guidedEnvironmentBounds({mode:{mode:modes.find(row=>row.id===modeSelect?.value)},resourceSelection:{level:slotLevel}}),
+  setSlotLevel(level){slotLevel=level;updateBounds();},
   setDisabled(disabled){for(const control of section.querySelectorAll('select,input'))control.disabled=disabled;},
   build:options=>buildMappedGuidedDeclaration({spell,...options,tokens:getTokens(),modeId:modeSelect?.value||'',recipientScope,nonhostileConfirmed:nonhostile?.checked===true}),
   dispose(){section.remove();}

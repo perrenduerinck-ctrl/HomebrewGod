@@ -104,6 +104,7 @@ for (
   const directory of
   [
     "tests/browser-pages",
+    "tests/fixtures",
     "assets",
     "battleMap",
     "characterCreator",

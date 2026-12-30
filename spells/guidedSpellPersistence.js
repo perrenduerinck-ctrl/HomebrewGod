@@ -7,6 +7,7 @@ import {runActorTransaction} from '../combat/actorTransaction.js';
 import {assertCastInterruptionReleased,castInterruptionRows,finishCastInterruption} from '../combat/castInterruptions.js';
 import {clearConcentrationForSpell} from '../combat/concentrationChecks.js';
 import {activateGuidedSpellMode,isGuidedSpellCast,decideGuidedSpellCast,stopGuidedSpellCast,guidedSpellCastEnding} from './guidedSpellCasts.js';
+import {decideGuidedEnvironmentCleanup} from './guidedEnvironmentCleanup.js';
 const copy=cloneFirestoreData;
 const note=value=>typeof value==='string'&&value.trim().length>0&&value.length<=500;
 const stateFor=(actor,kind)=>kind==='characters'?(actor.combat ||= {}):(actor.spellcasting ||= {});
@@ -27,6 +28,19 @@ export async function recordGuidedSpellDecision(d){
   if(!sourceSnap.exists())throw Error('The casting creature no longer exists.');captureRevision(sourceSnap);
   const room=roomSnap.data(),actor=copy(sourceSnap.data()),state=stateFor(actor,d.sourceKind),index=state.spellOutcomes?.findIndex(row=>row?.id===d.requestId),request=index>=0?state.spellOutcomes[index]:null;
   if(!isGuidedSpellCast(request)||request.sourceActorKey!==d.sourceKind+':'+d.sourceActorId||request.guided.context.roomCode!==d.roomCode||actor.visibility==='dm')throw Error('This saved guided cast or its public source needs DM review.');
+  if(d.sync!==true&&d.outcome==='cleanup'){
+   if(d.contextReview&&!note(d.contextReview))throw Error('Keep the DM context review within 500 characters.');
+   let changedContext=Boolean(request.mapId&&String(room.currentMap?.id||room.currentMapId||'')!==request.mapId);
+   if(request.sourceTokenId){const snap=await tx.get(d.doc(d.db,'rooms',d.roomCode,'tokens',request.sourceTokenId)),token=snap.data();changedContext ||= !snap.exists()||token.visibility==='dm'||tokenKey(token)!==request.sourceActorKey||String(token.sceneId||'')!==request.sceneId||String(token.floorId||'')!==request.floorId;}
+   if(changedContext&&!note(d.contextReview))throw Error('The original map or caster context changed. Record how the actual original environment was restored.');
+   const result=decideGuidedEnvironmentCleanup(request,{commandId,byUid:d.userUid,summary:d.summary,contextReview:d.contextReview||'',reviewedRules:d.reviewedRules,atMillis});
+   if(result.alreadyRecorded)return {changed:false,record:copy(result.record)};
+   const revision=room.guidedSpellDecisionRevision??0;if(!Number.isSafeInteger(revision)||revision<0||revision>=Number.MAX_SAFE_INTEGER)throw Error('The room decision history needs DM review.');
+   state.spellOutcomes[index]=result.record;assertScope();
+   tx.update(sourceRef,{[d.sourceKind==='characters'?'combat':'spellcasting']:state,revision:(Number(sourceSnap.data().revision)||0)+1,updatedAtMillis:atMillis,updatedAt:d.serverTimestamp()});
+   tx.update(roomRef,{guidedSpellDecisionRevision:revision+1,updatedAt:d.serverTimestamp()});
+   return {changed:true,record:copy(result.record)};
+  }
   const ending=guidedSpellCastEnding(request,state,{worldTime:room.worldTime});
   let decision,contextReview='';
   if(d.sync===true){

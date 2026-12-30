@@ -6486,13 +6486,16 @@ function collectSpellProjectileCandidates(sessionState,repeatPlacement={}) {
 function renderSpellProjectileTargets(sessionState, preview) {
   const container = document.getElementById("spellProjectileTargets");
   if (!container) return;
-  container.classList.toggle("hidden", !(preview?.projectileProfile||preview?.targetSelection||preview?.damageTypeChoices));
-  if (!preview?.projectileProfile&&!preview?.targetSelection&&!preview?.damageTypeChoices) { container.replaceChildren(); delete container.dataset.signature; return; }
+  container.classList.toggle("hidden", !(preview?.projectileProfile||preview?.targetSelection||preview?.damageTypeChoices||sessionState.outlineProfile));
+  if (!preview?.projectileProfile&&!preview?.targetSelection&&!preview?.damageTypeChoices&&!sessionState.outlineProfile) { container.replaceChildren(); delete container.dataset.signature; return; }
   const candidates = sessionState.target?.availableTokens || [];
-  const signature = JSON.stringify([preview.projectiles,preview.targetSelection,preview.damageTypeChoices,preview.declaredDamageChoices,candidates, sessionState.phase]);
+  const signature = JSON.stringify([preview.projectiles,preview.targetSelection,preview.damageTypeChoices,preview.declaredDamageChoices,sessionState.outlineColor,sessionState.outlineProfile,candidates, sessionState.phase]);
   if (container.dataset.signature === signature) return;
   container.dataset.signature = signature;
   container.replaceChildren();
+  if(sessionState.outlineProfile){
+    const label=document.createElement('label'),select=document.createElement('select');label.append(document.createTextNode('Outline color '));select.dataset.spellOutlineColor='';select.add(new Option('Choose outline color',''));for(const color of sessionState.outlineProfile.colors)select.add(new Option(color,color));select.value=sessionState.outlineColor||'';select.disabled=['confirming','confirmed'].includes(sessionState.phase);select.addEventListener('change',()=>{const focused=document.activeElement===select;activeSpellCastingSession?.setOutlineColor(select.value);renderSpellCastingPanel();if(focused)container.querySelector('[data-spell-outline-color]')?.focus({preventScroll:true});});label.append(select);container.append(label);const note=document.createElement('p');note.textContent='Place the original twenty-foot cube. Creatures present make one Dexterity save; objects do not save. The DM records all original objects and ten-foot dim-light sources, then restores this cast’s lighting when its minute or concentration ends. Later entrants are not added.';container.append(note);
+  }
   for(const row of preview.damageTypeChoices?.components||[]){
     const label=document.createElement('label'),select=document.createElement('select');label.append(document.createTextNode(row.label+' '));select.dataset.spellDamageChoice=String(row.index);select.add(new Option('Choose damage type',''));for(const type of row.types)select.add(new Option(type,type));select.value=preview.declaredDamageChoices?.[row.index]||'';select.disabled=['confirming','confirmed'].includes(sessionState.phase);select.addEventListener('change',()=>{activeSpellCastingSession?.setDamageChoice(row.index,select.value);renderSpellCastingPanel();});label.append(select);container.append(label);
   }
@@ -6623,6 +6626,14 @@ function renderSpellCastingPanel() {
   }
 
   const durationLine=document.getElementById('spellCastingDuration');
+  activeMappedGuidedDeclarationControls?.setSlotLevel?.(decodeSpellSlotOption(E.spellCastingSlotSelect?.value)?.level??sessionState.spell.level);
+  const environmentBounds=activeMappedGuidedDeclarationControls?.environmentBounds?.();
+  if(!['confirming','confirmed'].includes(sessionState.phase)&&environmentBounds?.shape==='sphere'&&activeSpellTemplateInstruction?.templateShape==='sphere'&&battleMapTemplates&&battleMapTemplates.getState().options.sizeFeet!==environmentBounds.sizeFeet){
+    if(E.templateSizeInput)E.templateSizeInput.value=String(environmentBounds.sizeFeet);
+    if(E.templateWidthInput)E.templateWidthInput.value=String(environmentBounds.sizeFeet*2);
+    battleMapTemplates.setOptions({sizeFeet:environmentBounds.sizeFeet,widthFeet:environmentBounds.sizeFeet*2});
+    return renderSpellCastingPanel();
+  }
   if(durationLine){try{const duration=activeMappedGuidedDeclarationControls?.duration()||getPresetSpellDuration(sessionState.spell,decodeSpellSlotOption(E.spellCastingSlotSelect?.value)?.level??sessionState.spell.level);durationLine.textContent=duration.label+(duration.concentration?' · Concentration required':' · No concentration required');}catch(error){durationLine.textContent=error.message;}}
   const castPreview = sessionState.resolution || activeSpellCastingSession?.preview?.(decodeSpellSlotOption(E.spellCastingSlotSelect?.value));
   renderSpellProjectileTargets(sessionState, castPreview);
@@ -8132,6 +8143,8 @@ async function beginCombatActionTargeting({
   }
 
   clearCombatActionTargeting();
+  // Keep saved spell results available without covering the next map target.
+  spellOutcomePanelSystem?.collapse();
   const lifecycle = {
     actionKey,
     actionAttemptId,

@@ -1,6 +1,12 @@
-export const SPELL_EFFECT_CACHE_VERSION="level1-mobility-20261228";
-export const CHARACTER_MAP_CACHE_VERSION="character-map-action-20261229";
+export const SPELL_EFFECT_CACHE_VERSION="level1-environment-20261230";
+export const CHARACTER_MAP_CACHE_VERSION="level1-environment-20261230";
 export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
+  "data/levelOneOutlineProfiles.js",
+  "spells/spellOutlineProfile.js",
+  "spells/spellOutlineRequest.js",
+  "data/levelOnePersistentEnvironmentModes.js",
+  "spells/guidedEnvironmentBounds.js",
+  "spells/guidedEnvironmentCleanup.js",
   "tokens/characterMapPlacement.js",
   "combat/actionBarModel.js",
   "combat/actionBar.js",
