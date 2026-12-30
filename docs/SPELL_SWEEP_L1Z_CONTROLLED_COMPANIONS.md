@@ -1,6 +1,6 @@
 # Level 1: controlled force companions
 
-Unseen Servant meets the local Playable benchmark through actual casting, a bound force token, recorded DM task decisions, paid commands and original-only cleanup. This is a local candidate based on the checked three-spell release. It is not claimed pushed or live; exact-head checks, main checks, deployment and independent public confirmation remain required.
+Unseen Servant meets the local Playable benchmark through actual casting, a bound force token, recorded DM task decisions, paid commands and original-only cleanup. This checked candidate is pushed on ai/level1-controlled-companions-20261230 for dependent release review. It builds on the checked three-spell release and is not merged or confirmed live; exact-head checks, main checks, deployment and independent public confirmation remain required.
 
 | Milestone | Total | Playable | Partial | Not Started | Advanced | Complete |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
