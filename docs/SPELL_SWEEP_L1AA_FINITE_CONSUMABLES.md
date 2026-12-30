@@ -31,3 +31,5 @@ Earlier failures and logs remain local evidence. Full source-owned hosted checks
 ## Deferred limits
 
 Actual food/feeding, possession/transfer, unusual class combinations and private facts remain genuine DM rulings. Finite protected history is bounded and never silently pruned; archival belongs to the later shared reliability phase. Optional components, ammunition, equipment/hands, advanced verbal/somatic enforcement and custom animations remain deferred; planned material/ammunition tracking defaults to disabled. Complete/Advanced remain0. Finish the remaining11 Level1 spells before higher levels.
+
+Current-main integration: merged the all7-checked tile-edge source b5b7e529. Kept the seamless tile stylesheet key together with the Goodberry import cohort, preserving all aliases.47 integrated audit/cache/model cases and all11 actual generated-artifact map/companion/berry journeys pass. Current main publication is52863969056; this candidate remains draft until that publication and fresh candidate checks are confirmed.
