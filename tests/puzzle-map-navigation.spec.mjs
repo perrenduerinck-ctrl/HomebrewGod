@@ -68,6 +68,19 @@ for (const withFloor of [false, true]) test('puzzle navigation ' + (withFloor ? 
   await expect(page.locator('#puzzleMapBoard')).toBeVisible();
   await expect(page.locator('#battleMapViewer')).toBeHidden();
   await expect(page.locator('#puzzleMapBoard .map-tile')).toHaveCount(2);
+  // Artwork edges meet without the placement-anchor frame from the screenshot.
+  const edges = await page.locator('#puzzleMapBoard').evaluate(board => {
+    const tiles=[...board.querySelectorAll('.map-tile')], [left,right]=tiles.map(t=>t.getBoundingClientRect());
+    return {gap:getComputedStyle(board).columnGap, edge:right.left-left.right,
+      widths:tiles.map(t=>t.querySelector('img').getBoundingClientRect().width-t.getBoundingClientRect().width),
+      frames:tiles.map(t=>{const s=getComputedStyle(t);return [s.borderTopWidth,s.borderRightWidth,s.borderBottomWidth,s.borderLeftWidth,s.outlineStyle,s.boxShadow];}),
+      label:getComputedStyle(board.querySelector('.map-tile.is-active .puzzle-tile-label'),'::before').content};
+  });
+  expect(edges.gap).toBe('0px');expect(Math.abs(edges.edge)).toBeLessThan(.05);
+  for(const width of edges.widths)expect(Math.abs(width)).toBeLessThan(.05);
+  for(const frame of edges.frames)expect(frame).toEqual(['0px','0px','0px','0px','none','none']);
+  expect(edges.label).toContain('Selected');
+
   await page.locator('.map-tile[data-tile-key="1,0"] button').first().focus();
   await page.evaluate(async ({base,roomCode}) => {
     window.__puzzleTileBeforeTick = document.querySelector('.map-tile[data-tile-key="1,0"]');
