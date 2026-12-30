@@ -1,4 +1,5 @@
 import {creatureWardAttackContext} from '../spells/spellCreatureWard.js';
+import {readOutlineBenefits,outlineAttackBenefit} from '../spells/spellOutlineProfile.js';
 import {resolveCombatArmorClass} from '../effects/armorClass.js';
 import {riderActivationState} from '../spells/spellRiderActivation.js';
 import {spellTurnReviewReason} from '../effects/spellTurnReviewModel.js';
@@ -14,13 +15,16 @@ const matches=(modifier,category,effect,target)=>
  (modifier.against!=='source'||effect.sourceId===target?.id||Boolean(effect.spell?.sourceActorKey?.startsWith('characters:')&&effect.spell.sourceActorKey===actorKey(target)));
 
 export function getAttackRollContext({attacker={},target={},attackerToken={},targetToken={},attackerEffects=[],targetEffects=[],category='spell',withinFiveFeet=null,attackerCanSeeTarget=null,targetCanSeeAttacker=null,fearSourceVisible=null,rangedAttack=false,nearbyThreat=null,attackerInactiveEffectIds=[],targetInactiveEffectIds=[],attackerConditionSources=null,tokens=[],timingContext=null}={}) {
- const own=[...conditionEffects(attacker,attackerToken,{inactiveEffectIds:attackerInactiveEffectIds}),...attackerEffects],other=[...conditionEffects(target,targetToken,{inactiveEffectIds:targetInactiveEffectIds}),...targetEffects];
+ const rawOwn=[...conditionEffects(attacker,attackerToken,{inactiveEffectIds:attackerInactiveEffectIds}),...attackerEffects],rawOther=[...conditionEffects(target,targetToken,{inactiveEffectIds:targetInactiveEffectIds}),...targetEffects];
+ const ownOutline=readOutlineBenefits(attackerEffects,{...timingContext,targetActorKey:actorKey(attackerToken),tokenId:attackerToken.id}),targetOutline=readOutlineBenefits(targetEffects,{...timingContext,targetActorKey:actorKey(targetToken),tokenId:targetToken.id}),outlineAttack=outlineAttackBenefit(targetOutline,attackerCanSeeTarget),invisible=effect=>effect.type==='condition'&&(effect.definitionId||effect.id)==='invisible',own=ownOutline.active?rawOwn.filter(effect=>!invisible(effect)):rawOwn,other=targetOutline.active?rawOther.filter(effect=>!invisible(effect)):rawOther;
  const attackerConditions=ids(attacker,attackerToken,attackerEffects,attackerInactiveEffectIds),targetConditions=ids(target,targetToken,targetEffects,targetInactiveEffectIds);
+ const outlinedInvisibleAttacker=ownOutline.active&&attackerConditions.has('invisible');if(ownOutline.active)attackerConditions.delete('invisible');if(targetOutline.active)targetConditions.delete('invisible');
  const charmRestriction=reviewCharmedHarm({conditions:attackerConditionSources||collectConditionSources({actor:attacker,token:attackerToken,effects:attackerEffects,inactiveEffectIds:attackerInactiveEffectIds}),target:targetToken,tokens});
  const ownEffects=own.map(e=>({...e,modifiers:(e.modifiers||[]).filter(m=>matches(m,category,e,targetToken))}));
  const delayedStates=new Map(other.filter(effect=>effect.modifiers?.some(m=>m.kind==='deferred-incoming-attack-roll'&&matches(m,category,effect,attackerToken))).map(effect=>[effect.id,riderActivationState(effect,timingContext)]));
  const incoming=other.map(e=>({...e,modifiers:(e.modifiers||[]).filter(m=>(m.kind==='incoming-attack-roll'||m.kind==='deferred-incoming-attack-roll'&&delayedStates.get(e.id)?.active)&&matches(m,category,e,attackerToken)).map(m=>({...m,kind:'attack-roll'}))}));
  const modes=[],notes=[],ward=creatureWardAttackContext({attacker,attackerToken,target,targetToken,targetEffects,timingContext}),wardNotes=ward.interactions.filter(row=>row.attackDisadvantage).map(row=>row.reason);
+ if(outlineAttack.advantage)modes.push('advantage');if(outlineAttack.needsReview)notes.push(outlineAttack.reason);if(ownOutline.needsReview)notes.push(ownOutline.reason);if(outlinedInvisibleAttacker&&targetCanSeeAttacker===null)notes.push('The attacker is outlined and cannot benefit from invisibility. Confirm the target’s actual sight before claiming an unseen-attacker benefit.');
  if(ward.disadvantage)modes.push('disadvantage');for(const row of ward.interactions)if(row.needsReview)notes.push(row.reason);
  if(rangedAttack){if(nearbyThreat===null)notes.push('Confirm whether a hostile creature within 5 feet can see and threaten the ranged attacker.');else if(nearbyThreat)modes.push('disadvantage');}
  const mode=resolveRollMode('attack-roll',[...ownEffects,...incoming]);

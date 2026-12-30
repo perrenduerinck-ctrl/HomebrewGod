@@ -11,6 +11,7 @@ export function repairSpellCatalogData(source){
   'sword-burst':{excludeCaster:true},
   thunderclap:{excludeCaster:true},
   'conjure-animals':{targetType:'point',placementOnly:true},
+  'floating-disk':{targetType:'point',placementOnly:true},
   'hypnotic-pattern':{areaOfEffect:{type:'cube',size:30},targetType:'point'},
   'major-image':{areaOfEffect:{type:'cube',size:20},targetType:'point'},
   'create-bonfire':{areaOfEffect:{type:'cube',size:5},targetType:'point'},

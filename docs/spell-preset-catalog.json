@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 96,
-  "manual": 272,
+  "supportedResults": 97,
+  "manual": 271,
   "groups": [
     {
       "id": "direct-damage",
@@ -56,7 +56,7 @@
       "id": "buff-defense",
       "label": "Bonuses and defenses",
       "total": 35,
-      "supported": 12
+      "supported": 13
     },
     {
       "id": "aura",
@@ -2197,10 +2197,10 @@
       "familyLabel": "Bonuses and defenses",
       "shape": "cube",
       "triggers": [
-        "saving throw"
+        "save"
       ],
       "outcomes": [
-        "bonuses and defenses"
+        "saved-area secondary tasks: Objects, color and dim light, Restore objects and lighting when the spell ends"
       ],
       "duration": "Up to 1 minute",
       "concentration": true,
@@ -2212,10 +2212,10 @@
         "artificer"
       ],
       "presets": [
-        "manual"
+        "outline-on-save"
       ],
-      "coverage": "manual",
-      "remaining": "Needs bonuses/defenses, stacking, duration, and ending triggers.",
+      "coverage": "supported-results",
+      "remaining": "Supported listed results. Choose blue, green or violet and place the original twenty-foot cube within sixty feet. Creatures originally present make one Dexterity save; objects do not save. Later entrants are not added. Higher slots grant no additional benefit. Failed-save creatures and original objects are outlined and shed ten-foot dim light. Actual sight is checked for attack advantage; invisibility grants no benefit, but walls, blindness and unrelated visibility restrictions still apply. The DM records the complete original roster, objects, carried objects, actual map lighting and prior light sources. When the original minute or concentration ends, restore only this cast’s outlines and light through the saved cleanup decision. Unknown/private/unrepresented bodies and groups above the shared limit use actual DM effect controls and the retained ruling; do not invent visibility, targets or lighting.",
       "warnings": []
     },
     {
@@ -2313,7 +2313,7 @@
       "level": 1,
       "family": "environment",
       "familyLabel": "Objects, terrain, and creation",
-      "shape": "creature",
+      "shape": "point",
       "triggers": [
         "cast / object or terrain lifecycle"
       ],
@@ -2332,7 +2332,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Needs object/terrain creation or manipulation and duration/persistence rules.",
+      "remaining": "Supported listed results. The original selected resource, fixed or following environmental rules, source, location, duration and concentration are retained. The DM applies actual map, visibility, movement and load changes through normal controls and records the original before/after state. No creature saves, HP, blindness, automatic marker movement or falling damage are invented. Original endings and actual environmental cleanup have separate saved records; unresolved cleanup stays visible after expiration and is not pruned as recent history.",
       "warnings": []
     },
     {
@@ -2363,7 +2363,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Needs object/terrain creation or manipulation and duration/persistence rules.",
+      "remaining": "Supported listed results. The original selected resource, fixed or following environmental rules, source, location, duration and concentration are retained. The DM applies actual map, visibility, movement and load changes through normal controls and records the original before/after state. No creature saves, HP, blindness, automatic marker movement or falling damage are invented. Original endings and actual environmental cleanup have separate saved records; unresolved cleanup stays visible after expiration and is not pruned as recent history.",
       "warnings": []
     },
     {

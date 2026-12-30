@@ -1,8 +1,8 @@
 # Level 1 playability checklist
 
-[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 16 / Partial: 0 / Playable: 41 / Advanced: 0 / Complete: 0
+[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 13 / Partial: 0 / Playable: 44 / Advanced: 0 / Complete: 0
 
-**Playable or better: 41/57 (71.9%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
+**Playable or better: 44/57 (77.2%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
 
 ## Immediate damage
 
@@ -901,33 +901,34 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [tests/level1-buffs.test.mjs](../../tests/level1-buffs.test.mjs), [spells/selfSpellTargets.js](../../spells/selfSpellTargets.js), [spells/spellTargetLimits.js](../../spells/spellTargetLimits.js), [spells/spellOutcomeProtocol.js](../../spells/spellOutcomeProtocol.js), [tests/level1-target-contracts-emulator.test.mjs](../../tests/level1-target-contracts-emulator.test.mjs). Catalog selector: `getDefaultSpellById("bless")`.
 
-### Faerie Fire — Not Started
+### Faerie Fire — Playable
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
-- **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** No spell-specific playable casting/control/cleanup workflow yet.
-- **Deferred automation / optional features:** Implement the actual bonuses/defenses, qualifying rolls/damage, consumption/stacking and ending rules. Typed verbal component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **Present:** Preserved prototype evidence: Reusable strict original twenty-foot cube, one-minute concentration, Dexterity save, blue/green/violet color and ten-foot dim-light profile. Custom copies use the same shared mechanics. Preserved prototype evidence: Original failed saves persist source/body-bound outlines. Actual sight determines weapon/spell advantage; invisible-condition benefits are suppressed without deleting saved invisibility. Preserved prototype evidence: Actual selected slot/action and fresh caster/target positions, map/floor, range, original paid time and capability/reaction binding are validated. Object-only areas retain their object/light tasks without creature saves. Preserved prototype evidence: Versioned DM decisions record actual original objects/carried objects, light sources and prior lighting. Cleanup requires original expiry or concentration ending; late original decisions require historical context. No unrelated light or HP is altered. Integrated focused checks pass68 model/legacy cases,176 full recipe/outcome matrix cases,15 cache/map/combat cases and11 actual native permission/concurrency/casting/cleanup cases against unchanged current-main rules. Current-main integration passes11 focused native cases and310 broad permission/old-spell cases,93 desktop/phone creator/map/environment cases and7 prior guided/weapon journeys. No backend rule changes are required. All224 registered local gate commands were exercised:218 passed; the other6 contain only the pre-existing external Firebase.js mirror mismatch for the separate unpublished rules. No test or rule file was weakened. Build and focused cache/audit checks pass; hosted source-owned gates remain mandatory.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Optional components/equipment/ammunition, unusual interactions, private-equivalent automation and visual polish remain later phases.
+- **DM decisions and limits:** The DM records actual objects, carried objects, map lighting and its restoration; there is no invented lighting or sight through walls/blindness. The attack engine requires actual sight. Unknown/private/unrepresented bodies and rosters beyond the shared 24-target limit need actual DM effect controls and a retained ruling; later entrants are not added.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Spell-specific casting is not implemented. |
-| targeting | unreviewed | Spell-specific targeting is not implemented. |
-| rolls | unreviewed | Spell-specific rolls is not implemented. |
-| damageHealing | unreviewed | Spell-specific damageHealing is not implemented. |
-| effects | unreviewed | Spell-specific effects is not implemented. |
-| resources | unreviewed | Spell-specific resources is not implemented. |
-| actionEconomy | unreviewed | Spell-specific actionEconomy is not implemented. |
-| duration | unreviewed | Spell-specific duration is not implemented. |
-| cleanup | unreviewed | Spell-specific cleanup is not implemented. |
-| persistence | unreviewed | Spell-specific persistence is not implemented. |
-| dmResolution | unreviewed | Spell-specific dmResolution is not implemented. |
+| casting | verified | Canonical Druid desktop/phone map casting, real original cube placement, chosen color, every original save and successful payment pass. Shared casting-session cancellation, color lock and stale declarations are tested. |
+| targeting | verified | Fresh original twenty-foot cube, source/body/range/elevation and public targets validate before payment; objects skip creature saves and the original roster has retained DM review. |
+| rolls | verified | Original Dexterity save and success/failure are retained; direct UI records the protected failed save before application. No repeat save is invented. |
+| damageHealing | not-applicable | The original spell intrinsically deals no damage or healing. |
+| effects | verified | Seen outlined targets grant attack advantage. Nonstacking, invisible roll-perk suppression, saved invisible condition, body scope and unknown sight tests pass. |
+| resources | verified | Native canonical slot-one/slot-two and actual map upcasting consume exactly the chosen slot once; original higher slots provide no added effect. Duplicate results and environmental decisions never repay. |
+| actionEconomy | verified | Native owner payment spends exactly one action; object/light decisions and cleanup spend no additional resource. |
+| duration | verified | Original minute is anchored at fresh payment time and concentration is tied to its original spell/start. Expiry and replacement deny further attack benefit. |
+| cleanup | dm-guided | Original minute/concentration expiry removes creature benefits through the effect system. Actual object/ten-foot-light restoration is recorded after that ending, preserving other light and newer casts. Native, direct UI and canonical map expiry/reload checks pass. |
+| persistence | verified | Current-main native owner/DM/concurrency/SDK checks pass11/11; broader unchanged-rule permission and prior-spell checks pass310/310.100 desktop/phone integration cases cover original casting, reload, cleanup and prior paid guided/weapon workflows. Older paid records keep their original rules without migration. |
+| dmResolution | dm-guided | Actual original objects, carried objects, color and light changes are recorded separately from creature saves, with an original-ending cleanup decision and late historical context safeguards. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("faerie-fire")`.
+Reviewed code: [data/levelOneOutlineProfiles.js](../../data/levelOneOutlineProfiles.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellOutlineProfile.js](../../spells/spellOutlineProfile.js), [spells/spellOutlineRequest.js](../../spells/spellOutlineRequest.js), [spells/spellFollowUps.js](../../spells/spellFollowUps.js), [spells/spellFollowUpPersistence.js](../../spells/spellFollowUpPersistence.js), [spells/spellFollowUpPanel.js](../../spells/spellFollowUpPanel.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [combat/attackRolls.js](../../combat/attackRolls.js), [battleMap/castingSession.js](../../battleMap/castingSession.js), [combat/spellRiderTurnCasting.js](../../combat/spellRiderTurnCasting.js), [tests/spell-outline-profile.test.mjs](../../tests/spell-outline-profile.test.mjs), [tests/spell-outline-casting.test.mjs](../../tests/spell-outline-casting.test.mjs), [tests/spell-phased-area-follow-ups.test.mjs](../../tests/spell-phased-area-follow-ups.test.mjs), [tests/outline-casting-session.test.mjs](../../tests/outline-casting-session.test.mjs), [tests/outline-spells-emulator.test.mjs](../../tests/outline-spells-emulator.test.mjs), [tests/outline-spells.spec.mjs](../../tests/outline-spells.spec.mjs), [tests/mapped-outline.spec.mjs](../../tests/mapped-outline.spec.mjs). Catalog selector: `getDefaultSpellById("faerie-fire")`.
 
 ### Feather Fall — Not Started
 
@@ -1541,61 +1542,63 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/levelOneEnvironmentModes.js](../../data/levelOneEnvironmentModes.js), [combat/longCasting.js](../../combat/longCasting.js), [tests/level1-environment.test.mjs](../../tests/level1-environment.test.mjs), [tests/level1-environment-emulator.test.mjs](../../tests/level1-environment-emulator.test.mjs), [tests/level1-environment.spec.mjs](../../tests/level1-environment.spec.mjs), [app.js](../../app.js), [spells/mappedGuidedDeclaration.js](../../spells/mappedGuidedDeclaration.js), [tests/mapped-guided-declaration.test.mjs](../../tests/mapped-guided-declaration.test.mjs). Catalog selector: `getDefaultSpellById("create-or-destroy-water")`.
 
-### Floating Disk — Not Started
+### Floating Disk — Playable
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
-- **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** No spell-specific playable casting/control/cleanup workflow yet.
-- **Deferred automation / optional features:** Implement the actual objects/terrain/light, mode limits, persistence and cleanup. Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
-
-<details>
-<summary>Essential gameplay evidence</summary>
-
-| Requirement | State | Evidence / not-applicable reason |
-| --- | --- | --- |
-| casting | unreviewed | Spell-specific casting is not implemented. |
-| targeting | unreviewed | Spell-specific targeting is not implemented. |
-| rolls | unreviewed | Spell-specific rolls is not implemented. |
-| damageHealing | unreviewed | Spell-specific damageHealing is not implemented. |
-| effects | unreviewed | Spell-specific effects is not implemented. |
-| resources | unreviewed | Spell-specific resources is not implemented. |
-| actionEconomy | unreviewed | Spell-specific actionEconomy is not implemented. |
-| duration | unreviewed | Spell-specific duration is not implemented. |
-| cleanup | unreviewed | Spell-specific cleanup is not implemented. |
-| persistence | unreviewed | Spell-specific persistence is not implemented. |
-| dmResolution | unreviewed | Spell-specific dmResolution is not implemented. |
-
-</details>
-
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("floating-disk")`.
-
-### Fog Cloud — Not Started
-
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
-- **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** No spell-specific playable casting/control/cleanup workflow yet.
-- **Deferred automation / optional features:** Implement the actual objects/terrain/light, mode limits, persistence and cleanup. Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **Present:** Preserved prototype evidence: Version-two guided environment profiles retain an actual selected class resource, original point/map/floor, one-hour duration and source, with typed original size derived from the paid slot. Preserved prototype evidence: Protected DM decision writer supports an original-ending-bound cleanup receipt without changing payment, actions, concentration, ending history or other spell instances. Unknown/unresolved cleanup is retained beyond recent history. Preserved prototype evidence: Canonical placement metadata now routes the actual visible unoccupied disk location through normal map-point placement instead of a creature target or unrelated narrative-only dialog. Integrated focused checks pass68 model/legacy cases,176 full recipe/outcome matrix cases,15 cache/map/combat cases and11 actual native permission/concurrency/casting/cleanup cases against unchanged current-main rules. Current-main integration passes11 focused native cases and310 broad permission/old-spell cases,93 desktop/phone creator/map/environment cases and7 prior guided/weapon journeys. No backend rule changes are required. All224 registered local gate commands were exercised:218 passed; the other6 contain only the pre-existing external Firebase.js mirror mismatch for the separate unpublished rules. No test or rule file was weakened. Build and focused cache/audit checks pass; hosted source-owned gates remain mandatory.
+- **Resolution:** dm-guided. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Optional components/equipment/ammunition, automatic environmental geometry/visibility/movement, unusual cases and visual polish remain later phases.
+- **DM decisions and limits:** Actual fog/visibility or disk/load/route markers use normal DM map and inventory controls with a recorded before/after ruling. Automatic fog sight, disk movement, loads and falling damage are not invented. Secret facts, unknown geometry, special senses, obstacles and private bodies need an actual DM ruling. Keep private details out of the shared log.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Spell-specific casting is not implemented. |
-| targeting | unreviewed | Spell-specific targeting is not implemented. |
-| rolls | unreviewed | Spell-specific rolls is not implemented. |
-| damageHealing | unreviewed | Spell-specific damageHealing is not implemented. |
-| effects | unreviewed | Spell-specific effects is not implemented. |
-| resources | unreviewed | Spell-specific resources is not implemented. |
-| actionEconomy | unreviewed | Spell-specific actionEconomy is not implemented. |
-| duration | unreviewed | Spell-specific duration is not implemented. |
-| cleanup | unreviewed | Spell-specific cleanup is not implemented. |
-| persistence | unreviewed | Spell-specific persistence is not implemented. |
-| dmResolution | unreviewed | Spell-specific dmResolution is not implemented. |
+| casting | verified | Actual Druid Fog Cloud and Wizard Floating Disk desktop/phone mapped casting pass, including the original point, upcast size and actual disk ritual timing. |
+| targeting | dm-guided | The original point and map/floor are retained, and size is derived from the immutable paid slot. The DM reviews actual range, visible/unoccupied disk placement, geometry and affected creatures/objects. |
+| rolls | not-applicable | Neither original spell makes an attack or saving throw; later ordinary sight-dependent attacks use actual DM-reviewed visibility. |
+| damageHealing | not-applicable | Neither spell intrinsically deals damage or healing. Disk load consequences are actual DM rulings, not invented damage. |
+| effects | dm-guided | Actual fog obscurity or disk load/route/position changes are applied with normal DM controls and recorded; original spell limits are exposed in its checklist. The final five canonical mapped casts and nine direct environmental cases pass, including actual paid bounds and cleanup after reload. |
+| resources | verified | Native and actual map tests pay the selected slot once. Floating Disk ritual waits606seconds without a slot; controls/cleanup do not repay. |
+| actionEconomy | verified | Normal model casting pays one action; actual environment observation, passive disk following and cleanup spend no additional action. Ritual uses existing timed casting. |
+| duration | verified | Models preserve the original hour, concentration for Fog Cloud only, wind/load/distance/dispelling endings and replacement concentration safeguards. |
+| cleanup | dm-guided | Original-ending-bound actual cleanup survives expiration and reload, preserves unrelated state/newer concentration and rejects premature or conflicting records. Native and actual map/direct UI tests pass. |
+| persistence | verified | Current-main native owner/DM/concurrency/SDK checks pass11/11; broader unchanged-rule permission and prior-spell checks pass310/310.100 desktop/phone integration cases cover original casting, reload, cleanup and prior paid guided/weapon workflows. Older paid records keep their original rules without migration. |
+| dmResolution | dm-guided | The DM records actual before/after environment and later original-only restoration. Pending cleanup remains actionable after automatic original ending. No narrative or visibility result is invented. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("fog-cloud")`.
+Reviewed code: [data/levelOnePersistentEnvironmentModes.js](../../data/levelOnePersistentEnvironmentModes.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [data/spellCatalogRepairs.js](../../data/spellCatalogRepairs.js), [spells/spellGuidedModes.js](../../spells/spellGuidedModes.js), [spells/guidedEnvironmentBounds.js](../../spells/guidedEnvironmentBounds.js), [spells/guidedEnvironmentCleanup.js](../../spells/guidedEnvironmentCleanup.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/spellFollowUps.js](../../spells/spellFollowUps.js), [tests/guided-environment-cleanup.test.mjs](../../tests/guided-environment-cleanup.test.mjs), [tests/level1-persistent-environment.test.mjs](../../tests/level1-persistent-environment.test.mjs), [tests/persistent-environment-emulator.test.mjs](../../tests/persistent-environment-emulator.test.mjs), [tests/persistent-environment.spec.mjs](../../tests/persistent-environment.spec.mjs), [tests/mapped-persistent-environment.spec.mjs](../../tests/mapped-persistent-environment.spec.mjs), [spells/mappedGuidedDeclaration.js](../../spells/mappedGuidedDeclaration.js), [spells/guidedSpellDeclaration.js](../../spells/guidedSpellDeclaration.js), [battleMap/spellTemplates.js](../../battleMap/spellTemplates.js). Catalog selector: `getDefaultSpellById("floating-disk")`.
+
+### Fog Cloud — Playable
+
+- **Present:** Preserved prototype evidence: Version-two guided environment profiles retain an actual selected class resource, original point/map/floor, one-hour duration and source, with typed original size derived from the paid slot. Preserved prototype evidence: Protected DM decision writer supports an original-ending-bound cleanup receipt without changing payment, actions, concentration, ending history or other spell instances. Unknown/unresolved cleanup is retained beyond recent history. Integrated focused checks pass68 model/legacy cases,176 full recipe/outcome matrix cases,15 cache/map/combat cases and11 actual native permission/concurrency/casting/cleanup cases against unchanged current-main rules. Current-main integration passes11 focused native cases and310 broad permission/old-spell cases,93 desktop/phone creator/map/environment cases and7 prior guided/weapon journeys. No backend rule changes are required. All224 registered local gate commands were exercised:218 passed; the other6 contain only the pre-existing external Firebase.js mirror mismatch for the separate unpublished rules. No test or rule file was weakened. Build and focused cache/audit checks pass; hosted source-owned gates remain mandatory.
+- **Resolution:** dm-guided. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Optional components/equipment/ammunition, automatic environmental geometry/visibility/movement, unusual cases and visual polish remain later phases.
+- **DM decisions and limits:** Actual fog/visibility or disk/load/route markers use normal DM map and inventory controls with a recorded before/after ruling. Automatic fog sight, disk movement, loads and falling damage are not invented. Secret facts, unknown geometry, special senses, obstacles and private bodies need an actual DM ruling. Keep private details out of the shared log.
+
+<details>
+<summary>Essential gameplay evidence</summary>
+
+| Requirement | State | Evidence / not-applicable reason |
+| --- | --- | --- |
+| casting | verified | Actual Druid Fog Cloud and Wizard Floating Disk desktop/phone mapped casting pass, including the original point, upcast size and actual disk ritual timing. |
+| targeting | dm-guided | The original point and map/floor are retained, and size is derived from the immutable paid slot. The DM reviews actual range, visible/unoccupied disk placement, geometry and affected creatures/objects. |
+| rolls | not-applicable | Neither original spell makes an attack or saving throw; later ordinary sight-dependent attacks use actual DM-reviewed visibility. |
+| damageHealing | not-applicable | Neither spell intrinsically deals damage or healing. Disk load consequences are actual DM rulings, not invented damage. |
+| effects | dm-guided | Actual fog obscurity or disk load/route/position changes are applied with normal DM controls and recorded; original spell limits are exposed in its checklist. The final five canonical mapped casts and nine direct environmental cases pass, including actual paid bounds and cleanup after reload. |
+| resources | verified | Native and actual map tests pay the selected slot once. Floating Disk ritual waits606seconds without a slot; controls/cleanup do not repay. |
+| actionEconomy | verified | Normal model casting pays one action; actual environment observation, passive disk following and cleanup spend no additional action. Ritual uses existing timed casting. |
+| duration | verified | Models preserve the original hour, concentration for Fog Cloud only, wind/load/distance/dispelling endings and replacement concentration safeguards. |
+| cleanup | dm-guided | Original-ending-bound actual cleanup survives expiration and reload, preserves unrelated state/newer concentration and rejects premature or conflicting records. Native and actual map/direct UI tests pass. |
+| persistence | verified | Current-main native owner/DM/concurrency/SDK checks pass11/11; broader unchanged-rule permission and prior-spell checks pass310/310.100 desktop/phone integration cases cover original casting, reload, cleanup and prior paid guided/weapon workflows. Older paid records keep their original rules without migration. |
+| dmResolution | dm-guided | The DM records actual before/after environment and later original-only restoration. Pending cleanup remains actionable after automatic original ending. No narrative or visibility result is invented. |
+
+</details>
+
+Reviewed code: [data/levelOnePersistentEnvironmentModes.js](../../data/levelOnePersistentEnvironmentModes.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [data/spellCatalogRepairs.js](../../data/spellCatalogRepairs.js), [spells/spellGuidedModes.js](../../spells/spellGuidedModes.js), [spells/guidedEnvironmentBounds.js](../../spells/guidedEnvironmentBounds.js), [spells/guidedEnvironmentCleanup.js](../../spells/guidedEnvironmentCleanup.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/spellFollowUps.js](../../spells/spellFollowUps.js), [tests/guided-environment-cleanup.test.mjs](../../tests/guided-environment-cleanup.test.mjs), [tests/level1-persistent-environment.test.mjs](../../tests/level1-persistent-environment.test.mjs), [tests/persistent-environment-emulator.test.mjs](../../tests/persistent-environment-emulator.test.mjs), [tests/persistent-environment.spec.mjs](../../tests/persistent-environment.spec.mjs), [tests/mapped-persistent-environment.spec.mjs](../../tests/mapped-persistent-environment.spec.mjs), [spells/mappedGuidedDeclaration.js](../../spells/mappedGuidedDeclaration.js), [spells/guidedSpellDeclaration.js](../../spells/guidedSpellDeclaration.js), [battleMap/spellTemplates.js](../../battleMap/spellTemplates.js). Catalog selector: `getDefaultSpellById("fog-cloud")`.
 
 ### Purify Food and Drink — Playable
 
