@@ -11,12 +11,12 @@ export function validGuidedEnvironmentCleanup(p){return exact(p,['version','labe
 export function captureGuidedEnvironmentCleanup(profile){if(!validGuidedEnvironmentCleanup(profile))throw Error('Review the original environmental cleanup rules.');return {version:1,profile:structuredClone(profile)};}
 function validReceipt(r,e){return exact(r,['commandId','byUid','summary','contextReview','reviewedRules','endingCommandId','atMillis'])&&id(r.commandId)&&id(r.byUid)&&text(r.summary,3000)&&typeof r.contextReview==='string'&&r.contextReview.length<=500&&r.reviewedRules===true&&id(r.endingCommandId)&&r.endingCommandId===e.guided.decisions.at(-1)?.commandId&&Number.isSafeInteger(r.atMillis)&&r.atMillis>=0&&ended(e);}
 export function validGuidedEnvironmentCleanupCapture(e){
- const original=e?.guided?.mode?.version===2?e.guided.mode.cleanup:undefined,value=e?.environmentCleanup;
- if(original===undefined)return e?.guided?.mode?.version!==2&&value===undefined;
+ const original=[2,3].includes(e?.guided?.mode?.version)?e.guided.mode.cleanup:undefined,value=e?.environmentCleanup;
+ if(original===undefined)return ![2,3].includes(e?.guided?.mode?.version)&&value===undefined;
  return e.kind==='guided'&&validGuidedEnvironmentCleanup(original)&&plain(value)&&Object.keys(value).every(k=>['version','profile','receipt'].includes(k))&&value.version===1&&validGuidedEnvironmentCleanup(value.profile)&&signature(value.profile)===signature(original)&&(value.receipt===undefined||validReceipt(value.receipt,e));
 }
 export function needsGuidedEnvironmentCleanup(e){return validGuidedEnvironmentCleanupCapture(e)&&e.environmentCleanup!==undefined&&ended(e)&&e.environmentCleanup.receipt===undefined;}
-export function hasUnresolvedGuidedEnvironmentCleanup(e){return (e?.environmentCleanup!==undefined||e?.guided?.mode?.version===2)&&(!validGuidedEnvironmentCleanupCapture(e)||needsGuidedEnvironmentCleanup(e));}
+export function hasUnresolvedGuidedEnvironmentCleanup(e){return (e?.environmentCleanup!==undefined||[2,3].includes(e?.guided?.mode?.version))&&(!validGuidedEnvironmentCleanupCapture(e)||needsGuidedEnvironmentCleanup(e));}
 export function decideGuidedEnvironmentCleanup(e,{commandId,byUid,summary,contextReview='',reviewedRules,atMillis=Date.now()}={}){
  if(!validGuidedEnvironmentCleanupCapture(e)||!e.environmentCleanup)throw Error('The original saved environmental cleanup needs review.');
  const receipt={commandId,byUid,summary:typeof summary==='string'?summary.trim():summary,contextReview:typeof contextReview==='string'?contextReview.trim():contextReview,reviewedRules,endingCommandId:e.guided.decisions.at(-1)?.commandId,atMillis},prior=e.environmentCleanup.receipt;

@@ -1,3 +1,4 @@
+import {validGuidedCompanion} from '../spells/guidedCompanion.js';
 import {
   measureMapDistance
 } from "../battleMap/measurement.js?v=stage8-20260826";
@@ -519,6 +520,9 @@ export function getTokenMovementMode(
   if (!token || !canControlToken(token, { isDm, userUid })) {
     return "blocked";
   }
+  // The DM places a non-creature force while resolving its recorded task.
+  // Its caster's command cost is recorded separately; it has no creature turn.
+  if (isDm && token.type === 'object' && token.sourceType === 'custom' && token.visibility === 'shared' && !token.linkedCharacterId && !token.linkedCharacter && !token.linkedMonsterId && !token.linkedMonster && !token.spellForm && token.guidedCompanion?.version === 1 && validGuidedCompanion(token.guidedCompanion.profile)) return "free";
   if (initiative.combatActive !== true) return "free";
   return cleanText(initiative.currentCombatantId) ===
     cleanText(token.id ?? token.tokenId)

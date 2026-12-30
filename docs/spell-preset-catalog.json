@@ -3150,7 +3150,7 @@
       "level": 1,
       "family": "summon",
       "familyLabel": "Summons and companions",
-      "shape": "creature",
+      "shape": "point",
       "triggers": [
         "placement / creature lifecycle"
       ],
@@ -3171,7 +3171,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Needs creature selection, tokens, stat blocks, initiative, control, and cleanup.",
+      "remaining": "Supported listed results. The original paid cast creates one bound non-attacking force token when the DM confirms actual ground, occupancy and invisible-force interaction. New commands spend the caster’s bonus action. Actual task judgment and path remain DM decisions. Original expiry, destruction, out-of-range commands and cleanup preserve other servants and completed world changes.",
       "warnings": []
     },
     {
