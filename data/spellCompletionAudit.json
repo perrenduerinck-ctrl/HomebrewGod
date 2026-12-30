@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "reviewedAt": "2026-12-30",
-  "reviewBasis": "Preserved individual cantrip and narrative-workflow review plus C01–C14a release evidence; revised essential Playable acceptance with explicit DM resolution. Optional enforcement/advanced automation deferred. Higher-level generic profiles remain pending individual review. Local Friends work is separately identified; no new live release is claimed. L1C reuses prior acceptance evidence and verifies three senses, four target-bound buffs and Alarm through actual focused native/model/browser checks; no higher-level re-audit or optional enforcement required. L1D environment utilities accepted through 12 model, 5 native and 10 desktop/phone cases. L1E verifies Burning Hands and Thunderwave damage plus original-area environmental tasks; bounded cone/directional-cube capture and safe native secondary actor copies are tested. Actual authenticated named-map acceptance: 12 cantrip casts, 11 Level 1 casts/modes/rituals and all nine unchanged creator/multiclass journeys now pass, retaining their prior effects/duration/cleanup evidence. L1G individually verifies Dissonant Whispers through mapped Bard casting, limited-use monster payment, saved Wisdom/deafness outcomes, current-speed target reaction movement and explicit DM alternate/historical/legacy decisions. No higher-level spell reclassification. L1H verifies Entangle ground, recorded action-paid escape and original-cast cleanup through actual mapped/native/UI flows; higher-level work remains unchanged. L1I individually verifies Hideous Laughter initial/repeat/damage/expiry endings and one-creature payment using preserved condition foundations. Higher-level generic profiles remain pending individual review. L1J individually verifies Grease initial/later saves, persistent nonconcentration ground, original DC, real payment, duplicate-safe trigger receipts and independent prone cleanup; full local release gates pass (2,176 unit/static/data/build, 601 native, three actual mapped desktop/phone journeys). No new live claim. L1K individually verifies Sleep and Color Spray whole-HP pool casting/payment, recorded eligibility/ties, ordinary conditions, paid wake/damage/expiry and original physical caster turn cleanup. Thirty-one models, eight focused native cases and seven actual mapped desktop/phone journeys pass; broader release gates are pending. No higher-level promotion. L1N individually verifies Mage Armor actual casting/payment, original eligibility, shared base-AC projection, eight-hour timing, action dismissal, protected history/current-AC updates, native permissions/concurrency and actual mapped desktop/phone sheet/reload cleanup. All broad local gates pass. No higher-level reclassification.; L1Y independent current-main outline and persistent-environment integration retains original evidence and changes only three spell reviews; canonical and broad current-main essential acceptance now passes, with hosted release checks still pending",
+  "reviewBasis": "Preserved individual cantrip and narrative-workflow review plus C01–C14a release evidence; revised essential Playable acceptance with explicit DM resolution. Optional enforcement/advanced automation deferred. Higher-level generic profiles remain pending individual review. Local Friends work is separately identified; no new live release is claimed. L1C reuses prior acceptance evidence and verifies three senses, four target-bound buffs and Alarm through actual focused native/model/browser checks; no higher-level re-audit or optional enforcement required. L1D environment utilities accepted through 12 model, 5 native and 10 desktop/phone cases. L1E verifies Burning Hands and Thunderwave damage plus original-area environmental tasks; bounded cone/directional-cube capture and safe native secondary actor copies are tested. Actual authenticated named-map acceptance: 12 cantrip casts, 11 Level 1 casts/modes/rituals and all nine unchanged creator/multiclass journeys now pass, retaining their prior effects/duration/cleanup evidence. L1G individually verifies Dissonant Whispers through mapped Bard casting, limited-use monster payment, saved Wisdom/deafness outcomes, current-speed target reaction movement and explicit DM alternate/historical/legacy decisions. No higher-level spell reclassification. L1H verifies Entangle ground, recorded action-paid escape and original-cast cleanup through actual mapped/native/UI flows; higher-level work remains unchanged. L1I individually verifies Hideous Laughter initial/repeat/damage/expiry endings and one-creature payment using preserved condition foundations. Higher-level generic profiles remain pending individual review. L1J individually verifies Grease initial/later saves, persistent nonconcentration ground, original DC, real payment, duplicate-safe trigger receipts and independent prone cleanup; full local release gates pass (2,176 unit/static/data/build, 601 native, three actual mapped desktop/phone journeys). No new live claim. L1K individually verifies Sleep and Color Spray whole-HP pool casting/payment, recorded eligibility/ties, ordinary conditions, paid wake/damage/expiry and original physical caster turn cleanup. Thirty-one models, eight focused native cases and seven actual mapped desktop/phone journeys pass; broader release gates are pending. No higher-level promotion. L1N individually verifies Mage Armor actual casting/payment, original eligibility, shared base-AC projection, eight-hour timing, action dismissal, protected history/current-AC updates, native permissions/concurrency and actual mapped desktop/phone sheet/reload cleanup. All broad local gates pass. No higher-level reclassification.; L1Y independent current-main outline and persistent-environment integration retains original evidence and changes only three spell reviews; canonical and broad current-main essential acceptance now passes, with hosted release checks still pending; L1Z reviews only Unseen Servant after actual token/casting/command/cleanup acceptance, preserving the other367 reviews",
   "spells": [
     {
       "id": "acid-splash",
@@ -9546,85 +9546,101 @@
     {
       "id": "unseen-servant",
       "level": 1,
-      "status": "not-started",
+      "status": "playable",
       "group": "summon",
-      "catalogFingerprint": "c37a2aa2c46ae79cdaf77bc6158ce4e61964568e7b8db63dbd94c67a1c2faa4b",
-      "reviewDepth": "catalog/profile baseline plus narrative-branch review",
+      "catalogFingerprint": "fb3ebf09cece8913a33eea3d2bd231dd91b903c99ff920c1e3ec09b61747ba70",
+      "reviewDepth": "Essential Playable acceptance: actual owner casting, mapped normal/upcast/ritual, bound DM force creation, paid commands, native concurrency/permissions, original independent duration, cleanup, reload and genuine task judgments. Broad327 native and99 browser cases pass; final contextual fixes pass102models,16native and7actual browser journeys. Hosted release checks remain separate.",
       "implemented": [
-        "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present."
+        "Fixed AC10,1HP,Strength2 invisible non-attacking force with an original source/cast-bound token, original point/map and independent one-hour duration.",
+        "Actual owner payment has fresh mapped-body and campaign-clock guards; actual DM activation creates one body atomically. Recasts retain separate servants.",
+        "New commands and out-of-range task commands pay one actual caster bonus action; protected original movement/task-distance reviews, free existing-task progress and actual zero-HP endings are retained.",
+        "Original-ended cleanup deletes only its exact bound body. A relinked/private/changed body requires actual DM restoration/context and is never automatically deleted. Other servants, creatures, completed tasks, newer concentration and native actor metadata survive.",
+        "Sixty model and old guided/environment cases plus six real owner/DM/concurrency/SDK/permission cases pass against unchanged backend rules.",
+        "Three actual Wizard desktop/phone map journeys pass, including normal/upcast/606-second ritual, source/body creation, paid command controls, reload and original expiry/cleanup. A separate18-case mapped/persistent-environment/overlap run also passes actual DM force dragging in combat after fixing its missing creature-turn path.",
+        "Final independent-context checks pass102 model/legacy/movement cases,16 native cases and7 mapped/old-guided UI journeys. Free task/destruction survives removed caster bodies; actual paid new commands still require the real caster, and changed floor/map requires an explicit DM context review without migrating the original capture.",
+        "All225 registered local gate commands were exercised:219pass,6 unchanged comparisons to the separate unpublished parent Firebase.js rules remain recorded. Import-helper false-positive and stale generated preset inventory were corrected and their original gates pass. Full broad source checks pass327native and99browser cases; the Pages build passes.",
+        "Three actual Wizard desktop/phone normal/upcast/ritual map journeys pass against the built Pages artifact itself, including current packaged-source and96-Playable manifest checks, token creation, commands, actual DM movement, reload and cleanup."
       ],
-      "missingMechanics": [
-        "No spell-specific playable casting/control/cleanup workflow yet."
+      "missingMechanics": [],
+      "limitations": [
+        "Actual ground, occupancy, invisible-force perception, simple tasks and object interactions are genuine DM judgments using ordinary map/object controls.",
+        "The known marker does not grant sight. No independent creature turn or attack is invented; moving the caster alone is not an out-of-range command.",
+        "Actual marker paths are DM-managed; bounded command movement/task distances are reviewed and recorded, not automatically inferred from terrain. The force has no ordinary creature movement budget.",
+        "Private-equivalent automation, automatic orphan recovery after deliberate source-record deletion, special senses and unusual interactions remain later work; use actual DM map/world controls and preserve private facts.",
+        "Private-equivalent automation, automatic orphan recovery after deliberate source-record deletion, special senses and unusual interactions remain later work; use actual DM map/world controls and preserve private facts."
       ],
-      "limitations": [],
       "sharedBlockers": [],
       "reviewedCode": [
-        "data/defaultSpells.js",
-        "data/spellExecutionRecipes.js",
-        "spells/spellBehaviorPresets.js",
-        "spells/guidedSpellCasts.js",
-        "spells/guidedSpellPanel.js",
+        "data/levelOneCompanionModes.js",
+        "spells/guidedCompanion.js",
+        "spells/guidedCompanionDefinition.js",
+        "spells/guidedCompanionCasting.js",
+        "spells/guidedCompanionPersistence.js",
         "spells/guidedSpellPersistence.js",
-        "spells/spellOutcomes.js"
+        "spells/guidedSpellPanel.js",
+        "spells/controlledCantripPersistence.js",
+        "tests/guided-companion.test.mjs",
+        "tests/level1-companions.test.mjs",
+        "tests/companions-emulator.test.mjs",
+        "tests/mapped-companions.spec.mjs",
+        "combat/movementSystem.js"
       ],
-      "guidedJudgmentReviewed": false,
+      "guidedJudgmentReviewed": true,
       "previousClassification": "not-started",
       "playability": {
-        "reviewState": "pending-level-review",
-        "resolutionMode": "none",
-        "essentialBlockers": [
-          "No spell-specific playable casting/control/cleanup workflow yet."
-        ],
+        "reviewState": "reviewed",
+        "resolutionMode": "mixed",
+        "essentialBlockers": [],
         "deferredFeatures": [
-          "Implement creature selection/stat blocks, quantity, placement, authority, initiative/actions and cleanup.",
-          "Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
-          "Protected private-caster/target execution and records are not equivalent to the public path."
+          "Optional material/equipment/ammunition enforcement, automatic invisible-force task judgment, unusual interactions and visual polish remain later phases.",
+          "Automatic orphan cleanup after deliberate source deletion and automatic geometry/visibility/task adjudication are deferred; exact original-body safeguards and recorded ordinary DM resolution remain.",
+          "Automatic orphan cleanup after deliberate source deletion and automatic geometry/visibility/task adjudication are deferred; exact original-body safeguards and recorded ordinary DM resolution remain."
         ],
-        "executionPath": "spells/spellOutcomes.js",
+        "executionPath": "spells/guidedSpellPersistence.js",
         "requirements": {
           "casting": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific casting is not implemented."
+            "state": "verified",
+            "evidence": "Three actual Wizard desktop/phone normal/upcast/606-second ritual casting journeys pass, including original point, one selected action/slot and real DM token creation. Final changed-context actual interface journeys also pass."
           },
           "targeting": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific targeting is not implemented."
+            "state": "dm-guided",
+            "evidence": "The original ground point and view are captured; fresh public caster/map guards reject stale bodies before payment. The DM reviews actual ground, occupancy and range."
           },
           "rolls": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific rolls is not implemented."
+            "state": "not-applicable",
+            "evidence": "This spell makes no attack or save, and its force cannot attack."
           },
           "damageHealing": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific damageHealing is not implemented."
+            "state": "not-applicable",
+            "evidence": "No intrinsic damage/healing. The actual force has1HP and a recorded zero-HP ending."
           },
           "effects": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific effects is not implemented."
+            "state": "dm-guided",
+            "evidence": "One bound invisible-force marker with actual AC10,1HP andStrength2 is created by DM activation. Simple tasks use actual DM object/world changes and retained commands."
           },
           "resources": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific resources is not implemented."
+            "state": "verified",
+            "evidence": "Native original selected slot is spent once; commands, task progress, ending and cleanup do not spend another slot."
           },
           "actionEconomy": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific actionEconomy is not implemented."
+            "state": "verified",
+            "evidence": "Casting spends one action. Native competing commands spend one bonus action/receipt; existing task progress and actual destruction/cleanup are free."
           },
           "duration": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific duration is not implemented."
+            "state": "verified",
+            "evidence": "Fresh authoritative payment time anchors one original hour without concentration. Independent casts do not replace or end each other."
           },
           "cleanup": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific cleanup is not implemented."
+            "state": "verified",
+            "evidence": "Native original-expiry/competing cleanup removes only its original body and preserves relinked real actors, newer concentration and other tokens."
           },
           "persistence": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific persistence is not implemented."
+            "state": "verified",
+            "evidence": "327 broad native and99 desktop/phone creator/map/movement/old-spell cases pass. Final102 model,16 native and7 real interface journeys verify the independent-context fixes, original replay, changed-map review, SDK fields, cleanup and reload."
           },
           "dmResolution": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific dmResolution is not implemented."
+            "state": "dm-guided",
+            "evidence": "Actual fixed force rules and recorded bounded movement/task distances surround genuine DM ground, occupancy, path, invisible-force, simple-task and world-change decisions. Normal DM marker placement works in combat without creating a creature turn."
           }
         }
       }
