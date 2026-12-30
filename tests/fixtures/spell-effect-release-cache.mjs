@@ -1,5 +1,8 @@
-export const SPELL_EFFECT_CACHE_VERSION="level1-falling-20261229";
+export const SPELL_EFFECT_CACHE_VERSION="level1-outline-20261230";
 export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
+  "data/levelOneOutlineProfiles.js",
+  "spells/spellOutlineProfile.js",
+  "spells/spellOutlineRequest.js",
   "combat/fallingEvents.js",
   "combat/fallingPersistence.js",
   "combat/fallingPanel.js",
@@ -247,5 +250,5 @@ export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
   "battleMap/floorSystem.js",
   "battleMap/mapViewIntent.js",
 ]);
-export const MAP_VIEW_CACHE_VERSION="level1-falling-20261229";
+export const MAP_VIEW_CACHE_VERSION="level1-outline-20261230";
 export function spellEffectCacheVersion(path,fallback){if(path.replace(/^\.\//,'')==='app.js')return MAP_VIEW_CACHE_VERSION;return SPELL_EFFECT_RELEASE_MODULES.includes(path.replace(/^\.\//,''))?SPELL_EFFECT_CACHE_VERSION:fallback;}

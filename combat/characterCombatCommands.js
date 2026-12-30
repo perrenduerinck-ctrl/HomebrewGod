@@ -1,3 +1,4 @@
+import {assertOutlinePayment} from '../spells/spellOutlineRequest.js';
 import {assertMobilityPayment} from '../spells/spellMobilityRequest.js';
 import {assertTemporaryHpRetaliationPayment} from '../spells/spellTemporaryHp.js';
 import {assertWeaponBuffPayment} from '../spells/spellWeaponBuffRequest.js';
@@ -367,6 +368,7 @@ export function applyConfirmedSpellCast(character = {}, spell = {}, selection = 
   assertReactionMovementPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.forcedMovement,{level:Number(selection.level??spell.level)||0,visibility:next.visibility});
   assertMovementDamagePayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.movementDamage,getSpellBehaviorSpec(spell).params?.forcedMovement,{level:Number(selection.level??spell.level)||0,visibility:next.visibility});
   assertPeriodicHealingPayment(selection.outcomeRequest,spell,selection,{visibility:next.visibility});
+  assertOutlinePayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.outline,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility});
   assertMobilityPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.mobility,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility});
   assertTemporaryHpRetaliationPayment(selection.outcomeRequest,spell,getSpellBehaviorSpec(spell).params?.temporaryHp,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility});
   assertWeaponBuffPayment(selection.outcomeRequest,spell.id,getSpellBehaviorSpec(spell).params?.weaponBuff,{slotLevel:Number(selection.level??spell.level),visibility:next.visibility});
