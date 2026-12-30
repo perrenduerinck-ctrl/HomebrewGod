@@ -207,12 +207,6 @@
   flex-shrink: 0;
 }
 
-/* Paid results must remain interactive when a long casting preview overlaps
-   them on a small screen. Reaction windows keep their higher dedicated layer. */
-#battleMapScreen #spellOutcomesPanel:has([data-spell-outcome]):not(.has-cast-interruption) {
-  z-index: 8100;
-}
-
 #battleMapScreen .sr-only {
   position: absolute;
   width: 1px;
@@ -337,6 +331,8 @@
   overflow: auto;
 }
 
+#battleMapScreen { --hg-cast-panel-top: 64px; }
+
 #battleTopBar > #spellCastingPanel {
   position: fixed;
   inset: 64px 10px auto auto;
@@ -353,6 +349,7 @@
 }
 
 @media (max-width: 900px) {
+  #battleMapScreen { --hg-cast-panel-top: 62px; }
   #battleTopBar > .battleToolbarMenu > .battleToolbarPanel,
   #battleTopBar > #battleManagerBar > #battleManagerInner,
   #battleTopBar > #spellCastingPanel {
@@ -363,12 +360,27 @@
 }
 
 @media (max-width: 640px) {
+  #battleMapScreen { --hg-cast-panel-top: 170px; }
   #battleTopBar > .battleToolbarMenu > .battleToolbarPanel,
   #battleTopBar > #battleManagerBar > #battleManagerInner,
   #battleTopBar > #spellCastingPanel {
     inset: 170px 8px auto;
     max-height: calc(100dvh - 178px);
   }
+}
+
+/* Keep both pending results and the paid preview reachable. Changing layers
+   alone hides one panel's controls behind the other. Split the available
+   height instead, including the live combat hotbar clearance. */
+#battleMapScreen:has(#spellCastingPanel:not(.hidden)):has(#spellOutcomesPanel[open]:not([hidden]):not(.has-cast-interruption) [data-spell-outcome]) {
+  --hg-cast-results-height: max(0px, calc(100dvh - var(--hg-cast-panel-top) - var(--hg-combat-panel-clearance, 14px) - 12px));
+}
+#battleMapScreen:has(#spellOutcomesPanel[open]:not([hidden]):not(.has-cast-interruption) [data-spell-outcome]) #battleTopBar > #spellCastingPanel:not(.hidden) {
+  max-height: calc(var(--hg-cast-results-height) * 0.45);
+  box-sizing: border-box;
+}
+#battleMapScreen:has(#spellCastingPanel:not(.hidden)) #spellOutcomesPanel[open]:not([hidden]):not(.has-cast-interruption):has([data-spell-outcome]) {
+  max-height: min(44dvh, calc(var(--hg-cast-results-height) * 0.55));
 }
 
 @media (min-width: 641px) {

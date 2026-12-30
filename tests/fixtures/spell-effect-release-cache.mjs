@@ -237,4 +237,5 @@ export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
   "battleMap/mapViewIntent.js",
 ]);
 export const MAP_VIEW_CACHE_VERSION="level1-mobility-20261228";
-export function spellEffectCacheVersion(path,fallback){if(path.replace(/^\.\//,'')==='app.js')return MAP_VIEW_CACHE_VERSION;return SPELL_EFFECT_RELEASE_MODULES.includes(path.replace(/^\.\//,''))?SPELL_EFFECT_CACHE_VERSION:fallback;}
+export const CONTROLLED_REPLAY_CACHE_VERSION="controlled-spell-replay-20261230";
+export function spellEffectCacheVersion(path,fallback){const bare=path.replace(/^\.\//,'');if(bare==='app.js')return MAP_VIEW_CACHE_VERSION;if(bare==='spells/controlledCantripPersistence.js')return CONTROLLED_REPLAY_CACHE_VERSION;return SPELL_EFFECT_RELEASE_MODULES.includes(bare)?SPELL_EFFECT_CACHE_VERSION:fallback;}
