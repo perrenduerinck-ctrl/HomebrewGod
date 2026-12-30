@@ -7,6 +7,7 @@ import {validSpellRiderTurnCapture} from '../spells/spellRiderTurnCapture.js';
 import {validSpellSaveEndingCapture} from '../spells/spellSaveEnding.js';
 import {prepareOutlineCastingGuard} from '../spells/spellOutlineRequest.js';
 import {prepareGuidedCompanionCastingGuard} from '../spells/guidedCompanionCasting.js';
+import {prepareWeaponMarkCastingGuard} from '../spells/spellWeaponMarkPersistence.js';
 import {prepareSpellConsumableCastingGuard} from '../spells/spellConsumableCasting.js';
 const actorKey=token=>token?.linkedCharacterId?'characters:'+token.linkedCharacterId:token?.linkedMonsterId||token?.linkedMonster?.id?'monsters:'+(token.linkedMonsterId||token.linkedMonster.id):'token:'+token?.id;
 const id=value=>typeof value==='string'&&value.length>0&&value.length<=180&&!value.includes('/');
@@ -18,6 +19,7 @@ export async function prepareSpellRiderTurnCastingGuard(transaction,{db,doc,room
  await prepareOutlineCastingGuard(transaction,{db,doc,roomCode,before,after,actorKind,sourceActorId,token,room});
  await prepareGuidedCompanionCastingGuard(transaction,{db,doc,roomCode,before,after,actorKind,sourceActorId,room});
  await prepareSpellConsumableCastingGuard(transaction,{db,doc,roomCode,before,after,actorKind,sourceActorId,room});
+ await prepareWeaponMarkCastingGuard(transaction,{db,doc,roomCode,before,after,actorKind,sourceActorId,room});
  const state=actor=>actorKind==='characters'?actor.combat:actor.spellcasting,previous=new Set((state(before)?.spellOutcomes||[]).map(row=>row?.id)),rows=state(after)?.spellOutcomes||[],source=actorKind+':'+sourceActorId;
  for(let index=0;index<rows.length;index++){
   const request=rows[index],rider=request?.turnTimingVersion!==undefined,ending=request?.saveEnding!==undefined,pool=request?.hitPointPool!==undefined,charm=request?.charm!==undefined,defense=request?.defense!==undefined;if(previous.has(request?.id)||!rider&&!ending&&!pool&&!charm&&!defense)continue;

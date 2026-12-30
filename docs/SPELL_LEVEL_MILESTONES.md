@@ -15,7 +15,7 @@ Catalog: **97/368 (26.4%) Playable or better**. Fully Complete: **0/368 (0.0%)**
 | Milestone | Total | Not Started | Partial | Playable | Advanced | Complete | Playable or better | State |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | [Cantrips](spell-levels/00-cantrips.md) | 45 | 0 | 0 | 45 | 0 | 0 | 100.0% | Playable milestone met |
-| [Level 1](spell-levels/01-level-1.md) | 57 | 11 | 0 | 46 | 0 | 0 | 80.7% | Current |
+| [Level 1](spell-levels/01-level-1.md) | 57 | 10 | 1 | 46 | 0 | 0 | 80.7% | Current |
 | [Level 2](spell-levels/02-level-2.md) | 57 | 38 | 17 | 2 | 0 | 0 | 3.5% | Queued; existing work retained |
 | [Level 3](spell-levels/03-level-3.md) | 47 | 32 | 14 | 1 | 0 | 0 | 2.1% | Queued; existing work retained |
 | [Level 4](spell-levels/04-level-4.md) | 39 | 31 | 7 | 1 | 0 | 0 | 2.6% | Queued; existing work retained |

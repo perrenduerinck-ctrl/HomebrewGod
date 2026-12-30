@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-30",
   "phase": 2,
   "phaseLabel": "Playable implementation sweep",
-  "releaseState": "CONFIRMED LIVE L1Y:4bb4c6ee, all7 main gates and deployment52819632131 passed;40 exact public files andall13 public fixtures verified;3 initially rate-limited cases passed after cooldown. Live Level1 44/57 (77.2%),catalog95/368 (25.8%) Playable. L1Z merged3a6d9b05 after all7 PR checks; main/deployment/public confirmation pending. Map seam repair is separately pushed inPR154 ate9bc16e, not live. L1AA Goodberry is a checked candidate on ai/level1-consumables-20261230 awaiting publication; Level1 46/57 Playable80.7%,0Partial11NotStarted;catalog97/368 Playable26.4%,67Partial204NotStarted;Cantrips45/45,Advanced/Complete0. Full source-owned hosted checks and independent publication confirmation remain required. Only Goodberry review changes relative toL1Z; other367 reviews, saved/custom/paid material and existing rules are preserved.",
+  "releaseState": "Live remains independently confirmedL1Y4bb4c6ee44/57and95/368. Map+companionall7-checkedsource mergedb5b7e529;actualmaintree9f029f2b matchescheckedsource;mainpublication52863969056running,notconfirmedlive. GoodberryPR155PUSHEDDRAFT43000c16 nowintegratesmapmainandpasses47models+11actualbuiltsitejourneys;freshworkflow52864681719running;candidate46/57and97/368. LocalABPartialHunterMark:Level1 46Playable1Partial10NotStarted80.7%;catalog97Playable68Partial203NotStarted26.4%;Advanced/Complete0. No new playable or live claim. SeparateDash/falling/backendworkpreserved.",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -169,7 +169,7 @@
     },
     "L1N found generic buff duration parsing converted hours to seconds before normalization capped the scalar at 9,999. Local parser now preserves the original hour/minute/day unit; Mage Armor 8-hour and actual-payment tests pass. Native/broader release acceptance still pending in L1N; no deployed fix is claimed."
   ],
-  "nextBatch": "Finish current Goodberry release checks and preserve the separate map publication, then group remaining Level1 weapon-hit effects and common buffs. Do not start higher levels while Level1 remains incomplete.",
+  "nextBatch": "Finish protected quarry activation, original same-hit damage, actual zero-HP/subsequent-turn retarget and scoped checks with UI/native/mapped verification. Prioritize mapPR154 publication while hosted checks finish. Remain at Level1.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -669,8 +669,15 @@
       "summary": "Implemented actual finite Goodberry creation, original24-hour potency, protected individual use, real eater action/healing and recorded food. A real phone casting failure identified nearby creatures entering the creation packet; finite-supply declarations now bind the actual caster hands explicitly. Goodberry meets essential gameplay acceptance; only its review changes.",
       "validation": "31 focused creation/use/legacy models,188 broader native cases,54 broader desktop/phone regressions,2 actual mapped Druid/Ranger journeys and8 generated-artifact journeys pass.50 final audit/cache/acceptance checks pass. All226 registered local node commands exercised; one new test import issue corrected and rechecked;220 effective passes plus6 preserved external Firebase.js mirror failures. Pages build passes; no rules/assertions weakened.",
       "releaseState": "Checked candidate on ai/level1-consumables-20261230; publication pending, not live. Level1 46/57 Playable80.7%,0Partial11NotStarted;catalog97/368 Playable26.4%,67Partial204NotStarted;Advanced/Complete0."
+    },
+    {
+      "id": "L1AB — quarry mark foundations",
+      "date": "2026-12-30",
+      "summary": "Added a bounded quarry profile matching the actual catalog and reused shared weapon-hit bonus dice. Actual Ranger initial/third-level declaration payment consumes one bonus action and slot with no immediate attack/save/damage. Pure binding, fixed weapon-type damage/critical, original-duration/concentration, search-purpose and subsequent-turn retarget contracts pass. Hunter Mark remains Partial; runtime benefits are not wired. Fresh binding/time, real indexed DM activation/end, normal effect removal and same-hit quarry damage are now wired. Same-type weapon damage groups before resistance rounding; the original attack receipt retains the typed marker snapshot. Retarget and scoped finding/external-hit controls remain unfinished; no Playable promotion.",
+      "validation": "80 early foundation/legacy models;53 actual activation/time/cleanup and legacy cases;75 current damage/activation/guided models;38 direct cleanup/buff models pass.23 native core/permission/SDK/concurrency/buff/berry cases and5 desktop/phone quarry/berry UI cases pass. No full mapped/retarget/search/release claim. Only Hunter Mark review changes;367 others retained.",
+      "releaseState": "LOCAL only;not committed/pushed/live.Level1 46P1Partial10NS;catalog97P68Partial203NS.Advanced/Complete0."
     }
   ],
   "benchmark": "playable-first-v1",
-  "currentBatch": "L1AA — playable finite Goodberry creation, original supply, action-paid eating and recorded nourishment"
+  "currentBatch": "L1AB — Partial Hunter Mark: real activation, protected same-hit weapon damage and cleanup; retarget/search unfinished"
 }

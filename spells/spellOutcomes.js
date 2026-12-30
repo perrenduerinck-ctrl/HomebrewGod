@@ -246,7 +246,7 @@ export function getSpellTargetAmounts(request, targetId, decisions={}, actor={},
   const adjustment=decisions[unit.id]?.adjustment||'normal';if(!['normal','resistant','vulnerable','immune'].includes(adjustment))throw new Error('Choose a valid damage adjustment.');
   const conditionStatus=decisions[unit.id]?.conditionStatus||'normal';if(!['normal','immune'].includes(conditionStatus))throw new Error('Choose a valid condition immunity option.');
   const needsDamage=['hit','critical','failed-save','automatic'].includes(outcome)||outcome==='saved'&&request.save?.success==='half';conditional=request.conditionalDamage?(needsDamage?getConditionalDamageState(request,actor,token):{needsReview:false,alternative:false,reason:'No damage to resolve; damage die selection was not needed.'}):null;if(conditional?.needsReview)throw Error(conditional.reason);
-  let amount=0;const spellBonuses=[];const baseComponents=conditional?.alternative?request.conditionalDamage.damage:unit.damage,bonusComponents=weaponAttackBonusComponents(request);
+  let amount=0;const spellBonuses=[];const baseComponents=conditional?.alternative?request.conditionalDamage.damage:unit.damage,allBonuses=weaponAttackBonusComponents(request),weaponMarks=allBonuses.filter(row=>row.sourceCategory==='weapon'&&row.damageType===baseComponents[0]?.damageType),bonusComponents=allBonuses.filter(row=>!weaponMarks.includes(row));
   for(const [componentIndex,component] of [...baseComponents,...bonusComponents].entries()){let value=spellDamageComponentTotal(component,{critical:outcome==='critical',maximize:targetType.maximizeDamage})+(request.damagePool&&component.damageType===decisions.$spell?.damageType?request.damagePool.total:0);
    if(outcome==='miss'&&request.delayedDamage)value=Math.floor(value*delayedDamageAttackOutcome(request.delayedDamage.capture,outcome).initialMultiplier);
    else if(outcome==='skip'||outcome==='miss'||outcome==='saved'&&request.save?.success!=='half')value=0;
@@ -254,7 +254,11 @@ export function getSpellTargetAmounts(request, targetId, decisions={}, actor={},
    const type=selectedDamageTypes[componentIndex]||component.damageType.toLowerCase();
    const componentResponses=request.weaponCantrip||componentIndex>=baseComponents.length?collectDamageResponses([...conditionEffects(actor,token),...activeEffects],{category:componentIndex===0&&componentIndex<baseComponents.length?'weapon':'spell'}):responses;
    const componentAdjustment=request.weaponCantrip&&componentIndex>0||componentIndex>=baseComponents.length?decisions[unit.id]?.spellAdjustment||'normal':adjustment;
-   value=adjustTypedDamageAmount({amount:maximumImmunity?.immune?0:value,damageType:type,immunities:[...list(actor,'damageImmunities'),...list(token,'damageImmunities'),...componentResponses.immunity],resistances:[...list(actor,'damageResistances'),...list(token,'damageResistances'),...componentResponses.resistance],vulnerabilities:[...list(actor,'damageVulnerabilities'),...list(token,'damageVulnerabilities'),...componentResponses.vulnerability],adjustment:componentAdjustment}).damage;
+   const resolve=raw=>adjustTypedDamageAmount({amount:maximumImmunity?.immune?0:raw,damageType:type,immunities:[...list(actor,'damageImmunities'),...list(token,'damageImmunities'),...componentResponses.immunity],resistances:[...list(actor,'damageResistances'),...list(token,'damageResistances'),...componentResponses.resistance],vulnerabilities:[...list(actor,'damageVulnerabilities'),...list(token,'damageVulnerabilities'),...componentResponses.vulnerability],adjustment:componentAdjustment}).damage;
+   // A quarry adds damage of the weapon's type to this same hit. Group it
+   // before resistance rounding while retaining each original bonus receipt.
+   let raw=value;value=resolve(raw);
+   if(componentIndex===0)for(const mark of weaponMarks){const previous=value;raw+=['hit','critical','automatic','failed-save'].includes(outcome)?spellDamageComponentTotal(mark,{critical:outcome==='critical',maximize:targetType.maximizeDamage}):0;value=resolve(raw);spellBonuses.push({effectId:mark.effectId,spellId:mark.spellId,spellName:mark.spellName,damageType:type,damage:value-previous});}
    if(componentIndex>=baseComponents.length)spellBonuses.push({effectId:component.effectId,spellId:component.spellId,spellName:component.spellName,damageType:type,damage:value});
    amount+=value;
   }

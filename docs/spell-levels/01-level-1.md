@@ -1,6 +1,6 @@
 # Level 1 playability checklist
 
-[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 11 / Partial: 0 / Playable: 46 / Advanced: 0 / Complete: 0
+[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 10 / Partial: 1 / Playable: 46 / Advanced: 0 / Complete: 0
 
 **Playable or better: 46/57 (80.7%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
 
@@ -322,33 +322,34 @@ Reviewed code: [data/levelOneWeaponBuffProfiles.js](../../data/levelOneWeaponBuf
 
 Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("ensnaring-strike")`.
 
-### Hunter's Mark — Not Started
+### Hunter's Mark — Partial
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
-- **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** No spell-specific playable casting/control/cleanup workflow yet.
+- **Present:** Typed original quarry profile and actual Ranger declaration/payment: one selected slot and bonus action, one target, concentration and no immediate damage/save/attack. Third-level payment captures the existing eight-hour duration profile. Reusable weapon-hit bonus dice preserve original weapon type, fixed1d6 and critical doubling. Pure quarry identity, search-purpose, original duration/concentration and subsequent-turn retarget contracts pass; existing Divine Favor/weapon damage behavior is retained. Fresh actual caster/target identity, map/floor and payment-time guards now precede resource commit. Real DM seen/range approval creates one indexed source/cast-bound normal effect with original concentration/expiry; duplicate approvals are read-only. Ordinary recorded weapon hits now include fixed quarry dice in the same protected hit, double only dice on criticals and create one combined concentration check. Same weapon-type damage is grouped before resistance rounding. Current typed bonus captures cannot be stripped or altered; recorded damage survives later spell ending. Guided original-ending and ordinary Effects removal both clean only the matching mark/indexes/concentration, preserving newer spells and SDK values. Desktop/phone approval, error recovery, player view and ending controls pass.
+- **Resolution:** mixed. Review: pending-level-review.
+- **Essential blockers:** Protected actual zero-HP receipts and subsequent-turn bonus-action retargeting, including honest DM review where turn history is unavailable, remain unfinished. Actual scoped Wisdom Perception/Survival finding-check recording and external already-resolved monster/manual-hit controls remain unfinished. Full mapped Ranger initial casting, weapon-hit, retarget/finding-check, reload and cleanup acceptance; remaining native concurrency coverage; cache/release integration and hosted publication checks are pending.
 - **Deferred automation / optional features:** Implement weapon/item linkage, hit or later triggers, original casting statistics, consumption and end/unequip/recast cleanup. Typed verbal component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **DM decisions and limits:** Original paid generic Hunter Mark declarations retain their manual recorded rules; no benefit is invented by migrating them. This local foundation is Partial and not released. Pure profiles and paid declarations alone do not establish essential playability.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Spell-specific casting is not implemented. |
-| targeting | unreviewed | Spell-specific targeting is not implemented. |
-| rolls | unreviewed | Spell-specific rolls is not implemented. |
-| damageHealing | unreviewed | Spell-specific damageHealing is not implemented. |
-| effects | unreviewed | Spell-specific effects is not implemented. |
-| resources | unreviewed | Spell-specific resources is not implemented. |
-| actionEconomy | unreviewed | Spell-specific actionEconomy is not implemented. |
-| duration | unreviewed | Spell-specific duration is not implemented. |
-| cleanup | unreviewed | Spell-specific cleanup is not implemented. |
-| persistence | unreviewed | Spell-specific persistence is not implemented. |
-| dmResolution | unreviewed | Spell-specific dmResolution is not implemented. |
+| casting | verified | Actual Ranger class/source, one-target declaration and ordinary/third-level slot payment pass with no immediate damage. |
+| targeting | dm-guided | Fresh public identity/map/floor and payment-time guards precede resource commit. Original sight and range require actual typed DM approval; desktop/phone controls and native rejection/atomicity cases pass. |
+| rolls | verified | Initial cast has no attack/save. Later quarry damage uses shared immutable weapon-hit dice, actual weapon type and critical doubling in the original protected weapon event. |
+| damageHealing | verified | Actual native recorded weapon hit includes the fixed quarry bonus in one combined damage/concentration event. Same weapon-type resistance is rounded once; capture alteration/stripping and replay are rejected. |
+| effects | unreviewed | Protected actual zero-HP receipts and subsequent-turn bonus-action retargeting, including honest DM review where turn history is unavailable, remain unfinished. Actual scoped Wisdom Perception/Survival finding-check recording and external already-resolved monster/manual-hit controls remain unfinished. |
+| resources | verified | Actual Ranger selected-slot payment and concentration are preserved. Pure upcast durations match1/8/24hours without damage scaling. |
+| actionEconomy | unreviewed | Initial bonus action is paid; actual later bonus-action retargeting is unfinished. |
+| duration | verified | Original fresh payment time, fixed1/8/24-hour slot durations and exact original concentration identity are preserved through normal serialized effects. Model/native ending checks pass. |
+| cleanup | verified | Guided ending and ordinary Effects removal delete only the bound mark and indexes and clear only matching original concentration, preserving a newer spell and its pending checks. |
+| persistence | unreviewed | Five new core native cases plus18 existing buff/berry native regressions pass; retarget/search persistence and full mapped/reconnect acceptance remain pending. |
+| dmResolution | unreviewed | Actual typed original sight/range approval and ending work on desktop/phone, but scoped finding, retarget and external-hit controls remain unfinished. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("hunters-mark")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/levelOneWeaponMarkProfiles.js](../../data/levelOneWeaponMarkProfiles.js), [spells/spellWeaponMark.js](../../spells/spellWeaponMark.js), [spells/spellWeaponHitBonusDice.js](../../spells/spellWeaponHitBonusDice.js), [spells/spellWeaponBuff.js](../../spells/spellWeaponBuff.js), [combat/attackRollPersistence.js](../../combat/attackRollPersistence.js), [spells/spellWeaponAttackBonuses.js](../../spells/spellWeaponAttackBonuses.js), [spells/spellWeaponMarkEffect.js](../../spells/spellWeaponMarkEffect.js), [spells/spellWeaponMarkPersistence.js](../../spells/spellWeaponMarkPersistence.js), [effects/effectModel.js](../../effects/effectModel.js), [effects/conditionPersistence.js](../../effects/conditionPersistence.js). Catalog selector: `getDefaultSpellById("hunters-mark")`.
 
 ### Searing Smite — Not Started
 
