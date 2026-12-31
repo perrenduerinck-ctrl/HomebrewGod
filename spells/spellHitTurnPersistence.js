@@ -3,6 +3,7 @@ import {runActorTransaction} from '../combat/actorTransaction.js';
 import {normalizeEffectInstance,serializeEffectInstance} from '../effects/effectModel.js';
 import {getEffectExpirationReason} from '../effects/effectDuration.js';
 import {assertAfterHitSpellEffect} from './spellAfterHitEffect.js';
+import {assertEnsnaringHitEffect} from './spellEnsnaringEffect.js';
 import {hitTurnOpportunity,hitTurnEventIdentity,hitTurnSignature} from './spellHitTurnTiming.js';
 import {weaponHitSpellDice} from './spellWeaponHitSpellProfile.js';
 import {rollSpellDice} from './spellDice.js';
@@ -26,11 +27,18 @@ export async function resolveHitSpellTurn(d){
  return runActorTransaction(d,async(tx,capture)=>{
   cursor=0;scope();const roomRef=d.doc(d.db,'rooms',d.roomCode),roomSnap=await tx.get(roomRef);if(!roomSnap.exists()||roomSnap.data().dmUid!==d.userUid)throw Error('Only the current room DM can resolve recurring spell damage.');
   const room=roomSnap.data(),history=historyRows(room),previous=history.find(r=>r.commandId===commandId);if(previous){if(previous.intent!==intent)throw Error('This command already records a different burning turn.');return{alreadyResolved:true,receipt:copy(previous)};}
-  const effectRef=d.doc(d.db,'rooms',d.roomCode,'effects',d.effectId),snap=await tx.get(effectRef),effect=snap.exists()?normalizeEffectInstance({...snap.data(),id:d.effectId}):null,cap=assertAfterHitSpellEffect(effect),opportunity=hitTurnOpportunity(effect,room);
+  const effectRef=d.doc(d.db,'rooms',d.roomCode,'effects',d.effectId),snap=await tx.get(effectRef),effect=snap.exists()?normalizeEffectInstance({...snap.data(),id:d.effectId}):null,cap=effect?.spell?.afterHitSpell?.spellId==='ensnaring-strike'?assertEnsnaringHitEffect(effect):assertAfterHitSpellEffect(effect),opportunity=hitTurnOpportunity(effect,room);
   if(effect.roomCode!==d.roomCode||d.expectedEvent!==hitTurnEventIdentity(effect,room)||!['ready','review'].includes(opportunity.kind))throw Error('This burning turn changed, is not due, or the original duration ended. Refresh its actual effect.');
   if(opportunity.kind==='review'&&!reason)throw Error('Record the DM timing decision for this one actual burning turn.');
+  const sourceAt=cap.sourceActorKey.indexOf(':'),sourceKind=cap.sourceActorKey.slice(0,sourceAt),sourceSnap=await tx.get(d.doc(d.db,'rooms',d.roomCode,sourceKind,cap.sourceActorKey.slice(sourceAt+1))),original=(sourceKind==='characters'?sourceSnap.data()?.combat:sourceSnap.data()?.spellcasting)?.spellOutcomes?.find(r=>r.id===cap.trigger.requestId);
+  if(original?.status==='pending')throw Error('Resolve the original recorded weapon hit before applying its later start-turn damage.');
+  if(!original&&!reason)throw Error('The original hit history is unavailable. Record how the DM confirmed its initial damage was already resolved before this later turn.');
   const body=await readOngoingDamageTarget(tx,{d,targetActorKey:cap.targetActorKey,targetTokenId:cap.targetTokenId,room,capture});if(!body.effectContext.effects.some(e=>e.id===effect.id))throw Error('The original burning effect no longer affects this actual body.');
   const dice=weaponHitSpellDice(cap.profile,cap.slotLevel,{periodic:true}),damageRoll=rollSpellDice(dice.formula,random),amounts=delayedDamageAmounts({id:effect.id,spellId:cap.spellId,spellName:effect.name,sourceActorKey:cap.sourceActorKey,capture:{slotLevel:cap.slotLevel,roll:damageRoll,profile:{damageType:dice.damageType}}},{actor:body.actor,token:body.token,adjustment,effects:body.effectContext.effects,context:body.context}),damage=applyOngoingDamage(body,amounts.damage);
+  if(cap.spellId==='ensnaring-strike'){
+   if(d.optionalChoice||d.bonus!=null)throw Error('Ensnaring Strike has no repeat saving throw; escape uses an Action and a Strength (Athletics) check.');
+   const receipt={version:1,commandId,intent,effectId:effect.id,spellId:cap.spellId,castId:cap.castId,targetActorKey:cap.targetActorKey,targetTokenId:cap.targetTokenId,byUid:d.userUid,atMillis,worldTime:room.worldTime,opportunityKind:opportunity.kind,reason,damageRoll,damageType:dice.damageType,adjustment,...damage,save:null,passed:false},nextHistory=[...history.slice(-63),receipt];if(new TextEncoder().encode(JSON.stringify(nextHistory)).length>200000)throw Error('Archive the after-hit turn history before recording another tick.');scope();writeOngoingDamageTarget(tx,body,{d,atMillis});tx.set(effectRef,{...serializeEffectInstance(normalizeEffectInstance({...effect,spell:{...effect.spell,afterHitTurn:opportunity.nextTiming}})),updatedAt:d.serverTimestamp()});tx.update(roomRef,{afterHitSpellEvents:nextHistory,updatedAt:d.serverTimestamp()});return{alreadyResolved:false,receipt};
+  }
   // The victim's own concentration may end because of the damage. Such a
   // defense must not survive in the following saving-throw context.
   const effects=body.effectContext.effects.filter(e=>!getEffectExpirationReason(e,{...body.context,concentrationByActor:{[cap.targetActorKey]:body.actor[body.field]?.concentration}})),known=getActorSavingThrowBonus(body.actor,body.kind,'con'),bonus=Number.isInteger(known)&&Math.abs(known)<=100?known:null;

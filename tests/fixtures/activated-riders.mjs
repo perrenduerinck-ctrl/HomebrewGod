@@ -7,8 +7,8 @@ import {mutateActorDocument} from '../../combat/actorDocumentMutation.js';
 import {applySpellOutcome} from '../../spells/spellOutcomePersistence.js';
 import {advanceSpellTurns} from '../../combat/spellTurnClock.js';
 import {cloneFirestoreData} from '../../shared/firestoreData.js';
-export function activatedRiderMemory(){
- const m=weaponDamageMemory(),spell=getDefaultSpellById('true-strike'),source=m.source,room=m.read(),caster=m.read('tokens','caster-token'),target=m.read('tokens','target-token');
+export function activatedRiderMemory({weaponDamageOptions={}}={}){
+ const m=weaponDamageMemory(weaponDamageOptions),spell=getDefaultSpellById('true-strike'),source=m.source,room=m.read(),caster=m.read('tokens','caster-token'),target=m.read('tokens','target-token');
  source.magic.spellSources[1].selectedSpellIds.push(spell.id);source.magic.spellSources[1].spellStates[spell.id]={known:true,prepared:true};source.combat.spellOutcomes=[];
  const order=[caster,target].map(token=>({tokenId:token.id}));room.initiativeState={combatActive:true,currentCombatantId:caster.id,turnCounter:0,roundNumber:1,initiativeOrder:order};room.spellTurns=advanceSpellTurns(null,{},room.initiativeState,{toToken:caster,participants:{'caster-token':'characters:caster','target-token':'characters:enemy'}});
  const slot=getCharacterSpellSlotOptions(source,spell).find(row=>row.castingSourceId==='warlock');

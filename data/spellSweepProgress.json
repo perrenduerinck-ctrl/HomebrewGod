@@ -167,9 +167,15 @@
       "scope": "Mapped ground triggers, historical crossings and unusual/private physical bodies",
       "issue": "L1J records actual current-turn first entries, own-turn endings and outside-combat campaign-time entries; it does not invent missed turns or infer unknown surfaces. Historical crossings, changed/hidden/unlinked/transformed bodies, ambiguous footprints and distinct entries without advancing campaign time need recorded DM rulings and ordinary Effects controls. Improve a shared protected historical correction/recovery flow during later phases; preserve source cast and actual timing."
     },
-    "L1N found generic buff duration parsing converted hours to seconds before normalization capped the scalar at 9,999. Local parser now preserves the original hour/minute/day unit; Mage Armor 8-hour and actual-payment tests pass. Native/broader release acceptance still pending in L1N; no deployed fix is claimed."
+    "L1N found generic buff duration parsing converted hours to seconds before normalization capped the scalar at 9,999. Local parser now preserves the original hour/minute/day unit; Mage Armor 8-hour and actual-payment tests pass. Native/broader release acceptance still pending in L1N; no deployed fix is claimed.",
+    {
+      "id": "condition-alias-index-cleanup",
+      "scope": "Shared condition cleanup across multiple tokens for the same character",
+      "priority": "Phase 3 shared sweep",
+      "issue": "A generic manual/expiry removal can leave a stale mirrored condition index on an unlisted token after its Effect record is removed. Ensnaring escape clears supplied public aliases; the broader normal-condition cleanup/read path needs one shared fix rather than per-spell patches."
+    }
   ],
-  "nextBatch": "Finish recorded unarmed/external hit workflows and integrated Searing acceptance; implement Ensnaring initial STR save/Large advantage, restraint, start-turn piercing and victim-or-helper ACTION Athletics escape, then legacy next-hit Wrathful. Finish all remaining Level1 before Level2.",
+  "nextBatch": "Add the shared recorded external/unarmed/unsupported-hit DM declaration path for after-hit spells and public monster casters, preserving actual class resources and normal ongoing Effects. Verify generated-site/cache/release acceptance before Playable promotion. Then implement legacy next-hit Wrathful and remaining Level1 spells before Level2.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -687,11 +693,11 @@
     {
       "id": "L1AC — after-hit spell payment",
       "date": "2026-12-31",
-      "summary": "Actual catalog after-hit selection binds the protected original hit/victim and pays a real class slot/Bonus Action once. Searing initial fire stays part of the original protected weapon hit. Normal burning Effects capture original minute/DC/slot/physical turns; recurring fire resolves before CON save with current defenses/temporary HP/concentration/save effects. Successful saves end original burning and close its guided cast. Replay/expiry/manual/guided cleanup preserve unrelated state. Searing and Ensnaring remain Partial; Ensnaring initial save/restraint/escape and genuine unsupported-hit/DC workflows are unfinished. A missing original spell-save DC now has a recorded DM-entry path that preserves paid statistics and protects known original values.",
-      "validation": "49 focused selection/payment/burning/legacy models pass plus6 profile cases;28 native related permission/concurrency/SDK/payment/combined-hit/recurring fire cases pass;14 desktop/phone selector/initial/burning/legacy-escape browser journeys pass. Source import check passes12460references/1176files. Full actual mapped lifecycle/build/broad acceptance remains pending. Only two targeted spell reviews;366 others retained. The original-DC follow-up passes65 targeted models/audit/legacy cases, all10 hit-spell native cases and6 initial/burning browser cases, including the new unknown-DC journey. Union evidence:29 related native cases and15 desktop/phone journeys.",
-      "releaseState": "LOCAL Partial work, not pushed/live. CONFIRMED LIVE Hunter Mark b2135dcfcdf503690d1eed4066e5032e820a84b6: exact merge tree matches checked source; all7 actual-main checks and Pages deployment/smoke passed in52922835768;29 exact public files and4 public desktop/phone quarry journeys verified. Live Cantrips45/45;Level1 47Playable0Partial10NotStarted82.5%;catalog98Playable67Partial203NotStarted26.6%;Advanced/Complete0."
+      "summary": "Actual catalog after-hit Searing/Ensnaring protected-PC casting now works through real mapped original hit, class-slot/Bonus Action payment, initial damage or STR save, normal burning/restraint Effects, recurring damage, save or victim/helper Action escape and original-only cleanup. Large advantage, Resistance consumption, immunity, physical monster targets, original caster as helper and ground-elevation review are covered. Original hit damage must precede periodic ticks. Both remain Partial until public-monster caster/external/unarmed hit declarations and final release acceptance are usable.",
+      "validation": "111 focused model/legacy/release-contract cases pass.35 related native cases pass across recorded runs; a missing required monster owner field was corrected in the test fixture and the real-rule physical-monster case passed.28 related desktop/phone browser controls and4 actual mapped canonical Paladin/Ranger ordinary/upcast/reload/cleanup journeys pass. All230 registered local node commands exercised:224 pass;6 preserved external Firebase.js mirror comparisons remain unchanged. No rules/dependency edits, assertion weakening or saved-content rewrites. Only two spell reviews change;366 others preserved.",
+      "releaseState": "LOCAL Partial work; no L1AC push or live claim. Confirmed live remains Hunter Mark b2135dcf with47/57 Level1 and98/368 catalog Playable."
     }
   ],
   "benchmark": "playable-first-v1",
-  "currentBatch": "L1AC — actual mapped after-hit selection and Searing normal burning/start-turn damage-before-CON-save; Ensnaring effects and unsupported-hit workflows remain Partial"
+  "currentBatch": "L1AC — Searing and Ensnaring protected-PC full-map loops verified; recorded DM public-monster/external-hit casting still pending"
 }

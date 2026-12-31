@@ -1,5 +1,6 @@
 import {SPELL_CREATURE_TYPES} from '../spells/spellConditionRules.js';
 import {createAfterHitTurnControls} from './afterHitTurnControls.js';
+import {createEnsnaringEscapeControls} from './ensnaringEscapeControls.js';
 import {conditionEffectMatchesToken} from './conditionSourceRules.js';
 import {getEffectExpirationReason} from './effectDuration.js';
 import {spellTurnReviewReason,spellTurnReviewSignature} from './spellTurnReviewModel.js';
@@ -47,6 +48,8 @@ export function createEffectPanel({
   onRemove = null,
   onResolveSave = null,
   onResolveHitTurn = null,
+  onResolveEnsnaringEscape = null,
+  getHitSpellRoom = () => getContext(),
   onResolveDamageSave = null,
   onWakeCondition = null,
   onReviewTurn = null,
@@ -223,7 +226,7 @@ export function createEffectPanel({
     if(!section){section=document.createElement('details');section.dataset.conditionEscapeHistory='';const title=document.createElement('summary');title.textContent='Recorded escape checks';const list=document.createElement('div');list.dataset.conditionEscapeHistoryList='';section.append(title,list);root.append(section);}
     const rows=(getEscapeHistory()||[]).filter(row=>!focusedTokenId||row.targetTokenId===focusedTokenId).slice().reverse(),signature=JSON.stringify([getRoomCode(),getIsDm(),rows]);
     section.hidden=getIsDm()!==true||!rows.length;if(section.dataset.signature===signature)return;section.dataset.signature=signature;
-    section.querySelector('[data-condition-escape-history-list]').replaceChildren(...rows.map(row=>{const item=document.createElement('p');item.dataset.conditionEscapeHistoryId=row.id;item.textContent=(row.targetName||row.targetTokenId)+' · '+(row.conditionName||'Spell condition')+' · '+String(row.ability).toUpperCase()+' check: '+row.total+' vs DC '+row.dc+' — '+(row.passed?'escaped':'condition remains')+'. '+(row.actionSpent===true?'Action spent.':'Action use reviewed by the DM.');return item;}));
+    section.querySelector('[data-condition-escape-history-list]').replaceChildren(...rows.map(row=>{const item=document.createElement('p');item.dataset.conditionEscapeHistoryId=row.id;item.textContent=(row.targetName||row.targetTokenId)+' · '+(row.conditionName||'Spell condition')+' · '+String(row.ability).toUpperCase()+(row.skill?' ('+row.skill+')':'')+' check: '+row.total+' vs DC '+row.dc+' — '+(row.passed?'escaped':'condition remains')+'. '+(row.actionSpent===true?'Action spent.':'Action use reviewed by the DM.');return item;}));
   }
   function renderWakeHistory(){
     let section=root.querySelector('[data-condition-wake-history]');if(!section){section=document.createElement('details');section.dataset.conditionWakeHistory='';const title=document.createElement('summary');title.textContent='Recorded wake actions';section.append(title);root.append(section);}const rows=(getWakeHistory()||[]).filter(row=>!focusedTokenId||row.targetTokenId===focusedTokenId||row.wakerTokenId===focusedTokenId);section.hidden=getIsDm()!==true||!rows.length;for(const old of section.querySelectorAll('p'))old.remove();for(const row of rows.slice().reverse()){const item=document.createElement('p');item.textContent=(row.wakerName||row.wakerTokenId)+' woke '+(row.targetName||row.targetTokenId)+'. '+(row.actionSpent===true?'Action spent. ':'Action use reviewed outside initiative. ')+(row.note||'');section.append(item);}
@@ -249,7 +252,7 @@ export function createEffectPanel({
     afterHitTurnControls.clear();
     list.replaceChildren(...records.map((record) => {
       const item = document.createElement("article");
-      item.className = "hg-gameplay-effect-card";
+      item.className = "hg-gameplay-effect-card"+(record.spell?.afterHitSpell?' hg-effect-hit-spell':'');
       const heading = document.createElement("div");
       heading.className = "hg-effect-card-heading";
       const icon = document.createElement("span");
@@ -265,6 +268,7 @@ export function createEffectPanel({
       item.append(heading);
       if(record.spell?.afterHitSpell){const note=document.createElement('p');note.textContent=record.description;note.dataset.afterHitSpellRules=record.id;item.append(note);}
       if(record.spell?.afterHitSpell&&onResolveHitTurn){const controls=createAfterHitTurnControls({document,record,getContext,getIsDm,onResolve:onResolveHitTurn,onNotice:setStatus,onChange:()=>renderActive()});afterHitTurnControls.set(record.id,controls);item.append(controls.root);}
+      if(record.spell?.afterHitSpell?.spellId==='ensnaring-strike'&&onResolveEnsnaringEscape){const controls=createEnsnaringEscapeControls({document,record,getTokens,getRoomData:getHitSpellRoom,getIsDm,onResolve:onResolveEnsnaringEscape,onNotice:setStatus,onChange:()=>renderActive()});afterHitTurnControls.set(record.id+':escape',controls);item.append(controls.root);}
       if(record.spell?.afterHitSpellNeedsReview){const note=document.createElement('p');note.textContent='The saved after-hit spell needs DM review before resolving more damage.';item.append(note);}
       if(record.timing?.wardSourceReview){const note=document.createElement('p');note.dataset.wardManualSourceHistory=record.id;note.textContent='Ward source review · '+record.timing.wardSourceReview.creatureType+': '+record.timing.wardSourceReview.note;item.append(note);}
       if(record.timing?.wardSourceReviewNeedsReview){const note=document.createElement('p');note.textContent='This older ward source review needs DM verification.';item.append(note);}
@@ -290,7 +294,7 @@ export function createEffectPanel({
           setStatus(error?.message || "Effect could not be removed.");
         }
       });
-      if((record.spell?.repeatSave||record.spell?.escapeCheck) && record.spell.saveDc != null && onResolveSave) {
+      if(record.spell?.afterHitSpell?.spellId!=='ensnaring-strike'&&(record.spell?.repeatSave||record.spell?.escapeCheck) && record.spell.saveDc != null && onResolveSave) {
         const save=document.createElement("button");save.type="button";
         save.textContent=record.spell.escapeCheck?"Use action: "+record.spell.escapeCheck.toUpperCase()+" check (DC "+record.spell.saveDc+")":(record.spell.repeatWhen==='end-turn-out-of-sight'?"End turn out of caster sight: ":"Resolve ")+record.spell.repeatSave.toUpperCase()+" save (DC "+record.spell.saveDc+")";
         if(!record.spell.escapeCheck)save.dataset.conditionRepeatSave=record.id;

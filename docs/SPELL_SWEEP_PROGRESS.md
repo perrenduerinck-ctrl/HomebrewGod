@@ -12,7 +12,7 @@ Primary progress: **98/368 (26.6%) Playable or better**. Fully Complete: **0.0%*
 
 Current milestone: **Level 1 — 57 spells; Not Started: 8 / Partial: 2 / Playable: 47 / Advanced: 0 / Complete: 0**. Playable or better: **82.5%**.
 
-Current batch: L1AC — actual mapped after-hit selection and Searing normal burning/start-turn damage-before-CON-save; Ensnaring effects and unsupported-hit workflows remain Partial
+Current batch: L1AC — Searing and Ensnaring protected-PC full-map loops verified; recorded DM public-monster/external-hit casting still pending
 
 | Level | Total | Not Started | Partial | Playable | Advanced | Complete | Playable or better |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -53,13 +53,13 @@ These do not block Playable. Existing features and saved content are preserved; 
 
 - **Command:** No spell-specific playable casting/control/cleanup workflow yet.
 - **Compelled Duel:** No spell-specific playable casting/control/cleanup workflow yet.
-- **Ensnaring Strike:** Initial Strength saving throw with Large-or-larger advantage, success ending the original spell and failed-save restrained application remain unfinished. Start-turn piercing damage while restrained; action-based Strength Athletics escape by the target or a creature within reach; original concentration/minute ending and cleanup remain unfinished. DM activation, already-applied/external/private or unsupported-hit resolution, reload and full multiplayer lifecycle acceptance remain unfinished.
+- **Ensnaring Strike:** A reachable recorded DM declaration/casting path is still needed for public monster casters and externally resolved weapon hits that have no protected player-character hit receipt. The current new typed casting guard requires a protected public PC hit. Generated-site/cache integration and final release acceptance are still pending for this local after-hit batch.
 - **Expeditious Retreat:** No spell-specific playable casting/control/cleanup workflow yet.
 - **Feather Fall:** No spell-specific playable casting/control/cleanup workflow yet.
 - **Find Familiar:** No spell-specific playable casting/control/cleanup workflow yet.
 - **Heroism:** No spell-specific playable casting/control/cleanup workflow yet.
 - **Sanctuary:** No spell-specific playable casting/control/cleanup workflow yet.
-- **Searing Smite:** Full actual mapped application/multiplayer casting through original hit, payment, DM approval, recurring fire, save and cleanup needs final integrated acceptance and generated-site/release verification. Genuine unarmed/already-applied/external/private/transformed or otherwise unsupported original hit workflows still require dedicated recorded DM controls.
+- **Searing Smite:** A reachable recorded DM after-hit path is still needed for unarmed hits, public monster casters, already-applied/external hits and protected weapon-cantrip hits that cannot yet accept the initial fire attachment. Generated-site/cache integration and final release acceptance remain pending for this local after-hit batch.
 - **Wrathful Smite:** No spell-specific playable casting/control/cleanup workflow yet.
 
 ## Audit findings
@@ -135,6 +135,7 @@ Baseline: 368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guid
 - **S15 — Initial results left pending beyond the complete spell lifetime** (Deferred shared timing/reconnect review after the Playable sweep): For very late unresolved initial control results, the DM must review current posture/timing and choose Skip/manual correction rather than applying an old falling-prone result to a creature that may already have recovered. Use the caster’s existing concentration control only for the original spell. A stronger protected historical-result correction flow is deferred; ordinary paid casts, saved roll resolution, effect expiry and reload are verified.
 - **S16 — Mapped ground triggers, historical crossings and unusual/private physical bodies** (Deferred shared trigger/history recovery after the Playable sweep): L1J records actual current-turn first entries, own-turn endings and outside-combat campaign-time entries; it does not invent missed turns or infer unknown surfaces. Historical crossings, changed/hidden/unlinked/transformed bodies, ambiguous footprints and distinct entries without advancing campaign time need recorded DM rulings and ordinary Effects controls. Improve a shared protected historical correction/recovery flow during later phases; preserve source cast and actual timing.
 - **undefined — undefined** (undefined): undefined
+- **condition-alias-index-cleanup — Shared condition cleanup across multiple tokens for the same character** (Phase 3 shared sweep): A generic manual/expiry removal can leave a stale mirrored condition index on an unlisted token after its Effect record is removed. Ensnaring escape clears supplied public aliases; the broader normal-condition cleanup/read path needs one shared fix rather than per-spell patches.
 
 ## Batch history
 
@@ -700,12 +701,12 @@ Release: CONFIRMED LIVE Hunter Mark b2135dcfcdf503690d1eed4066e5032e820a84b6: ex
 
 ### L1AC — after-hit spell payment — 2026-12-31
 
-Actual catalog after-hit selection binds the protected original hit/victim and pays a real class slot/Bonus Action once. Searing initial fire stays part of the original protected weapon hit. Normal burning Effects capture original minute/DC/slot/physical turns; recurring fire resolves before CON save with current defenses/temporary HP/concentration/save effects. Successful saves end original burning and close its guided cast. Replay/expiry/manual/guided cleanup preserve unrelated state. Searing and Ensnaring remain Partial; Ensnaring initial save/restraint/escape and genuine unsupported-hit/DC workflows are unfinished. A missing original spell-save DC now has a recorded DM-entry path that preserves paid statistics and protects known original values.
+Actual catalog after-hit Searing/Ensnaring protected-PC casting now works through real mapped original hit, class-slot/Bonus Action payment, initial damage or STR save, normal burning/restraint Effects, recurring damage, save or victim/helper Action escape and original-only cleanup. Large advantage, Resistance consumption, immunity, physical monster targets, original caster as helper and ground-elevation review are covered. Original hit damage must precede periodic ticks. Both remain Partial until public-monster caster/external/unarmed hit declarations and final release acceptance are usable.
 
-Validation: 49 focused selection/payment/burning/legacy models pass plus6 profile cases;28 native related permission/concurrency/SDK/payment/combined-hit/recurring fire cases pass;14 desktop/phone selector/initial/burning/legacy-escape browser journeys pass. Source import check passes12460references/1176files. Full actual mapped lifecycle/build/broad acceptance remains pending. Only two targeted spell reviews;366 others retained. The original-DC follow-up passes65 targeted models/audit/legacy cases, all10 hit-spell native cases and6 initial/burning browser cases, including the new unknown-DC journey. Union evidence:29 related native cases and15 desktop/phone journeys.
+Validation: 111 focused model/legacy/release-contract cases pass.35 related native cases pass across recorded runs; a missing required monster owner field was corrected in the test fixture and the real-rule physical-monster case passed.28 related desktop/phone browser controls and4 actual mapped canonical Paladin/Ranger ordinary/upcast/reload/cleanup journeys pass. All230 registered local node commands exercised:224 pass;6 preserved external Firebase.js mirror comparisons remain unchanged. No rules/dependency edits, assertion weakening or saved-content rewrites. Only two spell reviews change;366 others preserved.
 
-Release: LOCAL Partial work, not pushed/live. CONFIRMED LIVE Hunter Mark b2135dcfcdf503690d1eed4066e5032e820a84b6: exact merge tree matches checked source; all7 actual-main checks and Pages deployment/smoke passed in52922835768;29 exact public files and4 public desktop/phone quarry journeys verified. Live Cantrips45/45;Level1 47Playable0Partial10NotStarted82.5%;catalog98Playable67Partial203NotStarted26.6%;Advanced/Complete0.
+Release: LOCAL Partial work; no L1AC push or live claim. Confirmed live remains Hunter Mark b2135dcf with47/57 Level1 and98/368 catalog Playable.
 
 ## Next batch
 
-Finish recorded unarmed/external hit workflows and integrated Searing acceptance; implement Ensnaring initial STR save/Large advantage, restraint, start-turn piercing and victim-or-helper ACTION Athletics escape, then legacy next-hit Wrathful. Finish all remaining Level1 before Level2.
+Add the shared recorded external/unarmed/unsupported-hit DM declaration path for after-hit spells and public monster casters, preserving actual class resources and normal ongoing Effects. Verify generated-site/cache/release acceptance before Playable promotion. Then implement legacy next-hit Wrathful and remaining Level1 spells before Level2.

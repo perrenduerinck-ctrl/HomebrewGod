@@ -6899,7 +6899,8 @@ async function confirmActiveSpellCast() {
   if (!activeSpellCastingSession) return;
 
   const spell = activeSpellCastingSession.getState().spell;
-  if (getSpellActionKind(spell) === "reaction" || spell.castingTrigger) {
+  const reviewedHit=Boolean(getSpellOutcomeSupport(spell).weaponHitSpell&&activeMappedGuidedDeclarationControls?.hasReviewedWeaponHit());
+  if (!reviewedHit && (getSpellActionKind(spell) === "reaction" || spell.castingTrigger)) {
     const confirmed = await requestAppConfirmation(
       `Trigger: ${spell.castingTrigger || getSpellReactionTrigger(spell)}. Confirm that this occurred before spending the spell resource.`,
       { title: spell.castingTrigger ? "Confirm spell trigger" : "Confirm reaction trigger", confirmLabel: "DM confirmed trigger" }
@@ -7753,6 +7754,11 @@ async function resolveBurningSpellTurn(record,choice){
  const roomCode=currentRoomCode,userUid=currentUser.uid,{resolveHitSpellTurn}=await import('./spells/spellHitTurnPersistence.js');if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw Error('The room or account changed.');
  const commandId=crypto.randomUUID(),result=await withOptionalRollChoice(optionalChoice=>resolveHitSpellTurn({db,doc,runTransaction,serverTimestamp,roomCode,userUid,effectId:record.id,commandId,...choice,optionalChoice,aliasTokenIds:(tokenSystem?.getRoomTokens?.()||[]).filter(token=>token.linkedCharacterId&&'characters:'+token.linkedCharacterId===record.spell.targetActorKey&&token.visibility!=='dm').map(token=>token.id),getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''})}),{document});
  if(result?.receipt.passed&&currentRoomCode===roomCode&&currentUser?.uid===userUid)gameplayEffectRuntime.removeEffect(record.id,'burning-save');return result;
+}
+async function resolveEnsnaringEscapeAction(record,choice){
+ if(currentIsDM!==true||record.roomCode!==currentRoomCode||!currentUser?.uid)throw Error('Only the current room DM can resolve this Athletics escape Action.');
+ const roomCode=currentRoomCode,userUid=currentUser.uid,{resolveEnsnaringEscape}=await import('./spells/spellEnsnaringEscapePersistence.js');if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw Error('The room or account changed.');
+ const result=await resolveEnsnaringEscape({db,doc,runTransaction,serverTimestamp,roomCode,userUid,effectId:record.id,commandId:crypto.randomUUID(),...choice,aliasTokenIds:(tokenSystem?.getRoomTokens?.()||[]).filter(token=>token.linkedCharacterId&&'characters:'+token.linkedCharacterId===record.spell.targetActorKey&&token.visibility!=='dm').map(token=>token.id),getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''})});if(result.passed&&currentRoomCode===roomCode&&currentUser?.uid===userUid)gameplayEffectRuntime.removeEffect(record.id,'ensnaring-escape');return result;
 }
 async function resolveSpellDamageSave(record,event){
  if(currentIsDM!==true||record.roomCode!==currentRoomCode)throw Error('Only the current room DM can resolve this save.');
@@ -12135,13 +12141,15 @@ function initializeApplicationShell() {
     getContext: gameplayEffectContext,
     getTimingHistory: () => latestSpellTurnHistory,
     getOptionalRollHistory: () => currentRoomData?.optionalRollEvents||[],
-    getEscapeHistory: () => currentRoomData?.conditionEscapeReceipts||[],
+    getEscapeHistory: () => [...(currentRoomData?.conditionEscapeReceipts||[]),...(currentRoomData?.ensnaringEscapeEvents||[]).map(row=>({...row,id:row.commandId,createdAtMillis:row.atMillis,conditionName:'Ensnaring Strike',targetName:(tokenSystem?.getRoomTokens?.()||[]).find(t=>t.id===row.targetTokenId)?.name||row.targetTokenId}))],
     getWakeHistory: () => currentRoomData?.conditionWakeReceipts||[],
     getAnimationOptions: () => battleMapAnimations?.library?.list?.() || [],
     onApply: applyGameplayEffect,
     onRemove: removeGameplayEffect,
     onResolveSave: resolveSpellConditionSave,
     onResolveHitTurn: resolveBurningSpellTurn,
+    onResolveEnsnaringEscape: resolveEnsnaringEscapeAction,
+    getHitSpellRoom: () => currentRoomData||{},
     onResolveDamageSave: resolveSpellDamageSave,
     onWakeCondition: resolveSleepWakeAction,
     onReviewTurn: resolveGameplaySpellTurnReview,

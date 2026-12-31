@@ -64,6 +64,7 @@ export function createMappedGuidedDeclarationControls({root,intentInput,spell,ge
  section.append(boundsNote);section.hidden=!modes.length&&!social&&!hitSelection;intentInput.parentElement.after(section);
  return {
   ready:()=>Boolean((!modeSelect||modeSelect.value)&&(!social||recipientScope&&nonhostile.checked)&&(!hitSelection||hitSelection.ready())),
+  hasReviewedWeaponHit:()=>hitSelection?.ready()===true,
   reason:()=>modeSelect&&!modeSelect.value?'Choose the spell effect before confirming the cast.':social&&(!recipientScope||!nonhostile.checked)?'Choose the creature and confirm it is not hostile.':hitSelection?.reason()||'',
   duration:()=>modes.find(mode=>mode.id===modeSelect?.value)?.duration||null,
   environmentBounds:()=>guidedEnvironmentBounds({mode:{mode:modes.find(row=>row.id===modeSelect?.value)},resourceSelection:{level:slotLevel}}),
