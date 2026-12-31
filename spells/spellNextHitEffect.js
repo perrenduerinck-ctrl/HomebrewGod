@@ -1,0 +1,19 @@
+import {captureNextHitScope,validNextHitCapture} from './spellNextHitCapture.js';
+import {isGuidedSpellCast} from './guidedSpellCasts.js';
+import {normalizeEffectInstance} from '../effects/effectModel.js';
+import {clearConcentrationForSpell} from '../combat/concentrationChecks.js';
+export function capturePaidNextHitSpell(request,{reviewedSaveDc=null}={}){
+ if(!isGuidedSpellCast(request)||!request.nextHitSpell||request.guided.status!=='active')throw Error('Approve the actual original pre-cast spell before arming its next hit.');
+ const known=request.guided.castingStats.saveDc;
+ if(reviewedSaveDc!==null&&(!Number.isInteger(reviewedSaveDc)||reviewedSaveDc<1||reviewedSaveDc>100||known!==null&&known!==reviewedSaveDc))throw Error('Review the original next-hit save DC; known original statistics cannot be replaced.');
+ return captureNextHitScope({profile:request.nextHitSpell.profile,spellId:request.spellId,castId:request.id,sourceActorKey:request.sourceActorKey,sourceTokenId:request.sourceTokenId,slotLevel:request.slotLevel,startedAtWorldTime:request.castingContext.worldTime,expiresAtWorldTime:request.castingContext.worldTime+request.nextHitSpell.profile.durationSeconds,concentrationStartedAtMillis:request.concentrationStartedAtMillis,saveDc:known??reviewedSaveDc});
+}
+export function assertNextHitArmedEffect(effect){
+ const spell=effect?.spell||{},cap=spell.nextHitSpell;
+ if(spell.nextHitSpellNeedsReview||!validNextHitCapture(cap)||effect.type!=='buff'||effect.definitionId!=='spell-next-hit-armed'||effect.sourceId!==cap.sourceTokenId||effect.targetTokenId!==cap.sourceTokenId||spell.id!==cap.spellId||spell.castId!==cap.castId||spell.sourceActorKey!==cap.sourceActorKey||spell.targetActorKey!==cap.sourceActorKey||spell.concentrationActorKey!==cap.sourceActorKey||spell.concentrationStartedAtMillis!==cap.concentrationStartedAtMillis||effect.duration.mode!=='world-time'||effect.duration.expiresAtWorldTime!==cap.expiresAtWorldTime)throw Error('Review the original armed next-hit spell and its caster.');return cap;
+}
+export function createNextHitArmedEffect(request,{effectId,roomCode,userUid,reviewedSaveDc=null,concentration}={}){
+ const cap=capturePaidNextHitSpell(request,{reviewedSaveDc});if(concentration?.spellId!==cap.spellId||concentration.startedAtMillis!==cap.concentrationStartedAtMillis)throw Error('The original next-hit concentration ended.');
+ const effect=normalizeEffectInstance({id:effectId,definitionId:'spell-next-hit-armed',name:request.spellName+' — next melee weapon hit',type:'buff',roomCode,sourceId:cap.sourceTokenId,targetTokenId:cap.sourceTokenId,targetCharacterId:request.targets[0].characterId||'',createdByUid:userUid,createdAtMillis:request.createdAtMillis,description:'Prepared before the next eligible melee weapon hit. Fixed 1d6 psychic damage, doubled only for an initial critical. The victim then makes a Wisdom save; frightened escape uses an Action Wisdom ability check. No attack or damage occurs during preparation.',modifiers:[],tags:['spell','next-hit-armed'],duration:{mode:'world-time',value:1,unit:'minutes',expiresAtWorldTime:cap.expiresAtWorldTime},spell:{id:cap.spellId,castId:cap.castId,sourceActorKey:cap.sourceActorKey,targetActorKey:cap.sourceActorKey,concentrationActorKey:cap.sourceActorKey,concentrationStartedAtMillis:cap.concentrationStartedAtMillis,nextHitSpell:cap}});assertNextHitArmedEffect(effect);return effect;
+}
+export function finishNextHitConcentration(state,effect){const spell=effect?.spell||effect?.timing?.spell||{},cap=spell.nextHitSpell;if(spell.nextHitSpellNeedsReview||!validNextHitCapture(cap)||spell.id!==cap.spellId||spell.castId!==cap.castId||spell.sourceActorKey!==cap.sourceActorKey||spell.concentrationActorKey!==cap.sourceActorKey||spell.concentrationStartedAtMillis!==cap.concentrationStartedAtMillis||effect.sourceId!==cap.sourceTokenId)return false;return clearConcentrationForSpell(state,cap.spellId,cap.concentrationStartedAtMillis);}

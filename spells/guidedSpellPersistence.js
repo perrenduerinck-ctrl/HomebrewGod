@@ -1,3 +1,4 @@
+import {prepareNextHitMutation} from './spellNextHitPersistence.js';
 import {prepareControlledSpellAttack} from './controlledSpellAttackPersistence.js';
 import {controlledCantripHistory} from './controlledCantripPersistence.js';
 import {optionalRollSignature} from '../combat/optionalRollBonuses.js';
@@ -80,6 +81,7 @@ export async function recordGuidedSpellDecision(d){
   const next=result.record,socialRows=await prepareGuidedSocialEvent(tx,{db:d.db,doc:d.doc,roomCode:d.roomCode,room,request,next,userUid:d.userUid,commandId});if(closed.receipt)next.interruption=closed.receipt;
   const companionActivation=await prepareGuidedCompanionActivation(tx,{d,room,actor,request,next});
   const weaponMarkMutation=await prepareWeaponMarkMutation(tx,{d,room,actor,request,next,captureRevision});
+  const nextHitMutation=await prepareNextHitMutation(tx,{d,room,actor,request,next});
   const weaponHitMutation=await prepareWeaponHitSpellMutation(tx,{d:{...d,commandId},room,actor,request,next,random,captureRevision});
   const consumablePools=prepareSpellConsumableActivation({room,actor,request,next,commandId,userUid:d.userUid,atMillis});
   if(next.guided.status!=='active'&&next.concentration)clearConcentrationForSpell(state,next.spellId,next.concentrationStartedAtMillis);
@@ -90,6 +92,7 @@ export async function recordGuidedSpellDecision(d){
   companionActivation?.write();
   weaponMarkMutation?.write();
   weaponHitMutation?.write();
+  nextHitMutation?.write();
   return {changed:true,record:copy(next)};
  });
 }
