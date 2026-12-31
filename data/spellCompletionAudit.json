@@ -8993,10 +8993,11 @@
         "Normal Effects desktop/phone controls resolve damage/save, survive reopening, prevent same-turn repeat application and clean up on success. Twenty-eight native related cases include competing DMs resolving one tick/save, replay, real permissions and retained Firestore timestamps/references.",
         "When original casting statistics did not record a save DC, actual DM approval can capture a reviewed original DC. Known original DCs cannot be replaced; later class statistics do not overwrite the paid packet. Native and browser cases confirm the captured DC with one original slot/Bonus Action.",
         "Actual desktop/phone mapped Paladin ordinary/upcast casting now passes original hotbar hit, selected protected trigger, one class slot/Bonus Action, combined initial weapon/fire damage, reload, recurring fire-before-CON-save and cleanup. A reviewed protected hit reuses its existing timing/cost confirmation instead of opening a second generic trigger dialog.",
-        "Shared start-turn processing now requires the original saved weapon hit to finish before later damage. If its older history is unavailable, the DM must record how original damage was already resolved. Normal effect cards use a readable single-column controls layout."
+        "Shared start-turn processing now requires the original saved weapon hit to finish before later damage. If its older history is unavailable, the DM must record how original damage was already resolved. Normal effect cards use a readable single-column controls layout.",
+        "Searing approval now accepts genuine protected Booming Blade and Green-Flame Blade melee weapon hits. Original weapon/cantrip dice, target, roll, follow-up capture and prior bonus header remain immutable; one usual combined hit and concentration event include ordinary/upcast/critical fire. Later independent movement/leap results remain usable after burning ends. Six dedicated models, three native concurrency/tamper cases and four desktop/phone cantrip-approval journeys pass."
       ],
       "missingMechanics": [
-        "A reachable recorded DM after-hit path is still needed for unarmed hits, public monster casters, already-applied/external hits and protected weapon-cantrip hits that cannot yet accept the initial fire attachment.",
+        "A reachable recorded DM after-hit path is still needed for unarmed hits, public monster casters and already-applied/external hits without a protected pending PC weapon receipt.",
         "Generated-site/cache integration and final release acceptance remain pending for this local after-hit batch."
       ],
       "limitations": [
@@ -9034,7 +9035,8 @@
         "effects/afterHitTurnControls.js",
         "effects/effectModel.js",
         "effects/effectPanel.js",
-        "effects/effectPanel.css"
+        "effects/effectPanel.css",
+        "spells/weaponCantrips.js"
       ],
       "guidedJudgmentReviewed": false,
       "previousClassification": "not-started",
@@ -9042,7 +9044,7 @@
         "reviewState": "pending-level-review",
         "resolutionMode": "mixed",
         "essentialBlockers": [
-          "A reachable recorded DM after-hit path is still needed for unarmed hits, public monster casters, already-applied/external hits and protected weapon-cantrip hits that cannot yet accept the initial fire attachment.",
+          "A reachable recorded DM after-hit path is still needed for unarmed hits, public monster casters and already-applied/external hits without a protected pending PC weapon receipt.",
           "Generated-site/cache integration and final release acceptance remain pending for this local after-hit batch."
         ],
         "deferredFeatures": [
@@ -9054,7 +9056,7 @@
         "requirements": {
           "casting": {
             "state": "unreviewed",
-            "evidence": "Actual canonical Paladin ordinary/upcast casting now passes through the real map and protected original hit with one slot/Bonus Action. Unarmed/public-monster/external/weapon-cantrip source workflows remain unfinished."
+            "evidence": "Actual canonical Paladin ordinary/upcast casting now passes through the real map and protected original hit with one slot/Bonus Action. Protected weapon-cantrip hits now pass actual selection, payment, approval and combined-result controls. Unarmed/public-monster/external source workflows remain unfinished."
           },
           "targeting": {
             "state": "unreviewed",
@@ -9066,7 +9068,7 @@
           },
           "damageHealing": {
             "state": "verified",
-            "evidence": "Initial ordinary/critical/upcast fire joins the original protected weapon hit, with component defenses and one combined concentration event. Original-slot start-turn fire is applied before the CON save through shared HP/temporary HP/maximum HP/defense/concentration handling; no periodic critical doubling or duplicate tick is invented."
+            "evidence": "Initial ordinary/critical/upcast fire joins the original protected weapon hit, with component defenses and one combined concentration event. Original-slot start-turn fire is applied before the CON save through shared HP/temporary HP/maximum HP/defense/concentration handling; no periodic critical doubling or duplicate tick is invented. Protected blade cantrips retain their independent initial components and later movement/fire-leap captures; critical doubling, component defenses and one combined concentration event are verified."
           },
           "effects": {
             "state": "verified",

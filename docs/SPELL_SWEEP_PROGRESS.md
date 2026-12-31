@@ -12,7 +12,7 @@ Primary progress: **98/368 (26.6%) Playable or better**. Fully Complete: **0.0%*
 
 Current milestone: **Level 1 — 57 spells; Not Started: 8 / Partial: 2 / Playable: 47 / Advanced: 0 / Complete: 0**. Playable or better: **82.5%**.
 
-Current batch: L1AC — Searing and Ensnaring protected-PC full-map loops verified; recorded DM public-monster/external-hit casting still pending
+Current batch: L1AC — Searing/Ensnaring protected-PC full-map loops and Searing blade-cantrip hits verified; recorded DM public-monster/external/unarmed-hit casting still pending
 
 | Level | Total | Not Started | Partial | Playable | Advanced | Complete | Playable or better |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -59,7 +59,7 @@ These do not block Playable. Existing features and saved content are preserved; 
 - **Find Familiar:** No spell-specific playable casting/control/cleanup workflow yet.
 - **Heroism:** No spell-specific playable casting/control/cleanup workflow yet.
 - **Sanctuary:** No spell-specific playable casting/control/cleanup workflow yet.
-- **Searing Smite:** A reachable recorded DM after-hit path is still needed for unarmed hits, public monster casters, already-applied/external hits and protected weapon-cantrip hits that cannot yet accept the initial fire attachment. Generated-site/cache integration and final release acceptance remain pending for this local after-hit batch.
+- **Searing Smite:** A reachable recorded DM after-hit path is still needed for unarmed hits, public monster casters and already-applied/external hits without a protected pending PC weapon receipt. Generated-site/cache integration and final release acceptance remain pending for this local after-hit batch.
 - **Wrathful Smite:** No spell-specific playable casting/control/cleanup workflow yet.
 
 ## Audit findings
@@ -115,6 +115,7 @@ Baseline: 368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guid
 - Local L1M: original charm review, protected saves and actual source-bound conditions reuse combat mechanics. Retained social checks and original ending/awareness commands preserve SDK values, owner security, concurrent resolution and reloads. Every-pair geometry is visible and enforced in selection.
 - Local L1P: recorded attacks now reuse the shared saved-AC fallback instead of replacing a known character combat AC with zero. Ordinary character actions safely skip monster-only animation lookup. Map targeting also supports focused Enter/Space activation with free Escape cancellation and ignores held-key repeat. Regressions reproduce the AC/null-animation failures before correction; desktop/phone full map journeys pass afterward.
 - L1R local: strict timed mobility captures plus actual standing/running long/high plan, owner request, DM route/ruling, passive preview, fresh approval, normal movement charge and protected idempotent history. Background updates no longer replace focused review buttons before clicks; stop/switch releases input handlers. Public monster bodies and fractional high landings are covered.
+- L1AC protected weapon-cantrip follow-up: Searing initial fire now appends to actual protected pending Booming Blade/Green-Flame Blade weapon hits, preserving base/cantrip/roll/target/follow-up and the protected bonus header. Ordinary/upcast/critical components share one HP/concentration result; later independent movement/leap outcomes survive burning cleanup. Seventy focused model cases,40 sequential real-rule native cases and12 actual desktop/phone selector/approval journeys pass. The first native invocation incorrectly ran room-resetting files concurrently; sequential rerun passes all40 without assertion or product-rule changes. Counts remain47Playable2Partial8NotStarted at Level1; not pushed/live.
 
 ## Known bugs and remaining foundations
 
