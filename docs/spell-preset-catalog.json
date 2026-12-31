@@ -2372,7 +2372,7 @@
       "level": 1,
       "family": "healing-restoration",
       "familyLabel": "Healing and restoration",
-      "shape": "creature",
+      "shape": "self",
       "triggers": [
         "cast / ongoing effect"
       ],
@@ -2392,7 +2392,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Needs healing/restoration choices, pools, consumption, or special recovery rules.",
+      "remaining": "Supported listed results. The original caster creates a finite supply; no healing occurs during casting. Actual uses spend the eater’s action and follow ordinary HP/healing restrictions. Actual possession, feeding, nourishment and unusual table rulings require recorded DM decisions. Already-resolved uses must not apply HP or action costs a second time.",
       "warnings": []
     },
     {

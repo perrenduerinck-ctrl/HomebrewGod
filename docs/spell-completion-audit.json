@@ -7,17 +7,17 @@
   "currentLevel": 1,
   "total": 368,
   "counts": {
-    "not-started": 205,
+    "not-started": 204,
     "partial": 67,
-    "playable": 96,
+    "playable": 97,
     "advanced": 0,
     "complete": 0
   },
-  "playableOrBetter": 96,
-  "playablePercent": 26.08695652173913,
+  "playableOrBetter": 97,
+  "playablePercent": 26.358695652173914,
   "completePercent": 0,
   "dmGuidedWorkflows": 23,
-  "pendingEssentialReviews": 272,
+  "pendingEssentialReviews": 271,
   "supportedRecipes": 97,
   "levels": [
     {
@@ -4513,14 +4513,14 @@
       "label": "Level 1",
       "total": 57,
       "counts": {
-        "not-started": 12,
+        "not-started": 11,
         "partial": 0,
-        "playable": 45,
+        "playable": 46,
         "advanced": 0,
         "complete": 0
       },
-      "playableOrBetter": 45,
-      "playablePercent": 78.94736842105263,
+      "playableOrBetter": 46,
+      "playablePercent": 80.70175438596492,
       "completePercent": 0,
       "ready": false,
       "spells": [
@@ -7330,17 +7330,21 @@
         {
           "id": "goodberry",
           "level": 1,
-          "status": "not-started",
+          "status": "playable",
           "group": "healing-restoration",
-          "catalogFingerprint": "9e637aa9c9588e4a3540a22fce29d9c12680d394184721860936c37a4ccc3ff8",
-          "reviewDepth": "catalog/profile baseline plus narrative-branch review",
+          "catalogFingerprint": "7edb4271b5df12176dd18126124d0a68d69d9095e107a3c5beca68d0eef6e1a8",
+          "reviewDepth": "individual finite-supply actual casting, protected use, native concurrency and desktop/phone acceptance",
           "implemented": [
-            "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present."
+            "Original Druid spell/action payment creates no healing. A genuine DM quantity decision creates one independent protected supply of1–10 berries. Higher slots do not increase quantity, healing or24-hour potency.",
+            "Actual eating consumes one berry and the eater action, restores1HP through shared healing/form/restriction rules, and records one day of food. Competing DM transactions, identical retries and owner-forgery attempts cannot duplicate a use.",
+            "Finite supply and receipts survive deletion of the original caster. Original potency expires without deleting consumed food history or unrelated concentration. Actual external rulings can be recorded without applying HP/actions twice."
           ],
-          "missingMechanics": [
-            "No spell-specific playable casting/control/cleanup workflow yet."
+          "missingMechanics": [],
+          "limitations": [
+            "DM confirms actual possession, ability to eat and narrative food facts. No automatic hunger or exhaustion changes are invented.",
+            "Exceptional feeding and modified healing are resolved by the DM first, then recorded once without another action or HP application. Private uses can be recorded by count only, with no secret details.",
+            "Existing paid manual Goodberry declarations remain unchanged. New finite supply history is bounded and never silently pruned."
           ],
-          "limitations": [],
           "sharedBlockers": [],
           "reviewedCode": [
             "data/defaultSpells.js",
@@ -7349,66 +7353,71 @@
             "spells/guidedSpellCasts.js",
             "spells/guidedSpellPanel.js",
             "spells/guidedSpellPersistence.js",
-            "spells/spellOutcomes.js"
+            "spells/spellOutcomes.js",
+            "data/levelOneConsumableModes.js",
+            "spells/spellConsumables.js",
+            "spells/spellConsumableDefinition.js",
+            "spells/spellConsumableCasting.js",
+            "spells/spellConsumablePersistence.js",
+            "spells/spellConsumablePanel.js",
+            "spells/spellTargetHealing.js",
+            "combat/spellRiderTurnCasting.js"
           ],
-          "guidedJudgmentReviewed": false,
+          "guidedJudgmentReviewed": true,
           "previousClassification": "not-started",
           "playability": {
-            "reviewState": "pending-level-review",
-            "resolutionMode": "none",
-            "essentialBlockers": [
-              "No spell-specific playable casting/control/cleanup workflow yet."
-            ],
+            "reviewState": "reviewed",
+            "resolutionMode": "mixed",
+            "essentialBlockers": [],
             "deferredFeatures": [
-              "Implement the actual healing/consumption/restoration choices, eligibility and recovery state.",
-              "Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
-              "Protected private-caster/target execution and records are not equivalent to the public path."
+              "Optional components/equipment/hands/advanced V/S and custom animations remain deferred.",
+              "Native hunger/exhaustion automation and exceptional class combinations remain DM-resolved."
             ],
-            "executionPath": "spells/spellOutcomes.js",
+            "executionPath": "spells/spellConsumablePersistence.js",
             "requirements": {
               "casting": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific casting is not implemented."
+                "state": "verified",
+                "evidence": "Eight paid-creation models and actual owner payment create only the original finite supply after a real DM quantity decision. Actual Druid Level1 and Ranger Level2 mapped desktop/phone creation, eating, reload and expiry journeys pass."
               },
               "targeting": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific targeting is not implemented."
+                "state": "dm-guided",
+                "evidence": "Mapped creation explicitly binds the actual caster hands even when a nearby creature appears in a touch preview. Fresh current public eater/body identity and actual possession are reviewed at use; unlinked public bodies and transformations retain distinct HP."
               },
               "rolls": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific rolls is not implemented."
+                "state": "not-applicable",
+                "evidence": "Goodberry has no attack or save."
               },
               "damageHealing": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific damageHealing is not implemented."
+                "state": "verified",
+                "evidence": "Ten use models verify actual1HP shared healing, full HP/healing prevention and exceptional already-resolved cases; native competing-last-berry checks pass."
               },
               "effects": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific effects is not implemented."
+                "state": "dm-guided",
+                "evidence": "Each actual eating receipt records one day of food. No fabricated hunger/exhaustion or scene effects."
               },
               "resources": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific resources is not implemented."
+                "state": "verified",
+                "evidence": "Actual paid spell slot is consumed only at creation; original quantities1–10 never scale with slot. Protected use receipts cannot exceed the original supply."
               },
               "actionEconomy": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific actionEconomy is not implemented."
+                "state": "verified",
+                "evidence": "Eating spends the actual mapped eater action on its turn, independently of the caster. Incapable/dead/depleted recipients require separate real DM resolution."
               },
               "duration": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific duration is not implemented."
+                "state": "verified",
+                "evidence": "Independent original payment-time24-hour potency cannot be extended by replay or recast."
               },
               "cleanup": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific cleanup is not implemented."
+                "state": "verified",
+                "evidence": "Expired supplies stop offering eating, keep their history and consumed nourishment. Last use closes only a matching original guided source; original caster deletion does not erase supply."
               },
               "persistence": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific persistence is not implemented."
+                "state": "verified",
+                "evidence": "Seven native SDK/permission/concurrency/expiry/deletion cases pass, preserving Timestamp, reference and future metadata. Actual mapped Druid/Ranger reload retains quantity, receipts and original payment."
               },
               "dmResolution": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific dmResolution is not implemented."
+                "state": "dm-guided",
+                "evidence": "Three desktop/phone supply UI cases and two actual mapped Druid/Ranger journeys pass for original quantity, eater action, remount/player view, history/expiry, removal and snapshot drafts. Exceptional already-resolved rulings are recorded once without another HP/action application."
               }
             }
           },

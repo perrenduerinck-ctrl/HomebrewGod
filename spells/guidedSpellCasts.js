@@ -6,6 +6,7 @@ import {getSpellBehavior,getPresetSpellDuration} from './spellBehaviorPresets.js
 import {MAX_SPELL_DURATION_SECONDS} from './spellDuration.js';
 import {captureGuidedEnvironmentCleanup,validGuidedEnvironmentCleanupCapture} from './guidedEnvironmentCleanup.js';
 import {validGuidedCompanionCapture} from './guidedCompanion.js';
+import {captureSpellConsumable,validSpellConsumableCapture,initializeSpellConsumable} from './spellConsumables.js';
 const spellRules=spell=>[String(spell.description||spell.summary||''),spell.higherLevelDescription||spell.higherLevel?'At higher levels: '+String(spell.higherLevelDescription||spell.higherLevel):''].filter(Boolean).join('\n\n');
 const copy=value=>structuredClone(value),plain=value=>value&&typeof value==='object'&&!Array.isArray(value);
 const id=value=>typeof value==='string'&&value.length>0&&value.length<=180&&!value.includes('/');
@@ -86,7 +87,7 @@ export function decideGuidedSpellRecord(record,{commandId,byUid,outcome,summary,
 }
 
 
-const eventFields=['schemaVersion','kind','id','status','spellId','spellName','slotLevel','sourceTokenId','sourceCollection','sceneId','floorId','mapId','createdAtMillis','targets','damage','healing','temporaryHp','conditions','removesConditions','units','attack','save','concentration','spellDuration','castingContext','sourceActorKey','guided','concentrationStartedAtMillis','resolvedAtMillis','interruption','dismissalReason','environmentCleanup'];
+const eventFields=['schemaVersion','kind','id','status','spellId','spellName','slotLevel','sourceTokenId','sourceCollection','sceneId','floorId','mapId','createdAtMillis','targets','damage','healing','temporaryHp','conditions','removesConditions','units','attack','save','concentration','spellDuration','castingContext','sourceActorKey','guided','concentrationStartedAtMillis','resolvedAtMillis','interruption','dismissalReason','environmentCleanup','consumable'];
 const canonical=value=>JSON.stringify(value,(_key,item)=>plain(item)?Object.fromEntries(Object.entries(item).sort(([a],[b])=>a.localeCompare(b))):item);
 const eventStatus=record=>record.status==='awaiting-dm'?'pending':['cancelled','countered','expired'].includes(record.status)?'dismissed':'applied';
 const counter=value=>Number.isSafeInteger(value)&&value>=0;
@@ -106,16 +107,18 @@ export function createGuidedSpellCast(input={}){
  const record=createGuidedSpellRecord(input),context=record.context;
  const event={schemaVersion:1,kind:'guided',id:record.id,status:'pending',spellId:record.spell.id,spellName:record.spell.name,slotLevel:record.resourceSelection.level,sourceTokenId:context.sourceTokenId,sourceCollection:context.sourceCollection,sceneId:context.sceneId,floorId:context.floorId,mapId:context.mapId,createdAtMillis:record.createdAtMillis,targets:copy(record.targets),damage:[],healing:[],temporaryHp:0,conditions:[],removesConditions:[],units:[],attack:null,save:null,concentration:record.duration.concentration,spellDuration:record.mode?.mode.duration.label||getPresetSpellDuration(input.spell,record.resourceSelection.level).label,castingContext:publicCastContext(input.castingContext),sourceActorKey:record.source.kind+':'+record.source.id,guided:record};
  if([2,3].includes(record.mode?.version))event.environmentCleanup=captureGuidedEnvironmentCleanup(record.mode.cleanup);
+ if(record.mode?.version===4)event.consumable=captureSpellConsumable(record.mode.mode.consumable);
  if(!isGuidedSpellCast(event))throw Error('The guided cast declaration is invalid.');return event;
 }
 export function isGuidedSpellCast(event){
- if(!plain(event)||!keys(event,eventFields)||event.schemaVersion!==1||event.kind!=='guided'||!isGuidedSpellRecord(event.guided)||!validGuidedEnvironmentCleanupCapture(event)||!validGuidedCompanionCapture(event))return false;
+ if(!plain(event)||!keys(event,eventFields)||event.schemaVersion!==1||event.kind!=='guided'||!isGuidedSpellRecord(event.guided)||!validGuidedEnvironmentCleanupCapture(event)||!validGuidedCompanionCapture(event)||!validSpellConsumableCapture(event))return false;
  const record=event.guided,context=record.context;
  return Boolean(event.id===record.id&&event.status===eventStatus(record)&&event.spellId===record.spell.id&&event.spellName===record.spell.name&&event.slotLevel===record.resourceSelection.level&&event.createdAtMillis===record.createdAtMillis&&event.concentration===record.duration.concentration&&event.sourceActorKey===record.source.kind+':'+record.source.id&&['sourceTokenId','sourceCollection','sceneId','floorId','mapId'].every(key=>event[key]===context[key])&&canonical(event.targets)===canonical(record.targets)&&['damage','healing','conditions','removesConditions','units'].every(key=>Array.isArray(event[key])&&event[key].length===0)&&event.temporaryHp===0&&event.attack===null&&event.save===null&&text(event.spellDuration,2000)&&(!record.mode||event.spellDuration===record.mode.mode.duration.label)&&validPublicCastContext(event.castingContext)&&(event.concentrationStartedAtMillis===undefined||time(event.concentrationStartedAtMillis))&&(event.resolvedAtMillis===undefined||time(event.resolvedAtMillis))&&(event.interruption===undefined||plain(event.interruption))&&(event.dismissalReason===undefined||text(event.dismissalReason,500))&&new TextEncoder().encode(JSON.stringify(event)).length<=90000);
 }
 export function decideGuidedSpellCast(event,decision){
  if(!isGuidedSpellCast(event))throw Error('The saved guided cast needs DM review.');
  const result=decideGuidedSpellRecord(event.guided,decision),next=copy(event);next.guided=result.record;next.status=eventStatus(result.record);if(next.status!=='pending')next.resolvedAtMillis=result.record.decisions.at(-1).atMillis;
+ initializeSpellConsumable(event,next,decision);
  if(!isGuidedSpellCast(next))throw Error('The recorded guided outcome is invalid.');return {...result,record:next};
 }
 

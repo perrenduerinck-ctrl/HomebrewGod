@@ -1,8 +1,8 @@
 # Level 1 playability checklist
 
-[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 12 / Partial: 0 / Playable: 45 / Advanced: 0 / Complete: 0
+[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 11 / Partial: 0 / Playable: 46 / Advanced: 0 / Complete: 0
 
-**Playable or better: 45/57 (78.9%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
+**Playable or better: 46/57 (80.7%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
 
 ## Immediate damage
 
@@ -496,33 +496,34 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [combat/characterCombatCommands.js](../../combat/characterCombatCommands.js), [combat/actionEconomy.js](../../combat/actionEconomy.js), [combat/attackRollPersistence.js](../../combat/attackRollPersistence.js), [spells/spellHealingEligibility.js](../../spells/spellHealingEligibility.js), [tests/level1-playability.test.mjs](../../tests/level1-playability.test.mjs), [tests/level1-playability-emulator.test.mjs](../../tests/level1-playability-emulator.test.mjs), [tests/spell-outcomes.test.mjs](../../tests/spell-outcomes.test.mjs), [tests/spell-outcomes-emulator.test.mjs](../../tests/spell-outcomes-emulator.test.mjs). Catalog selector: `getDefaultSpellById("cure-wounds")`.
 
-### Goodberry — Not Started
+### Goodberry — Playable
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
-- **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** No spell-specific playable casting/control/cleanup workflow yet.
-- **Deferred automation / optional features:** Implement the actual healing/consumption/restoration choices, eligibility and recovery state. Typed verbal/somatic/material component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **Present:** Original Druid spell/action payment creates no healing. A genuine DM quantity decision creates one independent protected supply of1–10 berries. Higher slots do not increase quantity, healing or24-hour potency. Actual eating consumes one berry and the eater action, restores1HP through shared healing/form/restriction rules, and records one day of food. Competing DM transactions, identical retries and owner-forgery attempts cannot duplicate a use. Finite supply and receipts survive deletion of the original caster. Original potency expires without deleting consumed food history or unrelated concentration. Actual external rulings can be recorded without applying HP/actions twice.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Optional components/equipment/hands/advanced V/S and custom animations remain deferred. Native hunger/exhaustion automation and exceptional class combinations remain DM-resolved.
+- **DM decisions and limits:** DM confirms actual possession, ability to eat and narrative food facts. No automatic hunger or exhaustion changes are invented. Exceptional feeding and modified healing are resolved by the DM first, then recorded once without another action or HP application. Private uses can be recorded by count only, with no secret details. Existing paid manual Goodberry declarations remain unchanged. New finite supply history is bounded and never silently pruned.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Spell-specific casting is not implemented. |
-| targeting | unreviewed | Spell-specific targeting is not implemented. |
-| rolls | unreviewed | Spell-specific rolls is not implemented. |
-| damageHealing | unreviewed | Spell-specific damageHealing is not implemented. |
-| effects | unreviewed | Spell-specific effects is not implemented. |
-| resources | unreviewed | Spell-specific resources is not implemented. |
-| actionEconomy | unreviewed | Spell-specific actionEconomy is not implemented. |
-| duration | unreviewed | Spell-specific duration is not implemented. |
-| cleanup | unreviewed | Spell-specific cleanup is not implemented. |
-| persistence | unreviewed | Spell-specific persistence is not implemented. |
-| dmResolution | unreviewed | Spell-specific dmResolution is not implemented. |
+| casting | verified | Eight paid-creation models and actual owner payment create only the original finite supply after a real DM quantity decision. Actual Druid Level1 and Ranger Level2 mapped desktop/phone creation, eating, reload and expiry journeys pass. |
+| targeting | dm-guided | Mapped creation explicitly binds the actual caster hands even when a nearby creature appears in a touch preview. Fresh current public eater/body identity and actual possession are reviewed at use; unlinked public bodies and transformations retain distinct HP. |
+| rolls | not-applicable | Goodberry has no attack or save. |
+| damageHealing | verified | Ten use models verify actual1HP shared healing, full HP/healing prevention and exceptional already-resolved cases; native competing-last-berry checks pass. |
+| effects | dm-guided | Each actual eating receipt records one day of food. No fabricated hunger/exhaustion or scene effects. |
+| resources | verified | Actual paid spell slot is consumed only at creation; original quantities1–10 never scale with slot. Protected use receipts cannot exceed the original supply. |
+| actionEconomy | verified | Eating spends the actual mapped eater action on its turn, independently of the caster. Incapable/dead/depleted recipients require separate real DM resolution. |
+| duration | verified | Independent original payment-time24-hour potency cannot be extended by replay or recast. |
+| cleanup | verified | Expired supplies stop offering eating, keep their history and consumed nourishment. Last use closes only a matching original guided source; original caster deletion does not erase supply. |
+| persistence | verified | Seven native SDK/permission/concurrency/expiry/deletion cases pass, preserving Timestamp, reference and future metadata. Actual mapped Druid/Ranger reload retains quantity, receipts and original payment. |
+| dmResolution | dm-guided | Three desktop/phone supply UI cases and two actual mapped Druid/Ranger journeys pass for original quantity, eater action, remount/player view, history/expiry, removal and snapshot drafts. Exceptional already-resolved rulings are recorded once without another HP/action application. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("goodberry")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/levelOneConsumableModes.js](../../data/levelOneConsumableModes.js), [spells/spellConsumables.js](../../spells/spellConsumables.js), [spells/spellConsumableDefinition.js](../../spells/spellConsumableDefinition.js), [spells/spellConsumableCasting.js](../../spells/spellConsumableCasting.js), [spells/spellConsumablePersistence.js](../../spells/spellConsumablePersistence.js), [spells/spellConsumablePanel.js](../../spells/spellConsumablePanel.js), [spells/spellTargetHealing.js](../../spells/spellTargetHealing.js), [combat/spellRiderTurnCasting.js](../../combat/spellRiderTurnCasting.js). Catalog selector: `getDefaultSpellById("goodberry")`.
 
 ### Healing Word — Playable
 
