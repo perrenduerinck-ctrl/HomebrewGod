@@ -277,6 +277,14 @@ export function createSpellCastingSession({
   let projectileTargetIds = [];
   let creatureTargetIds = null;
   let linkedPrimaryTargetId = '';
+  function refreshWeaponMarkTargetPhase(){
+    if(!spell||!getSpellBehavior(spell).weaponMark||!target||creatureTargetIds===null)return;
+    // Available creatures are rebuilt from current visible, in-range map bodies.
+    // A checked quarry is itself the target; it does not need a second area lock.
+    const valid=creatureTargetIds.length===1&&target.availableTokens.some(row=>row.id===creatureTargetIds[0]);
+    target=Object.freeze({...target,locked:valid,validRange:valid,validTarget:valid,invalidReason:valid?'':'Choose exactly one current creature in range for this quarry.'});
+    phase=valid?'target-selected':'previewing';
+  }
   function refreshLinkedTargetPhase(locked=true){
     const profile=spell&&getSpellBehavior(spell).linkedTargets;if(!profile||!target)return;const primary=linkedPrimaryTargetId||target.affectedTokens?.[0]?.id||'',row=target.availableTokens.find(row=>row.id===primary),valid=Boolean(row&&Number.isFinite(row.distanceFromCasterFeet)&&row.distanceFromCasterFeet<=profile.primaryRangeFeet+.000001);
     target=Object.freeze({...target,validRange:valid,validTarget:valid,invalidReason:valid?'':'Choose a primary creature within '+profile.primaryRangeFeet+' feet.'});phase=valid&&(linkedPrimaryTargetId||locked)?'target-selected':'previewing';
@@ -439,6 +447,7 @@ export function createSpellCastingSession({
     // Retain its explanation until the target changes or the player tries again.
     if (JSON.stringify(previousTarget) !== JSON.stringify(target)) confirmationError = "";
     refreshLinkedTargetPhase(locked);
+    refreshWeaponMarkTargetPhase();
     return getState();
   }
 
@@ -475,7 +484,7 @@ export function createSpellCastingSession({
     return getState();
   }
 
-  function setCreatureTargets(ids=[]){if(['confirming','confirmed','cancelled','idle'].includes(phase))return getState();creatureTargetIds=[...new Set(ids.map(id=>cleanText(id)))];confirmationError='';refreshLinkedTargetPhase();return getState();}
+  function setCreatureTargets(ids=[]){if(['confirming','confirmed','cancelled','idle'].includes(phase))return getState();creatureTargetIds=[...new Set(ids.map(id=>cleanText(id)))];confirmationError='';refreshLinkedTargetPhase();refreshWeaponMarkTargetPhase();return getState();}
   function resolvedTarget(slot) {
     const repeat=getSpellBehavior(spell).repeatAttack;
     if(repeat){const available=target?.availableTokens||[],ids=creatureTargetIds??[],valid=Boolean(target?.repeatAttackPoint)&&ids.length<=1&&ids.every(id=>available.some(row=>row.id===id&&Number.isFinite(row.repeatAttackDistanceFeet)&&row.repeatAttackDistanceFeet<=repeat.reachFeet+1e-6)),reason=!target?.repeatAttackPoint?'Place and lock the spell weapon on the map.':ids.length>1?'Choose at most one creature for the initial spell attack.':valid?'':'The chosen creature is no longer within the weapon’s reach. Choose again, or cast without an initial attack.';return {...target,projectiles:[],targetSelection:{mode:'repeat-attack',max:1,ids,valid,reason,reachFeet:repeat.reachFeet},affectedTokens:available.filter(row=>ids.includes(row.id))};}

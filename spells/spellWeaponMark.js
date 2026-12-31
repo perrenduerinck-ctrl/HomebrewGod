@@ -46,3 +46,12 @@ export function retargetWeaponMark(capture,{sourceToken,targetToken,worldTime,co
  if(!counter(defeatedAtSourceTurn)||!counter(sourceTurnStarts)||sourceTurnStarts<=defeatedAtSourceTurn||isSourceTurn!==true)throw Error('Retarget only on a subsequent actual caster turn after the protected zero-HP event.');
  return{...structuredClone(capture),targetTokenId:targetToken.id,targetActorKey:conditionActorKey(targetToken)};
 }
+// A recorded DM timing decision is a separate path from verified turn counters.
+// It never fabricates a zero-HP event or resets the original casting deadline.
+export function reviewWeaponMarkRetarget(capture,{sourceToken,targetToken,worldTime,concentration,visible,distanceFeet,zeroHpAfterMarkReviewed,laterCasterTurnReviewed,historicalDefeatReviewed=false,oldQuarryHp=null,summary}={}){
+ if(!weaponMarkActive(capture,{worldTime,concentration}))throw Error('The original quarry concentration or duration ended.');
+ assertSource(capture,sourceToken);eligibility(targetToken,{visible,distanceFeet});
+ if(weaponMarkMatchesTarget(capture,targetToken))throw Error('Choose a different creature for this retarget.');
+ if(zeroHpAfterMarkReviewed!==true||laterCasterTurnReviewed!==true||typeof summary!=='string'||summary.trim().length<10||summary.length>1000||oldQuarryHp!==0&&historicalDefeatReviewed!==true)throw Error('Record the actual defeat after marking and a subsequent caster turn; review historical defeat when current HP does not establish it.');
+ return{...structuredClone(capture),targetTokenId:targetToken.id,targetActorKey:conditionActorKey(targetToken)};
+}
