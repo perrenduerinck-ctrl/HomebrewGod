@@ -6304,20 +6304,21 @@
       "status": "partial",
       "group": "weapon-rider",
       "catalogFingerprint": "76613d5d42a61ea3ceacec4c780aff000207487d76efd069b5b2290798b3a3b2",
-      "reviewDepth": "Individual actual mixed-edition catalog and protected-hit declaration/class-payment review; effects and mapped lifecycle unfinished",
+      "reviewDepth": "Individual actual catalog/protected hit, mapped selection and class-payment review; full spell lifecycle acceptance remains unfinished",
       "implemented": [
         "Actual catalog timing, concentration, slot scaling and escape/save distinctions are captured in isolated bounded profiles; Wrathful Smite remains a separate next-hit spell.",
         "A typed declaration binds the original protected pending weapon hit, actual caster and actual just-hit victim. Misses, modified outcomes/damage, missing receipts and stale map/body/identity reject before payment.",
         "Real Paladin/Ranger ordinary and third-level class-slot and Bonus Action payment pass model/native tests without another attack or early HP change. Fresh payment time is captured. Searing preserves another concentration; Ensnaring starts its own original concentration. Concurrent duplicate confirmations charge once.",
-        "Previously paid generic declarations remain readable without invented triggers or automatic effects. Fresh current-profile casts cannot silently pay from stale generic packets."
+        "Previously paid generic declarations remain readable without invented triggers or automatic effects. Fresh current-profile casts cannot silently pay from stale generic packets.",
+        "Actual mapped hit controls list only protected saved hits awaiting damage, require immediate-timing and original-attack-cost review, bind the actual victim rather than the Self preview, refresh stale hits and pass desktop/phone payment journeys."
       ],
       "missingMechanics": [
         "Initial Strength saving throw with Large-or-larger advantage, success ending the original spell and failed-save restrained application remain unfinished.",
         "Start-turn piercing damage while restrained; action-based Strength Athletics escape by the target or a creature within reach; original concentration/minute ending and cleanup remain unfinished.",
-        "Actual mapped trigger choice, DM activation, already-applied/external/private or unsupported-hit resolution, reload and full multiplayer lifecycle acceptance remain unfinished."
+        "DM activation, already-applied/external/private or unsupported-hit resolution, reload and full multiplayer lifecycle acceptance remain unfinished."
       ],
       "limitations": [
-        "This is Partial local work and is not released. A profile and paid declaration alone do not establish playable effects.",
+        "Partial local work, not pushed or live. Mapped hit selection/payment and focused Searing lifecycle progress do not promote the unfinished spell batch.",
         "Automatic capture currently requires an actual protected pending public character weapon hit. Unarmed, historical/already-applied, transformed, private and unsupported hits need a separate genuine DM workflow, still to be implemented."
       ],
       "sharedBlockers": [],
@@ -6334,7 +6335,11 @@
         "spells/spellWeaponHitSpellCasting.js",
         "combat/spellRiderTurnCasting.js",
         "combat/weaponHitDamage.js",
-        "combat/actionEconomy.js"
+        "combat/actionEconomy.js",
+        "spells/spellWeaponHitSelection.js",
+        "spells/spellWeaponHitSpellProfile.js",
+        "spells/mappedGuidedDeclaration.js",
+        "app.js"
       ],
       "guidedJudgmentReviewed": false,
       "previousClassification": "not-started",
@@ -6344,7 +6349,7 @@
         "essentialBlockers": [
           "Initial Strength saving throw with Large-or-larger advantage, success ending the original spell and failed-save restrained application remain unfinished.",
           "Start-turn piercing damage while restrained; action-based Strength Athletics escape by the target or a creature within reach; original concentration/minute ending and cleanup remain unfinished.",
-          "Actual mapped trigger choice, DM activation, already-applied/external/private or unsupported-hit resolution, reload and full multiplayer lifecycle acceptance remain unfinished."
+          "DM activation, already-applied/external/private or unsupported-hit resolution, reload and full multiplayer lifecycle acceptance remain unfinished."
         ],
         "deferredFeatures": [
           "Implement weapon/item linkage, hit or later triggers, original casting statistics, consumption and end/unequip/recast cleanup.",
@@ -6355,11 +6360,11 @@
         "requirements": {
           "casting": {
             "state": "unreviewed",
-            "evidence": "Actual class declarations/payment work through API and native storage; mapped trigger selection and DM activation remain unfinished."
+            "evidence": "Actual ordinary/upcast class payment and original Bonus Action pass native storage tests; desktop/phone mapped-selector controls bind the real original hit/victim without another attack or early HP change. Full mapped application lifecycle acceptance remains pending."
           },
           "targeting": {
             "state": "unreviewed",
-            "evidence": "Protected pending hit binds the actual public caster/victim, with fresh source/map/floor/body checks. External/unarmed and mapped trigger workflows are unfinished."
+            "evidence": "Actual protected-hit selector overrides the Self preview with the original public victim; stale/applied hits, misses, lost receipts and relinked bodies reject. Genuine unarmed/external/private/unsupported-hit workflows remain unfinished."
           },
           "rolls": {
             "state": "unreviewed",
@@ -8964,22 +8969,25 @@
       "status": "partial",
       "group": "weapon-rider",
       "catalogFingerprint": "b745f4c0e3683d5dcadf778067843e0e67698a6b8aea8adfe3d93cc3e6dc45cd",
-      "reviewDepth": "Individual actual mixed-edition catalog and protected-hit declaration/class-payment review; effects and mapped lifecycle unfinished",
+      "reviewDepth": "Individual actual catalog/protected hit, mapped selection and class-payment review; full spell lifecycle acceptance remains unfinished",
       "implemented": [
         "Actual catalog timing, concentration, slot scaling and escape/save distinctions are captured in isolated bounded profiles; Wrathful Smite remains a separate next-hit spell.",
         "A typed declaration binds the original protected pending weapon hit, actual caster and actual just-hit victim. Misses, modified outcomes/damage, missing receipts and stale map/body/identity reject before payment.",
         "Real Paladin/Ranger ordinary and third-level class-slot and Bonus Action payment pass model/native tests without another attack or early HP change. Fresh payment time is captured. Searing preserves another concentration; Ensnaring starts its own original concentration. Concurrent duplicate confirmations charge once.",
         "Previously paid generic declarations remain readable without invented triggers or automatic effects. Fresh current-profile casts cannot silently pay from stale generic packets.",
         "DM approval appends initial Searing fire as a typed variant in the existing protected weapon-bonus header. Base weapon/target/roll and prior captured bonuses are retained; the original protected hit receipt is revised atomically. The usual hit applies combined weapon/fire damage with one concentration event, including criticals and upcasting.",
-        "Initial fire capture survives the ongoing spell ending, without rerolling. Approval/apply replays, changed/stripped bonus data and unsettled original reactions reject or remain read-only. Desktop/phone approval, named bonus breakdown, apply and remount controls pass."
+        "Initial fire capture survives the ongoing spell ending, without rerolling. Approval/apply replays, changed/stripped bonus data and unsettled original reactions reject or remain read-only. Desktop/phone approval, named bonus breakdown, apply and remount controls pass.",
+        "Actual mapped hit controls list only protected saved hits awaiting damage, require immediate-timing and original-attack-cost review, bind the actual victim rather than the Self preview, refresh stale hits and pass desktop/phone payment journeys.",
+        "Normal indexed burning Effects retain the original slot, DC, non-concentration minute deadline and physical start-turn cursor. Initial fire remains captured on the original weapon hit when burning ends. Expiration, manual removal, guided ending and successful-save cleanup remove only original indexes and preserve unrelated concentration.",
+        "Actual start-turn fire precedes the Constitution save and reuses shared dice, current typed defenses, temporary HP, maximum-HP handling, concentration events, save modifiers and one-use consumption. Protected turn receipts and Effect cursors prevent duplicate ticks; missed/untracked turns require a recorded DM timing decision. Success closes the original guided cast. Seventh-to-ninth-level initial bonuses are accepted by the bounded shared dice validator.",
+        "Normal Effects desktop/phone controls resolve damage/save, survive reopening, prevent same-turn repeat application and clean up on success. Twenty-eight native related cases include competing DMs resolving one tick/save, replay, real permissions and retained Firestore timestamps/references."
       ],
       "missingMechanics": [
-        "Recurring start-turn fire damage followed by its Constitution save, original one-minute expiry and original-only cleanup remain unfinished.",
-        "Actual mapped trigger choice, DM activation, recorded unarmed/already-applied/external/private or unsupported-hit resolution, reload and full multiplayer lifecycle acceptance remain unfinished.",
-        "Original save-DC review when casting statistics are unknown, and preservation/continuation through unsupported hit bodies, require the unfinished dedicated DM controls."
+        "Full actual mapped application/multiplayer casting through original hit, payment, DM approval, recurring fire, save and cleanup needs final integrated acceptance and generated-site/release verification.",
+        "Original spell-save DC review when casting statistics are unknown, and genuine unarmed/already-applied/external/private/transformed or otherwise unsupported original hit workflows, still require dedicated recorded DM controls."
       ],
       "limitations": [
-        "This is Partial local work and is not released. A profile and paid declaration alone do not establish playable effects.",
+        "Partial local work, not pushed or live. Mapped hit selection/payment and focused Searing lifecycle progress do not promote the unfinished spell batch.",
         "Automatic capture currently requires an actual protected pending public character weapon hit. Unarmed, historical/already-applied, transformed, private and unsupported hits need a separate genuine DM workflow, still to be implemented."
       ],
       "sharedBlockers": [],
@@ -9000,7 +9008,19 @@
         "spells/spellAfterHitBonus.js",
         "spells/spellWeaponHitSpellPersistence.js",
         "spells/spellWeaponAttackBonuses.js",
-        "spells/spellOutcomePanel.js"
+        "spells/spellOutcomePanel.js",
+        "spells/spellWeaponHitSelection.js",
+        "spells/spellWeaponHitSpellProfile.js",
+        "spells/mappedGuidedDeclaration.js",
+        "app.js",
+        "spells/spellAfterHitCapture.js",
+        "spells/spellAfterHitEffect.js",
+        "spells/spellHitTurnTiming.js",
+        "spells/spellHitTurnPersistence.js",
+        "spells/spellOngoingDamageTarget.js",
+        "effects/afterHitTurnControls.js",
+        "effects/effectModel.js",
+        "effects/effectPanel.js"
       ],
       "guidedJudgmentReviewed": false,
       "previousClassification": "not-started",
@@ -9008,9 +9028,8 @@
         "reviewState": "pending-level-review",
         "resolutionMode": "mixed",
         "essentialBlockers": [
-          "Recurring start-turn fire damage followed by its Constitution save, original one-minute expiry and original-only cleanup remain unfinished.",
-          "Actual mapped trigger choice, DM activation, recorded unarmed/already-applied/external/private or unsupported-hit resolution, reload and full multiplayer lifecycle acceptance remain unfinished.",
-          "Original save-DC review when casting statistics are unknown, and preservation/continuation through unsupported hit bodies, require the unfinished dedicated DM controls."
+          "Full actual mapped application/multiplayer casting through original hit, payment, DM approval, recurring fire, save and cleanup needs final integrated acceptance and generated-site/release verification.",
+          "Original spell-save DC review when casting statistics are unknown, and genuine unarmed/already-applied/external/private/transformed or otherwise unsupported original hit workflows, still require dedicated recorded DM controls."
         ],
         "deferredFeatures": [
           "Implement weapon/item linkage, hit or later triggers, original casting statistics, consumption and end/unequip/recast cleanup.",
@@ -9021,11 +9040,11 @@
         "requirements": {
           "casting": {
             "state": "unreviewed",
-            "evidence": "Actual class declarations/payment work through API and native storage; mapped trigger selection and DM activation remain unfinished."
+            "evidence": "Actual ordinary/upcast class payment and original Bonus Action pass native storage tests; desktop/phone mapped-selector controls bind the real original hit/victim without another attack or early HP change. Full mapped application lifecycle acceptance remains pending."
           },
           "targeting": {
             "state": "unreviewed",
-            "evidence": "Protected pending hit binds the actual public caster/victim, with fresh source/map/floor/body checks. External/unarmed and mapped trigger workflows are unfinished."
+            "evidence": "Actual protected-hit selector overrides the Self preview with the original public victim; stale/applied hits, misses, lost receipts and relinked bodies reject. Genuine unarmed/external/private/unsupported-hit workflows remain unfinished."
           },
           "rolls": {
             "state": "unreviewed",
@@ -9037,7 +9056,7 @@
           },
           "effects": {
             "state": "unreviewed",
-            "evidence": "Spell-specific effects is not implemented."
+            "evidence": "Initial Searing joins the protected original combined hit. Normal burning Effects and actual start-turn damage-before-CON-save now pass focused model/native/browser tests. Unsupported original-hit/body workflows and final mapped acceptance remain pending."
           },
           "resources": {
             "state": "verified",
@@ -9049,15 +9068,15 @@
           },
           "duration": {
             "state": "unreviewed",
-            "evidence": "Fresh original payment time and fixed one-minute profile are captured; ongoing effects, repeat-turn ordering and cleanup remain unfinished."
+            "evidence": "Original-minute normal Effect, physical turn cursor, protected per-turn history, save-success/expiry/manual/guided cleanup and retained initial hit damage pass focused lifecycle tests. Twenty-eight related native cases and desktop/phone controls pass; final integrated actual-map/release acceptance remains pending."
           },
           "cleanup": {
             "state": "unreviewed",
-            "evidence": "Spell-specific cleanup is not implemented."
+            "evidence": "Original-minute normal Effect, physical turn cursor, protected per-turn history, save-success/expiry/manual/guided cleanup and retained initial hit damage pass focused lifecycle tests. Twenty-eight related native cases and desktop/phone controls pass; final integrated actual-map/release acceptance remains pending."
           },
           "persistence": {
             "state": "unreviewed",
-            "evidence": "26 related native payment/owner/SDK/permission/concurrency/weapon-bonus cases pass, including seven new hit-spell cases;ten desktop/phone initial/legacy bonus controls pass. Full burn/Ensnaring effects, actual mapped casting, external workflows and reconnect cleanup remain pending."
+            "evidence": "Original-minute normal Effect, physical turn cursor, protected per-turn history, save-success/expiry/manual/guided cleanup and retained initial hit damage pass focused lifecycle tests. Twenty-eight related native cases and desktop/phone controls pass; final integrated actual-map/release acceptance remains pending."
           },
           "dmResolution": {
             "state": "unreviewed",

@@ -1,10 +1,8 @@
+import {validAfterHitBonusCapture} from './spellAfterHitCapture.js';
+export {validAfterHitBonusCapture} from './spellAfterHitCapture.js';
 import {validWeaponHitSpellDeclaration,validWeaponHitSpellProfile,validWeaponHitSpellTrigger,weaponHitSpellDice} from './spellWeaponHitSpells.js';
 import {validWeaponHitBonusDice,rollWeaponHitBonusDice} from './spellWeaponHitBonusDice.js';
-const exact=(v,fields)=>Boolean(v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===fields.length&&fields.every(k=>Object.hasOwn(v,k)));
 const id=v=>typeof v==='string'&&v.length>0&&v.length<=180&&!v.includes('/');
-const actor=v=>typeof v==='string'&&/^(characters|monsters):[^/]{1,180}$/.test(v);
-const fields=['version','profile','spellId','castId','sourceActorKey','sourceTokenId','targetActorKey','targetTokenId','slotLevel','startedAtWorldTime','expiresAtWorldTime','saveDc','trigger'];
-export function validAfterHitBonusCapture(v){return exact(v,fields)&&v.version===1&&validWeaponHitSpellProfile(v.profile)&&v.profile.kind==='after-hit-spell'&&v.profile.initialDamage!==null&&v.profile.concentration===false&&v.spellId==='searing-smite'&&id(v.castId)&&actor(v.sourceActorKey)&&id(v.sourceTokenId)&&(v.targetActorKey===''||actor(v.targetActorKey))&&id(v.targetTokenId)&&Number.isInteger(v.slotLevel)&&v.slotLevel>=1&&v.slotLevel<=9&&Number.isFinite(v.startedAtWorldTime)&&v.startedAtWorldTime>=0&&v.startedAtWorldTime<=Number.MAX_SAFE_INTEGER-60&&v.expiresAtWorldTime===v.startedAtWorldTime+v.profile.durationSeconds&&Number.isInteger(v.saveDc)&&v.saveDc>=1&&v.saveDc<=100&&validWeaponHitSpellTrigger(v.trigger,v.profile)&&v.trigger.sourceActorKey===v.sourceActorKey&&v.trigger.sourceTokenId===v.sourceTokenId&&v.trigger.targetActorKey===v.targetActorKey&&v.trigger.targetTokenId===v.targetTokenId;}
 export function captureAfterHitSpellBonus(request){
  if(!validWeaponHitSpellDeclaration(request)||!request.weaponHitSpell||request.guided.status!=='active')throw Error('Approve the actual original after-hit spell before attaching its damage.');
  const {profile,trigger}=request.weaponHitSpell,capture={version:1,profile:structuredClone(profile),spellId:request.spellId,castId:request.id,sourceActorKey:request.sourceActorKey,sourceTokenId:request.sourceTokenId,targetActorKey:trigger.targetActorKey,targetTokenId:trigger.targetTokenId,slotLevel:request.slotLevel,startedAtWorldTime:request.castingContext.worldTime,expiresAtWorldTime:request.castingContext.worldTime+profile.durationSeconds,saveDc:request.guided.castingStats.saveDc,trigger:structuredClone(trigger)};

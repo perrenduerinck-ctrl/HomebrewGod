@@ -7748,6 +7748,12 @@ async function resolveSleepWakeAction(record,choice){
   if(currentIsDM!==true||!currentRoomCode||!currentUser?.uid)throw Error('Only the current room DM can record this wake action.');
   const roomCode=currentRoomCode,userUid=currentUser.uid;return wakeSleepingCreature({db,doc,runTransaction,serverTimestamp,roomCode,userUid,effectId:record.id,commandId:crypto.randomUUID(),review:captureConditionWakeReview(record,currentRoomData||{}),...choice,getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid})});
 }
+async function resolveBurningSpellTurn(record,choice){
+ if(currentIsDM!==true||record.roomCode!==currentRoomCode||!currentUser?.uid)throw Error('Only the current room DM can resolve this burning turn.');
+ const roomCode=currentRoomCode,userUid=currentUser.uid,{resolveHitSpellTurn}=await import('./spells/spellHitTurnPersistence.js');if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw Error('The room or account changed.');
+ const commandId=crypto.randomUUID(),result=await withOptionalRollChoice(optionalChoice=>resolveHitSpellTurn({db,doc,runTransaction,serverTimestamp,roomCode,userUid,effectId:record.id,commandId,...choice,optionalChoice,aliasTokenIds:(tokenSystem?.getRoomTokens?.()||[]).filter(token=>token.linkedCharacterId&&'characters:'+token.linkedCharacterId===record.spell.targetActorKey&&token.visibility!=='dm').map(token=>token.id),getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''})}),{document});
+ if(result?.receipt.passed&&currentRoomCode===roomCode&&currentUser?.uid===userUid)gameplayEffectRuntime.removeEffect(record.id,'burning-save');return result;
+}
 async function resolveSpellDamageSave(record,event){
  if(currentIsDM!==true||record.roomCode!==currentRoomCode)throw Error('Only the current room DM can resolve this save.');
  const roomCode=currentRoomCode,userUid=currentUser?.uid||'';const {resolveConditionDamageSave}=await import('./effects/conditionSavingThrowPersistence.js');if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw Error('The room or account changed.');const targetActorKey=record.spell.targetActorKey,token=findConditionTargetToken(record,tokenSystem?.getRoomTokens()||[]),deps={db,doc,runTransaction,serverTimestamp,roomCode,userUid,targetActorKey,effectId:record.id,damageEventId:event.id,targetTokenId:token?.id,getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''})};
@@ -8553,7 +8559,7 @@ async function beginCharacterSpellTargeting({
   activeSpellOutcomeRequestId = "";
   E.spellCastingPanel?.classList.remove("is-aiming");
   if(E.spellCastingIntentInput)E.spellCastingIntentInput.value="";
-  if(isPublicGuidedSpellContext({source:character,sourceToken:linkedToken}))activeMappedGuidedDeclarationControls=createMappedGuidedDeclarationControls({root:E.spellCastingPanel,intentInput:E.spellCastingIntentInput,spell,getTokens:()=>tokenSystem?.getRoomTokens?.()||[],onChange:renderSpellCastingPanel});
+  if(isPublicGuidedSpellContext({source:character,sourceToken:linkedToken}))activeMappedGuidedDeclarationControls=createMappedGuidedDeclarationControls({root:E.spellCastingPanel,intentInput:E.spellCastingIntentInput,spell,getTokens:()=>tokenSystem?.getRoomTokens?.()||[],getWeaponHitContext:()=>{const sourceToken=(tokenSystem?.getRoomTokens?.()||[]).find(row=>row.id===linkedToken?.id),latest=(characterCreatorSystem?.getState?.().characterCache||[]).find(row=>row.id===characterId)||character;return{room:currentRoomData,sourceToken,requests:(sourceToken?.linkedCharacterId?latest?.combat:latest?.spellcasting)?.spellOutcomes||[]};},onChange:renderSpellCastingPanel});
   spellOutcomePanelSystem?.collapse();
   activeSpellCastingSession =
     createSpellCastingSession({
@@ -8579,7 +8585,7 @@ async function beginCharacterSpellTargeting({
           const prepared=shared?(activeMappedGuidedDeclarationControls?.build(options)||buildMappedGuidedDeclaration(options)):null;
           outcomeRequest=shared?createGuidedSpellCast({id:outcomeRequestId,spell,source,sourceToken:{...actualCaster,...(source.kind==='monsters'?{linkedMonsterId:source.id}:{})},targets:prepared.targets,resourceSelection:slot,requesterUid:currentUser.uid,
             castingStats:{ability:slot.spellcastingAbility||(source.kind==='monsters'?String(character?.spellcasting?.ability||'int').toLowerCase():''),modifier:slot.spellcastingModifier??null,saveDc:slot.spellSaveDc??null,attackBonus:slot.spellAttackBonus??null},
-            declaration:prepared.declaration,
+            declaration:prepared.declaration,...(prepared.weaponHitSpellTrigger?{weaponHitSpellTrigger:prepared.weaponHitSpellTrigger}:{}),
             context:{roomCode:currentRoomCode,mapId:currentMapId,sceneId:actualCaster?.sceneId||'',floorId:actualCaster?.floorId||''},castingContext:gameplayEffectContext()}):null;
         }
         activeSpellOutcomeRequestId = outcomeRequest?.id || "";
@@ -12135,6 +12141,7 @@ function initializeApplicationShell() {
     onApply: applyGameplayEffect,
     onRemove: removeGameplayEffect,
     onResolveSave: resolveSpellConditionSave,
+    onResolveHitTurn: resolveBurningSpellTurn,
     onResolveDamageSave: resolveSpellDamageSave,
     onWakeCondition: resolveSleepWakeAction,
     onReviewTurn: resolveGameplaySpellTurnReview,

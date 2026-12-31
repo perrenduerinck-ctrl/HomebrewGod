@@ -1,4 +1,5 @@
 import {SPELL_CREATURE_TYPES} from '../spells/spellConditionRules.js';
+import {createAfterHitTurnControls} from './afterHitTurnControls.js';
 import {conditionEffectMatchesToken} from './conditionSourceRules.js';
 import {getEffectExpirationReason} from './effectDuration.js';
 import {spellTurnReviewReason,spellTurnReviewSignature} from './spellTurnReviewModel.js';
@@ -45,6 +46,7 @@ export function createEffectPanel({
   onApply = null,
   onRemove = null,
   onResolveSave = null,
+  onResolveHitTurn = null,
   onResolveDamageSave = null,
   onWakeCondition = null,
   onReviewTurn = null,
@@ -60,6 +62,7 @@ export function createEffectPanel({
   let tokenOptionsSignature = null;
   let targetNeedsChoice = false;
   let activeSignature = '';
+  const afterHitTurnControls=new Map();
   root.innerHTML = `
     <section class="hg-gameplay-effects">
       <div class="hg-effect-intro"><div><span>GAMEPLAY STATE</span><h3>Conditions, Buffs & Debuffs</h3><p>Rules remain authoritative. Visual effects are optional and cannot block changes.</p></div></div>
@@ -243,6 +246,7 @@ export function createEffectPanel({
       return;
     }
     const tokens = new Map((getTokens() || []).map((token) => [String(token.id || token.tokenId), token]));
+    afterHitTurnControls.clear();
     list.replaceChildren(...records.map((record) => {
       const item = document.createElement("article");
       item.className = "hg-gameplay-effect-card";
@@ -259,6 +263,9 @@ export function createEffectPanel({
       copy.append(title, detail);
       heading.append(icon, copy);
       item.append(heading);
+      if(record.spell?.afterHitSpell){const note=document.createElement('p');note.textContent=record.description;note.dataset.afterHitSpellRules=record.id;item.append(note);}
+      if(record.spell?.afterHitSpell&&onResolveHitTurn){const controls=createAfterHitTurnControls({document,record,getContext,getIsDm,onResolve:onResolveHitTurn,onNotice:setStatus,onChange:()=>renderActive()});afterHitTurnControls.set(record.id,controls);item.append(controls.root);}
+      if(record.spell?.afterHitSpellNeedsReview){const note=document.createElement('p');note.textContent='The saved after-hit spell needs DM review before resolving more damage.';item.append(note);}
       if(record.timing?.wardSourceReview){const note=document.createElement('p');note.dataset.wardManualSourceHistory=record.id;note.textContent='Ward source review · '+record.timing.wardSourceReview.creatureType+': '+record.timing.wardSourceReview.note;item.append(note);}
       if(record.timing?.wardSourceReviewNeedsReview){const note=document.createElement('p');note.textContent='This older ward source review needs DM verification.';item.append(note);}
       if (record.modifiers.length) {
@@ -311,6 +318,7 @@ export function createEffectPanel({
   }
 
   function refreshRepeatSaves(){
+    for(const controls of afterHitTurnControls.values())controls.refresh();
     const records=new Map(runtime.getSnapshot().map(record=>[record.id,record]));
     for(const button of root.querySelectorAll('[data-condition-repeat-save]')){
       const record=records.get(button.dataset.conditionRepeatSave),item=button.closest('.hg-gameplay-effect-card');let review='',timingNote='';

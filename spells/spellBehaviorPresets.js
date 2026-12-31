@@ -244,7 +244,7 @@ export function getPresetProjectileProfile(spell,slotLevel,characterLevel){
  return Object.freeze({count:table[threshold],label:p.label||'Projectile',damage:p.damage,separateAttacks:behavior.presets.includes('projectile-attack'),roll:p.roll});
 }
 
-export function getPresetTargetCount(spell,slotLevel){const behavior=getSpellBehavior(spell);if(behavior.weaponMark||behavior.weaponHitSpell)return 1;const targets=behavior.targets;return targets?Math.min(24,targets.baseCount+Math.max(0,Number(slotLevel)-targets.baseLevel)*targets.perSlot):null;}
+export function getPresetTargetCount(spell,slotLevel){const behavior=getSpellBehavior(spell);if(behavior.weaponMark)return 1;const targets=behavior.targets;return targets?Math.min(24,targets.baseCount+Math.max(0,Number(slotLevel)-targets.baseLevel)*targets.perSlot):null;}
 
 export function getPresetEntity(spell,slotLevel){const entity=getSpellBehavior(spell).entity;if(!entity)return null;if(entity.mode==='summon'&&entity.countMultipliers){const eligible=Object.entries(entity.countMultipliers).filter(([level])=>Number(level)<=Number(slotLevel)).sort((a,b)=>Number(b[0])-Number(a[0]));const multiplier=eligible[0]?.[1]||1;entity.countCr=Object.fromEntries(Object.entries(entity.countCr).map(([count,cr])=>[Number(count)*multiplier,cr]));}return entity;}
 

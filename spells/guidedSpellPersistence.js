@@ -78,7 +78,7 @@ export async function recordGuidedSpellDecision(d){
   const next=result.record,socialRows=await prepareGuidedSocialEvent(tx,{db:d.db,doc:d.doc,roomCode:d.roomCode,room,request,next,userUid:d.userUid,commandId});if(closed.receipt)next.interruption=closed.receipt;
   const companionActivation=await prepareGuidedCompanionActivation(tx,{d,room,actor,request,next});
   const weaponMarkMutation=await prepareWeaponMarkMutation(tx,{d,room,actor,request,next,captureRevision});
-  const weaponHitMutation=await prepareWeaponHitSpellMutation(tx,{d,room,actor,request,next,random});
+  const weaponHitMutation=await prepareWeaponHitSpellMutation(tx,{d,room,actor,request,next,random,captureRevision});
   const consumablePools=prepareSpellConsumableActivation({room,actor,request,next,commandId,userUid:d.userUid,atMillis});
   if(next.guided.status!=='active'&&next.concentration)clearConcentrationForSpell(state,next.spellId,next.concentrationStartedAtMillis);
   state.spellOutcomes=activateGuidedSpellMode(state.spellOutcomes,state.spellOutcomes.findIndex(row=>row.id===request.id),next,{commandId,byUid:d.userUid,atMillis,worldTime:room.worldTime});assertScope();
