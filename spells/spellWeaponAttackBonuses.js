@@ -3,6 +3,7 @@ import {conditionEffectMatchesToken} from '../effects/conditionSourceRules.js';
 import {validWeaponMarkCapture,weaponMarkActive,weaponMarkMatchesTarget,rollWeaponMarkHit} from './spellWeaponMark.js';
 import {assertWeaponMarkEffect} from './spellWeaponMarkEffect.js';
 import {validWeaponHitBonusDice} from './spellWeaponHitBonusDice.js';
+import {validAfterHitBonusCapture,validAfterHitBonusEntry} from './spellAfterHitBonus.js';
 const plain=value=>Boolean(value&&typeof value==='object'&&!Array.isArray(value));
 const exact=(value,keys)=>plain(value)&&Object.keys(value).length===keys.length&&Object.keys(value).every(key=>keys.includes(key));
 const id=value=>typeof value==='string'&&value.length>0&&value.length<=180&&!value.includes('/');
@@ -24,6 +25,7 @@ export function captureWeaponAttackBonuses(request,{actor,token,effects,targetEf
  request.notes+=' Spell bonuses on this hit: '+entries.map(row=>row.spellName+' '+(row.capture.profile.damage?.dice||row.capture.profile.damageDice)+' '+row.damage.damageType).join('; ')+'. They apply with this weapon hit.';
 }
 function validCapturedBonus(row,request,value){
+ if(validAfterHitBonusCapture(row.capture))return validAfterHitBonusEntry(row,request,value);
  if(validWeaponBuffCapture(row.capture))return validWeaponBuffHitDamage(row.damage,row.capture,'critical');
  const capture=row.capture,target=request.targets[0];return validWeaponMarkCapture(capture)&&capture.spellId===row.spellId&&capture.castId===row.castId&&capture.sourceActorKey===value.sourceActorKey&&capture.concentrationStartedAtMillis===row.concentrationStartedAtMillis&&value.worldTime>=capture.startedAtWorldTime&&value.worldTime<capture.expiresAtWorldTime&&weaponMarkMatchesTarget(capture,{id:target.tokenId,linkedCharacterId:target.characterId,linkedMonsterId:target.monsterId})&&validWeaponHitBonusDice(row.damage,{formula:capture.profile.damageDice,damageType:request.weaponDamage?.damageType||request.weaponCantrip?.weapon?.damageType,hitKind:'critical'});
 }

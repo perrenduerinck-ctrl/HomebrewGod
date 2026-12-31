@@ -1,6 +1,6 @@
 # Level 1 playability checklist
 
-[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 10 / Partial: 0 / Playable: 47 / Advanced: 0 / Complete: 0
+[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 8 / Partial: 2 / Playable: 47 / Advanced: 0 / Complete: 0
 
 **Playable or better: 47/57 (82.5%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
 
@@ -294,33 +294,34 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 Reviewed code: [data/levelOneWeaponBuffProfiles.js](../../data/levelOneWeaponBuffProfiles.js), [spells/spellWeaponBuff.js](../../spells/spellWeaponBuff.js), [spells/spellWeaponBuffRequest.js](../../spells/spellWeaponBuffRequest.js), [spells/spellWeaponAttackBonuses.js](../../spells/spellWeaponAttackBonuses.js), [spells/spellWeaponBuffHits.js](../../spells/spellWeaponBuffHits.js), [spells/spellWeaponBuffHitPersistence.js](../../spells/spellWeaponBuffHitPersistence.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomeProtocol.js](../../spells/spellOutcomeProtocol.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [combat/characterCombatCommands.js](../../combat/characterCombatCommands.js), [combat/monsterSpellcasting.js](../../combat/monsterSpellcasting.js), [combat/attackRollPersistence.js](../../combat/attackRollPersistence.js), [combat/weaponHitDamage.js](../../combat/weaponHitDamage.js), [spells/weaponCantrips.js](../../spells/weaponCantrips.js), [effects/effectModel.js](../../effects/effectModel.js), [effects/conditionPersistence.js](../../effects/conditionPersistence.js), [spells/spellOutcomePanel.js](../../spells/spellOutcomePanel.js), [tests/spell-weapon-buff.test.mjs](../../tests/spell-weapon-buff.test.mjs), [tests/spell-weapon-buff-casting.test.mjs](../../tests/spell-weapon-buff-casting.test.mjs), [tests/spell-weapon-buff-hits.test.mjs](../../tests/spell-weapon-buff-hits.test.mjs), [spells/spellWeaponBuffPanel.js](../../spells/spellWeaponBuffPanel.js), [tests/weapon-buffs-emulator.test.mjs](../../tests/weapon-buffs-emulator.test.mjs), [tests/level1-weapon-buffs.spec.mjs](../../tests/level1-weapon-buffs.spec.mjs), [tests/mapped-weapon-buffs.spec.mjs](../../tests/mapped-weapon-buffs.spec.mjs), [combat/attackRolls.js](../../combat/attackRolls.js), [combat/combatActionPlan.js](../../combat/combatActionPlan.js), [tests/spell-combat-regressions.test.mjs](../../tests/spell-combat-regressions.test.mjs), [app.js](../../app.js). Catalog selector: `getDefaultSpellById("divine-favor")`.
 
-### Ensnaring Strike — Not Started
+### Ensnaring Strike — Partial
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
-- **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** No spell-specific playable casting/control/cleanup workflow yet.
+- **Present:** Actual catalog timing, concentration, slot scaling and escape/save distinctions are captured in isolated bounded profiles; Wrathful Smite remains a separate next-hit spell. A typed declaration binds the original protected pending weapon hit, actual caster and actual just-hit victim. Misses, modified outcomes/damage, missing receipts and stale map/body/identity reject before payment. Real Paladin/Ranger ordinary and third-level class-slot and Bonus Action payment pass model/native tests without another attack or early HP change. Fresh payment time is captured. Searing preserves another concentration; Ensnaring starts its own original concentration. Concurrent duplicate confirmations charge once. Previously paid generic declarations remain readable without invented triggers or automatic effects. Fresh current-profile casts cannot silently pay from stale generic packets.
+- **Resolution:** mixed. Review: pending-level-review.
+- **Essential blockers:** Initial Strength saving throw with Large-or-larger advantage, success ending the original spell and failed-save restrained application remain unfinished. Start-turn piercing damage while restrained; action-based Strength Athletics escape by the target or a creature within reach; original concentration/minute ending and cleanup remain unfinished. Actual mapped trigger choice, DM activation, already-applied/external/private or unsupported-hit resolution, reload and full multiplayer lifecycle acceptance remain unfinished.
 - **Deferred automation / optional features:** Implement weapon/item linkage, hit or later triggers, original casting statistics, consumption and end/unequip/recast cleanup. Typed verbal component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **DM decisions and limits:** This is Partial local work and is not released. A profile and paid declaration alone do not establish playable effects. Automatic capture currently requires an actual protected pending public character weapon hit. Unarmed, historical/already-applied, transformed, private and unsupported hits need a separate genuine DM workflow, still to be implemented.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Spell-specific casting is not implemented. |
-| targeting | unreviewed | Spell-specific targeting is not implemented. |
+| casting | unreviewed | Actual class declarations/payment work through API and native storage; mapped trigger selection and DM activation remain unfinished. |
+| targeting | unreviewed | Protected pending hit binds the actual public caster/victim, with fresh source/map/floor/body checks. External/unarmed and mapped trigger workflows are unfinished. |
 | rolls | unreviewed | Spell-specific rolls is not implemented. |
 | damageHealing | unreviewed | Spell-specific damageHealing is not implemented. |
 | effects | unreviewed | Spell-specific effects is not implemented. |
-| resources | unreviewed | Spell-specific resources is not implemented. |
-| actionEconomy | unreviewed | Spell-specific actionEconomy is not implemented. |
-| duration | unreviewed | Spell-specific duration is not implemented. |
+| resources | verified | Actual Paladin/Ranger ordinary and third-level selected slot pays once in model/native tests; no original attack or initial damage is invented. |
+| actionEconomy | verified | The actual original attack paid its action. The after-hit spell spends one real current-caster-turn Bonus Action. Concurrent duplicate confirmations cannot charge again. |
+| duration | unreviewed | Fresh original payment time and fixed one-minute profile are captured; ongoing effects, repeat-turn ordering and cleanup remain unfinished. |
 | cleanup | unreviewed | Spell-specific cleanup is not implemented. |
-| persistence | unreviewed | Spell-specific persistence is not implemented. |
+| persistence | unreviewed | Five native SDK/owner/permission/concurrency/payment cases pass. Full actual effect, multiplayer reconnect and mapped lifecycle remain pending. |
 | dmResolution | unreviewed | Spell-specific dmResolution is not implemented. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("ensnaring-strike")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/levelOneWeaponHitProfiles.js](../../data/levelOneWeaponHitProfiles.js), [spells/spellWeaponHitSpells.js](../../spells/spellWeaponHitSpells.js), [spells/spellWeaponHitSpellCasting.js](../../spells/spellWeaponHitSpellCasting.js), [combat/spellRiderTurnCasting.js](../../combat/spellRiderTurnCasting.js), [combat/weaponHitDamage.js](../../combat/weaponHitDamage.js), [combat/actionEconomy.js](../../combat/actionEconomy.js). Catalog selector: `getDefaultSpellById("ensnaring-strike")`.
 
 ### Hunter's Mark — Playable
 
@@ -351,33 +352,34 @@ Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spell
 
 Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/levelOneWeaponMarkProfiles.js](../../data/levelOneWeaponMarkProfiles.js), [spells/spellWeaponMark.js](../../spells/spellWeaponMark.js), [spells/spellWeaponHitBonusDice.js](../../spells/spellWeaponHitBonusDice.js), [spells/spellWeaponBuff.js](../../spells/spellWeaponBuff.js), [combat/attackRollPersistence.js](../../combat/attackRollPersistence.js), [spells/spellWeaponAttackBonuses.js](../../spells/spellWeaponAttackBonuses.js), [spells/spellWeaponMarkEffect.js](../../spells/spellWeaponMarkEffect.js), [spells/spellWeaponMarkPersistence.js](../../spells/spellWeaponMarkPersistence.js), [effects/effectModel.js](../../effects/effectModel.js), [effects/conditionPersistence.js](../../effects/conditionPersistence.js), [spells/weaponMarkOperations.js](../../spells/weaponMarkOperations.js), [spells/spellWeaponMarkPanel.js](../../spells/spellWeaponMarkPanel.js), [spells/spellOutcomePanel.js](../../spells/spellOutcomePanel.js), [battleMap/castingSession.js](../../battleMap/castingSession.js), [combat/abilityChecks.js](../../combat/abilityChecks.js), [combat/savingThrowConsumption.js](../../combat/savingThrowConsumption.js). Catalog selector: `getDefaultSpellById("hunters-mark")`.
 
-### Searing Smite — Not Started
+### Searing Smite — Partial
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
-- **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** No spell-specific playable casting/control/cleanup workflow yet.
+- **Present:** Actual catalog timing, concentration, slot scaling and escape/save distinctions are captured in isolated bounded profiles; Wrathful Smite remains a separate next-hit spell. A typed declaration binds the original protected pending weapon hit, actual caster and actual just-hit victim. Misses, modified outcomes/damage, missing receipts and stale map/body/identity reject before payment. Real Paladin/Ranger ordinary and third-level class-slot and Bonus Action payment pass model/native tests without another attack or early HP change. Fresh payment time is captured. Searing preserves another concentration; Ensnaring starts its own original concentration. Concurrent duplicate confirmations charge once. Previously paid generic declarations remain readable without invented triggers or automatic effects. Fresh current-profile casts cannot silently pay from stale generic packets. DM approval appends initial Searing fire as a typed variant in the existing protected weapon-bonus header. Base weapon/target/roll and prior captured bonuses are retained; the original protected hit receipt is revised atomically. The usual hit applies combined weapon/fire damage with one concentration event, including criticals and upcasting. Initial fire capture survives the ongoing spell ending, without rerolling. Approval/apply replays, changed/stripped bonus data and unsettled original reactions reject or remain read-only. Desktop/phone approval, named bonus breakdown, apply and remount controls pass.
+- **Resolution:** mixed. Review: pending-level-review.
+- **Essential blockers:** Recurring start-turn fire damage followed by its Constitution save, original one-minute expiry and original-only cleanup remain unfinished. Actual mapped trigger choice, DM activation, recorded unarmed/already-applied/external/private or unsupported-hit resolution, reload and full multiplayer lifecycle acceptance remain unfinished. Original save-DC review when casting statistics are unknown, and preservation/continuation through unsupported hit bodies, require the unfinished dedicated DM controls.
 - **Deferred automation / optional features:** Implement weapon/item linkage, hit or later triggers, original casting statistics, consumption and end/unequip/recast cleanup. Typed verbal component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **DM decisions and limits:** This is Partial local work and is not released. A profile and paid declaration alone do not establish playable effects. Automatic capture currently requires an actual protected pending public character weapon hit. Unarmed, historical/already-applied, transformed, private and unsupported hits need a separate genuine DM workflow, still to be implemented.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Spell-specific casting is not implemented. |
-| targeting | unreviewed | Spell-specific targeting is not implemented. |
-| rolls | unreviewed | Spell-specific rolls is not implemented. |
-| damageHealing | unreviewed | Spell-specific damageHealing is not implemented. |
+| casting | unreviewed | Actual class declarations/payment work through API and native storage; mapped trigger selection and DM activation remain unfinished. |
+| targeting | unreviewed | Protected pending hit binds the actual public caster/victim, with fresh source/map/floor/body checks. External/unarmed and mapped trigger workflows are unfinished. |
+| rolls | unreviewed | The actual final protected weapon hit is reused, including closed-reaction review and original critical outcome. Repeat Constitution saves remain unfinished. |
+| damageHealing | unreviewed | Initial fire is now applied within the original protected hit with correct ordinary/critical/upcast damage, fire defenses and one combined concentration check. Recurring start-turn fire before its Constitution save remains unfinished. |
 | effects | unreviewed | Spell-specific effects is not implemented. |
-| resources | unreviewed | Spell-specific resources is not implemented. |
-| actionEconomy | unreviewed | Spell-specific actionEconomy is not implemented. |
-| duration | unreviewed | Spell-specific duration is not implemented. |
+| resources | verified | Actual Paladin/Ranger ordinary and third-level selected slot pays once in model/native tests; no original attack or initial damage is invented. |
+| actionEconomy | verified | The actual original attack paid its action. The after-hit spell spends one real current-caster-turn Bonus Action. Concurrent duplicate confirmations cannot charge again. |
+| duration | unreviewed | Fresh original payment time and fixed one-minute profile are captured; ongoing effects, repeat-turn ordering and cleanup remain unfinished. |
 | cleanup | unreviewed | Spell-specific cleanup is not implemented. |
-| persistence | unreviewed | Spell-specific persistence is not implemented. |
+| persistence | unreviewed | 26 related native payment/owner/SDK/permission/concurrency/weapon-bonus cases pass, including seven new hit-spell cases;ten desktop/phone initial/legacy bonus controls pass. Full burn/Ensnaring effects, actual mapped casting, external workflows and reconnect cleanup remain pending. |
 | dmResolution | unreviewed | Spell-specific dmResolution is not implemented. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("searing-smite")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [data/levelOneWeaponHitProfiles.js](../../data/levelOneWeaponHitProfiles.js), [spells/spellWeaponHitSpells.js](../../spells/spellWeaponHitSpells.js), [spells/spellWeaponHitSpellCasting.js](../../spells/spellWeaponHitSpellCasting.js), [combat/spellRiderTurnCasting.js](../../combat/spellRiderTurnCasting.js), [combat/weaponHitDamage.js](../../combat/weaponHitDamage.js), [combat/actionEconomy.js](../../combat/actionEconomy.js), [spells/spellAfterHitBonus.js](../../spells/spellAfterHitBonus.js), [spells/spellWeaponHitSpellPersistence.js](../../spells/spellWeaponHitSpellPersistence.js), [spells/spellWeaponAttackBonuses.js](../../spells/spellWeaponAttackBonuses.js), [spells/spellOutcomePanel.js](../../spells/spellOutcomePanel.js). Catalog selector: `getDefaultSpellById("searing-smite")`.
 
 ### Wrathful Smite — Not Started
 

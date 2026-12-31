@@ -2126,7 +2126,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Needs weapon-hit linkage, delayed triggers, and attack/action integration.",
+      "remaining": "Supported listed results. Cast only immediately after the actual eligible weapon hit using the original caster Bonus Action and selected class slot. The actual just-hit victim is the recipient, not the caster despite Self range. Review the original hit and actual timing before payment and DM approval. Searing Smite adds fire to that hit and repeats start-turn fire before its Constitution save without concentration. Ensnaring Strike uses its initial Strength save, Large-or-larger advantage, restrained-target piercing damage and action-based Strength Athletics escape. Preserve original concentration and minute where applicable. Already-resolved, unarmed, private or unsupported hits need separate genuine DM resolution; never fabricate an engine hit or apply original damage or action costs twice.",
       "warnings": []
     },
     {
@@ -2959,7 +2959,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Needs weapon-hit linkage, delayed triggers, and attack/action integration.",
+      "remaining": "Supported listed results. Cast only immediately after the actual eligible weapon hit using the original caster Bonus Action and selected class slot. The actual just-hit victim is the recipient, not the caster despite Self range. Review the original hit and actual timing before payment and DM approval. Searing Smite adds fire to that hit and repeats start-turn fire before its Constitution save without concentration. Ensnaring Strike uses its initial Strength save, Large-or-larger advantage, restrained-target piercing damage and action-based Strength Athletics escape. Preserve original concentration and minute where applicable. Already-resolved, unarmed, private or unsupported hits need separate genuine DM resolution; never fabricate an engine hit or apply original damage or action costs twice.",
       "warnings": []
     },
     {

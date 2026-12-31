@@ -1,0 +1,8 @@
+const freeze=value=>{for(const child of Object.values(value))if(child&&typeof child==='object')freeze(child);return Object.freeze(value);};
+// Preserve the catalog's explicit mixed-edition/homebrew mechanics. In
+// particular, Searing Smite and Ensnaring Strike are paid after an actual hit.
+export const LEVEL_ONE_WEAPON_HIT_PROFILES=freeze({
+ 'ensnaring-strike':{version:1,kind:'after-hit-spell',trigger:'immediately-after-hit',eligibleAttack:'weapon',cost:'bonus',durationSeconds:60,concentration:true,initialDamage:null,initialSave:{ability:'str',largeOrLargerAdvantage:true,successEndsSpell:true},condition:'restrained',periodic:{trigger:'start-target-turn',damageType:'piercing',dicePerSlot:'1d6',save:null},escape:{cost:'action',ability:'str',skill:'athletics',actor:'target-or-creature-within-reach',successEndsSpell:true}},
+ 'searing-smite':{version:1,kind:'after-hit-spell',trigger:'immediately-after-hit',eligibleAttack:'melee-weapon-or-unarmed',cost:'bonus',durationSeconds:60,concentration:false,initialDamage:{damageType:'fire',dicePerSlot:'1d6',partOfOriginalHit:true,critical:'double-dice'},initialSave:null,condition:null,periodic:{trigger:'start-target-turn',damageType:'fire',dicePerSlot:'1d6',save:{ability:'con',timing:'after-damage',successEndsSpell:true}},escape:null},
+ 'wrathful-smite':{version:1,kind:'next-hit-spell',trigger:'next-melee-weapon-hit',eligibleAttack:'melee-weapon',cost:'bonus',durationSeconds:60,concentration:true,initialDamage:{damageType:'psychic',dice:'1d6',partOfOriginalHit:true,critical:'double-dice'},initialSave:{ability:'wis',largeOrLargerAdvantage:false,successEndsSpell:true},condition:'frightened',periodic:null,escape:{cost:'action',ability:'wis',skill:null,actor:'target',successEndsSpell:true}}
+});
