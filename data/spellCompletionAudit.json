@@ -7788,17 +7788,28 @@
     {
       "id": "hunters-mark",
       "level": 1,
-      "status": "not-started",
+      "status": "playable",
       "group": "weapon-rider",
-      "catalogFingerprint": "cb9c150140725efdb923a95062085b711b1df895c595ed9c3c48bf47c2adbf50",
-      "reviewDepth": "catalog/profile baseline plus narrative-branch review",
+      "catalogFingerprint": "afbc2c9c19fce567c9921c08aab6ac5970d64dc326d4fdc9301a12765e6e6984",
+      "reviewDepth": "Individual actual Ranger mapped casting/weapon-hit/retarget/finding/reconnect lifecycle, protected original Effects and recorded DM timing/unknown facts",
       "implemented": [
-        "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present."
+        "Typed original quarry profile and actual Ranger declaration/payment: one selected slot and bonus action, one target, concentration and no immediate damage/save/attack. Third-level payment captures the existing eight-hour duration profile.",
+        "Reusable weapon-hit bonus dice preserve original weapon type, fixed1d6 and critical doubling. Pure quarry identity, search-purpose, original duration/concentration and subsequent-turn retarget contracts pass; existing Divine Favor/weapon damage behavior is retained.",
+        "Fresh actual caster/target identity, map/floor and payment-time guards now precede resource commit. Real DM seen/range approval creates one indexed source/cast-bound normal effect with original concentration/expiry; duplicate approvals are read-only.",
+        "Ordinary recorded weapon hits now include fixed quarry dice in the same protected hit, double only dice on criticals and create one combined concentration check. Same weapon-type damage is grouped before resistance rounding. Current typed bonus captures cannot be stripped or altered; recorded damage survives later spell ending.",
+        "Guided original-ending and ordinary Effects removal both clean only the matching mark/indexes/concentration, preserving newer spells and SDK values. Desktop/phone approval, error recovery, player view and ending controls pass.",
+        "Protected DM-reviewed subsequent-turn retargeting now spends the actual caster bonus once, moves bound actor/token indexes and preserves original slot, concentration and deadline. Historical defeat is explicit when the quarry revived, changed form or left the map; no synthetic zero-HP or turn counters are invented.",
+        "Wisdom Perception/Survival checks to find this exact quarry reuse ordinary advantage/disadvantage, fear, extra-die and one-use consumption rules. Unknown DCs remain unresolved and no location/story outcome is invented. Already-resolved checks and manual/monster weapon hits record actual rulings without applying HP/actions/saves twice.",
+        "Independent saved-effect controls survive recent-cast pruning, preserve focused drafts and reject stale quarry captures. Desktop/phone approval, retarget, finding, remount and original-ending journeys pass; eight native permission/concurrency/SDK cases include the new operations.",
+        "Actual mapped casting exposed a checked single-quarry target still requiring an unrelated template lock. The casting session now accepts exactly one freshly available selected quarry and rejects stale, missing or multiple selections. Thirty-eight selection/session/operation models pass."
       ],
-      "missingMechanics": [
-        "No spell-specific playable casting/control/cleanup workflow yet."
+      "missingMechanics": [],
+      "limitations": [
+        "Previously paid generic Hunter Mark declarations retain their original manual records and gain no invented benefit.",
+        "Defeat after marking and a later caster turn are explicit DM-reviewed facts. Historical defeat requires an additional review when current HP does not establish it. Finding results never automatically reveal a location.",
+        "External hit records require damage/defenses/combined concentration and original action to be resolved beforehand. These records do not apply them again.",
+        "Playable candidate is locally checked, not confirmed live. Unknown sight, range, historical defeat, later-turn timing and scene/action costs require genuine recorded DM decisions. Automatic turn/defeat inference remains advanced work."
       ],
-      "limitations": [],
       "sharedBlockers": [],
       "reviewedCode": [
         "data/defaultSpells.js",
@@ -7807,66 +7818,80 @@
         "spells/guidedSpellCasts.js",
         "spells/guidedSpellPanel.js",
         "spells/guidedSpellPersistence.js",
-        "spells/spellOutcomes.js"
+        "spells/spellOutcomes.js",
+        "data/levelOneWeaponMarkProfiles.js",
+        "spells/spellWeaponMark.js",
+        "spells/spellWeaponHitBonusDice.js",
+        "spells/spellWeaponBuff.js",
+        "combat/attackRollPersistence.js",
+        "spells/spellWeaponAttackBonuses.js",
+        "spells/spellWeaponMarkEffect.js",
+        "spells/spellWeaponMarkPersistence.js",
+        "effects/effectModel.js",
+        "effects/conditionPersistence.js",
+        "spells/weaponMarkOperations.js",
+        "spells/spellWeaponMarkPanel.js",
+        "spells/spellOutcomePanel.js",
+        "battleMap/castingSession.js",
+        "combat/abilityChecks.js",
+        "combat/savingThrowConsumption.js"
       ],
-      "guidedJudgmentReviewed": false,
+      "guidedJudgmentReviewed": true,
       "previousClassification": "not-started",
       "playability": {
-        "reviewState": "pending-level-review",
-        "resolutionMode": "none",
-        "essentialBlockers": [
-          "No spell-specific playable casting/control/cleanup workflow yet."
-        ],
+        "reviewState": "reviewed",
+        "resolutionMode": "mixed",
+        "essentialBlockers": [],
         "deferredFeatures": [
-          "Implement weapon/item linkage, hit or later triggers, original casting statistics, consumption and end/unequip/recast cleanup.",
+          "Automatic defeat/turn-history inference, advanced weapon rider combinations and unusual historical external-hit reconstruction remain future automation; essential retargeting and external resolution use explicit recorded DM reviews.",
           "Typed verbal component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
           "Protected private-caster/target execution and records are not equivalent to the public path."
         ],
-        "executionPath": "spells/spellOutcomes.js",
+        "executionPath": "spells/spellWeaponMark.js",
         "requirements": {
           "casting": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific casting is not implemented."
+            "state": "verified",
+            "evidence": "Actual Ranger class/source, one-target declaration and ordinary/third-level slot payment pass with no immediate damage."
           },
           "targeting": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific targeting is not implemented."
+            "state": "dm-guided",
+            "evidence": "Fresh public identity/map/floor and payment-time guards precede resource commit. Original sight and range require actual typed DM approval; desktop/phone controls and native rejection/atomicity cases pass."
           },
           "rolls": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific rolls is not implemented."
+            "state": "verified",
+            "evidence": "Initial cast has no attack/save. Later quarry damage uses shared immutable weapon-hit dice, actual weapon type and critical doubling in the original protected weapon event."
           },
           "damageHealing": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific damageHealing is not implemented."
+            "state": "verified",
+            "evidence": "Actual native recorded weapon hit includes the fixed quarry bonus in one combined damage/concentration event. Same weapon-type resistance is rounded once; capture alteration/stripping and replay are rejected."
           },
           "effects": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific effects is not implemented."
+            "state": "dm-guided",
+            "evidence": "Indexed original quarry, fixed weapon bonus, DM-reviewed defeat/subsequent-turn retarget, scoped finding checks and already-resolved external-hit records pass models/native/UI. Automatic historical zero-HP/turn inference is deferred, not fabricated."
           },
           "resources": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific resources is not implemented."
+            "state": "verified",
+            "evidence": "Actual Ranger selected-slot payment and concentration are preserved. Pure upcast durations match1/8/24hours without damage scaling."
           },
           "actionEconomy": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific actionEconomy is not implemented."
+            "state": "verified",
+            "evidence": "Initial Ranger bonus action and one selected slot pay once. Actual current-caster-turn retarget spends one bonus without declaring a new spell. Search scene/action cost and external attack cost require actual DM review; external paths do not spend again."
           },
           "duration": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific duration is not implemented."
+            "state": "verified",
+            "evidence": "Original fresh payment time, fixed1/8/24-hour slot durations and exact original concentration identity are preserved through normal serialized effects. Model/native ending checks pass."
           },
           "cleanup": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific cleanup is not implemented."
+            "state": "verified",
+            "evidence": "Guided ending and ordinary Effects removal delete only the bound mark and indexes and clear only matching original concentration, preserving a newer spell and its pending checks."
           },
           "persistence": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific persistence is not implemented."
+            "state": "verified",
+            "evidence": "49 related native SDK/permission/concurrency/indexing cases pass, including eight quarry cases. Independent controls survive pruned casts/remounts. Actual desktop/phone Ranger mapped journeys verify casting, combined damage, retarget/finding, reload and cleanup; corrected opening synchronization and both Paladin legacy journeys pass."
           },
           "dmResolution": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific dmResolution is not implemented."
+            "state": "dm-guided",
+            "evidence": "Original sight/range, actual defeat and later turn, historical form/revival/off-map defeat, scoped finding results and external weapon damage are recorded with explicit decisions. Unknown facts remain unknown and private facts are excluded."
           }
         }
       }

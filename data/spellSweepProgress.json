@@ -3,7 +3,7 @@
   "updatedAt": "2026-12-30",
   "phase": 2,
   "phaseLabel": "Playable implementation sweep",
-  "releaseState": "CONFIRMED LIVE L1Y4bb4c6ee:all7main+deployment,40exactfiles13publicfixtures;liveLevel1 44/57 Playable77.2%,catalog95/368 Playable25.8%. Map+UnseenServant merged inb5b7e529 afterall7exact-head checks;actualmaintree9f029f2b equalscheckedsource;mainpublication52863969056andindependentpublicconfirmationpending. Itscandidateis45/57 and96/368 Playable. GoodberryPR1551192942wasPUSHED DRAFT;thisintegration includes the merged tile-edge repair and retains its new cache key with the Goodberry cohort. Awaitfresh exact-head/main/deployment/publicchecks. GoodberrycandidateLevel1 46/57 Playable80.7%,0Partial11NotStarted;catalog97/368 Playable26.4%,67Partial204NotStarted;Cantrips45/45;Advanced/Complete0. OnlyGoodberryreviewchangedrelative toL1Z;all367otherreviewsandseparateDash/falling/backendworkpreserved.",
+  "releaseState": "CONFIRMED LIVE Goodberry2b5bf9d0: all7 main+deployment/smoke gates,23 exact published files and3 published browser journeys. Live Level1 46/57 Playable80.7%,0Partial11NotStarted;catalog97/368 Playable26.4%,67Partial204NotStarted;Cantrips45/45;Advanced/Complete0. Includes map+UnseenServantb5b7e529. PUSHED Hunter Mark candidate on ai/level1-weapon-marks-20261230, awaiting exact-head hosted checks:Level1 47/57 Playable82.5%,0Partial10NotStarted;catalog98/368 Playable26.6%,67Partial203NotStarted. Broader49 native and20 browser regressions passed;two mapped opening-race failures corrected and all4 Ranger/Paladin journeys pass. All14 generated-website journeys pass. All227 registered local node commands were exercised:221 pass;6 existing external Firebase.js mirror differences against separately pending Dash/falling rules remain unchanged. Final exact-head hosted/main/deployment/public checks remain required. Only Hunter Mark review changes;367 others and all saved/custom/paid content preserved. Separate Dash/falling/backend work remains intact.",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -169,7 +169,7 @@
     },
     "L1N found generic buff duration parsing converted hours to seconds before normalization capped the scalar at 9,999. Local parser now preserves the original hour/minute/day unit; Mage Armor 8-hour and actual-payment tests pass. Native/broader release acceptance still pending in L1N; no deployed fix is claimed."
   ],
-  "nextBatch": "Finish current Goodberry release checks and preserve the separate map publication, then group remaining Level1 weapon-hit effects and common buffs. Do not start higher levels while Level1 remains incomplete.",
+  "nextBatch": "Finish this checked quarry release, then remaining Level1 hit-trigger weapon spells (Ensnaring Strike, Searing Smite and Wrathful Smite) using shared paid activation/hit/effect rules. Continue the other remaining Level1 spells before Level2. Preserve actual catalog/homebrew rules; optional enforcement remains deferred.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -676,8 +676,15 @@
       "summary": "Removed per-tile image borders and the selected-tile outline/glow. The placement anchor remains obvious on its label. Same saved tiles, images, GIFs and navigation are preserved; different artwork is not fabricated into seamless content. No spell audit row changes.",
       "validation": "Five actual DM/player desktop/phone navigation/reload/character-placement journeys pass with geometric no-gap/no-border/no-frame assertions.31 cache/navigation/movement models and integrated Pages build pass. New source-owned release checks remain required.",
       "releaseState": "MERGED asb5b7e5297f3f79159d414802100a5ad3dd599827 afterall7exact-head checks;actualmaintree9f029f2bcff40024552b06b5286b3f12391cbdb5 equalscheckedsource.Main/deployment/publicconfirmation52863969056pending;notconfirmedlive."
+    },
+    {
+      "id": "L1AB — quarry mark foundations",
+      "date": "2026-12-30",
+      "summary": "Hunter Mark now meets essential local Playable acceptance: actual Ranger class/slot/bonus payment, typed original DM sight/range approval, indexed Effects concentration/deadline, same-hit weapon damage and grouped resistance/critical handling, actual bonus retarget with recorded historical defeat/later-turn facts, scoped Wisdom finding checks, record-only external hits, independent controls, reload and original-only cleanup. No invented location/story or automatic defeat counters. Fixed a real checked-quarry selection/template-lock mismatch.",
+      "validation": "138 related models;49 broader native SDK/permission/concurrency/indexing cases;20 broader desktop/phone cases plus corrected full4 Ranger/Paladin journeys pass. Native/UI counts overlap older foundations and are not summed. The initial broad run exposed a test opening race; waiting for the actual attack card before opening the results panel fixes it, with no force clicks or weakened assertions. Current cache/history aliases and test registration are updated. All14 generated-website journeys pass. All227 registered local node commands exercised:221 pass and6 unchanged external Firebase.js mirror comparisons remain. Exact-head hosted/main/deployment/public checks remain required.",
+      "releaseState": "PUSHED Playable candidate; hosted/main/deployment/public checks required before a live claim. Confirmed live Goodberry2b5bf9d0 remains Level1 46/57,catalog97/368."
     }
   ],
   "benchmark": "playable-first-v1",
-  "currentBatch": "L1AA — checked Goodberry candidate integrated with the merged map repair"
+  "currentBatch": "L1AB — Hunter Mark Playable candidate: paid quarry, same-hit weapon damage, original-deadline bonus retarget, scoped finding and recorded DM resolution"
 }

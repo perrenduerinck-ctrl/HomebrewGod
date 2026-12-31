@@ -2598,7 +2598,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Needs weapon-hit linkage, delayed triggers, and attack/action integration.",
+      "remaining": "Supported listed results. Choose one actual seen creature within 90 feet. Initial casting uses one bonus action and the chosen spell slot. No attack, saving throw or damage occurs during casting. The original quarry takes an additional 1d6 of the actual weapon damage type only on weapon hits; critical hits double the dice. Wisdom Perception or Survival checks to find that quarry have advantage, with normal cancellation. After the original quarry drops to zero HP, marking a new seen creature within range uses a bonus action on a subsequent own turn. Retargeting preserves the original concentration deadline. Upcasting extends duration, not damage.",
       "warnings": []
     },
     {

@@ -9,6 +9,7 @@ import {clearConcentrationForSpell} from '../combat/concentrationChecks.js';
 import {activateGuidedSpellMode,isGuidedSpellCast,decideGuidedSpellCast,stopGuidedSpellCast,guidedSpellCastEnding} from './guidedSpellCasts.js';
 import {decideGuidedEnvironmentCleanup} from './guidedEnvironmentCleanup.js';
 import {prepareGuidedCompanionActivation,prepareGuidedCompanionCleanup} from './guidedCompanionPersistence.js';
+import {prepareWeaponMarkMutation} from './spellWeaponMarkPersistence.js';
 import {prepareSpellConsumableActivation} from './spellConsumableCasting.js';
 const copy=cloneFirestoreData;
 const note=value=>typeof value==='string'&&value.trim().length>0&&value.length<=500;
@@ -75,6 +76,7 @@ export async function recordGuidedSpellDecision(d){
   const result=d.sync===true?stopGuidedSpellCast(request,decision):decideGuidedSpellCast(request,decision);
   const next=result.record,socialRows=await prepareGuidedSocialEvent(tx,{db:d.db,doc:d.doc,roomCode:d.roomCode,room,request,next,userUid:d.userUid,commandId});if(closed.receipt)next.interruption=closed.receipt;
   const companionActivation=await prepareGuidedCompanionActivation(tx,{d,room,actor,request,next});
+  const weaponMarkMutation=await prepareWeaponMarkMutation(tx,{d,room,actor,request,next,captureRevision});
   const consumablePools=prepareSpellConsumableActivation({room,actor,request,next,commandId,userUid:d.userUid,atMillis});
   if(next.guided.status!=='active'&&next.concentration)clearConcentrationForSpell(state,next.spellId,next.concentrationStartedAtMillis);
   state.spellOutcomes=activateGuidedSpellMode(state.spellOutcomes,state.spellOutcomes.findIndex(row=>row.id===request.id),next,{commandId,byUid:d.userUid,atMillis,worldTime:room.worldTime});assertScope();
@@ -82,6 +84,7 @@ export async function recordGuidedSpellDecision(d){
   tx.update(sourceRef,{[d.sourceKind==='characters'?'combat':'spellcasting']:state,revision:(Number(sourceSnap.data().revision)||0)+1,updatedAtMillis:atMillis,updatedAt:d.serverTimestamp()});
   tx.update(roomRef,{...(controlRows?{controlledCantripEvents:controlRows}:{}),...(socialRows?{socialInfluences:socialRows}:{}),...(consumablePools?{spellConsumablePools:consumablePools}:{}),...(closed.receipt?{castInterruptions:closed.rows}:{}),guidedSpellDecisionRevision:revision+1,updatedAt:d.serverTimestamp()});
   companionActivation?.write();
+  weaponMarkMutation?.write();
   return {changed:true,record:copy(next)};
  });
 }

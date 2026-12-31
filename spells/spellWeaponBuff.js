@@ -1,5 +1,5 @@
 import {clearConcentrationForSpell} from '../combat/concentrationChecks.js';
-import {rollSpellDice,validSavedSpellDiceRoll} from './spellDice.js';
+import {rollWeaponHitBonusDice,validWeaponHitBonusDice} from './spellWeaponHitBonusDice.js';
 import {baseSpellDurationSeconds} from './spellDuration.js';
 import {DAMAGE_TYPES} from '../combat/damageResponses.js';
 const plain=value=>Boolean(value&&typeof value==='object'&&!Array.isArray(value));
@@ -17,11 +17,10 @@ export function normalizeWeaponBuffMetadata(spell={}){if(spell.weaponBuff===unde
 // this roll creates no attack, spell slot, reaction, concentration or critical.
 export function rollWeaponBuffHit(capture,{hitKind,attackCategory,random=Math.random}={}){
  if(!validWeaponBuffCapture(capture)||attackCategory!=='weapon'||!['hit','critical'].includes(hitKind))throw Error('Choose an actual weapon hit or critical hit before resolving its spell bonus.');
- const formula=capture.profile.damage.dice,normal=rollSpellDice(formula,random),criticalRoll=rollSpellDice(hitKind==='critical'?formula:'0',random);
- return {...normal,damageType:capture.profile.damage.damageType,criticalRoll,criticalBonus:criticalRoll.total};
+ return rollWeaponHitBonusDice({formula:capture.profile.damage.dice,damageType:capture.profile.damage.damageType,hitKind,random});
 }
 export function validWeaponBuffHitDamage(value,capture,hitKind){
- return validWeaponBuffCapture(capture)&&['hit','critical'].includes(hitKind)&&exact(value,['formula','total','rolls','damageType','criticalRoll','criticalBonus'])&&value.formula===capture.profile.damage.dice&&value.damageType===capture.profile.damage.damageType&&validSavedSpellDiceRoll(value)&&validSavedSpellDiceRoll(value.criticalRoll)&&exact(value.criticalRoll,['formula','total','rolls'])&&value.criticalRoll.formula===(hitKind==='critical'?capture.profile.damage.dice:'0')&&value.criticalBonus===value.criticalRoll.total;
+ return validWeaponBuffCapture(capture)&&validWeaponHitBonusDice(value,{formula:capture.profile.damage.dice,damageType:capture.profile.damage.damageType,hitKind});
 }
 export function assertWeaponBuffBinding(effect,{sourceActorKey,sourceTokenId,concentration,worldTime}={}){
  const spell=effect?.spell||effect?.timing?.spell||{},capture=spell.weaponBuff;
