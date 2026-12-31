@@ -17,6 +17,7 @@ export const SIDEBAR_SECTIONS = Object.freeze([
       { id: "tool-effects", icon: "✦", label: "Effects", action: "tool", target: "effects", room: true },
       { id: "tool-token", icon: "⬡", label: "Token Builder", action: "tool", target: "tokenBuilder", room: true, roles: ["dm"] },
       { id: "tool-map", icon: "▦", label: "Map Builder", action: "tool", target: "mapBuilder", room: true, roles: ["dm"] },
+      { id: "tool-loot", icon: "◉", label: "Loot Roulette", action: "tool", target: "lootWheel", room: true, roles: ["dm"] },
       { id: "tool-drawing", icon: "✎", label: "Map Drawing", action: "tool", target: "drawing", room: true },
       { id: "tool-options", icon: "⚙", label: "Display / Audio", action: "tool", target: "displayOptions", room: true }
     ]

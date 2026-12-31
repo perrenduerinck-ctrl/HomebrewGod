@@ -259,6 +259,8 @@ import {
 } from "./shared/securityPersistence.js";
 import { createSidebarNavigation } from "./ui/navigation/sidebar.js?v=foundation-milestone-20260915";
 import { createToolDrawer } from "./ui/navigation/toolDrawer.js?v=foundation-milestone-20260915";
+import { createLootWheel } from "./loot/lootWheel.js";
+import { createLootWheelPersistence } from "./loot/lootWheelPersistence.js";
 import {
   installVisualPolish,
   requestAppConfirmation
@@ -898,6 +900,7 @@ const appRealtimeListeners =
 let activeMainScreenName = "";
 let navigationController = null;
 let navigationToolDrawer = null;
+let lootWheelTool = null;
 let activeEffectsPanel = null;
 
 let tokenSystem = null;
@@ -3178,6 +3181,7 @@ function getSafeMapName(fileName) {
 }
 
 function setDmControlsVisible(isVisible) {
+  lootWheelTool?.invalidateScope();
   if (!isVisible && activeSpellPreviewSession) {
     resetSpellPreviewVfxState({ clearSpell: true });
     activeSpellTemplateInstruction = null;
@@ -12070,6 +12074,31 @@ initiativeSystem.subscribe(function () {
 // =====================================================
 
 function openNavigationTool(toolName, trigger) {
+  if (toolName === "lootWheel") {
+    if (!currentIsDM || !currentRoomCode || !currentUser?.uid) return false;
+    if (activeMainScreenName !== "battle") navigateMainScreen("battle");
+    if (!lootWheelTool) {
+      const getScope = () => ({ roomCode: currentRoomCode || "", userId: currentUser?.uid || "", isDm: currentIsDM === true });
+      lootWheelTool = createLootWheel({
+        document, getScope,
+        persistence: createLootWheelPersistence({ db, doc, getDoc, runTransaction, serverTimestamp, getScope }),
+        loadLibrary: () => getMagicItemPersistenceSystem().list(),
+        loadCharacters: async ({ roomCode }) => {
+          const snapshot = await getDocs(collection(db, "rooms", roomCode, "characters"));
+          return snapshot.docs.filter(entry => {
+            const data = entry.data();
+            return Boolean(data.ownerUid) && (!data.roomCode || data.roomCode === roomCode);
+          }).map(entry => {
+            const data = entry.data();
+            return { id: entry.id, name: data.identity?.name || data.name || "Unnamed character" };
+          }).sort((left, right) => left.name.localeCompare(right.name));
+        }
+      });
+    }
+    const opened = navigationToolDrawer?.open({ label: "Loot Roulette", element: lootWheelTool.root, trigger }) || false;
+    if (opened) void lootWheelTool.refresh();
+    return opened;
+  }
   if (!getTokenOperationRoomCode()) return false;
   if (toolName === "journal") {
     return navigationToolDrawer?.open({
