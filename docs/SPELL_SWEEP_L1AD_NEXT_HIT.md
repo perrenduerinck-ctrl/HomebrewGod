@@ -1,0 +1,11 @@
+# Level 1 — next-hit spell foundation
+
+This isolated draft begins Wrathful Smite after the checked Searing/Ensnaring candidate in PR158. It is not part of that release and does not change its source tree. No additional spell is promoted: Wrathful remains Not Started until meaningful casting and its essential lifecycle are connected and verified.
+
+The actual catalog uses the legacy2014 rules: Bonus Action before the next melee weapon hit, concentration for one minute, fixed1d6 psychic even with a higher paid slot, initial Wisdom save for frightened, then the victim's Action Wisdom ability check to end it. Unarmed/ranged attacks,2024 after-hit payment, repeat saving throws and slot-scaled damage must not be substituted.
+
+The first shared foundation stores the original caster/body, paid slot, immutable next-hit profile, DC, concentration timestamp and world-time deadline. It reuses the bounded weapon bonus dice helper, validates critical-only initial doubling and preserves the capture through ordinary Effect serialization. Character aliases represent one caster; independent monster bodies cannot borrow the original body's active capture. Missing/changed original fields remain reviewable rather than silently becoming working effects.
+
+Four new focused cases and21 existing Searing/external cases pass (25 total). Initial fixture attempts omitted required ordinary Effect name/room fields; corrected fixtures retain the real normalizer requirements. No actor resources, attack results, active-effect records or saved/custom content are written by this foundation alone.
+
+Next: connect actual pre-cast class/monster resource and Bonus Action payment, the original armed Effect, first eligible protected or DM-reviewed melee weapon hit, fixed psychic damage in one combined concentration event, original Wisdom save/frightened source binding, Action Wisdom check and original-only cleanup. Reuse normal guided casts, captured weapon bonuses, saving throws, conditions and the recorded external-hit workflow. Preserve earlier paid generic declarations and avoid a parallel active-effect ledger. Real native, map, reload and generated-site acceptance are required before promotion or release.
