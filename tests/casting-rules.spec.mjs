@@ -223,18 +223,21 @@ test('projectile targeting: an unassigned original target can disappear without 
 });
 
 
-test('homebrew selection: Searing Smite confirms its hit trigger and upcasts without concentration',async({page})=>{
+test('homebrew selection: Searing Smite retains its upcast preview and blocks an unrecorded hit',async({page})=>{
  await openCastingFixture(page);
  await page.evaluate(()=>window.__HOMEBREW_GOD_RELEASE_TEST__.beginSpellCast({spellId:'searing-smite',slotOptions:[{kind:'normal',level:3,remaining:1}]}));
  await expect(page.locator('#spellCastingResolution')).toContainText('3d6 fire');
  await expect(page.locator('#spellCastingResolution')).toContainText('CON save');
- await page.locator('#confirmSpellCastButton').click();
- await expect(page.getByRole('dialog')).toContainText('after you hit');
- await page.getByRole('dialog').getByRole('button',{name:'Cancel',exact:true}).click();
- await expect(page.locator('body')).not.toHaveAttribute('data-test-cast-confirmed','1');
- await page.locator('#confirmSpellCastButton').click();await page.getByRole('button',{name:'DM confirmed trigger'}).click();
- await expect(page.locator('body')).toHaveAttribute('data-test-cast-confirmed','1');
- const state=await page.evaluate(()=>window.__HOMEBREW_GOD_RELEASE_TEST__.getSpellCastState());expect(state.spell.concentration).toBe(false);expect(state.resolution.damage).toEqual(['3d6 fire']);
+ // This smoke fixture has no saved or reviewed original hit. A generic trigger
+ // dialog must not bypass the real hit selector. Full paid class/NPC paths are
+ // covered by mapped-after-hit and mapped-external-hit spell journeys.
+ await expect(page.locator('[data-weapon-hit-select]')).toContainText('No eligible recorded hit');
+ await expect(page.locator('#confirmSpellCastButton')).toBeDisabled();
+ await expect(page.locator('#spellCastingInstructions')).toContainText('immediately preceding');
+ await expect(page.locator('body')).toHaveAttribute('data-test-cast-confirmed','0');
+ const state=await page.evaluate(()=>window.__HOMEBREW_GOD_RELEASE_TEST__.getSpellCastState());expect(state.spell.concentration).toBe(false);expect(state.resolution).toBeNull();
+ await page.locator('#cancelSpellCastButton').click();
+ await expect(page.locator('body')).toHaveAttribute('data-test-cast-confirmed','0');
 });
 
 test('homebrew selection: summons require empty placement and never highlight creatures as damage targets',async({page})=>{
