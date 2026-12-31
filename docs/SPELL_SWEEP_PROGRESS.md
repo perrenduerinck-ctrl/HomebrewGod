@@ -59,7 +59,7 @@ These do not block Playable. Existing features and saved content are preserved; 
 - **Find Familiar:** No spell-specific playable casting/control/cleanup workflow yet.
 - **Heroism:** No spell-specific playable casting/control/cleanup workflow yet.
 - **Sanctuary:** No spell-specific playable casting/control/cleanup workflow yet.
-- **Searing Smite:** Full actual mapped application/multiplayer casting through original hit, payment, DM approval, recurring fire, save and cleanup needs final integrated acceptance and generated-site/release verification. Original spell-save DC review when casting statistics are unknown, and genuine unarmed/already-applied/external/private/transformed or otherwise unsupported original hit workflows, still require dedicated recorded DM controls.
+- **Searing Smite:** Full actual mapped application/multiplayer casting through original hit, payment, DM approval, recurring fire, save and cleanup needs final integrated acceptance and generated-site/release verification. Genuine unarmed/already-applied/external/private/transformed or otherwise unsupported original hit workflows still require dedicated recorded DM controls.
 - **Wrathful Smite:** No spell-specific playable casting/control/cleanup workflow yet.
 
 ## Audit findings
@@ -700,12 +700,12 @@ Release: CONFIRMED LIVE Hunter Mark b2135dcfcdf503690d1eed4066e5032e820a84b6: ex
 
 ### L1AC — after-hit spell payment — 2026-12-31
 
-Actual catalog after-hit selection binds the protected original hit/victim and pays a real class slot/Bonus Action once. Searing initial fire stays part of the original protected weapon hit. Normal burning Effects capture original minute/DC/slot/physical turns; recurring fire resolves before CON save with current defenses/temporary HP/concentration/save effects. Successful saves end original burning and close its guided cast. Replay/expiry/manual/guided cleanup preserve unrelated state. Searing and Ensnaring remain Partial; Ensnaring initial save/restraint/escape and genuine unsupported-hit/DC workflows are unfinished.
+Actual catalog after-hit selection binds the protected original hit/victim and pays a real class slot/Bonus Action once. Searing initial fire stays part of the original protected weapon hit. Normal burning Effects capture original minute/DC/slot/physical turns; recurring fire resolves before CON save with current defenses/temporary HP/concentration/save effects. Successful saves end original burning and close its guided cast. Replay/expiry/manual/guided cleanup preserve unrelated state. Searing and Ensnaring remain Partial; Ensnaring initial save/restraint/escape and genuine unsupported-hit/DC workflows are unfinished. A missing original spell-save DC now has a recorded DM-entry path that preserves paid statistics and protects known original values.
 
-Validation: 49 focused selection/payment/burning/legacy models pass plus6 profile cases;28 native related permission/concurrency/SDK/payment/combined-hit/recurring fire cases pass;14 desktop/phone selector/initial/burning/legacy-escape browser journeys pass. Source import check passes12460references/1176files. Full actual mapped lifecycle/build/broad acceptance remains pending. Only two targeted spell reviews;366 others retained.
+Validation: 49 focused selection/payment/burning/legacy models pass plus6 profile cases;28 native related permission/concurrency/SDK/payment/combined-hit/recurring fire cases pass;14 desktop/phone selector/initial/burning/legacy-escape browser journeys pass. Source import check passes12460references/1176files. Full actual mapped lifecycle/build/broad acceptance remains pending. Only two targeted spell reviews;366 others retained. The original-DC follow-up passes65 targeted models/audit/legacy cases, all10 hit-spell native cases and6 initial/burning browser cases, including the new unknown-DC journey. Union evidence:29 related native cases and15 desktop/phone journeys.
 
 Release: LOCAL Partial work, not pushed/live. CONFIRMED LIVE Hunter Mark b2135dcfcdf503690d1eed4066e5032e820a84b6: exact merge tree matches checked source; all7 actual-main checks and Pages deployment/smoke passed in52922835768;29 exact public files and4 public desktop/phone quarry journeys verified. Live Cantrips45/45;Level1 47Playable0Partial10NotStarted82.5%;catalog98Playable67Partial203NotStarted26.6%;Advanced/Complete0.
 
 ## Next batch
 
-Finish recorded unknown-DC/unarmed/external hit workflows and integrated Searing acceptance; implement Ensnaring initial STR save/Large advantage, restraint, start-turn piercing and victim-or-helper ACTION Athletics escape, then legacy next-hit Wrathful. Finish all remaining Level1 before Level2.
+Finish recorded unarmed/external hit workflows and integrated Searing acceptance; implement Ensnaring initial STR save/Large advantage, restraint, start-turn piercing and victim-or-helper ACTION Athletics escape, then legacy next-hit Wrathful. Finish all remaining Level1 before Level2.

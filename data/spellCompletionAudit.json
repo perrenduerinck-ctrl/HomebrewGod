@@ -8980,11 +8980,12 @@
         "Actual mapped hit controls list only protected saved hits awaiting damage, require immediate-timing and original-attack-cost review, bind the actual victim rather than the Self preview, refresh stale hits and pass desktop/phone payment journeys.",
         "Normal indexed burning Effects retain the original slot, DC, non-concentration minute deadline and physical start-turn cursor. Initial fire remains captured on the original weapon hit when burning ends. Expiration, manual removal, guided ending and successful-save cleanup remove only original indexes and preserve unrelated concentration.",
         "Actual start-turn fire precedes the Constitution save and reuses shared dice, current typed defenses, temporary HP, maximum-HP handling, concentration events, save modifiers and one-use consumption. Protected turn receipts and Effect cursors prevent duplicate ticks; missed/untracked turns require a recorded DM timing decision. Success closes the original guided cast. Seventh-to-ninth-level initial bonuses are accepted by the bounded shared dice validator.",
-        "Normal Effects desktop/phone controls resolve damage/save, survive reopening, prevent same-turn repeat application and clean up on success. Twenty-eight native related cases include competing DMs resolving one tick/save, replay, real permissions and retained Firestore timestamps/references."
+        "Normal Effects desktop/phone controls resolve damage/save, survive reopening, prevent same-turn repeat application and clean up on success. Twenty-eight native related cases include competing DMs resolving one tick/save, replay, real permissions and retained Firestore timestamps/references.",
+        "When original casting statistics did not record a save DC, actual DM approval can capture a reviewed original DC. Known original DCs cannot be replaced; later class statistics do not overwrite the paid packet. Native and browser cases confirm the captured DC with one original slot/Bonus Action."
       ],
       "missingMechanics": [
         "Full actual mapped application/multiplayer casting through original hit, payment, DM approval, recurring fire, save and cleanup needs final integrated acceptance and generated-site/release verification.",
-        "Original spell-save DC review when casting statistics are unknown, and genuine unarmed/already-applied/external/private/transformed or otherwise unsupported original hit workflows, still require dedicated recorded DM controls."
+        "Genuine unarmed/already-applied/external/private/transformed or otherwise unsupported original hit workflows still require dedicated recorded DM controls."
       ],
       "limitations": [
         "Partial local work, not pushed or live. Mapped hit selection/payment and focused Searing lifecycle progress do not promote the unfinished spell batch.",
@@ -9029,7 +9030,7 @@
         "resolutionMode": "mixed",
         "essentialBlockers": [
           "Full actual mapped application/multiplayer casting through original hit, payment, DM approval, recurring fire, save and cleanup needs final integrated acceptance and generated-site/release verification.",
-          "Original spell-save DC review when casting statistics are unknown, and genuine unarmed/already-applied/external/private/transformed or otherwise unsupported original hit workflows, still require dedicated recorded DM controls."
+          "Genuine unarmed/already-applied/external/private/transformed or otherwise unsupported original hit workflows still require dedicated recorded DM controls."
         ],
         "deferredFeatures": [
           "Implement weapon/item linkage, hit or later triggers, original casting statistics, consumption and end/unequip/recast cleanup.",
@@ -9048,7 +9049,7 @@
           },
           "rolls": {
             "state": "unreviewed",
-            "evidence": "The actual final protected weapon hit is reused, including closed-reaction review and original critical outcome. Repeat Constitution saves remain unfinished."
+            "evidence": "Original protected weapon hit, critical result and initial fire are reused. Burning fire precedes the current CON save with shared modifiers/consumption and protected turn receipts. A missing original DC now has actual DM entry with native/browser proof; known DCs cannot be overwritten. Unsupported hit workflows and final map acceptance remain pending."
           },
           "damageHealing": {
             "state": "unreviewed",
