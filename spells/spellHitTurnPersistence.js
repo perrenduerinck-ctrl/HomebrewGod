@@ -14,6 +14,7 @@ import {getSavingThrowContext,resolveSavingThrow} from '../combat/savingThrows.j
 import {createRollDiceRecorder} from '../combat/rollDiceModifiers.js';
 import {prepareSavingThrowConsumption} from '../combat/savingThrowConsumption.js';
 import {decideGuidedSpellCast,isGuidedSpellCast} from './guidedSpellCasts.js';
+import {assertExternalHitEffectReceipt} from './spellHitExternalRecords.js';
 const id=v=>typeof v==='string'&&v.length>0&&v.length<=180&&!v.includes('/');
 function historyRows(room){const rows=room.afterHitSpellEvents??[];if(!Array.isArray(rows)||rows.length>64||rows.some(r=>r?.version!==1||!id(r.commandId)||!id(r.effectId)||typeof r.intent!=='string')||new Set(rows.map(r=>r.commandId)).size!==rows.length)throw Error('Review the saved after-hit turn history before resolving more damage.');return rows;}
 
@@ -31,8 +32,9 @@ export async function resolveHitSpellTurn(d){
   if(effect.roomCode!==d.roomCode||d.expectedEvent!==hitTurnEventIdentity(effect,room)||!['ready','review'].includes(opportunity.kind))throw Error('This burning turn changed, is not due, or the original duration ended. Refresh its actual effect.');
   if(opportunity.kind==='review'&&!reason)throw Error('Record the DM timing decision for this one actual burning turn.');
   const sourceAt=cap.sourceActorKey.indexOf(':'),sourceKind=cap.sourceActorKey.slice(0,sourceAt),sourceSnap=await tx.get(d.doc(d.db,'rooms',d.roomCode,sourceKind,cap.sourceActorKey.slice(sourceAt+1))),original=(sourceKind==='characters'?sourceSnap.data()?.combat:sourceSnap.data()?.spellcasting)?.spellOutcomes?.find(r=>r.id===cap.trigger.requestId);
-  if(original?.status==='pending')throw Error('Resolve the original recorded weapon hit before applying its later start-turn damage.');
-  if(!original&&!reason)throw Error('The original hit history is unavailable. Record how the DM confirmed its initial damage was already resolved before this later turn.');
+  if(cap.trigger.method==='dm-reviewed-hit')assertExternalHitEffectReceipt(room,cap);
+  else{if(original?.status==='pending')throw Error('Resolve the original recorded weapon hit before applying its later start-turn damage.');
+  if(!original&&!reason)throw Error('The original hit history is unavailable. Record how the DM confirmed its initial damage was already resolved before this later turn.');}
   const body=await readOngoingDamageTarget(tx,{d,targetActorKey:cap.targetActorKey,targetTokenId:cap.targetTokenId,room,capture});if(!body.effectContext.effects.some(e=>e.id===effect.id))throw Error('The original burning effect no longer affects this actual body.');
   const dice=weaponHitSpellDice(cap.profile,cap.slotLevel,{periodic:true}),damageRoll=rollSpellDice(dice.formula,random),amounts=delayedDamageAmounts({id:effect.id,spellId:cap.spellId,spellName:effect.name,sourceActorKey:cap.sourceActorKey,capture:{slotLevel:cap.slotLevel,roll:damageRoll,profile:{damageType:dice.damageType}}},{actor:body.actor,token:body.token,adjustment,effects:body.effectContext.effects,context:body.context}),damage=applyOngoingDamage(body,amounts.damage);
   if(cap.spellId==='ensnaring-strike'){

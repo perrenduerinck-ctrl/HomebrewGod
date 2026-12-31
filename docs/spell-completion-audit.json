@@ -8,16 +8,16 @@
   "total": 368,
   "counts": {
     "not-started": 201,
-    "partial": 69,
-    "playable": 98,
+    "partial": 67,
+    "playable": 100,
     "advanced": 0,
     "complete": 0
   },
-  "playableOrBetter": 98,
-  "playablePercent": 26.630434782608695,
+  "playableOrBetter": 100,
+  "playablePercent": 27.17391304347826,
   "completePercent": 0,
   "dmGuidedWorkflows": 23,
-  "pendingEssentialReviews": 270,
+  "pendingEssentialReviews": 268,
   "supportedRecipes": 97,
   "levels": [
     {
@@ -4514,13 +4514,13 @@
       "total": 57,
       "counts": {
         "not-started": 8,
-        "partial": 2,
-        "playable": 47,
+        "partial": 0,
+        "playable": 49,
         "advanced": 0,
         "complete": 0
       },
-      "playableOrBetter": 47,
-      "playablePercent": 82.45614035087719,
+      "playableOrBetter": 49,
+      "playablePercent": 85.96491228070175,
       "completePercent": 0,
       "ready": false,
       "spells": [
@@ -6482,10 +6482,10 @@
         {
           "id": "ensnaring-strike",
           "level": 1,
-          "status": "partial",
+          "status": "playable",
           "group": "weapon-rider",
           "catalogFingerprint": "76613d5d42a61ea3ceacec4c780aff000207487d76efd069b5b2290798b3a3b2",
-          "reviewDepth": "Actual protected PC melee/ranged hit, class payment, STR save, ordinary restraint/physical turn damage, victim/helper Athletics Action and cleanup verified; public-monster/external caster path remains pending",
+          "reviewDepth": "Individual actual catalog, protected and external hit, canonical class/public-monster casting, normal lasting Effect, physical turns and recorded DM decisions; real generated-site desktop/phone reload/cleanup acceptance",
           "implemented": [
             "Actual catalog timing, concentration, slot scaling and escape/save distinctions are captured in isolated bounded profiles; Wrathful Smite remains a separate next-hit spell.",
             "A typed declaration binds the original protected pending weapon hit, actual caster and actual just-hit victim. Misses, modified outcomes/damage, missing receipts and stale map/body/identity reject before payment.",
@@ -6495,16 +6495,16 @@
             "Initial STR save reuses current conditions, modifiers, one-use Resistance selection/consumption and original DC. Large-or-larger advantage cancels ordinary disadvantage correctly. Success or restraint immunity ends only original Ensnaring concentration, without early damage or refund. Missing size/bonus/DC have explicit DM controls and known original facts cannot be overwritten.",
             "A failed initial save creates a normal restrained Effect with original minute/concentration/slot/DC and physical start-turn cursor. Recurring piercing scales by original slot, never creates a repeat save, and cannot run before original weapon damage resolves. Protected receipts prevent two DMs applying the same tick twice. Physical monster copies retain separate HP, conditions and Actions.",
             "The victim or a helper confirmed within reach can spend its own actual Action on a DM-recorded Strength (Athletics) total. Failure retains restraint and spends the Action; success removes original indexes/effect, ends original concentration and closes its cast. Acting creature/position/elevation/map/turn review is revalidated. Helper-caster cleanup does not restore concentration via a stale payer write.",
-            "Actual desktop/phone mapped Ranger ordinary/upcast journeys pass through original hotbar weapon hit, reviewed hit selection, payment, initial save, ordinary weapon damage, recurring piercing, Action escape, reload and cleanup. Failed initial attempts exposed a duplicate trigger prompt, cramped effects layout and inconsistent default ground elevation; real source/fixture fixes retained the gameplay assertions."
+            "Actual desktop/phone mapped Ranger ordinary/upcast journeys pass through original hotbar weapon hit, reviewed hit selection, payment, initial save, ordinary weapon damage, recurring piercing, Action escape, reload and cleanup. Failed initial attempts exposed a duplicate trigger prompt, cramped effects layout and inconsistent default ground elevation; real source/fixture fixes retained the gameplay assertions.",
+            "Versioned external/unarmed/already-applied-hit declarations now bind actual public source/victim, a reusable hit label, final hit/critical kind, immediate timing and original cost. Named saved hits retain known target/outcome/receipt and cannot already include this spell. Actual class or public-monster selected resources and Bonus Action pay once. The DM records the full initial hit and combined concentration result without another HP/save/attack write; normal lasting Effects continue from the original slot/DC/deadline. Protected external rulings reject duplicate labels/casts and altered replays.",
+            "Actual generated website acceptance:45 journeys pass, including12 full mapped protected/external Paladin/Ranger/public-monster casting, target/payment, later turns, saves/escape Actions, reload and cleanup.43 related native cases pass across retained runs, including two-DM races, SDK fields and original-only cleanup. Fourteen external-hit models cover unarmed/critical/already-applied hits, unknown DC, record-only initial damage and rejected duplicate/altered rulings. Earlier paid generic casts remain readable; no saved/custom content was rewritten."
           ],
-          "missingMechanics": [
-            "A reachable recorded DM declaration/casting path is still needed for public monster casters and externally resolved weapon hits that have no protected player-character hit receipt. The current new typed casting guard requires a protected public PC hit.",
-            "Generated-site/cache integration and final release acceptance are still pending for this local after-hit batch."
-          ],
+          "missingMechanics": [],
           "limitations": [
-            "Partial local work, not pushed/live. Ordinary protected-PC casting/effects/escape are verified; public-monster caster and external-hit declarations remain unfinished.",
-            "Athletics totals and actual helper reach are reviewed and recorded by the DM. Original weapon Action handling is retained; no repeat save or automatic story outcome is invented.",
-            "Earlier paid generic declarations remain readable and are not rewritten into newer after-hit captures."
+            "Locally verified Playable release candidate; not pushed or confirmed live yet.",
+            "External initial damage and combined concentration are resolved with normal table/HP controls and explicitly recorded by the DM, rather than automatically applied again.",
+            "Actual helper reach and full Strength (Athletics) totals remain DM-reviewed; the acting creature’s Action, result and cleanup are recorded.",
+            "Earlier paid generic declarations retain their original readable semantics."
           ],
           "sharedBlockers": [],
           "reviewedCode": [
@@ -6532,30 +6532,32 @@
             "effects/ensnaringEscapeControls.js",
             "effects/conditionPersistence.js",
             "effects/effectPanel.css",
-            "spells/spellHitTurnPersistence.js"
+            "spells/spellHitTurnPersistence.js",
+            "combat/externalHitResolution.js",
+            "spells/spellExternalHitTrigger.js",
+            "spells/spellHitExternalRecords.js",
+            "spells/spellHitExternalReview.js",
+            "spells/spellAfterHitCapture.js"
           ],
-          "guidedJudgmentReviewed": false,
+          "guidedJudgmentReviewed": true,
           "previousClassification": "not-started",
           "playability": {
-            "reviewState": "pending-level-review",
+            "reviewState": "reviewed",
             "resolutionMode": "mixed",
-            "essentialBlockers": [
-              "A reachable recorded DM declaration/casting path is still needed for public monster casters and externally resolved weapon hits that have no protected player-character hit receipt. The current new typed casting guard requires a protected public PC hit.",
-              "Generated-site/cache integration and final release acceptance are still pending for this local after-hit batch."
-            ],
+            "essentialBlockers": [],
             "deferredFeatures": [
-              "Optional components/materials/ammunition/equipment/hands and custom animations remain deferred; material/ammunition enforcement will default to disabled.",
-              "Advanced private/transformed contexts, automatic Athletics dice/one-use check-bonus integration and automatic geometric helper reach remain deferred. Actual full check totals, reach and Actions have a recorded DM workflow."
+              "Optional material/component/ammunition/equipment/hands restrictions and custom animations remain deferred; future material/ammunition enforcement defaults to disabled.",
+              "Advanced private/transformed contexts, automatic Athletics dice/one-use check-bonus integration and geometric helper reach remain future automation; actual full totals, reach and Actions have a working recorded DM workflow."
             ],
             "executionPath": "spells/spellWeaponHitSpells.js",
             "requirements": {
               "casting": {
-                "state": "unreviewed",
-                "evidence": "Actual mapped canonical Ranger ordinary/upcast Bonus Action and selected class-slot payment pass on desktop/phone. Public-monster casters and externally resolved original hits still need a dedicated DM declaration path."
+                "state": "verified",
+                "evidence": "Actual protected-PC and external/unarmed/already-applied declarations pass canonical class and public-monster resource/Bonus Action payment. The real website map/spell bar is verified on desktop and phone; stale identity/body/map/hit facts reject before payment or approval."
               },
               "targeting": {
                 "state": "verified",
-                "evidence": "The actual protected just-hit victim is bound instead of the Self preview. Both melee and real ranged bow hits are supported. Current public creatures, original map/body and source identity are revalidated; physical monster copies remain separate."
+                "evidence": "The original actual victim replaces the catalog Self preview. Protected hits keep their receipt/target/roll; external hits bind public physical source/victim and recorded DM timing/cost. Ensnaring accepts melee/ranged weapons; Searing accepts melee weapons/unarmed strikes. Known misses, changed targets, pending named external hits and duplicate captured bonuses reject."
               },
               "rolls": {
                 "state": "verified",
@@ -6571,7 +6573,7 @@
               },
               "resources": {
                 "state": "verified",
-                "evidence": "Actual ordinary/upcast selected Ranger resources and the original Bonus Action are charged once. Saving/ending/escaping never refunds or charges another slot. Native concurrency/SDK and actual-map proofs pass; non-PC caster entry remains a casting blocker."
+                "evidence": "Ordinary/upcast selected Paladin/Ranger slots and actual public-monster slot pools pay once with the current caster Bonus Action. Two clients cannot charge twice. Initial external hit costs are explicitly reviewed and never charged again; later damage, saves, escape or cleanup do not spend another slot."
               },
               "actionEconomy": {
                 "state": "dm-guided",
@@ -6586,12 +6588,12 @@
                 "evidence": "Successful initial save/immunity, successful escape, original time expiry, manual removal and guided ending clear only original state. Original caster as helper cannot restore its cleared concentration through a later payer write. Supplied public victim aliases are cleared by escape."
               },
               "persistence": {
-                "state": "unreviewed",
-                "evidence": "35 related native cases cover payment, competing DMs, protected saves/ticks, physical monster HP/Actions, SDK timestamps/references, cleanup and permissions. Four actual mapped Paladin/Ranger desktop/phone journeys and28 related browser controls pass. Full release artifact verification is pending."
+                "state": "verified",
+                "evidence": "Actual generated website acceptance:45 journeys pass, including12 full mapped protected/external Paladin/Ranger/public-monster casting, target/payment, later turns, saves/escape Actions, reload and cleanup.43 related native cases pass across retained runs, including two-DM races, SDK fields and original-only cleanup. Fourteen external-hit models cover unarmed/critical/already-applied hits, unknown DC, record-only initial damage and rejected duplicate/altered rulings. Earlier paid generic casts remain readable; no saved/custom content was rewritten. The282-module release cohort preserves all historical aliases, updates initial startup/result/effect styles and builds the actual Pages artifact."
               },
               "dmResolution": {
                 "state": "dm-guided",
-                "evidence": "The actual trigger, unknown original DC/size/save bonus, missing turn timing, full Athletics totals and helper reach are explicit recorded DM decisions. Initial save totals/roll modes and escape history are readable; no action or narrative outcome is invented."
+                "evidence": "Actual original hit timing/cost, unknown original DC/size/save bonus, missed turn timing and external full-hit/concentration rulings are explicit, readable, protected DM decisions. Victim/helper reach and full Strength (Athletics) checks use the actual acting creature’s Action, recorded failed/successful result and original-only cleanup."
               }
             }
           },
@@ -9213,10 +9215,10 @@
         {
           "id": "searing-smite",
           "level": 1,
-          "status": "partial",
+          "status": "playable",
           "group": "weapon-rider",
           "catalogFingerprint": "b745f4c0e3683d5dcadf778067843e0e67698a6b8aea8adfe3d93cc3e6dc45cd",
-          "reviewDepth": "Individual actual catalog/protected hit, mapped selection and class-payment review; full spell lifecycle acceptance remains unfinished",
+          "reviewDepth": "Individual actual catalog, protected and external hit, canonical class/public-monster casting, normal lasting Effect, physical turns and recorded DM decisions; real generated-site desktop/phone reload/cleanup acceptance",
           "implemented": [
             "Actual catalog timing, concentration, slot scaling and escape/save distinctions are captured in isolated bounded profiles; Wrathful Smite remains a separate next-hit spell.",
             "A typed declaration binds the original protected pending weapon hit, actual caster and actual just-hit victim. Misses, modified outcomes/damage, missing receipts and stale map/body/identity reject before payment.",
@@ -9231,15 +9233,16 @@
             "When original casting statistics did not record a save DC, actual DM approval can capture a reviewed original DC. Known original DCs cannot be replaced; later class statistics do not overwrite the paid packet. Native and browser cases confirm the captured DC with one original slot/Bonus Action.",
             "Actual desktop/phone mapped Paladin ordinary/upcast casting now passes original hotbar hit, selected protected trigger, one class slot/Bonus Action, combined initial weapon/fire damage, reload, recurring fire-before-CON-save and cleanup. A reviewed protected hit reuses its existing timing/cost confirmation instead of opening a second generic trigger dialog.",
             "Shared start-turn processing now requires the original saved weapon hit to finish before later damage. If its older history is unavailable, the DM must record how original damage was already resolved. Normal effect cards use a readable single-column controls layout.",
-            "Searing approval now accepts genuine protected Booming Blade and Green-Flame Blade melee weapon hits. Original weapon/cantrip dice, target, roll, follow-up capture and prior bonus header remain immutable; one usual combined hit and concentration event include ordinary/upcast/critical fire. Later independent movement/leap results remain usable after burning ends. Six dedicated models, three native concurrency/tamper cases and four desktop/phone cantrip-approval journeys pass."
+            "Searing approval now accepts genuine protected Booming Blade and Green-Flame Blade melee weapon hits. Original weapon/cantrip dice, target, roll, follow-up capture and prior bonus header remain immutable; one usual combined hit and concentration event include ordinary/upcast/critical fire. Later independent movement/leap results remain usable after burning ends. Six dedicated models, three native concurrency/tamper cases and four desktop/phone cantrip-approval journeys pass.",
+            "Versioned external/unarmed/already-applied-hit declarations now bind actual public source/victim, a reusable hit label, final hit/critical kind, immediate timing and original cost. Named saved hits retain known target/outcome/receipt and cannot already include this spell. Actual class or public-monster selected resources and Bonus Action pay once. The DM records the full initial hit and combined concentration result without another HP/save/attack write; normal lasting Effects continue from the original slot/DC/deadline. Protected external rulings reject duplicate labels/casts and altered replays.",
+            "Actual generated website acceptance:45 journeys pass, including12 full mapped protected/external Paladin/Ranger/public-monster casting, target/payment, later turns, saves/escape Actions, reload and cleanup.43 related native cases pass across retained runs, including two-DM races, SDK fields and original-only cleanup. Fourteen external-hit models cover unarmed/critical/already-applied hits, unknown DC, record-only initial damage and rejected duplicate/altered rulings. Earlier paid generic casts remain readable; no saved/custom content was rewritten."
           ],
-          "missingMechanics": [
-            "A reachable recorded DM after-hit path is still needed for unarmed hits, public monster casters and already-applied/external hits without a protected pending PC weapon receipt.",
-            "Generated-site/cache integration and final release acceptance remain pending for this local after-hit batch."
-          ],
+          "missingMechanics": [],
           "limitations": [
-            "Partial local work, not pushed or live. Mapped hit selection/payment and focused Searing lifecycle progress do not promote the unfinished spell batch.",
-            "Automatic capture currently requires an actual protected pending public character weapon hit. Unarmed, historical/already-applied, transformed, private and unsupported hits need a separate genuine DM workflow, still to be implemented."
+            "Locally verified Playable release candidate; not pushed or confirmed live yet.",
+            "External initial damage and combined concentration are resolved with normal table/HP controls and explicitly recorded by the DM, rather than automatically applied again.",
+            "Private/transformed bodies and unusual hit reconstruction remain advanced follow-up work.",
+            "Earlier paid generic declarations retain their original readable semantics."
           ],
           "sharedBlockers": [],
           "reviewedCode": [
@@ -9273,35 +9276,35 @@
             "effects/effectModel.js",
             "effects/effectPanel.js",
             "effects/effectPanel.css",
-            "spells/weaponCantrips.js"
+            "spells/weaponCantrips.js",
+            "combat/externalHitResolution.js",
+            "spells/spellExternalHitTrigger.js",
+            "spells/spellHitExternalRecords.js",
+            "spells/spellHitExternalReview.js"
           ],
-          "guidedJudgmentReviewed": false,
+          "guidedJudgmentReviewed": true,
           "previousClassification": "not-started",
           "playability": {
-            "reviewState": "pending-level-review",
+            "reviewState": "reviewed",
             "resolutionMode": "mixed",
-            "essentialBlockers": [
-              "A reachable recorded DM after-hit path is still needed for unarmed hits, public monster casters and already-applied/external hits without a protected pending PC weapon receipt.",
-              "Generated-site/cache integration and final release acceptance remain pending for this local after-hit batch."
-            ],
+            "essentialBlockers": [],
             "deferredFeatures": [
-              "Implement weapon/item linkage, hit or later triggers, original casting statistics, consumption and end/unequip/recast cleanup.",
-              "Typed verbal component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
-              "Protected private-caster/target execution and records are not equivalent to the public path."
+              "Optional material/component/ammunition/equipment/hands restrictions and custom animations remain deferred; future material/ammunition enforcement defaults to disabled.",
+              "Advanced private/transformed bodies, automatic external/unarmed initial damage capture and unusual multi-rider interactions remain future automation; essential public paths have explicit recorded DM review."
             ],
             "executionPath": "spells/spellWeaponHitSpells.js",
             "requirements": {
               "casting": {
-                "state": "unreviewed",
-                "evidence": "Actual canonical Paladin ordinary/upcast casting now passes through the real map and protected original hit with one slot/Bonus Action. Protected weapon-cantrip hits now pass actual selection, payment, approval and combined-result controls. Unarmed/public-monster/external source workflows remain unfinished."
+                "state": "verified",
+                "evidence": "Actual protected-PC and external/unarmed/already-applied declarations pass canonical class and public-monster resource/Bonus Action payment. The real website map/spell bar is verified on desktop and phone; stale identity/body/map/hit facts reject before payment or approval."
               },
               "targeting": {
-                "state": "unreviewed",
-                "evidence": "Actual protected-hit selector overrides the Self preview with the original public victim; stale/applied hits, misses, lost receipts and relinked bodies reject. Genuine unarmed/external/private/unsupported-hit workflows remain unfinished."
+                "state": "verified",
+                "evidence": "The original actual victim replaces the catalog Self preview. Protected hits keep their receipt/target/roll; external hits bind public physical source/victim and recorded DM timing/cost. Ensnaring accepts melee/ranged weapons; Searing accepts melee weapons/unarmed strikes. Known misses, changed targets, pending named external hits and duplicate captured bonuses reject."
               },
               "rolls": {
                 "state": "verified",
-                "evidence": "Original protected weapon hit and critical outcome are retained. Initial fire and recurring fire-before-CON-save use shared dice, current modifiers/consumption and protected receipts. Missing original DC has actual DM entry. Real mapped casting/reload/cleanup passes; unsupported source/hit entry and final release remain pending."
+                "evidence": "Protected original weapon/cantrip hit and critical outcome remain immutable. Initial fire and later fire-before-CON-save use shared dice/modifiers/one-use consumption and protected receipts. External/unarmed initial full-hit damage is a genuine recorded DM result, with original scaled/critical fire shown in the review; unknown original DC has a guarded entry path."
               },
               "damageHealing": {
                 "state": "verified",
@@ -9313,7 +9316,7 @@
               },
               "resources": {
                 "state": "verified",
-                "evidence": "Actual selected Paladin ordinary/upcast slots and the original Bonus Action pay once in native and canonical mapped tests. Saving/ending never charges another spell use or original attack Action."
+                "evidence": "Ordinary/upcast selected Paladin/Ranger slots and actual public-monster slot pools pay once with the current caster Bonus Action. Two clients cannot charge twice. Initial external hit costs are explicitly reviewed and never charged again; later damage, saves, escape or cleanup do not spend another slot."
               },
               "actionEconomy": {
                 "state": "verified",
@@ -9328,12 +9331,12 @@
                 "evidence": "A successful post-damage CON save, original time expiry, manual removal and guided ending remove original indexes and preserve unrelated concentration/effects and captured initial hit fire. Real map/reload and native concurrency tests pass."
               },
               "persistence": {
-                "state": "unreviewed",
-                "evidence": "35 related native cases and four actual mapped Paladin/Ranger desktop/phone journeys pass, including reload, recurring damage, saves and cleanup. Public monster/external/unarmed/weapon-cantrip source workflows and final release acceptance remain pending."
+                "state": "verified",
+                "evidence": "Actual generated website acceptance:45 journeys pass, including12 full mapped protected/external Paladin/Ranger/public-monster casting, target/payment, later turns, saves/escape Actions, reload and cleanup.43 related native cases pass across retained runs, including two-DM races, SDK fields and original-only cleanup. Fourteen external-hit models cover unarmed/critical/already-applied hits, unknown DC, record-only initial damage and rejected duplicate/altered rulings. Earlier paid generic casts remain readable; no saved/custom content was rewritten. The282-module release cohort preserves all historical aliases, updates initial startup/result/effect styles and builds the actual Pages artifact."
               },
               "dmResolution": {
                 "state": "dm-guided",
-                "evidence": "The actual original protected hit, immediate timing/cost, unknown original spell DC and missing/missed turn history have explicit DM review controls and recorded outcomes. Public-monster/unarmed/external/weapon-cantrip declarations are still the pending casting gap."
+                "evidence": "Actual original hit timing/cost, unknown original DC/size/save bonus, missed turn timing and external full-hit/concentration rulings are explicit, readable, protected DM decisions. Initial external/unarmed fire and critical/upcast dice are displayed for the DM; subsequent fire-before-CON-save uses the original captured rules."
               }
             }
           },
