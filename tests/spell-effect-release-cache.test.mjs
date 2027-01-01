@@ -32,6 +32,7 @@ test('previous live entry points cannot load the older ownership and healing eng
 test('the actual startup script and result stylesheet use this release',async()=>{
  assert.equal(html.match(/src="(\.\/app\.js\?v=[^"]+)"/)[1],imports['./app.js']);
  assert((await read('spells/spellOutcomePanel.js')).includes('./spellOutcomePanel.css?v='+SPELL_EFFECT_CACHE_VERSION));
+  assert((await read('effects/effectPanel.js')).includes('./effectPanel.css?v='+SPELL_EFFECT_CACHE_VERSION));
   assert(html.includes('./effects/effectPanel.css?v='+SPELL_EFFECT_CACHE_VERSION));
 });
 

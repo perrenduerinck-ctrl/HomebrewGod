@@ -1,3 +1,4 @@
+import {finishNextHitConcentration} from '../spells/spellNextHitEffect.js';
 import {finishWeaponMarkConcentration} from '../spells/spellWeaponMarkEffect.js';
 import {finishEnsnaringHitConcentration} from '../spells/spellEnsnaringEffect.js';
 import {finishWeaponBuffConcentration} from '../spells/spellWeaponBuff.js';
@@ -114,12 +115,13 @@ export async function prepareConditionMutation(transaction, { db, doc, roomCode,
   }
   let activationSource=null,concentrationEnded=false;const endsDeclaredSpell=successfulSave||automaticReason==='world-time-expired';
   if(endsDeclaredSpell&&(spell?.saveEndingVersion!==undefined||spell?.saveEndingNeedsReview))finishSaveEnding(null,record);
+  const endsNextHit=remove&&stored&&spell?.nextHitSpell&&!spell.nextHitSpellNeedsReview;
   const endsWeaponBuff=remove&&stored&&spell?.weaponBuff&&!spell.weaponBuffNeedsReview;
   const endsWeaponMark=remove&&stored&&spell?.weaponMark&&!spell.weaponMarkNeedsReview;
   const endsEnsnaring=remove&&stored&&spell?.afterHitSpell?.spellId==='ensnaring-strike'&&!spell.afterHitSpellNeedsReview;
   const endsCreatureWard=remove&&stored&&spell?.defense?.profile?.kind==='creature-ward'&&!spell.defenseNeedsReview;
-  if(remove&&stored&&(endsWeaponBuff||endsWeaponMark||endsEnsnaring||endsCreatureWard||spell?.activationVersion===1||endsDeclaredSpell&&(spell?.saveEndingVersion!==undefined||spell?.saveEndingNeedsReview))){
-    const finish=state=>{const finished=endsWeaponBuff?finishWeaponBuffConcentration(state,record):endsWeaponMark?finishWeaponMarkConcentration(state,record):endsEnsnaring?finishEnsnaringHitConcentration(state,record):endsCreatureWard?finishCreatureWardConcentration(state,record):endsDeclaredSpell&&spell?.saveEndingVersion!==undefined?finishSaveEnding(state,record):finishActivatedRider(state,record);concentrationEnded ||= finished;return finished;};
+  if(remove&&stored&&(endsNextHit||endsWeaponBuff||endsWeaponMark||endsEnsnaring||endsCreatureWard||spell?.activationVersion===1||endsDeclaredSpell&&(spell?.saveEndingVersion!==undefined||spell?.saveEndingNeedsReview))){
+    const finish=state=>{const finished=endsNextHit?finishNextHitConcentration(state,record):endsWeaponBuff?finishWeaponBuffConcentration(state,record):endsWeaponMark?finishWeaponMarkConcentration(state,record):endsEnsnaring?finishEnsnaringHitConcentration(state,record):endsCreatureWard?finishCreatureWardConcentration(state,record):endsDeclaredSpell&&spell?.saveEndingVersion!==undefined?finishSaveEnding(state,record):finishActivatedRider(state,record);concentrationEnded ||= finished;return finished;};
     const sourceKey=spell.concentrationActorKey||'',sourceSplit=sourceKey.indexOf(':'),sourceKind=sourceKey.slice(0,sourceSplit),sourceId=sourceKey.slice(sourceSplit+1);
     if(sourceKey===key&&actor)finish(kind==='characters'?actor.combat:actor.spellcasting);
     else if(['characters','monsters'].includes(sourceKind)&&sourceId&&sourceId.length<=180&&!sourceId.includes('/')){

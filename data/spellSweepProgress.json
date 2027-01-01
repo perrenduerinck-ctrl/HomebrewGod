@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-31",
+  "updatedAt": "2027-01-01",
   "phase": 2,
   "phaseLabel": "Playable implementation sweep",
-  "releaseState": "LOCAL checked Playable candidate L1AC, not pushed/live:Level1 49Playable0Partial8NotStarted86.0%;catalog100Playable67Partial201NotStarted27.2%;Cantrips45/45;Advanced/Complete0. Includes actual protected weapon/cantrip and external/unarmed/public-monster after-hit paths for Searing/Ensnaring,45 generated-site journeys and preserved saved/custom/paid content. Confirmed live remains Hunter Mark b2135dcfcdf503690d1eed4066e5032e820a84b6:Level1 47/57Playable82.5%;catalog98/368Playable26.6%. Only2 targeted spell reviews changed;366 retained. No backend-rule/dependency changes; separately pending Dash/falling work and six known external Firebase.js mirror differences remain intact.",
+  "releaseState": "LOCAL Playable candidate L1AD:Level1 50Playable0Partial7NotStarted87.7%;catalog101Playable67Partial200NotStarted27.4%;Cantrips45/45;Advanced/Complete0. Wrathful passes57 generated-site journeys and14 related native permission/concurrency/SDK cases, including6 actual map and6 new UI cases.292-module cache cohort preserves historical aliases;298 exact built/source files match;18 targeted journeys pass on the final rebuild and4 final native cases verify physical monster victims and SDK preservation. Release preparation is local, not pushed/live. Searing/Ensnaring PR158 is merged4bda94f4956685a3958820054d14bb444b40c054 after all7exact-head checks; actual-main/deployment run53105673885 is still being verified. Last confirmed live remainsHunterb2135dcf47/57 and98/368 until public verification. Saved/custom/paid content and367 unrelated audit rows are preserved.",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -71,7 +71,8 @@
     "L1R local: strict timed mobility captures plus actual standing/running long/high plan, owner request, DM route/ruling, passive preview, fresh approval, normal movement charge and protected idempotent history. Background updates no longer replace focused review buttons before clicks; stop/switch releases input handlers. Public monster bodies and fractional high landings are covered.",
     "L1AC protected weapon-cantrip follow-up: Searing initial fire now appends to actual protected pending Booming Blade/Green-Flame Blade weapon hits, preserving base/cantrip/roll/target/follow-up and the protected bonus header. Ordinary/upcast/critical components share one HP/concentration result; later independent movement/leap outcomes survive burning cleanup. Seventy focused model cases,40 sequential real-rule native cases and12 actual desktop/phone selector/approval journeys pass. The first native invocation incorrectly ran room-resetting files concurrently; sequential rerun passes all40 without assertion or product-rule changes. Counts remain47Playable2Partial8NotStarted at Level1; not pushed/live.",
     "L1AC external hit completion: one shared external-resolution validator now serves existing buffs and after-hit spells. Versioned triggers/captures distinguish protected hits from genuine externally resolved/unarmed/public-monster hits; no fake saved attack/time/HP/save is created. Protected bounded initial rulings, duplicate/replay guards, normal ongoing burning/restraint, original DC/slot/deadline and current actor Action economy pass actual class/monster native and full-map acceptance.45 generated-website journeys pass including12 mapped source/target/payment/reload/cleanup journeys; cache aliases/styles are updated. Both spells reach Playable locally; release confirmation remains separate.",
-    "Final L1AC broad local gate:231 source/data/unit commands exercised,225 pass with only the six preserved external Firebase.js mirror comparison failures.45 generated-site acceptance journeys and final30 audit/cache/external checks pass. The latest origin/main remains b2135dcf and has the same tree as the checked Hunter base. Publication status remains local until the actual pushed/merged deployment is verified."
+    "Final L1AC broad local gate:231 source/data/unit commands exercised,225 pass with only the six preserved external Firebase.js mirror comparison failures.45 generated-site acceptance journeys and final30 audit/cache/external checks pass. The latest origin/main remains b2135dcf and has the same tree as the checked Hunter base. Publication status remains local until the actual pushed/merged deployment is verified.",
+    "L1AD:next-hit preparation now compiles caster-only map targeting and declarations, excluding adjacent creatures. Normal next-hit Effects use readable one-column controls, and the panel stylesheet loader shares the release cache cohort. Initial Effects history can mount before room data arrives."
   ],
   "knownBugs": [
     {
@@ -178,7 +179,7 @@
       "issue": "A generic manual/expiry removal can leave a stale mirrored condition index on an unlisted token after its Effect record is removed. Ensnaring escape clears supplied public aliases; the broader normal-condition cleanup/read path needs one shared fix rather than per-spell patches."
     }
   ],
-  "nextBatch": "Publish the checked after-hit batch after final local/hosted verification, then implement legacy next-hit Wrathful Smite and the remaining Level1 spells before Level2. Preserve separate movement/falling drafts until deliberately integrated.",
+  "nextBatch": "Finish L1AD generated-site/release checks, then remaining Level1 spells:Command, Compelled Duel, Expeditious Retreat, Feather Fall, Find Familiar, Heroism and Sanctuary. Preserve existing separate Dash/falling drafts. Complete Level1 before Level2.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -706,8 +707,15 @@
       "summary": "Searing Smite and Ensnaring Strike reach essential Playable acceptance with actual canonical class/public-monster casting, protected weapon/cantrip and external/unarmed/already-applied-hit declarations, one slot/Bonus Action, normal lasting Effects, recurring fire/save or piercing/restraint/Athletics Action and original-only cleanup. External initial full-hit/concentration handling is explicitly recorded without applying it twice.",
       "validation": "45 generated-site journeys pass, including12 actual mapped desktop/phone class/monster casting and reload/cleanup journeys.43 related native cases pass across retained runs;117 focused related model/audit cases and28 release/cache contracts pass at checkpoints. Earlier fixture roll/damage-return/SDK-comparison/private-token and floating-panel failures are retained and corrected without changing product assertions or rules. No unrelated row/content reset.",
       "releaseState": "LOCAL checked candidate; not pushed/live.49/57 Level1Playable86.0%;100/368catalogPlayable27.2%. Confirmed live remains47/57 and98/368."
+    },
+    {
+      "id": "L1AD — playable pre-cast Wrathful Smite",
+      "date": "2027-01-01",
+      "summary": "Canonical2014 pre-cast Bonus/slot/concentration, caster-only preparation, actual first melee-weapon hit and complete original psychic-inclusive damage/concentration review, initial WIS save/current modifiers/Resistance/wards, indexed source-bound frightened, victim Action WIS ability check and original-only expiration/cleanup. Six full map ordinary/upcast class/monster desktop/phone reload/escape/expiry journeys pass; no fake attack or duplicate initial damage.",
+      "validation": "57 generated-website journeys and14 related native cases pass .tools/next-hit-generated-acceptance.log, including6 real canonical map ordinary/upcast class/monster desktop/phone/reload/escape/expiry journeys and6 new UI cases. All233 registered source/data/unit commands were exercised:227 pass after regenerating/rechecking the stale preset inventory; six known preserved external Firebase.js rule-mirror comparisons remain. Raw233-command results and the explicit follow-up summary are retained.18 final rebuilt-site journeys and4 final native cases (including physical monster victim isolation) pass.292-module cache cohort/historical aliases and298 exact built/source files are verified; the Effect panel stylesheet loader now uses the same cohort to prevent old cached layout overriding corrected controls. No rules/dependency/assertion/saved-content changes; only Wrathful review changes.",
+      "releaseState": "LOCAL, not pushed/live.50/57Level1Playable87.7%;101/368catalogPlayable27.4%;Advanced/Complete0. Only Wrathful review changes;367 others preserved."
     }
   ],
   "benchmark": "playable-first-v1",
-  "currentBatch": "L1AC — Searing Smite and Ensnaring Strike pass essential generated-site acceptance; prepare checked release"
+  "currentBatch": "L1AD — Wrathful Smite passes canonical and generated-site acceptance; prepare checked release"
 }

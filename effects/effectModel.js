@@ -1,3 +1,4 @@
+import {normalizeNextHitMetadata} from '../spells/spellNextHitCapture.js';
 import {normalizeWeaponMarkMetadata} from '../spells/spellWeaponMark.js';
 import {normalizeAfterHitSpellMetadata} from '../spells/spellAfterHitCapture.js';
 import {normalizeMobilityMetadata} from '../spells/spellMobilityProfile.js';
@@ -182,6 +183,7 @@ export function normalizeEffectInstance(value = {}) {
       ...normalizeMobilityMetadata(spell),...normalizeTemporaryHpRetaliationMetadata(spell),...normalizeWeaponBuffMetadata(spell),...normalizeWeaponMarkMetadata(spell),...normalizeDefenseEffectMetadata(spell),
       ...normalizeOutlineMetadata(spell),
       ...normalizeAfterHitSpellMetadata(spell),
+      ...normalizeNextHitMetadata(spell),
       ...normalizeSocialCheckMetadata(spell),
       ...normalizeSaveEndingMetadata(spell),
       ...normalizeConditionWakeMetadata(spell),
