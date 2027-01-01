@@ -1,0 +1,9 @@
+# Level 1 — Heroism turn-buff draft
+
+This isolated draft follows the pushed Wrathful candidate in PR159. Heroism is still Not Started in the catalog tracker; this foundation is not a Playable promotion or release.
+
+The actual catalog uses the2014 spell: a willing touched recipient, one Action, one-minute concentration, frightened immunity and temporary HP based on the original casting modifier at the start of the recipient’s own turns. Casting does not grant immediate HP. The catalog currently omits higher-slot targeting; the [2014 Basic Rules](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/spells) confirm one additional recipient per slot above first. That catalog correction belongs with the eventual working preset, not an unsupported coverage claim.
+
+The data-only turn-buff profile and immutable capture distinguish preparation from each later grant, keep the original modifier/slot/deadline/concentration, require actual willingness/touch review and separate character aliases from independent monster bodies. The ordinary Effect codec retains valid captures and flags malformed saved captures for review. An active-effect immunity reader is scoped to the actual recipient; it does not mutate permanent actor immunities.
+
+Remaining essentials: connect casting and upcast targets, apply fear immunity consistently to new/existing fear without deleting its original source or duration, grant non-stacking spell-owned temporary HP on actual target turns, preserve keep/replace choices and other pools, remove only this spell’s remaining pool on ending, and verify real permissions, simultaneous clients, map controls, reload and expiration. Reuse normal Effects, source-aware combat rules, physical turns and temporary-HP ownership helpers. Do not introduce a second active-effect ledger or count the spell from a profile alone.
