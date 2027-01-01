@@ -1,7 +1,7 @@
 import {
   expect,
   test
-} from "@playwright/test";
+} from "./fixtures/publicSite.mjs";
 
 test(
   "deployed GitHub Pages build loads every application module",

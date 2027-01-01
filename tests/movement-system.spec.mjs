@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures/publicSite.mjs";
 
 test("current token drag previews, confirms, cancels, accumulates, and resets next round", async ({ page }) => {
   await page.goto(

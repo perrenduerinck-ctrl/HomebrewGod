@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures/publicSite.mjs";
 
 test("initiative panel controls a full round, time, token highlight, and lighting", async ({ page }) => {
   await page.goto(
