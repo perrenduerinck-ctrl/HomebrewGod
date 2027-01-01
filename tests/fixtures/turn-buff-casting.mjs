@@ -1,6 +1,5 @@
 import {chargedProjectileMemory} from './charged-projectiles.mjs';
 import {getDefaultSpellById} from '../../data/defaultSpells.js';
-import {LEVEL_ONE_TURN_BUFF_PROFILES} from '../../data/levelOneTurnBuffProfiles.js';
 import {createGuidedSpellCast} from '../../spells/guidedSpellCasts.js';
 import {getCharacterSpellSlotOptions,applyConfirmedSpellCast} from '../../combat/characterCombatCommands.js';
 import {applyConfirmedMonsterSpellCast,resolveMonsterSpellcastingStats} from '../../combat/monsterSpellcasting.js';
@@ -8,8 +7,8 @@ import {mutateActorDocument} from '../../combat/actorDocumentMutation.js';
 import {prepareSpellRiderTurnCastingGuard} from '../../combat/spellRiderTurnCasting.js';
 import {synchronizeActionEconomy,hydrateActorSpellTurnState,applyActionEconomyCommand,toActorSpellTurnState,toCombatTurnDocument} from '../../combat/actionEconomy.js';
 import {advanceSpellTurns} from '../../combat/spellTurnClock.js';
-// The override exercises the draft handlers without enabling a catalog recipe.
-export const turnBuffCastingSpell=()=>({...getDefaultSpellById('heroism'),behavior:{version:1,family:'temporary-hp',presets:['manual'],params:{turnBuff:LEVEL_ONE_TURN_BUFF_PROFILES.heroism,manualRules:['Confirm the actual willing touched recipients. Original modifier temporary HP arrives only at their own turn starts; concentration and the minute stay fixed.']}}});
+// Exercise the actual catalog recipe, including its higher-slot targeting.
+export const turnBuffCastingSpell=()=>getDefaultSpellById('heroism');
 export function turnBuffCastingMemory({sourceKind='characters',slotLevel=1,unknownModifier=false}={}){
  const f=chargedProjectileMemory(),spell=turnBuffCastingSpell(),sourceField=sourceKind==='characters'?'combat':'spellcasting',caster=f.read('tokens','caster-token'),target=f.read('tokens','target-token'),ally=f.read('tokens','ally-token');target.x=11;target.y=10;
  const pc=f.read('characters','caster');pc.level=Math.max(10,slotLevel*2);pc.magic={spellSourceModelVersion:3,slots:{1:4,2:3,3:2,...(slotLevel>3?{[slotLevel]:1}:{})},spellSources:[{sourceId:'turn-bard',sourceType:'class',classId:'bard',sourceName:'Bard',spellcastingAbility:'cha',selectedSpellIds:['heroism'],spellStates:{heroism:{known:true,prepared:true}}}]};pc.combat.spellOutcomes=[];

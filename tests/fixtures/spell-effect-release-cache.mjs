@@ -1,5 +1,5 @@
-export const SPELL_EFFECT_CACHE_VERSION="level1-next-hit-20270101";
-export const CHARACTER_MAP_CACHE_VERSION="level1-next-hit-20270101";
+export const SPELL_EFFECT_CACHE_VERSION="level1-heroism-20270101";
+export const CHARACTER_MAP_CACHE_VERSION="level1-heroism-20270101";
 export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
   "data/levelOneWeaponMarkProfiles.js",
   "spells/spellWeaponHitBonusDice.js",
@@ -292,8 +292,19 @@ export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
   "spells/spellNextHitPersistence.js",
   "spells/spellNextHitRecords.js",
   "spells/spellNextHitResolution.js",
-  "spells/spellNextHitTrigger.js"
+  "spells/spellNextHitTrigger.js",
+  "data/levelOneTurnBuffProfiles.js",
+  "effects/turnBuffControls.js",
+  "spells/spellTemporaryHp.js",
+  "spells/spellTemporaryHpLifecycle.js",
+  "spells/spellTurnBuffActivation.js",
+  "spells/spellTurnBuffCasting.js",
+  "spells/spellTurnBuffDeclaration.js",
+  "spells/spellTurnBuffEffect.js",
+  "spells/spellTurnBuffPersistence.js",
+  "spells/spellTurnBuffProfile.js",
+  "spells/spellTurnBuffTurns.js"
 ]);
 export const MAP_VIEW_CACHE_VERSION=CHARACTER_MAP_CACHE_VERSION;
-export const CONTROLLED_REPLAY_CACHE_VERSION="level1-next-hit-20270101";
+export const CONTROLLED_REPLAY_CACHE_VERSION="level1-heroism-20270101";
 export function spellEffectCacheVersion(path,fallback){if(path.replace(/^\.\//,'')==='spells/controlledCantripPersistence.js')return CONTROLLED_REPLAY_CACHE_VERSION;if(["app.js","characterCreator/index.js","characterSheet/index.js","tokens/index.js","battleMap/floorSystem.js","battleMap/mapViewIntent.js","tokens/characterMapPlacement.js"].includes(path.replace(/^\.\//,"")))return CHARACTER_MAP_CACHE_VERSION;if(path.replace(/^\.\//,'')==='app.js')return MAP_VIEW_CACHE_VERSION;return SPELL_EFFECT_RELEASE_MODULES.includes(path.replace(/^\.\//,''))?SPELL_EFFECT_CACHE_VERSION:fallback;}

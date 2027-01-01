@@ -13,6 +13,7 @@ export function conditionEffects(actor={},token={}, {inactiveEffectIds=[],effect
 // Suppression is a current projection. It must not delete a fear source, end
 // its concentration, or restart its duration when the immunity later ends.
 export function activeCombatEffects({actor={},token={},effects=[],inactiveEffectIds=[]}={}){
+ actor ||= {};token ||= {};
  const inactive=new Set(inactiveEffectIds),current=effects.filter(effect=>!inactive.has(effect.id)),immune=new Set(turnBuffConditionImmunities(current,{targetActorKey:conditionActorKey(token),tokenId:token.id}));
  return [...conditionEffects(actor,token,{inactiveEffectIds,effects:current}),...current].filter(effect=>effect.type!=='condition'||!immune.has(effect.definitionId||effect.id));
 }

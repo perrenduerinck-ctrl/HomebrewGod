@@ -1,6 +1,8 @@
 // Reviewed corrections applied before canonical spell normalization.
 export function repairSpellCatalogData(source){
  const id=source.id;const fixes={
+  // Basic Rules (2014), Heroism: higher slots add touched recipients, not HP.
+  heroism:String(source.higherLevel||'').trim()?{}:{higherLevel:'Each slot level above 1st adds one willing touched creature. The original casting modifier, start-turn timing and concentration duration stay the same.'},
   // Basic Rules (2014), Animal Friendship: restore the omitted higher-slot text.
   // https://www.dndbeyond.com/sources/dnd/basic-rules-2014/spells#AnimalFriendship
   'animal-friendship':String(source.higherLevel||'').trim()?{}:{higherLevel:'A slot above level 1 allows one additional beast for each extra slot level. Other spell limits and the 24-hour duration stay the same.'},

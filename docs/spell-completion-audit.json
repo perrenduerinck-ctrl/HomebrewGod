@@ -7,17 +7,17 @@
   "currentLevel": 1,
   "total": 368,
   "counts": {
-    "not-started": 200,
+    "not-started": 199,
     "partial": 67,
-    "playable": 101,
+    "playable": 102,
     "advanced": 0,
     "complete": 0
   },
-  "playableOrBetter": 101,
-  "playablePercent": 27.445652173913043,
+  "playableOrBetter": 102,
+  "playablePercent": 27.717391304347824,
   "completePercent": 0,
   "dmGuidedWorkflows": 23,
-  "pendingEssentialReviews": 267,
+  "pendingEssentialReviews": 266,
   "supportedRecipes": 97,
   "levels": [
     {
@@ -4513,14 +4513,14 @@
       "label": "Level 1",
       "total": 57,
       "counts": {
-        "not-started": 7,
+        "not-started": 6,
         "partial": 0,
-        "playable": 50,
+        "playable": 51,
         "advanced": 0,
         "complete": 0
       },
-      "playableOrBetter": 50,
-      "playablePercent": 87.71929824561404,
+      "playableOrBetter": 51,
+      "playablePercent": 89.47368421052632,
       "completePercent": 0,
       "ready": false,
       "spells": [
@@ -7833,17 +7833,20 @@
         {
           "id": "heroism",
           "level": 1,
-          "status": "not-started",
+          "status": "playable",
           "group": "temporary-hp",
-          "catalogFingerprint": "795983a29afa0d458d170038a16a599362add2bffe688451878e2ebbd2c2e70e",
-          "reviewDepth": "catalog/profile baseline plus narrative-branch review",
+          "catalogFingerprint": "e8c0931bbe27db77c081f004c21160eff0e603020534334c501066e0cd9885fe",
+          "reviewDepth": "Essential lifecycle acceptance: actual catalog, full source/generated map, paid native rules and real owner synchronization",
           "implemented": [
-            "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present."
+            "Actual Action/slot class and public-NPC payment captures original modifier, willing touched recipients and physical payment-time turn cursors.",
+            "Recorded activation creates one ordinary Effect per recipient: frightened immunity and own-start-turn temporary HP with keep/replace, bounded history, reload and original-only cleanup.",
+            "Actual typed, ordinary, recurring and delayed damage reconcile ended original Heroism-owned HP before absorption."
           ],
-          "missingMechanics": [
-            "No spell-specific playable casting/control/cleanup workflow yet."
+          "missingMechanics": [],
+          "limitations": [
+            "Private and transformed creatures use separate DM resolution; rare transformed-body overflow is deferred.",
+            "Untracked or missed recipient turns require an explicit retained DM timing decision."
           ],
-          "limitations": [],
           "sharedBlockers": [],
           "reviewedCode": [
             "data/defaultSpells.js",
@@ -7852,66 +7855,81 @@
             "spells/guidedSpellCasts.js",
             "spells/guidedSpellPanel.js",
             "spells/guidedSpellPersistence.js",
-            "spells/spellOutcomes.js"
+            "spells/spellOutcomes.js",
+            "spells/spellTurnBuffCasting.js",
+            "spells/spellTurnBuffActivation.js",
+            "spells/spellTurnBuffPersistence.js",
+            "spells/spellTemporaryHpLifecycle.js",
+            "effects/turnBuffControls.js",
+            "app.js",
+            "tests/turn-buff-casting-emulator.test.mjs",
+            "tests/turn-buff-spells.spec.mjs",
+            "spells/spellTurnBuffProfile.js",
+            "spells/spellTurnBuffDeclaration.js",
+            "spells/spellTurnBuffEffect.js",
+            "spells/spellTurnBuffTurns.js",
+            "effects/conditionPersistence.js",
+            "effects/combatRules.js",
+            "effects/conditionSourceRules.js",
+            "battleMap/castingSession.js",
+            "tests/mapped-turn-buff-spells.spec.mjs",
+            "tests/turn-buff-damage-lifecycle.test.mjs"
           ],
-          "guidedJudgmentReviewed": false,
+          "guidedJudgmentReviewed": true,
           "previousClassification": "not-started",
           "playability": {
-            "reviewState": "pending-level-review",
-            "resolutionMode": "none",
-            "essentialBlockers": [
-              "No spell-specific playable casting/control/cleanup workflow yet."
-            ],
+            "reviewState": "reviewed",
+            "resolutionMode": "mixed",
+            "essentialBlockers": [],
             "deferredFeatures": [
-              "Implement the exact current/temporary/maximum-HP rules, overlap, refresh/retaliation and cleanup.",
-              "Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
-              "Protected private-caster/target execution and records are not equivalent to the public path."
+              "Optional component/equipment enforcement.",
+              "Rare private/transformed-body interactions and visual polish."
             ],
-            "executionPath": "spells/spellOutcomes.js",
+            "executionPath": "spells/spellTurnBuffActivation.js",
             "requirements": {
               "casting": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific casting is not implemented."
+                "state": "verified",
+                "evidence": "Actual catalog Bard/Paladin/public-NPC desktop/phone source and built map casts pass; canonical payment captures the original caster, modifier, time, consent and touch."
               },
               "targeting": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific targeting is not implemented."
+                "state": "dm-guided",
+                "evidence": "Checked current creatures confirm without an unrelated point lock. One willing touch recipient per actual slot level, self/other selection, nine-recipient native case, stale positions/bodies and over-slot rejection pass. The DM confirms actual willingness and reach."
               },
               "rolls": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific rolls is not implemented."
+                "state": "not-applicable",
+                "evidence": "No attack roll or saving throw applies to Heroism."
               },
               "damageHealing": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific damageHealing is not implemented."
+                "state": "verified",
+                "evidence": "No initial HP, damage or healing. Own-start-turn temporary HP uses the original modifier (minimum0), explicit keep/replace, saved physical cursors and no stacking. Current damage paths reconcile ended owned pools before absorption."
               },
               "effects": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific effects is not implemented."
+                "state": "verified",
+                "evidence": "Normal per-recipient indexed Effects provide frightened immunity without deleting saved fear. Canonical PC aliases and independent monster bodies retain separate effects and owned HP."
               },
               "resources": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific resources is not implemented."
+                "state": "verified",
+                "evidence": "Native ordinary class/NPC slots, owner special-use grant and NPC daily-use payment pass; model innate/at-will cases pass. Higher slots add recipients only. Later grants/ending spend no resource; replay is rejected."
               },
               "actionEconomy": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific actionEconomy is not implemented."
+                "state": "verified",
+                "evidence": "Actual source/generated Bard/Paladin/NPC map casts spend one Action, preserve the Bonus Action, and use no action for normal own-start-turn grants. Native owner and nine-target casts retain the same action cost."
               },
               "duration": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific duration is not implemented."
+                "state": "verified",
+                "evidence": "Original payment-time one-minute concentration and immutable casting modifier survive delayed approval, own-turn grants, reload and stat changes. Ending/replacement/expiry retain the original deadline."
               },
               "cleanup": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific cleanup is not implemented."
+                "state": "verified",
+                "evidence": "Manual child removal and guided whole-cast ending remove normal Effects and only their remaining owned HP. Expiry/missing Effect/replaced concentration are reconciled before damage. Later manual pools and newer concentration survive; ending does not invent healing."
               },
               "persistence": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific persistence is not implemented."
+                "state": "verified",
+                "evidence": "Twenty focused native-rule cases verify canonical payment, competing DMs, player rejection, SDK preservation, physical bodies, nine recipients and original-only cleanup. Real owner browser synchronization, read-only controls and reload pass on source and built website."
               },
               "dmResolution": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific dmResolution is not implemented."
+                "state": "dm-guided",
+                "evidence": "Actual casting consent/touch confirmations and saved DM activation/end forms work. Unknown original modifiers require retained review, and untracked/missed turns require an explicit recorded timing choice. The ordinary history identifies kept/replaced pools."
               }
             }
           },
