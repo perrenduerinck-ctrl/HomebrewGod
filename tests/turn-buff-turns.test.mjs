@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {LEVEL_ONE_TURN_BUFF_PROFILES} from '../data/levelOneTurnBuffProfiles.js';
+import {captureTurnBuff} from '../spells/spellTurnBuffProfile.js';
+import {captureTurnBuffTiming,turnBuffOpportunity,turnBuffEventIdentity,applyTurnBuffTemporaryHp,releaseTurnBuffTemporaryHp} from '../spells/spellTurnBuffTurns.js';
+import {normalizeEffectInstance,serializeEffectInstance} from '../effects/effectModel.js';
+import {temporaryHpPoolFacts,absorbTemporaryHp,setManualTemporaryHp} from '../spells/spellTemporaryHp.js';
+const cap=(extra={})=>captureTurnBuff({profile:LEVEL_ONE_TURN_BUFF_PROFILES.heroism,spellId:'heroism',castId:'original',sourceActorKey:'characters:bard',sourceTokenId:'bard',targetActorKey:'characters:recipient',targetTokenId:'recipient',slotLevel:2,castingModifier:3,startedAtWorldTime:100,concentrationStartedAtMillis:123,willingAtCasting:true,touchingAtCasting:true,...extra});
+const room=()=>({worldTime:100,initiativeState:{combatActive:true,currentCombatantId:'bard'},spellTurns:{schemaVersion:1,combatSerial:1,revision:4,participants:{bard:{},recipient:{},other:{}},physicalTurns:{version:1,generation:1,tokens:{'token:bard':{starts:1,ends:0},'token:recipient':{starts:0,ends:0},'token:other':{starts:0,ends:0}}}}});
+function setup(extra={}){const r=room(),c=cap(extra),e=normalizeEffectInstance({id:'heroism-recipient',definitionId:'spell-buff',name:'Heroism',type:'buff',sourceId:c.sourceTokenId,targetTokenId:c.targetTokenId,roomCode:'ROOM',duration:{mode:'world-time',expiresAtWorldTime:c.expiresAtWorldTime},spell:{id:c.spellId,castId:c.castId,sourceActorKey:c.sourceActorKey,targetActorKey:c.targetActorKey,concentrationActorKey:c.sourceActorKey,concentrationStartedAtMillis:c.concentrationStartedAtMillis,turnBuff:c,turnBuffTurn:captureTurnBuffTiming(r,c.targetTokenId)}});return{r,e};}
+const apply=(state,e,options={})=>applyTurnBuffTemporaryHp(state,e,{worldTime:100,expectedPool:temporaryHpPoolFacts(state,{worldTime:100}).facts,...options});
+test('casting captures the original physical start counter without giving initial HP or borrowing another creature’s turn',()=>{
+ const {r,e}=setup(),before=structuredClone(e);assert.equal(turnBuffOpportunity(e,r).kind,'none');r.spellTurns.physicalTurns.tokens['token:other'].starts++;assert.equal(turnBuffOpportunity(e,r).kind,'none');r.spellTurns.physicalTurns.tokens['token:recipient'].starts++;assert.equal(turnBuffOpportunity(e,r).kind,'ready');assert.equal(e.spell.turnBuff.amount,3);assert.deepEqual(e,before);
+});
+test('reloading retains the consumed cursor, while missed, replaced or unavailable turn history needs a DM decision',()=>{
+ const {r,e}=setup();r.spellTurns.physicalTurns.tokens['token:recipient'].starts=1;const due=turnBuffOpportunity(e,r);const round=normalizeEffectInstance({...serializeEffectInstance(e),id:e.id,spell:{...e.spell,turnBuffTurn:due.nextTiming}});assert.equal(turnBuffOpportunity(round,r).kind,'none');r.spellTurns.physicalTurns.tokens['token:recipient'].starts=3;assert.equal(turnBuffOpportunity(round,r).kind,'review');const identity=turnBuffEventIdentity(round,r);r.spellTurns.physicalTurns.generation=2;assert.equal(turnBuffOpportunity(round,r).kind,'review');assert.notEqual(turnBuffEventIdentity(round,r),identity);delete r.spellTurns;assert.equal(turnBuffOpportunity(round,r).kind,'review');r.worldTime=160;assert.equal(turnBuffOpportunity(round,r).kind,'end');
+});
+test('the original deadline and malformed saved timing cannot silently restart a grant',()=>{
+ const {r,e}=setup();r.worldTime=99;assert.throws(()=>turnBuffOpportunity(e,r),/time/);r.worldTime=100;e.spell.turnBuffTurn.tokenId='other';const bad=normalizeEffectInstance({...serializeEffectInstance(e),id:e.id});assert.equal(bad.spell.turnBuffTurnNeedsReview,true);assert.throws(()=>turnBuffOpportunity(bad,r),/schedule/);assert.throws(()=>apply({temporaryHp:0},e,{worldTime:160}),/deadline/);
+});
+test('start-turn grants never stack, require a fresh keep/replace decision and preserve a different retained pool',()=>{
+ const {e}=setup(),state={temporaryHp:8},before=structuredClone(state);assert.throws(()=>apply(state,e),/keep.*replace/);assert.deepEqual(state,before);const kept=apply(state,e,{choice:'keep'});assert.equal(kept.applied,false);assert.equal(state.temporaryHp,8);assert.equal(state.temporaryHpGrant,undefined);assert.equal(releaseTurnBuffTemporaryHp(state,e).released,false);const replaced=apply(state,e,{choice:'replace'});assert.equal(replaced.applied,true);assert.equal(state.temporaryHp,3);assert.equal(state.temporaryHpGrant.effectId,e.id);assert.equal(state.temporaryHpGrant.expiresAtWorldTime,160);absorbTemporaryHp(state,2,{worldTime:101});assert.equal(state.temporaryHp,1);apply(state,e,{choice:'replace'});assert.equal(state.temporaryHp,3);
+});
+test('stale pool choices reject atomically, including ownership changes that keep the same HP number',()=>{
+ const {e}=setup(),state={temporaryHp:0};apply(state,e);const expectedPool=temporaryHpPoolFacts(state,{worldTime:100}).facts;setManualTemporaryHp(state,3);const before=structuredClone(state);assert.throws(()=>apply(state,e,{expectedPool,choice:'replace'}),/changed/);assert.deepEqual(state,before);assert.equal(releaseTurnBuffTemporaryHp(state,e).released,false);assert.equal(state.temporaryHp,3);
+});
+test('expired pools are replaced cleanly; ending removes only the original effect’s remaining owned HP',()=>{
+ const {e}=setup(),state={temporaryHp:7,temporaryHpGrant:{version:1,effectId:'older',castId:'old-cast',maximum:7,expiresAtWorldTime:99}};apply(state,e);assert.equal(state.temporaryHp,3);absorbTemporaryHp(state,1,{worldTime:101});assert.equal(releaseTurnBuffTemporaryHp(state,e).removed,2);assert.equal(state.temporaryHp,0);assert.equal(releaseTurnBuffTemporaryHp(state,e).released,false);apply(state,e);state.temporaryHpGrant={...state.temporaryHpGrant,effectId:'another',castId:'newer'};assert.equal(releaseTurnBuffTemporaryHp(state,e).released,false);assert.equal(state.temporaryHp,3);
+});
+test('zero or negative original casting modifiers retain immunity without inventing HP or erasing an existing pool',()=>{
+ for(const castingModifier of [0,-3]){const {e}=setup({castingModifier}),state={temporaryHp:6};const result=apply(state,e);assert.equal(result.amount,0);assert.equal(result.applied,false);assert.equal(state.temporaryHp,6);assert.equal(state.temporaryHpGrant,undefined);assert.deepEqual(e.spell.turnBuff.profile.conditionImmunities,['frightened']);}
+});

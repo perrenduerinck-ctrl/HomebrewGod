@@ -5,17 +5,17 @@ import {riderActivationState} from '../spells/spellRiderActivation.js';
 import {spellTurnReviewReason} from '../effects/spellTurnReviewModel.js';
 import {collectConditionSources,reviewCharmedHarm,assertCharmedHarmAllowed,conditionActorKey} from '../effects/conditionSourceRules.js';
 import {getRollDiceModifiers,resolveRollDice,validRecordedRollDice,recordedRollDiceTotal,describeRecordedRollDice} from './rollDiceModifiers.js';
-import {conditionEffects} from '../effects/combatRules.js';
+import {activeCombatEffects} from '../effects/combatRules.js';
 import {calculateEffectModifiers,resolveRollMode} from '../effects/effectModifiers.js';
 
-const ids=(actor,token,effects,inactiveEffectIds=[])=>new Set([...conditionEffects(actor,token,{inactiveEffectIds}),...effects].filter(e=>e.type==='condition').map(e=>e.definitionId||e.id));
+const ids=(actor,token,effects,inactiveEffectIds=[])=>new Set(activeCombatEffects({actor,token,effects,inactiveEffectIds}).filter(e=>e.type==='condition').map(e=>e.definitionId||e.id));
 const actorKey=conditionActorKey;
 const matches=(modifier,category,effect,target)=>
  (!modifier.attackCategory||modifier.attackCategory==='any'||modifier.attackCategory===category)&&
  (modifier.against!=='source'||effect.sourceId===target?.id||Boolean(effect.spell?.sourceActorKey?.startsWith('characters:')&&effect.spell.sourceActorKey===actorKey(target)));
 
 export function getAttackRollContext({attacker={},target={},attackerToken={},targetToken={},attackerEffects=[],targetEffects=[],category='spell',withinFiveFeet=null,attackerCanSeeTarget=null,targetCanSeeAttacker=null,fearSourceVisible=null,rangedAttack=false,nearbyThreat=null,attackerInactiveEffectIds=[],targetInactiveEffectIds=[],attackerConditionSources=null,tokens=[],timingContext=null}={}) {
- const rawOwn=[...conditionEffects(attacker,attackerToken,{inactiveEffectIds:attackerInactiveEffectIds}),...attackerEffects],rawOther=[...conditionEffects(target,targetToken,{inactiveEffectIds:targetInactiveEffectIds}),...targetEffects];
+ const rawOwn=activeCombatEffects({actor:attacker,token:attackerToken,effects:attackerEffects,inactiveEffectIds:attackerInactiveEffectIds}),rawOther=activeCombatEffects({actor:target,token:targetToken,effects:targetEffects,inactiveEffectIds:targetInactiveEffectIds});
  const ownOutline=readOutlineBenefits(attackerEffects,{...timingContext,targetActorKey:actorKey(attackerToken),tokenId:attackerToken.id}),targetOutline=readOutlineBenefits(targetEffects,{...timingContext,targetActorKey:actorKey(targetToken),tokenId:targetToken.id}),outlineAttack=outlineAttackBenefit(targetOutline,attackerCanSeeTarget),invisible=effect=>effect.type==='condition'&&(effect.definitionId||effect.id)==='invisible',own=ownOutline.active?rawOwn.filter(effect=>!invisible(effect)):rawOwn,other=targetOutline.active?rawOther.filter(effect=>!invisible(effect)):rawOther;
  const attackerConditions=ids(attacker,attackerToken,attackerEffects,attackerInactiveEffectIds),targetConditions=ids(target,targetToken,targetEffects,targetInactiveEffectIds);
  const outlinedInvisibleAttacker=ownOutline.active&&attackerConditions.has('invisible');if(ownOutline.active)attackerConditions.delete('invisible');if(targetOutline.active)targetConditions.delete('invisible');

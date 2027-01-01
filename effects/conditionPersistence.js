@@ -1,4 +1,5 @@
 import {finishNextHitConcentration} from '../spells/spellNextHitEffect.js';
+import {turnBuffConditionImmunities} from '../spells/spellTurnBuffProfile.js';
 import {finishWeaponMarkConcentration} from '../spells/spellWeaponMarkEffect.js';
 import {finishEnsnaringHitConcentration} from '../spells/spellEnsnaringEffect.js';
 import {finishWeaponBuffConcentration} from '../spells/spellWeaponBuff.js';
@@ -11,6 +12,8 @@ import {getEffectExpirationReason} from './effectDuration.js';
 import {spellTurnReviewSignature} from './spellTurnReviewModel.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {releaseTemporaryHpPool} from '../spells/spellTemporaryHp.js';
+import {assertTurnBuffEffect} from '../spells/spellTurnBuffTurns.js';
+import {hitTurnSignature} from '../spells/spellHitTurnTiming.js';
 import {normalizeEffectInstance} from './effectModel.js';
 import {captureConditionBinding,conditionActorKey,clearEndedEffectReferences} from './conditionSourceRules.js';
 import {summarizeHealingBlock} from './healingRules.js';
@@ -24,6 +27,10 @@ export async function prepareConditionMutation(transaction, { db, doc, roomCode,
   const stored=storedSnapshot.exists()?normalizeEffectInstance({...storedSnapshot.data(),id:record.id}):null;
   if(storedSnapshot.exists()&&!stored)throw Error('This saved condition needs DM review before changing its origin.');
   if(!remove&&stored?.spell?.temporaryHpPool&&(record.sourceId!==stored.sourceId||record.targetTokenId!==stored.targetTokenId||record.spell?.castId!==stored.spell.castId||record.spell?.targetActorKey!==stored.spell.targetActorKey))throw Error('Create a new temporary-HP grant when changing its source or target.');
+  if(stored?.spell?.turnBuff){
+    const original=assertTurnBuffEffect(stored);
+    if(!remove){const next=assertTurnBuffEffect(record);if(hitTurnSignature(next)!==hitTurnSignature(original)||hitTurnSignature(record.spell.turnBuffTurn)!==hitTurnSignature(stored.spell.turnBuffTurn))throw Error('Preserve the original turn-buff recipient, casting modifier, deadline and consumed turn.');}
+  }
   const queuedRecord=record;
   if(remove&&stored)record=stored;
   else if(stored)record=normalizeEffectInstance({...record,createdAtMillis:stored.createdAtMillis,createdByUid:stored.createdByUid});
@@ -88,6 +95,7 @@ export async function prepareConditionMutation(transaction, { db, doc, roomCode,
   }
   if(!remove&&tokenCollection==='tokens'&&record.type==='condition'&&['charmed','frightened'].includes(record.definitionId)&&(!stored||stored.type!=='condition'||stored.definitionId!==record.definitionId)){
     const currentToken={...token,id:record.targetTokenId},targetActor=actorSnapshot?.exists()?actorSnapshot.data():{},effects=await readCombatEffects(transaction,{db,doc,roomCode,token:currentToken,context:{worldTime:room.data().worldTime,initiative:room.data().initiativeState,spellTurns:room.data().spellTurns}});
+    if(turnBuffConditionImmunities(effects,{targetActorKey:conditionActorKey(currentToken),tokenId:currentToken.id}).includes(record.definitionId))throw Object.assign(Error('An active spell makes this creature immune to '+record.definitionId+'.'),{code:'condition-immunity'});
     if(effects.some(effect=>(effect.spell||effect.timing?.spell)?.defense?.profile?.kind==='creature-ward'||(effect.spell||effect.timing?.spell)?.defenseNeedsReview)){
     let sourceToken={},sourceActor={};if(record.sourceId){const source=await transaction.get(doc(db,'rooms',roomCode,'tokens',record.sourceId));if(source.exists())sourceToken={...source.data(),id:record.sourceId};const sourceKey=conditionActorKey(sourceToken);if(sourceToken.visibility==='dm')throw Error('A private condition source needs separate DM handling.');if(sourceKey){const split=sourceKey.indexOf(':'),source=await transaction.get(doc(db,'rooms',roomCode,sourceKey.slice(0,split),sourceKey.slice(split+1)));if(!source.exists()||source.data().visibility==='dm')throw Error('Use an available public original condition source.');sourceActor=source.data();}}
     if(wardSourceReview!==null&&(!wardSourceReview||typeof wardSourceReview!=='object'||Array.isArray(wardSourceReview)||Object.keys(wardSourceReview).some(key=>!['creatureType','note'].includes(key))))throw Error('Record a supported source type and actual DM review for this ward.');
@@ -134,11 +142,12 @@ export async function prepareConditionMutation(transaction, { db, doc, roomCode,
   const bodyForm=kind==='monsters'&&actor?.spellcasting?.activeSpellForm;
   const bodyPool=bodyForm&&Object.hasOwn(bodyForm,'bodyTemporaryHp')?{temporaryHp:bodyForm.bodyTemporaryHp,temporaryHpGrant:bodyForm.bodyTemporaryHpGrant??null}:null;
   if(!remove&&spell?.temporaryHpPool===true){const play=kind==='characters'&&actor?actor.combat:bodyPool||(conditionActorKey(token)===key&&!token.spellForm?token:null);if(play?.temporaryHpGrant?.effectId===record.id&&play.temporaryHpGrant.castId===spell.castId){play.temporaryHpGrant={...play.temporaryHpGrant,expiresAtWorldTime:record.duration.expiresAtWorldTime};if(kind!=='characters'&&!bodyPool)Object.assign(temporaryHpTokenPatch,{temporaryHpGrant:play.temporaryHpGrant});else if(conditionActorKey(token)===key&&!token.spellForm)Object.assign(temporaryHpTokenPatch,{temporaryHpGrant:play.temporaryHpGrant});}}
-  if(remove&&(spell?.temporaryHpPool===true||spell?.temporaryHpNeedsReview===true)){
+  if(remove&&(spell?.temporaryHpPool===true||spell?.temporaryHpNeedsReview===true||spell?.turnBuff||spell?.turnBuffNeedsReview)){
     const expected={effectId:record.id,castId:spell.castId},sameTarget=conditionActorKey(token)===key;
     const play=kind==='characters'&&actor?actor.combat:bodyPool;
-    if(spell.temporaryHpNeedsReview&&(play?.temporaryHpGrant?.effectId===record.id||token.temporaryHpGrant?.effectId===record.id))throw Error('Review the saved temporary-HP metadata before removing this effect.');
-    if(spell.temporaryHpPool===true&&spell.targetActorKey){
+    if((spell.temporaryHpNeedsReview||spell.turnBuffNeedsReview)&&(play?.temporaryHpGrant?.effectId===record.id||token.temporaryHpGrant?.effectId===record.id))throw Error('Review the saved temporary-HP metadata before removing this effect.');
+    if((spell.temporaryHpPool===true||spell.turnBuff)&&spell.targetActorKey){
+      if(spell.turnBuff)assertTurnBuffEffect(record);
       const targetState=play||(sameTarget&&!token.spellForm?token:null);
       if(targetState){const released=releaseTemporaryHpPool(targetState,expected);if(released.needsReview)throw Error(released.reason);if(released.released&&sameTarget&&!token.spellForm)Object.assign(temporaryHpTokenPatch,{temporaryHp:0,temporaryHpGrant:null});}
     }

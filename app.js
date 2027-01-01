@@ -48,7 +48,7 @@ import {openHeldWeaponCastChoice} from './spells/heldWeaponDialog.js';
 import {createWeaponAttackRequest} from './combat/weaponAttackRequests.js';
 import {queueSpellOutcome} from './spells/spellOutcomes.js';
 import {prepareSpellTurnTransition,captureSpellTurnAnchor} from './combat/spellTurnClock.js';
-import {conditionEffects,getCombatActionBlockReason} from './effects/combatRules.js';
+import {activeCombatEffects,getCombatActionBlockReason} from './effects/combatRules.js';
 import {getSpellAreaProfile} from './spells/spellAreas.js';
 import {createSpellOutcomeRequest,getSpellOutcomeSupport} from "./spells/spellOutcomes.js";
 import {createSpellOutcomePanel} from "./spells/spellOutcomePanel.js";
@@ -7714,7 +7714,14 @@ function clearGameplayEffectsForRoomExit() {
 function getGameplayEffectsForToken(tokenId, token = null) {
   const target=token || tokenSystem?.getRoomTokens?.().find(t=>t.id===tokenId);
   const actorKey=conditionActorKey(target);
-  return [...new Map([...conditionEffects(spellOutcomePanelSystem?.getActorForToken(target)||{},target||{}),...gameplayEffectRuntime.getForToken(tokenId).filter(effect=>conditionEffectMatchesToken(effect,target)),...gameplayEffectRuntime.getForActor(actorKey).filter(effect=>conditionEffectMatchesToken(effect,target)),...spellAuraEffects((spellOutcomePanelSystem?.getAreas()||[]).map(e=>e.zone),target)].map(e=>[e.id,e])).values()];
+  const actor=spellOutcomePanelSystem?.getActorForToken(target)||{},effects=[...new Map([...gameplayEffectRuntime.getForToken(tokenId).filter(effect=>conditionEffectMatchesToken(effect,target)),...gameplayEffectRuntime.getForActor(actorKey).filter(effect=>conditionEffectMatchesToken(effect,target)),...spellAuraEffects((spellOutcomePanelSystem?.getAreas()||[]).map(e=>e.zone),target)].map(e=>[e.id,e])).values()];
+  try{return activeCombatEffects({actor,token:target||{},effects});}
+  catch(error){
+    combatActionBarSystem?.setStatus?.(error.message,'warning');
+    // A malformed saved immunity requires review; it cannot silently suppress
+    // fear or crash unrelated map controls. Authoritative commands still reject it.
+    return activeCombatEffects({actor,token:target||{},effects:effects.filter(effect=>effect.spell?.turnBuff===undefined&&!effect.spell?.turnBuffNeedsReview)});
+  }
 }
 
 function getEffectiveTokenStats(token = {}) {
