@@ -1,7 +1,7 @@
 import {
   expect,
   test
-} from "@playwright/test";
+} from "./fixtures/publicSite.mjs";
 
 test(
   "custom walking speed caps huge values without freezing the website",

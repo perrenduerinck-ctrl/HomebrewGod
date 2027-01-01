@@ -1,7 +1,7 @@
 import {
   expect,
   test
-} from "@playwright/test";
+} from "./fixtures/publicSite.mjs";
 
 async function openTimePanel(page) {
   const panel = page.locator(

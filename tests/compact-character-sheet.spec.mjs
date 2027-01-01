@@ -1,4 +1,4 @@
-import {expect,test} from '@playwright/test';
+import {expect,test} from './fixtures/publicSite.mjs';
 test('compact character sheet keeps controls, independent spell details, and mobile layout usable',async({page})=>{
  await page.setViewportSize({width:1366,height:900});await page.goto('tests/browser-pages/playable-character-sheet.html');await expect(page.locator('body')).toHaveAttribute('data-test-status','pass');
  const header=page.locator('.hg-character-sheet-header');expect(await header.evaluate(el=>el.getBoundingClientRect().height)).toBeLessThan(160);

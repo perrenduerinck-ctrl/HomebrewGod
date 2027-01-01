@@ -1,7 +1,7 @@
 import {
   expect,
   test
-} from "@playwright/test";
+} from "./fixtures/publicSite.mjs";
 
 test(
   "character text fields and custom class movement inputs enforce central limits",
