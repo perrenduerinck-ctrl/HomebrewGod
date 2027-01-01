@@ -1,3 +1,5 @@
+import {reconcileTurnBuffTemporaryHp} from './spellTemporaryHpLifecycle.js';
+import {assertTemporaryHpPoolFacts,temporaryHpPoolFacts} from './spellTemporaryHp.js';
 import {cloneFirestoreData as copy} from '../shared/firestoreData.js';
 import {runActorTransaction} from '../combat/actorTransaction.js';
 import {conditionActorKey} from '../effects/conditionSourceRules.js';
@@ -29,8 +31,11 @@ export async function resolveTurnBuffTurn(d){
   const context={worldTime:room.worldTime,initiative:room.initiativeState||{},spellTurns:room.spellTurns},active=await readCombatEffectContext(tx,{...d,token,context});if(!active.effects.some(e=>e.id===effect.id))throw Error('The original turn-buff no longer affects this recipient.');
   const aliases=[],aliasIds=[...new Set(d.aliasTokenIds||[])];if(aliasIds.length>64||aliasIds.some(v=>!id(v)))throw Error('Review the bounded public character aliases.');
   if(target.kind==='characters')for(const tokenId of aliasIds){if(tokenId===token.id)continue;const ref=d.doc(d.db,'rooms',d.roomCode,'tokens',tokenId),snap=await tx.get(ref);if(snap.exists()&&snap.data().visibility!=='dm'&&!snap.data().spellForm&&conditionActorKey(snap.data())===cap.targetActorKey)aliases.push({ref,value:copy(snap.data())});}
-  const state=target.kind==='characters'?(target.value.combat||={}):token,result=applyTurnBuffTemporaryHp(state,effect,{worldTime:room.worldTime,expectedPool:d.expectedPool,choice});
-  const receipt={version:1,commandId,intent,effectId:effect.id,spellId:cap.spellId,castId:cap.castId,targetActorKey:cap.targetActorKey,targetTokenId:cap.targetTokenId,byUid:d.userUid,atMillis,worldTime:room.worldTime,opportunityKind:opportunity.kind,reason,...result};
+  const state=target.kind==='characters'?(target.value.combat||={}):token;assertTemporaryHpPoolFacts(state,d.expectedPool,{worldTime:room.worldTime});
+  const temporaryHpCleanup=await reconcileTurnBuffTemporaryHp(tx,{...d,state,targetActorKey:cap.targetActorKey,tokenId:cap.targetTokenId,context,actors});
+  if(temporaryHpCleanup.changed&&temporaryHpCleanup.removed>0&&choice==='keep')throw Error('That original temporary-HP pool ended. Choose replace to receive this turn’s Heroism grant.');
+  const result=applyTurnBuffTemporaryHp(state,effect,{worldTime:room.worldTime,expectedPool:temporaryHpPoolFacts(state,{worldTime:room.worldTime}).facts,choice});
+  const receipt={version:1,commandId,intent,effectId:effect.id,spellId:cap.spellId,castId:cap.castId,targetActorKey:cap.targetActorKey,targetTokenId:cap.targetTokenId,byUid:d.userUid,atMillis,worldTime:room.worldTime,opportunityKind:opportunity.kind,reason,...(temporaryHpCleanup.changed?{temporaryHpCleanup}:{}),...result};
   const nextHistory=[...history.slice(-63),receipt];if(new TextEncoder().encode(JSON.stringify(nextHistory)).length>200000)throw Error('Archive the start-turn buff history before recording another grant.');
   if(target.kind==='characters')capture(target.snap,{sourceKind:target.kind,sourceActorId:target.actorId});scope();
   if(target.kind==='characters')tx.update(target.ref,{combat:state,revision:(Number(target.snap.data().revision)||0)+1,updatedAtMillis:atMillis,updatedAt:d.serverTimestamp()});

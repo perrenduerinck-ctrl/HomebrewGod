@@ -1,3 +1,4 @@
+import {reconcileTurnBuffTemporaryHp} from './spellTemporaryHpLifecycle.js';
 import {cloneFirestoreData as copy} from '../shared/firestoreData.js';
 import {conditionActorKey} from '../effects/conditionSourceRules.js';
 import {readCombatEffectContext} from '../effects/combatEffects.js';
@@ -17,6 +18,7 @@ export async function readOngoingDamageTarget(tx,{d,targetActorKey,targetTokenId
  const actor=copy(actorSnap.data()),token={...copy(tokenSnap.data()),id:targetTokenId};
  if(actor.visibility==='dm'||token.visibility==='dm'||token.spellForm||actor[field]?.activeSpellForm||conditionActorKey(token)!==targetActorKey||token.type==='object'||token.sourceType==='object'||token.linkedObjectId)throw Error('The affected private, transformed or relinked body needs separate recorded DM resolution.');
  const context={worldTime:room.worldTime,initiative:room.initiativeState||{},spellTurns:room.spellTurns,characterId:kind==='characters'?actorId:''},effectContext=await readCombatEffectContext(tx,{...d,token,context});
+ await reconcileTurnBuffTemporaryHp(tx,{...d,state:kind==='characters'?(actor.combat||={}):token,targetActorKey,tokenId:targetTokenId,context});
  const maximum=kind==='characters'?settleCharacterMaximumHpTarget(actor,token,context):settleTokenMaximumHpTarget(token,{tokenId:targetTokenId,worldTime:room.worldTime});if(maximum.needsReview)throw Error(maximum.reason);
  const previousHp=Number(kind==='characters'?actor.combat?.currentHp:token.currentHp??token.hp?.current),maximumHp=Number(kind==='characters'?actor.combat?.maxHp:token.maxHp??token.hp?.maximum);
  if(!Number.isFinite(previousHp)||previousHp<0||!Number.isFinite(maximumHp)||maximumHp<=0||previousHp>maximumHp)throw Error('Set known current and maximum HP before resolving recurring damage.');

@@ -1,3 +1,4 @@
+import {prepareTurnBuffMutation,turnBuffDecisionSummary} from './spellTurnBuffActivation.js';
 import {prepareNextHitMutation} from './spellNextHitPersistence.js';
 import {prepareControlledSpellAttack} from './controlledSpellAttackPersistence.js';
 import {controlledCantripHistory} from './controlledCantripPersistence.js';
@@ -34,6 +35,7 @@ export async function recordGuidedSpellDecision(d){
   if(!sourceSnap.exists())throw Error('The casting creature no longer exists.');captureRevision(sourceSnap);
   const room=roomSnap.data(),actor=copy(sourceSnap.data()),state=stateFor(actor,d.sourceKind),index=state.spellOutcomes?.findIndex(row=>row?.id===d.requestId),request=index>=0?state.spellOutcomes[index]:null;
   if(!isGuidedSpellCast(request)||request.sourceActorKey!==d.sourceKind+':'+d.sourceActorId||request.guided.context.roomCode!==d.roomCode||actor.visibility==='dm')throw Error('This saved guided cast or its public source needs DM review.');
+  const decisionSummary=turnBuffDecisionSummary(request,d);
   if(d.sync!==true&&d.outcome==='cleanup'){
    if(d.contextReview&&!note(d.contextReview))throw Error('Keep the DM context review within 500 characters.');
    let changedContext=Boolean(request.mapId&&String(room.currentMap?.id||room.currentMapId||'')!==request.mapId);
@@ -57,7 +59,7 @@ export async function recordGuidedSpellDecision(d){
   }else{
    const prior=request.guided.decisions.find(row=>row.commandId===commandId);
    if(prior)assertExternalHitResolutionReplay(room,request,{...d,commandId});
-   if(prior){if(request.guided.mode?.mode.control?.attack?.initial===true&&d.outcome==='resolved'){const receipt=controlledCantripHistory(room).find(row=>row.id===commandId),expected=optionalRollSignature({castId:request.id,targetTokenId:d.targetTokenId||request.targets[0]?.tokenId,summary:String(d.summary||'').trim(),reviewedDistanceFeet:d.reviewedDistanceFeet,reviewedCharacterLevel:d.reviewedCharacterLevel??null});if(!receipt||receipt.intent!==expected)throw Error('This initial hurl command belongs to a different target, range or original level.');}const summary=String(d.summary||'').trim()+(note(d.contextReview)?'\nDM context review: '+d.contextReview.trim():'');const result=decideGuidedSpellCast(request,{commandId,byUid:d.userUid,outcome:d.outcome,summary,reviewedRules:d.reviewedRules,atMillis,...(request.guided.mode?.version===4&&d.outcome==='ongoing'?{quantity:d.quantity}:{})});return {changed:false,...result};}
+   if(prior){if(request.guided.mode?.mode.control?.attack?.initial===true&&d.outcome==='resolved'){const receipt=controlledCantripHistory(room).find(row=>row.id===commandId),expected=optionalRollSignature({castId:request.id,targetTokenId:d.targetTokenId||request.targets[0]?.tokenId,summary:String(d.summary||'').trim(),reviewedDistanceFeet:d.reviewedDistanceFeet,reviewedCharacterLevel:d.reviewedCharacterLevel??null});if(!receipt||receipt.intent!==expected)throw Error('This initial hurl command belongs to a different target, range or original level.');}const summary=decisionSummary+(note(d.contextReview)?'\nDM context review: '+d.contextReview.trim():'');const result=decideGuidedSpellCast(request,{commandId,byUid:d.userUid,outcome:d.outcome,summary,reviewedRules:d.reviewedRules,atMillis,...(request.guided.mode?.version===4&&d.outcome==='ongoing'?{quantity:d.quantity}:{})});return {changed:false,...result};}
    if(ending)throw Error('This spell ended. Refresh its duration or concentration tracking before recording an outcome.');
    if(request.sourceTokenId){
     const tokenSnap=await tx.get(d.doc(d.db,'rooms',d.roomCode,'tokens',request.sourceTokenId)),token=tokenSnap.data();
@@ -66,7 +68,7 @@ export async function recordGuidedSpellDecision(d){
    if(request.mapId&&String(room.currentMap?.id||room.currentMapId||'')!==request.mapId)contextReview+=' The current map changed.';
    if(contextReview&&!note(d.contextReview))throw Error(contextReview.trim()+' Record the DM context review to continue.');
    if(d.contextReview&&!note(d.contextReview))throw Error('Keep the DM context review within 500 characters.');
-   const summary=String(d.summary||'').trim()+(note(d.contextReview)?'\nDM context review: '+d.contextReview.trim():'');
+   const summary=decisionSummary+(note(d.contextReview)?'\nDM context review: '+d.contextReview.trim():'');
    decision={commandId,byUid:d.userUid,outcome:d.outcome,summary,reviewedRules:d.reviewedRules,atMillis,...(request.guided.mode?.version===4&&d.outcome==='ongoing'?{quantity:d.quantity}:{})};
    if(request.status==='pending'&&d.outcome!=='cancelled')assertCastInterruptionReleased(castInterruptionRows(room),d.sourceKind,d.sourceActorId,request);
   }
@@ -82,6 +84,7 @@ export async function recordGuidedSpellDecision(d){
   const companionActivation=await prepareGuidedCompanionActivation(tx,{d,room,actor,request,next});
   const weaponMarkMutation=await prepareWeaponMarkMutation(tx,{d,room,actor,request,next,captureRevision});
   const nextHitMutation=await prepareNextHitMutation(tx,{d,room,actor,request,next});
+  const turnBuffMutation=await prepareTurnBuffMutation(tx,{d,room,actor,request,next,captureRevision});
   const weaponHitMutation=await prepareWeaponHitSpellMutation(tx,{d:{...d,commandId},room,actor,request,next,random,captureRevision});
   const consumablePools=prepareSpellConsumableActivation({room,actor,request,next,commandId,userUid:d.userUid,atMillis});
   if(next.guided.status!=='active'&&next.concentration)clearConcentrationForSpell(state,next.spellId,next.concentrationStartedAtMillis);
@@ -93,6 +96,7 @@ export async function recordGuidedSpellDecision(d){
   weaponMarkMutation?.write();
   weaponHitMutation?.write();
   nextHitMutation?.write();
+  turnBuffMutation?.write();
   return {changed:true,record:copy(next)};
  });
 }

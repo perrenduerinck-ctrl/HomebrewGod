@@ -1,3 +1,4 @@
+import {prepareTurnBuffCastingGuard} from '../spells/spellTurnBuffCasting.js';
 import {prepareNextHitCastingGuard} from '../spells/spellNextHitCasting.js';
 import {prepareWeaponHitSpellCastingGuard} from '../spells/spellWeaponHitSpellCasting.js';
 import {validDefenseRequest} from '../spells/spellDefenseRequest.js';
@@ -22,6 +23,7 @@ export async function prepareSpellRiderTurnCastingGuard(transaction,{db,doc,room
  await prepareGuidedCompanionCastingGuard(transaction,{db,doc,roomCode,before,after,actorKind,sourceActorId,room});
  await prepareSpellConsumableCastingGuard(transaction,{db,doc,roomCode,before,after,actorKind,sourceActorId,room});
  await prepareWeaponMarkCastingGuard(transaction,{db,doc,roomCode,before,after,actorKind,sourceActorId,room});
+ await prepareTurnBuffCastingGuard(transaction,{db,doc,roomCode,before,after,actorKind,sourceActorId,room});
  await prepareNextHitCastingGuard(transaction,{db,doc,roomCode,before,after,actorKind,sourceActorId,room});
  await prepareWeaponHitSpellCastingGuard(transaction,{db,doc,roomCode,before,after,actorKind,sourceActorId,room});
  const state=actor=>actorKind==='characters'?actor.combat:actor.spellcasting,previous=new Set((state(before)?.spellOutcomes||[]).map(row=>row?.id)),rows=state(after)?.spellOutcomes||[],source=actorKind+':'+sourceActorId;

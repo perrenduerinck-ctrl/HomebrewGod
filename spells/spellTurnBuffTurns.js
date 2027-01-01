@@ -34,7 +34,7 @@ export function applyTurnBuffTemporaryHp(state,effect,{worldTime,expectedPool,ch
  const next={temporaryHp:pool.remaining,...(pool.grant?{temporaryHpGrant:pool.grant}:{})};absorbTemporaryHp(next,0,{worldTime});
  const before=readTemporaryHpPool(next);if(before.needsReview)throw Error(before.reason);
  let result={applied:false,remaining:before.remaining,previousGrant:before.grant};
- if(cap.amount>0)result=grantTemporaryHpPool(next,{version:1,effectId:effect.id,castId:cap.castId,maximum:cap.amount,expiresAtWorldTime:cap.expiresAtWorldTime},{choice});
+ if(cap.amount>0)result=grantTemporaryHpPool(next,{version:2,turnBuff:true,effectId:effect.id,castId:cap.castId,maximum:cap.amount,expiresAtWorldTime:cap.expiresAtWorldTime},{choice});
  state.temporaryHp=next.temporaryHp;if(Object.hasOwn(next,'temporaryHpGrant'))state.temporaryHpGrant=next.temporaryHpGrant;
  return {...result,amount:cap.amount,choice:cap.amount===0?'no-positive-grant':before.remaining>0?choice:'replace-empty'};
 }

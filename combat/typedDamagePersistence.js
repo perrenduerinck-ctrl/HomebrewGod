@@ -1,3 +1,4 @@
+import {reconcileTurnBuffTemporaryHp} from '../spells/spellTemporaryHpLifecycle.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {readCombatEffectContext} from '../effects/combatEffects.js';
 import {spellTurnReviewReason} from '../effects/spellTurnReviewModel.js';
@@ -33,6 +34,7 @@ export async function applyTypedCharacterDamage(deps){
   const context={worldTime:room.worldTime,initiative:room.initiativeState||{},spellTurns:room.spellTurns,characterId};
   // Character effect bindings follow their actor through token aliases. This
   // path intentionally does not invent an off-map physical monster body.
+  const temporaryHpCleanup=await reconcileTurnBuffTemporaryHp(tx,{db,doc,roomCode,state:actor.combat,targetActorKey:'characters:'+characterId,context});
   const token={id:'',linkedCharacterId:characterId},effectContext=await readCombatEffectContext(tx,{db,doc,roomCode,token,context});
   for(const effect of effectContext.effects){
    if(!effect.modifiers?.some(modifier=>['damage-resistance','scoped-damage-resistance','damage-immunity','damage-vulnerability'].includes(modifier.kind)))continue;
@@ -43,7 +45,7 @@ export async function applyTypedCharacterDamage(deps){
   const resolved=resolveTypedDamage({amount,damageType,category,effects:effectContext.effects,immunities:list(actor,'damageImmunities'),resistances:list(actor,'damageResistances'),vulnerabilities:list(actor,'damageVulnerabilities')});
   const before={currentHp:actor.combat?.currentHp,temporaryHp:actor.combat?.temporaryHp??0};
   const result=resolved.damage>0?applyGameplayAction(actor,{type:'damage',amount:resolved.damage,context}):{changed:false,message:resolved.immune?'This creature is immune; no damage was applied.':'Defenses reduced this damage to zero; no damage was applied.'};
-  const receipt={version:1,id:commandId,intent,amount,damageType,category,...resolved,effectIds:effectContext.effects.filter(effect=>effect.modifiers?.some(modifier=>['damage-resistance','scoped-damage-resistance','damage-immunity','damage-vulnerability'].includes(modifier.kind))).map(effect=>effect.id),before,after:{currentHp:actor.combat?.currentHp,temporaryHp:actor.combat?.temporaryHp??0},recordedByUid:userUid,recordedAtMillis:Date.now(),message:result.message};
+  const receipt={version:1,...(temporaryHpCleanup.changed?{temporaryHpCleanup}:{}),id:commandId,intent,amount,damageType,category,...resolved,effectIds:effectContext.effects.filter(effect=>effect.modifiers?.some(modifier=>['damage-resistance','scoped-damage-resistance','damage-immunity','damage-vulnerability'].includes(modifier.kind))).map(effect=>effect.id),before,after:{currentHp:actor.combat?.currentHp,temporaryHp:actor.combat?.temporaryHp??0},recordedByUid:userUid,recordedAtMillis:Date.now(),message:result.message};
   const next=[...history,receipt];if(next.length>128||new TextEncoder().encode(JSON.stringify(next)).length>200000)throw Error('The saved damage history is full. Retain and archive its records before adding damage.');
   actor.combat ||= {};actor.combat.typedDamageEvents=next;actor.revision=(Number(actor.revision)||0)+1;actor.updatedAtMillis=receipt.recordedAtMillis;
   assertScope();tx.update(ref,{combat:actor.combat,revision:actor.revision,updatedAtMillis:actor.updatedAtMillis,updatedAt:serverTimestamp()});
