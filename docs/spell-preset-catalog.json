@@ -3199,7 +3199,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Needs weapon-hit linkage, delayed triggers, and attack/action integration.",
+      "remaining": "Supported listed results. Cast before the next eligible melee weapon hit using one Bonus Action and the selected class slot. Preparation causes no attack, damage or fear. Retain the original one-minute concentration and save DC. The DM records the actual first melee weapon hit after casting and its original attack cost. Resolve its full damage once with the normal HP controls, including fixed 1d6 psychic (2d6 only on an initial critical) and one combined concentration event. Higher slots never add psychic dice. The recorded result does not apply that hit or resource cost again. The victim makes one initial Wisdom saving throw, using current save modifiers, optional bonuses, immunities and creature wards. On failure it becomes frightened of the original caster. Later escape uses the victim’s Action and a Wisdom ability check, not another saving throw. Include current ability-check modifiers and frightened disadvantage when the source is visible. Normal effects retain the original concentration and deadline. Ending, expiration and successful escape remove that original effect; the full original hit decision remains in history. Ranged and unarmed attacks do not trigger this spell. Private or transformed bodies need separate DM handling.",
       "warnings": []
     },
     {

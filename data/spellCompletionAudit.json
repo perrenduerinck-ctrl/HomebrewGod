@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "reviewedAt": "2026-12-30",
-  "reviewBasis": "Preserved individual cantrip and narrative-workflow review plus C01–C14a release evidence; revised essential Playable acceptance with explicit DM resolution. Optional enforcement/advanced automation deferred. Higher-level generic profiles remain pending individual review. Local Friends work is separately identified; no new live release is claimed. L1C reuses prior acceptance evidence and verifies three senses, four target-bound buffs and Alarm through actual focused native/model/browser checks; no higher-level re-audit or optional enforcement required. L1D environment utilities accepted through 12 model, 5 native and 10 desktop/phone cases. L1E verifies Burning Hands and Thunderwave damage plus original-area environmental tasks; bounded cone/directional-cube capture and safe native secondary actor copies are tested. Actual authenticated named-map acceptance: 12 cantrip casts, 11 Level 1 casts/modes/rituals and all nine unchanged creator/multiclass journeys now pass, retaining their prior effects/duration/cleanup evidence. L1G individually verifies Dissonant Whispers through mapped Bard casting, limited-use monster payment, saved Wisdom/deafness outcomes, current-speed target reaction movement and explicit DM alternate/historical/legacy decisions. No higher-level spell reclassification. L1H verifies Entangle ground, recorded action-paid escape and original-cast cleanup through actual mapped/native/UI flows; higher-level work remains unchanged. L1I individually verifies Hideous Laughter initial/repeat/damage/expiry endings and one-creature payment using preserved condition foundations. Higher-level generic profiles remain pending individual review. L1J individually verifies Grease initial/later saves, persistent nonconcentration ground, original DC, real payment, duplicate-safe trigger receipts and independent prone cleanup; full local release gates pass (2,176 unit/static/data/build, 601 native, three actual mapped desktop/phone journeys). No new live claim. L1K individually verifies Sleep and Color Spray whole-HP pool casting/payment, recorded eligibility/ties, ordinary conditions, paid wake/damage/expiry and original physical caster turn cleanup. Thirty-one models, eight focused native cases and seven actual mapped desktop/phone journeys pass; broader release gates are pending. No higher-level promotion. L1N individually verifies Mage Armor actual casting/payment, original eligibility, shared base-AC projection, eight-hour timing, action dismissal, protected history/current-AC updates, native permissions/concurrency and actual mapped desktop/phone sheet/reload cleanup. All broad local gates pass. No higher-level reclassification.; L1Y independent current-main outline and persistent-environment integration retains original evidence and changes only three spell reviews; canonical and broad current-main essential acceptance now passes, with hosted release checks still pending; L1Z reviews only Unseen Servant after actual token/casting/command/cleanup acceptance, preserving the other367 reviews",
+  "reviewedAt": "2027-01-01",
+  "reviewBasis": "Preserved individual cantrip and narrative-workflow review plus C01–C14a release evidence; revised essential Playable acceptance with explicit DM resolution. Optional enforcement/advanced automation deferred. Higher-level generic profiles remain pending individual review. Local Friends work is separately identified; no new live release is claimed. L1C reuses prior acceptance evidence and verifies three senses, four target-bound buffs and Alarm through actual focused native/model/browser checks; no higher-level re-audit or optional enforcement required. L1D environment utilities accepted through 12 model, 5 native and 10 desktop/phone cases. L1E verifies Burning Hands and Thunderwave damage plus original-area environmental tasks; bounded cone/directional-cube capture and safe native secondary actor copies are tested. Actual authenticated named-map acceptance: 12 cantrip casts, 11 Level 1 casts/modes/rituals and all nine unchanged creator/multiclass journeys now pass, retaining their prior effects/duration/cleanup evidence. L1G individually verifies Dissonant Whispers through mapped Bard casting, limited-use monster payment, saved Wisdom/deafness outcomes, current-speed target reaction movement and explicit DM alternate/historical/legacy decisions. No higher-level spell reclassification. L1H verifies Entangle ground, recorded action-paid escape and original-cast cleanup through actual mapped/native/UI flows; higher-level work remains unchanged. L1I individually verifies Hideous Laughter initial/repeat/damage/expiry endings and one-creature payment using preserved condition foundations. Higher-level generic profiles remain pending individual review. L1J individually verifies Grease initial/later saves, persistent nonconcentration ground, original DC, real payment, duplicate-safe trigger receipts and independent prone cleanup; full local release gates pass (2,176 unit/static/data/build, 601 native, three actual mapped desktop/phone journeys). No new live claim. L1K individually verifies Sleep and Color Spray whole-HP pool casting/payment, recorded eligibility/ties, ordinary conditions, paid wake/damage/expiry and original physical caster turn cleanup. Thirty-one models, eight focused native cases and seven actual mapped desktop/phone journeys pass; broader release gates are pending. No higher-level promotion. L1N individually verifies Mage Armor actual casting/payment, original eligibility, shared base-AC projection, eight-hour timing, action dismissal, protected history/current-AC updates, native permissions/concurrency and actual mapped desktop/phone sheet/reload cleanup. All broad local gates pass. No higher-level reclassification.; L1Y independent current-main outline and persistent-environment integration retains original evidence and changes only three spell reviews; canonical and broad current-main essential acceptance now passes, with hosted release checks still pending; L1Z reviews only Unseen Servant after actual token/casting/command/cleanup acceptance, preserving the other367 reviews L1AD individually verifies the actual2014 Wrathful Smite pre-cast first-hit/fear/Action-check lifecycle through canonical Paladin/public-monster full-map desktop/phone ordinary/upcast/reload/expiry journeys and native concurrency/SDK checks.57 generated-website journeys and14 related native cases pass. Only its spell review changes;367 others remain intact.",
   "spells": [
     {
       "id": "acid-splash",
@@ -9758,85 +9758,110 @@
     {
       "id": "wrathful-smite",
       "level": 1,
-      "status": "not-started",
+      "status": "playable",
       "group": "weapon-rider",
-      "catalogFingerprint": "8399bb412d6cd3e1aeca82ffd6e706125f630d9a5e5b2498649f99fddb00045a",
-      "reviewDepth": "catalog/profile baseline plus narrative-branch review",
+      "catalogFingerprint": "a13f8caf00f42e46d56572e8c3811ec03b966727755c444fdcaa5f80f5f2a40f",
+      "reviewDepth": "Targeted actual legacy catalog, pre-cast payment, recorded first-hit resolution, normal source-bound frightened Effect, initial Wisdom save, Action Wisdom ability check and original-only cleanup; actual full-map desktop/phone class/monster reload and expiry acceptance",
       "implemented": [
-        "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present."
+        "Actual2014 catalog rules remain distinct from after-hit smites:Bonus Action before the next melee weapon hit, concentration one minute, fixed1d6 psychic (initial critical2d6), initial Wisdom save and later victim Action Wisdom ability CHECK. Higher paid slots never add damage.",
+        "Canonical Paladin/public-monster ordinary/upcast payment and guarded original Self declaration spend one slot and Bonus, leaving the Action available and causing no attack, HP damage or fear during preparation. Nearby map creatures cannot enter the Self preview or declaration.",
+        "The normal armed Effect stores original caster/body, paid slot, DC, concentration timestamp and deadline. A genuine DM first-hit/order/cost review binds the actual public victim and records the full initial damage/defenses/combined-concentration outcome without another attack, HP write, save for that damage or resource payment.",
+        "Optional named already-applied weapon hits retain their protected receipt, final result, victim and known casting order. Unarmed/ranged hits, misses, stale/changed/private bodies, altered replays and duplicate original casts/opportunities reject. No engine hit or timestamp is fabricated for an external hit.",
+        "The initial Wisdom save reuses current modifiers, optional Resistance and normal consumption. Unknown save bonuses/DCs and ward source types require actual DM review; known originals cannot be replaced. Frightened immunity and active qualifying creature wards prevent the new condition.",
+        "Failure replaces the armed Effect with one normal indexed frightened Effect bound to the actual fear source and victim. Shared fear attack/check/movement rules remain applicable. The victim uses its own Action for a real Wisdom ability-check total, including current modifiers and frightened disadvantage while the source is visible; this is never a repeat save.",
+        "Original expiration, successful escape, manual removal and guided ending clean up original indexes and concentration while preserving newer concentration and the recorded hit. Saved old generic casts remain readable/resolvable; new payment cannot use their obsolete declaration.",
+        "Actual full-map Paladin/monster desktop/phone ordinary/upcast, preparation, recorded initial hit, fear, Action check, reload and original minute-expiration journeys pass. Native two-DM races, one original HP/concentration event, permissions and native SDK metadata preservation pass."
       ],
       "missingMechanics": [
-        "No spell-specific playable casting/control/cleanup workflow yet."
+        "Automatic attachment of the fixed psychic rider to every engine weapon hit remains future automation; the essential path has an explicit complete original-hit DM decision and protected result.",
+        "Optional components/materials/ammunition/equipment/hands, private or transformed bodies and custom animations remain deferred."
       ],
-      "limitations": [],
+      "limitations": [
+        "The DM identifies the first actual melee weapon hit after preparation, confirms its original attack cost and resolves the complete weapon+psychic damage and one combined concentration outcome with normal controls before recording it. The app does not deal that initial damage again.",
+        "The DM supplies unknown original statistics or creature-ward source facts and the actual later Wisdom ability-check total with current modifiers. Frightened is not automatic obedience or lost character control.",
+        "Public actual bodies are supported. Private/transformed creature interactions and unusual simultaneous/rider combinations need separate DM handling."
+      ],
       "sharedBlockers": [],
       "reviewedCode": [
-        "data/defaultSpells.js",
+        "data/levelOneWeaponHitProfiles.js",
         "data/spellExecutionRecipes.js",
-        "spells/spellBehaviorPresets.js",
+        "spells/spellNextHitDeclaration.js",
+        "spells/spellNextHitCapture.js",
+        "spells/spellNextHitCasting.js",
+        "spells/spellNextHitEffect.js",
+        "spells/spellNextHitPersistence.js",
+        "spells/spellNextHitTrigger.js",
+        "spells/spellNextHitRecords.js",
+        "spells/spellNextHitResolution.js",
+        "spells/spellExternalWeaponHit.js",
         "spells/guidedSpellCasts.js",
-        "spells/guidedSpellPanel.js",
         "spells/guidedSpellPersistence.js",
-        "spells/spellOutcomes.js"
+        "spells/mappedGuidedDeclaration.js",
+        "effects/nextHitControls.js",
+        "effects/conditionSourceRules.js",
+        "effects/conditionEscapePersistence.js",
+        "effects/conditionPersistence.js",
+        "effects/effectPanel.js",
+        "tests/next-hit-precast.test.mjs",
+        "tests/next-hit-resolution.test.mjs",
+        "tests/next-hit-spells-emulator.test.mjs",
+        "tests/mapped-next-hit-spells.spec.mjs"
       ],
-      "guidedJudgmentReviewed": false,
+      "guidedJudgmentReviewed": true,
       "previousClassification": "not-started",
       "playability": {
-        "reviewState": "pending-level-review",
-        "resolutionMode": "none",
-        "essentialBlockers": [
-          "No spell-specific playable casting/control/cleanup workflow yet."
-        ],
+        "reviewState": "reviewed",
+        "resolutionMode": "mixed",
+        "essentialBlockers": [],
         "deferredFeatures": [
-          "Implement weapon/item linkage, hit or later triggers, original casting statistics, consumption and end/unequip/recast cleanup.",
-          "Typed verbal component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
-          "Protected private-caster/target execution and records are not equivalent to the public path."
+          "Optional component/material/ammunition/equipment/hand restrictions and custom animations remain deferred; future material/ammunition enforcement defaults to disabled.",
+          "Automatic engine rider attachment, private/transformed bodies and rare combined interactions are future automation; the essential public original-hit path has a recorded DM decision."
         ],
-        "executionPath": "spells/spellOutcomes.js",
+        "executionPath": "spells/spellNextHitResolution.js",
         "requirements": {
           "casting": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific casting is not implemented."
+            "state": "verified",
+            "evidence": "Actual canonical Paladin and public-monster map/spell-bar casts pay ordinary/upcast slots and one Bonus before the hit, with the Action available. Source/body/map guards and missing original DC review pass model/native/UI tests."
           },
           "targeting": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific targeting is not implemented."
+            "state": "verified",
+            "evidence": "The actual catalog compiles caster-only preview and mapped preparation even beside another creature. First-hit review binds the actual public physical victim after casting; misses, unarmed/ranged hits, changed/private bodies and altered known receipts reject."
           },
           "rolls": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific rolls is not implemented."
+            "state": "verified",
+            "evidence": "The DM records the actual first eligible melee weapon hit and complete psychic-inclusive initial result. Initial WIS save uses the original DC, current save modifiers, optional Resistance and consumption. Later escape is a victim Action WIS ability CHECK with the actual full total, not a repeat save. Unknown originals require a guarded entry."
           },
           "damageHealing": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific damageHealing is not implemented."
+            "state": "dm-guided",
+            "evidence": "The complete original weapon hit plus fixed1d6 psychic (initial critical2d6), defenses and one combined concentration event is resolved once with normal HP controls and retained as a protected DM result. Higher slots do not scale dice. Native and mapped tests prove recording causes no duplicate HP/concentration/attack or resource writes."
           },
           "effects": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific effects is not implemented."
+            "state": "verified",
+            "evidence": "A normal armed Self Effect becomes one indexed, source-bound frightened Effect after the failed initial save. Frightened immunity and creature wards, including unknown source review, are respected. Existing source-aware fear rules remain in combat; no repeat-save effect is created."
           },
           "resources": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific resources is not implemented."
+            "state": "verified",
+            "evidence": "Actual class/public-monster ordinary and higher-level slots pay once before the hit. Higher slots retain fixed psychic dice. Approval, first-hit recording, saves, escape and cleanup never pay another slot or Bonus; concurrent DM decisions are idempotent."
           },
           "actionEconomy": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific actionEconomy is not implemented."
+            "state": "verified",
+            "evidence": "Preparation pays only the real original Bonus. The actual original attack Action is reviewed/handled separately once without resetting that Bonus. The victim Action ability check spends its current turn Action on both failure and success. Native and real mapped UI assertions pass."
           },
           "duration": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific duration is not implemented."
+            "state": "verified",
+            "evidence": "Normal armed/fear Effects retain the original60-second deadline and exact concentration timestamp. Reload does not restart duration. Actual map class/monster minute expiration after reload ends the original preparation without a hit or additional payment."
           },
           "cleanup": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific cleanup is not implemented."
+            "state": "verified",
+            "evidence": "Successful initial save, immunity/ward prevention, Action WIS check, manual removal, time expiry and guided reconciliation remove the original Effects/indexes/concentration. Newer concentration, original slot use and recorded initial-hit history are preserved. Model/native/full-map reload tests pass."
           },
           "persistence": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific persistence is not implemented."
+            "state": "verified",
+            "evidence": "Six actual canonical map journeys pass:Paladin/public-monster desktop/phone ordinary/upcast hit/fear/Action-check/reload plus both original armed-minute expiry paths. Eight related native cases and final3 next-hit native cases verify races, real rules, one initial HP/concentration event and SDK retention. Existing paid generic declarations remain readable without invented triggers/effects. Generated artifact and release checks are separate publication gates, still local at this review. Generated website acceptance now passes57 journeys, including6 new canonical map cases and6 new UI cases, plus14 related native permission/race/SDK cases.292 JavaScript modules and historical aliases share the level1-next-hit-20270101 cache cohort; the panel stylesheet loader also uses this version.298 selected built/source files match exactly. A final rebuild with the aligned stylesheet passes18 targeted generated-site journeys. Four final native cases include physical monster victim isolation and retained SDK fields; original failures and corrected fixtures remain in the logs."
           },
           "dmResolution": {
-            "state": "unreviewed",
-            "evidence": "Spell-specific dmResolution is not implemented."
+            "state": "dm-guided",
+            "evidence": "Actual Effects controls collect original hit label, final hit/critical, first-hit and casting order, original attack cost, full damage/defenses/concentration result and current victim. Readable protected history survives cleanup. Unknown save/ward facts and later Action check are explicit reviewed decisions; player controls are read-only and changed clock reviews invalidate."
           }
         }
       }

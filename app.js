@@ -7755,6 +7755,11 @@ async function resolveBurningSpellTurn(record,choice){
  const commandId=crypto.randomUUID(),result=await withOptionalRollChoice(optionalChoice=>resolveHitSpellTurn({db,doc,runTransaction,serverTimestamp,roomCode,userUid,effectId:record.id,commandId,...choice,optionalChoice,aliasTokenIds:(tokenSystem?.getRoomTokens?.()||[]).filter(token=>token.linkedCharacterId&&'characters:'+token.linkedCharacterId===record.spell.targetActorKey&&token.visibility!=='dm').map(token=>token.id),getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''})}),{document});
  if(result?.receipt.passed&&currentRoomCode===roomCode&&currentUser?.uid===userUid)gameplayEffectRuntime.removeEffect(record.id,'burning-save');return result;
 }
+async function resolveNextHitSpellAction(record,choice){
+ if(currentIsDM!==true||record.roomCode!==currentRoomCode||!currentUser?.uid)throw Error('Only the current room DM can record this next-hit result.');
+ const roomCode=currentRoomCode,userUid=currentUser.uid,{resolveNextHitSpell}=await import('./spells/spellNextHitResolution.js');if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw Error('The room or account changed.');
+ const commandId=crypto.randomUUID(),result=await withOptionalRollChoice(initialSaveOptionalChoice=>resolveNextHitSpell({db,doc,runTransaction,serverTimestamp,roomCode,userUid,effectId:record.id,commandId,...choice,initialSaveOptionalChoice,getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''})}),{document});if(result&&currentRoomCode===roomCode&&currentUser?.uid===userUid)gameplayEffectRuntime.removeEffect(record.id,'next-hit-recorded');return result;
+}
 async function resolveEnsnaringEscapeAction(record,choice){
  if(currentIsDM!==true||record.roomCode!==currentRoomCode||!currentUser?.uid)throw Error('Only the current room DM can resolve this Athletics escape Action.');
  const roomCode=currentRoomCode,userUid=currentUser.uid,{resolveEnsnaringEscape}=await import('./spells/spellEnsnaringEscapePersistence.js');if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw Error('The room or account changed.');
@@ -12149,6 +12154,7 @@ function initializeApplicationShell() {
     onResolveSave: resolveSpellConditionSave,
     onResolveHitTurn: resolveBurningSpellTurn,
     onResolveEnsnaringEscape: resolveEnsnaringEscapeAction,
+    onResolveNextHit: resolveNextHitSpellAction,
     getHitSpellRoom: () => currentRoomData||{},
     onResolveDamageSave: resolveSpellDamageSave,
     onWakeCondition: resolveSleepWakeAction,

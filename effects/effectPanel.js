@@ -1,3 +1,4 @@
+import {createNextHitControls} from './nextHitControls.js';
 import {SPELL_CREATURE_TYPES} from '../spells/spellConditionRules.js';
 import {createAfterHitTurnControls} from './afterHitTurnControls.js';
 import {createEnsnaringEscapeControls} from './ensnaringEscapeControls.js';
@@ -26,7 +27,7 @@ function ensureStyles(document) {
   const link = document.createElement("link");
   link.id = "gameplayEffectPanelStyles";
   link.rel = "stylesheet";
-  link.href = new URL("./effectPanel.css?v=cantrip-cover-20261216", import.meta.url).href;
+  link.href = new URL("./effectPanel.css?v=level1-next-hit-20270101", import.meta.url).href;
   document.head.append(link);
 }
 
@@ -49,7 +50,9 @@ export function createEffectPanel({
   onResolveSave = null,
   onResolveHitTurn = null,
   onResolveEnsnaringEscape = null,
-  getHitSpellRoom = () => getContext(),
+  onResolveNextHit = null,
+  // Panels may mount before the first room snapshot or fixture seed arrives.
+  getHitSpellRoom = () => ({}),
   onResolveDamageSave = null,
   onWakeCondition = null,
   onReviewTurn = null,
@@ -228,11 +231,13 @@ export function createEffectPanel({
     section.hidden=getIsDm()!==true||!rows.length;if(section.dataset.signature===signature)return;section.dataset.signature=signature;
     section.querySelector('[data-condition-escape-history-list]').replaceChildren(...rows.map(row=>{const item=document.createElement('p');item.dataset.conditionEscapeHistoryId=row.id;item.textContent=(row.targetName||row.targetTokenId)+' · '+(row.conditionName||'Spell condition')+' · '+String(row.ability).toUpperCase()+(row.skill?' ('+row.skill+')':'')+' check: '+row.total+' vs DC '+row.dc+' — '+(row.passed?'escaped':'condition remains')+'. '+(row.actionSpent===true?'Action spent.':'Action use reviewed by the DM.');return item;}));
   }
+  function renderNextHitHistory(){let section=root.querySelector('[data-next-hit-history]');if(!section){section=document.createElement('details');section.dataset.nextHitHistory='';const title=document.createElement('summary');title.textContent='Recorded next-hit spells';const list=document.createElement('div');list.dataset.nextHitHistoryList='';section.append(title,list);root.append(section);}const rows=(getHitSpellRoom().nextHitSpellEvents||[]).filter(row=>!focusedTokenId||row.trigger.targetTokenId===focusedTokenId||row.trigger.sourceTokenId===focusedTokenId);section.hidden=!getIsDm()||!rows.length;const signature=JSON.stringify(rows);if(section.dataset.signature===signature)return;section.dataset.signature=signature;section.querySelector('[data-next-hit-history-list]').replaceChildren(...rows.slice().reverse().map(row=>{const p=document.createElement('p');p.dataset.nextHitHistoryId=row.commandId;p.textContent='Wrathful Smite · '+row.trigger.opportunityId+' · '+row.externalResolution.damage+' original damage after defenses, concentration: '+row.externalResolution.concentrationOutcome+'. Initial WIS save '+(row.roll.total===null?row.roll.outcome:row.roll.total+' vs DC '+row.capture.saveDc)+'. '+(row.ended?'Spell ended.':'Frightened applied; use an Action WIS ability check to escape.')+' '+row.externalResolution.summary;return p;}));}
   function renderWakeHistory(){
     let section=root.querySelector('[data-condition-wake-history]');if(!section){section=document.createElement('details');section.dataset.conditionWakeHistory='';const title=document.createElement('summary');title.textContent='Recorded wake actions';section.append(title);root.append(section);}const rows=(getWakeHistory()||[]).filter(row=>!focusedTokenId||row.targetTokenId===focusedTokenId||row.wakerTokenId===focusedTokenId);section.hidden=getIsDm()!==true||!rows.length;for(const old of section.querySelectorAll('p'))old.remove();for(const row of rows.slice().reverse()){const item=document.createElement('p');item.textContent=(row.wakerName||row.wakerTokenId)+' woke '+(row.targetName||row.targetTokenId)+'. '+(row.actionSpent===true?'Action spent. ':'Action use reviewed outside initiative. ')+(row.note||'');section.append(item);}
   }
   function renderActive() {
     refreshWardSourceReview();
+    renderNextHitHistory();
     renderOptionalHistory();
     renderEscapeHistory();
     renderWakeHistory();
@@ -252,7 +257,7 @@ export function createEffectPanel({
     afterHitTurnControls.clear();
     list.replaceChildren(...records.map((record) => {
       const item = document.createElement("article");
-      item.className = "hg-gameplay-effect-card"+(record.spell?.afterHitSpell?' hg-effect-hit-spell':'');
+      item.className = "hg-gameplay-effect-card"+((record.spell?.afterHitSpell||record.spell?.nextHitSpell)?' hg-effect-hit-spell':'');
       const heading = document.createElement("div");
       heading.className = "hg-effect-card-heading";
       const icon = document.createElement("span");
@@ -266,6 +271,8 @@ export function createEffectPanel({
       copy.append(title, detail);
       heading.append(icon, copy);
       item.append(heading);
+      if(record.spell?.nextHitSpell){const note=document.createElement('p');note.textContent=record.description;item.append(note);if(record.definitionId==='spell-next-hit-armed'&&onResolveNextHit){const controls=createNextHitControls({document,record,getTokens,getRoomData:getHitSpellRoom,getIsDm,onResolve:onResolveNextHit,onNotice:setStatus,onChange:()=>renderActive()});afterHitTurnControls.set(record.id+':next-hit',controls);item.append(controls.root);}}
+      if(record.spell?.nextHitSpellNeedsReview){const note=document.createElement('p');note.textContent='The original next-hit capture needs DM review before another result.';item.append(note);}
       if(record.spell?.afterHitSpell){const note=document.createElement('p');note.textContent=record.description;note.dataset.afterHitSpellRules=record.id;item.append(note);}
       if(record.spell?.afterHitSpell&&onResolveHitTurn){const controls=createAfterHitTurnControls({document,record,getContext,getIsDm,onResolve:onResolveHitTurn,onNotice:setStatus,onChange:()=>renderActive()});afterHitTurnControls.set(record.id,controls);item.append(controls.root);}
       if(record.spell?.afterHitSpell?.spellId==='ensnaring-strike'&&onResolveEnsnaringEscape){const controls=createEnsnaringEscapeControls({document,record,getTokens,getRoomData:getHitSpellRoom,getIsDm,onResolve:onResolveEnsnaringEscape,onNotice:setStatus,onChange:()=>renderActive()});afterHitTurnControls.set(record.id+':escape',controls);item.append(controls.root);}

@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {getDefaultSpellById} from '../data/defaultSpells.js';
+import {getWeaponHitSpellProfile} from '../spells/spellWeaponHitSpellProfile.js';
+import {declareNextHitSpell,validNextHitDeclaration} from '../spells/spellNextHitDeclaration.js';
+import {createGuidedSpellCast} from '../spells/guidedSpellCasts.js';
+import {createSpellCastingSession} from '../battleMap/castingSession.js';
+import {buildMappedGuidedDeclaration} from '../spells/mappedGuidedDeclaration.js';
+import {getSpellBehavior} from '../spells/spellBehaviorPresets.js';
+const spell=getDefaultSpellById('wrathful-smite'),profile=getWeaponHitSpellProfile(spell);
+function declaration(){const token={id:'caster-token',linkedCharacterId:'caster'},request=createGuidedSpellCast({id:'wrathful-original',spell,source:{kind:'characters',id:'caster'},sourceToken:token,targets:[token],requesterUid:'owner',resourceSelection:{kind:'normal',level:1,sourceId:'',castingSourceId:'paladin'},castingStats:{ability:'cha',modifier:3,saveDc:13,attackBonus:5},declaration:{intent:'Prepare the next melee weapon hit, without making an attack or dealing damage now.',targets:'Only the original caster until that actual future hit.'},context:{roomCode:'NEXT-HIT'},castingContext:{worldTime:100}});return{...request,nextHitSpell:declareNextHitSpell(profile)};}
+test('the next-hit declaration binds the actual Self caster before any weapon attack or damage exists',()=>{const request=declaration();assert(validNextHitDeclaration(request));assert.deepEqual(request.damage,[]);assert.equal(request.attack,null);assert.equal(request.save,null);assert.equal(request.nextHitSpell.profile.trigger,'next-melee-weapon-hit');assert.equal(request.guided.status,'awaiting-dm');});
+test('a next-hit declaration cannot borrow an after-hit profile, another recipient, a different slot or a prematurely resolved decision',()=>{for(const change of [r=>r.nextHitSpell.profile=getWeaponHitSpellProfile(getDefaultSpellById('searing-smite')),r=>r.targets[0].characterId='other',r=>r.targets[0].tokenId='other-token',r=>r.sourceActorKey='characters:other',r=>r.concentration=false,r=>r.slotLevel=0,r=>r.guided.decisions=[{outcome:'resolved'}],r=>r.guided.duration.seconds=61]){const request=declaration();change(request);assert.equal(validNextHitDeclaration(request),false);}assert.throws(()=>declareNextHitSpell(getWeaponHitSpellProfile(getDefaultSpellById('ensnaring-strike'))));assert.equal(validNextHitDeclaration({}),true);});
+test('actual catalog preview and mapped declaration prepare only the character or physical monster caster even beside another creature',()=>{
+ assert.deepEqual(getSpellBehavior(spell).selfOnly,{version:1});
+ for(const key of ['linkedCharacterId','linkedMonsterId']){const source={id:'caster',name:'Original caster',[key]:'original',visibility:'shared',x:10,y:10},other={...source,id:'nearby',[key]:'victim'},session=createSpellCastingSession({onConfirm:async()=>true});session.begin({spell,casterToken:source,slotOptions:[{kind:'normal',level:1,remaining:1}]});const state=session.updateTarget({locked:true,affectedTokens:[source,other]});assert.deepEqual(state.target.affectedTokens.map(row=>row.id),['caster']);const draft=buildMappedGuidedDeclaration({spell,sourceToken:source,selectedTokens:[source,other],tokens:[source,other]});assert.deepEqual(draft.targets,[source]);assert.match(draft.declaration.targets,/Only the original caster/);}
+});

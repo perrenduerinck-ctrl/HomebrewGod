@@ -21,6 +21,9 @@ export function buildMappedGuidedDeclaration({spell,sourceToken,selectedTokens=[
  let weaponHitSpellTrigger;
  if(behavior.weaponHitSpell){
   const chosen=resolveWeaponHitSpellChoice({profile:behavior.weaponHitSpell,...weaponHitSelection,sourceToken,tokens});targets=chosen.targets;weaponHitSpellTrigger=chosen.weaponHitSpellTrigger;description='Only '+name(targets[0])+', the actual victim of the reviewed original '+weaponHitSpellTrigger.hitKind+'.';
+ }else if(behavior.nextHitSpell){
+  if(!sourceToken?.id||!sourceToken.linkedCharacterId&&!sourceToken.linkedMonsterId&&!sourceToken.linkedMonster?.id)throw Error('Choose the actual mapped caster before preparing the next melee weapon hit.');
+  targets=[sourceToken];description='Only the original caster '+name(sourceToken)+' until its next eligible melee weapon hit; no nearby creature is affected during preparation.';
  }else if(mode?.consumable){
   if(!sourceToken?.id)throw Error('Choose the actual mapped caster before creating this finite supply.');
   targets=[sourceToken];description='The actual caster '+name(sourceToken)+' and the original finite supply created in its hands. No creature is healed by creation.';
