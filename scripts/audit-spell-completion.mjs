@@ -32,7 +32,7 @@ export function auditSpellCompletion(spells,review){
    if(!behavior.supported&&!(typeof row.playability.executionPath==='string'&&row.reviewedCode.includes(row.playability.executionPath)))throw Error('Playable needs an explicitly reviewed dedicated execution path: '+row.id);
    if(row.playability.resolutionMode==='dm-guided'&&(!canDeclareGuidedSpell(spell)||row.guidedJudgmentReviewed!==true||!row.limitations.length))throw Error('A guided spell needs a working declaration/decision/cleanup path and explicit limits: '+row.id);
   }
-  if(row.status==='not-started'&&(behavior.supported||behavior.guidedModes||behavior.socialInfluence||behavior.weaponCantrip||behavior.heldWeapon||behavior.chargedProjectiles||behavior.weaponMark||behavior.weaponHitSpell))throw Error('Retain existing executable work instead of marking it Not started: '+row.id);
+  if(row.status==='not-started'&&(behavior.supported||behavior.guidedModes||behavior.socialInfluence||behavior.weaponCantrip||behavior.heldWeapon||behavior.chargedProjectiles||behavior.weaponMark||behavior.weaponHitSpell||behavior.nextHitSpell))throw Error('Retain existing executable work instead of marking it Not started: '+row.id);
   if(row.status==='advanced'&&(!Array.isArray(row.advancedEvidence)||!row.advancedEvidence.length))throw Error('Advanced requires additional reviewed automation evidence: '+row.id);
   if(row.status==='complete'){
    if(!behavior.supported&&!(typeof row.verification?.executionPath==='string'&&/\.js$/.test(row.verification.executionPath)&&row.reviewedCode.includes(row.verification.executionPath)))throw Error('A spell without a generic result recipe needs an explicitly reviewed dedicated execution path: '+row.id);
