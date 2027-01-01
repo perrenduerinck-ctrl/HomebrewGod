@@ -29,7 +29,11 @@ export function rollNextHitDamage(capture,{hitKind,random=Math.random}={}){
 export function validNextHitDamage(value,capture,hitKind){
  if(!validNextHitCapture(capture))return false;const damage=weaponHitSpellDice(capture.profile,capture.slotLevel);return validWeaponHitBonusDice(value,{formula:damage.formula,damageType:damage.damageType,hitKind});
 }
+const triggerFields=['version','method','opportunityId','requestId','sourceActorKey','sourceTokenId','targetActorKey','targetTokenId','hitKind','attackKind','attackType','firstEligibleHitReviewed','precastOrderReviewed','originalCostReviewed','note'];
+export function validNextHitTrigger(value,capture){
+ return Boolean(validNextHitCapture(capture)&&value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===triggerFields.length&&triggerFields.every(k=>Object.hasOwn(value,k))&&value.version===1&&value.method==='dm-reviewed-next-hit'&&id(value.opportunityId)&&value.opportunityId===value.opportunityId.trim()&&(value.requestId===''||id(value.requestId))&&value.sourceActorKey===capture.sourceActorKey&&id(value.sourceTokenId)&&(!value.sourceActorKey.startsWith('monsters:')||value.sourceTokenId===capture.sourceTokenId)&&actor(value.targetActorKey)&&id(value.targetTokenId)&&['hit','critical'].includes(value.hitKind)&&value.attackKind==='weapon'&&value.attackType==='melee'&&value.firstEligibleHitReviewed===true&&value.precastOrderReviewed===true&&value.originalCostReviewed===true&&typeof value.note==='string'&&value.note.trim().length>=10&&value.note.length<=1000);
+}
 export function normalizeNextHitMetadata(spell={}){
  if(spell.nextHitSpell===undefined&&!spell.nextHitSpellNeedsReview)return{};
- return validNextHitCapture(spell.nextHitSpell)&&!spell.nextHitSpellNeedsReview?{nextHitSpell:structuredClone(spell.nextHitSpell)}:{nextHitSpell:null,nextHitSpellNeedsReview:true};
+ return validNextHitCapture(spell.nextHitSpell)&&!spell.nextHitSpellNeedsReview&&(spell.nextHitTrigger===undefined||validNextHitTrigger(spell.nextHitTrigger,spell.nextHitSpell))?{nextHitSpell:structuredClone(spell.nextHitSpell),...(spell.nextHitTrigger!==undefined?{nextHitTrigger:structuredClone(spell.nextHitTrigger)}:{})}:{nextHitSpell:null,nextHitSpellNeedsReview:true};
 }
