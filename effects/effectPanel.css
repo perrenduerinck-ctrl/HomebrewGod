@@ -7,3 +7,9 @@
 .hg-effect-turn-review textarea { min-height: 5rem; }
 .hg-effect-turn-review .hg-effect-turn-choice { display: flex; align-items: flex-start; gap: .5rem; }
 .hg-effect-turn-review [hidden] { display: none; }
+.hg-effect-hit-spell{grid-template-columns:minmax(0,1fr);min-width:0}
+.hg-effect-hit-spell fieldset{display:grid;gap:.65rem;min-width:0;max-width:100%;box-sizing:border-box;margin:0}
+.hg-effect-hit-spell label{display:grid;gap:.3rem;min-width:0}
+.hg-effect-hit-spell input:not([type=checkbox]),.hg-effect-hit-spell select,.hg-effect-hit-spell textarea{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.hg-effect-hit-spell button{max-width:100%;white-space:normal}
+.hg-effect-hit-spell [hidden]{display:none}

@@ -1,12 +1,13 @@
 import {validWeaponBuffCapture,validWeaponBuffHitDamage} from './spellWeaponBuff.js';
 import {validSavedSpellDiceRoll} from './spellDice.js';
+import {validExternalHitResolution as validWeaponBuffExternalResolution} from '../combat/externalHitResolution.js';
+export {validWeaponBuffExternalResolution};
 const plain=value=>Boolean(value&&typeof value==='object'&&!Array.isArray(value));
 const exact=(value,keys)=>plain(value)&&Object.keys(value).length===keys.length&&Object.keys(value).every(key=>keys.includes(key));
 const id=value=>typeof value==='string'&&value.length>0&&value.length<=180&&!value.includes('/');
 const key=value=>typeof value==='string'&&/^(characters|monsters):[^/]{1,180}$/.test(value);
 const note=value=>typeof value==='string'&&value.trim().length>0&&value.length<=1000;
 export const weaponBuffHitSignature=value=>JSON.stringify(value,(_key,row)=>plain(row)?Object.fromEntries(Object.entries(row).filter(([,child])=>child!==undefined).sort(([a],[b])=>a.localeCompare(b))):row);
-export function validWeaponBuffExternalResolution(value){return exact(value,['version','damage','concentrationOutcome','summary','effectsReviewed'])&&value.version===1&&Number.isSafeInteger(value.damage)&&value.damage>=0&&value.damage<=100000&&['not-needed','saved','failed','resolved-with-original-hit'].includes(value.concentrationOutcome)&&note(value.summary)&&value.effectsReviewed===true;}
 export function validWeaponBuffHitInput(value){
  return plain(value)&&exact(value,['opportunityId','targetTokenId','hitKind','actualWeaponHitReviewed','originalAttackCostReviewed','note','attackRequestId','attackUnitId',...(value.externalResolution!==undefined?['externalResolution']:[])])&&(value.externalResolution===undefined||validWeaponBuffExternalResolution(value.externalResolution))&&typeof value.opportunityId==='string'&&value.opportunityId.trim().length>0&&value.opportunityId.length<=180&&id(value.targetTokenId)&&['hit','critical'].includes(value.hitKind)&&value.actualWeaponHitReviewed===true&&value.originalAttackCostReviewed===true&&note(value.note)&&(value.attackRequestId===''&&value.attackUnitId===''||id(value.attackRequestId)&&id(value.attackUnitId));
 }

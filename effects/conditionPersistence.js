@@ -1,4 +1,5 @@
 import {finishWeaponMarkConcentration} from '../spells/spellWeaponMarkEffect.js';
+import {finishEnsnaringHitConcentration} from '../spells/spellEnsnaringEffect.js';
 import {finishWeaponBuffConcentration} from '../spells/spellWeaponBuff.js';
 import {readCombatEffects} from './combatEffects.js';
 import {reviewCreatureWardCondition,finishCreatureWardConcentration} from '../spells/spellCreatureWard.js';
@@ -115,9 +116,10 @@ export async function prepareConditionMutation(transaction, { db, doc, roomCode,
   if(endsDeclaredSpell&&(spell?.saveEndingVersion!==undefined||spell?.saveEndingNeedsReview))finishSaveEnding(null,record);
   const endsWeaponBuff=remove&&stored&&spell?.weaponBuff&&!spell.weaponBuffNeedsReview;
   const endsWeaponMark=remove&&stored&&spell?.weaponMark&&!spell.weaponMarkNeedsReview;
+  const endsEnsnaring=remove&&stored&&spell?.afterHitSpell?.spellId==='ensnaring-strike'&&!spell.afterHitSpellNeedsReview;
   const endsCreatureWard=remove&&stored&&spell?.defense?.profile?.kind==='creature-ward'&&!spell.defenseNeedsReview;
-  if(remove&&stored&&(endsWeaponBuff||endsWeaponMark||endsCreatureWard||spell?.activationVersion===1||endsDeclaredSpell&&(spell?.saveEndingVersion!==undefined||spell?.saveEndingNeedsReview))){
-    const finish=state=>{const finished=endsWeaponBuff?finishWeaponBuffConcentration(state,record):endsWeaponMark?finishWeaponMarkConcentration(state,record):endsCreatureWard?finishCreatureWardConcentration(state,record):endsDeclaredSpell&&spell?.saveEndingVersion!==undefined?finishSaveEnding(state,record):finishActivatedRider(state,record);concentrationEnded ||= finished;return finished;};
+  if(remove&&stored&&(endsWeaponBuff||endsWeaponMark||endsEnsnaring||endsCreatureWard||spell?.activationVersion===1||endsDeclaredSpell&&(spell?.saveEndingVersion!==undefined||spell?.saveEndingNeedsReview))){
+    const finish=state=>{const finished=endsWeaponBuff?finishWeaponBuffConcentration(state,record):endsWeaponMark?finishWeaponMarkConcentration(state,record):endsEnsnaring?finishEnsnaringHitConcentration(state,record):endsCreatureWard?finishCreatureWardConcentration(state,record):endsDeclaredSpell&&spell?.saveEndingVersion!==undefined?finishSaveEnding(state,record):finishActivatedRider(state,record);concentrationEnded ||= finished;return finished;};
     const sourceKey=spell.concentrationActorKey||'',sourceSplit=sourceKey.indexOf(':'),sourceKind=sourceKey.slice(0,sourceSplit),sourceId=sourceKey.slice(sourceSplit+1);
     if(sourceKey===key&&actor)finish(kind==='characters'?actor.combat:actor.spellcasting);
     else if(['characters','monsters'].includes(sourceKind)&&sourceId&&sourceId.length<=180&&!sourceId.includes('/')){
@@ -142,6 +144,7 @@ export async function prepareConditionMutation(transaction, { db, doc, roomCode,
   if(bodyPool){bodyForm.bodyTemporaryHp=bodyPool.temporaryHp;bodyForm.bodyTemporaryHpGrant=bodyPool.temporaryHpGrant??null;}
   return {
     record,concentrationEnded,
+    activationSource,
     targetToken:tokenSnapshot.exists()?{ref:tokenRef,value:{...cloneFirestoreData(token),id:record.targetTokenId,effectConditions},touched:false}:null,
     removedEffectIds: remove ? [record.id,...dependentEffects.map(value=>value.effect.id)] : [],
     character: kind === 'characters' ? actor : null, characterId: kind === 'characters' ? id : '',

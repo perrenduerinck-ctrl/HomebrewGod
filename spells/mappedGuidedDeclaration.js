@@ -1,13 +1,14 @@
 import {getSpellBehavior} from './spellBehaviorPresets.js';
 import {captureSocialCheckScope} from './spellSocialInfluence.js';
 import {guidedEnvironmentBounds} from './guidedEnvironmentBounds.js';
+import {createWeaponHitSpellSelection,resolveWeaponHitSpellChoice} from './spellWeaponHitSelection.js';
 
 const publicTokens=tokens=>(tokens||[]).filter(token=>token?.id&&token.visibility!=='dm'&&token.collection!=='dmTokens');
 const name=token=>String(token?.name||token?.id||'Caster').slice(0,180);
 
 // Map targeting already captures a real caster, point and public creatures.
 // Reuse that information rather than creating an invalid unnamed guided mode.
-export function buildMappedGuidedDeclaration({spell,sourceToken,selectedTokens=[],tokens=[],point=null,intent='',modeId='',recipientScope=null,nonhostileConfirmed=false}={}){
+export function buildMappedGuidedDeclaration({spell,sourceToken,selectedTokens=[],tokens=[],point=null,intent='',modeId='',recipientScope=null,nonhostileConfirmed=false,weaponHitSelection=null}={}){
  if(sourceToken?.visibility==='dm'||sourceToken?.collection==='dmTokens'||selectedTokens.some(token=>token?.visibility==='dm'||token?.collection==='dmTokens'))throw Error('Use private resolution for private spell contexts.');
  const behavior=getSpellBehavior(spell);
  if(behavior.errors.length||behavior.supported||behavior.presets.length!==1||behavior.presets[0]!=='manual')throw Error('Use a valid guided spell for this declaration.');
@@ -17,7 +18,10 @@ export function buildMappedGuidedDeclaration({spell,sourceToken,selectedTokens=[
  const mode=modes.find(row=>row.id===selectedId);
  let targets=['illusion','environment','information','special'].includes(behavior.family)?[]:selectedTokens;
  let description=selectedTokens.map(name).join(', ');
- if(mode?.consumable){
+ let weaponHitSpellTrigger;
+ if(behavior.weaponHitSpell){
+  const chosen=resolveWeaponHitSpellChoice({profile:behavior.weaponHitSpell,...weaponHitSelection,sourceToken,tokens});targets=chosen.targets;weaponHitSpellTrigger=chosen.weaponHitSpellTrigger;description='Only '+name(targets[0])+', the actual victim of the reviewed original '+weaponHitSpellTrigger.hitKind+'.';
+ }else if(mode?.consumable){
   if(!sourceToken?.id)throw Error('Choose the actual mapped caster before creating this finite supply.');
   targets=[sourceToken];description='The actual caster '+name(sourceToken)+' and the original finite supply created in its hands. No creature is healed by creation.';
  }else if(behavior.socialInfluence){
@@ -32,13 +36,14 @@ export function buildMappedGuidedDeclaration({spell,sourceToken,selectedTokens=[
  }else if(!description){
   description=point?'The chosen map point at '+point.x.toFixed(2)+', '+point.y.toFixed(2)+'%, reviewed with the DM.':'The actual mapped caster '+name(sourceToken)+' and the declared effect; the DM reviews the actual object, place or recipient.';
  }
- return {targets,declaration:{intent:String(intent||'').trim()||'Cast '+spell.name+' using '+(mode?.label||'its listed rules')+'.',targets:description,point,...(selectedId?{modeId:selectedId}:{}),...(behavior.socialInfluence?{nonhostileConfirmed:true}:{})}};
+ return {targets,...(weaponHitSpellTrigger?{weaponHitSpellTrigger}:{}),declaration:{intent:String(intent||'').trim()||'Cast '+spell.name+' using '+(mode?.label||'its listed rules')+'.',targets:description,point,...(selectedId?{modeId:selectedId}:{}),...(behavior.socialInfluence?{nonhostileConfirmed:true}:{})}};
 }
 
-export function createMappedGuidedDeclarationControls({root,intentInput,spell,getTokens=()=>[],onChange=()=>{}}){
+export function createMappedGuidedDeclarationControls({root,intentInput,spell,getTokens=()=>[],getWeaponHitContext=()=>({}),onChange=()=>{}}){
  if(!root||!intentInput)return null;
  const behavior=getSpellBehavior(spell),modes=behavior.guidedModes?.modes||[],social=Boolean(behavior.socialInfluence),document=root.ownerDocument;
  const section=document.createElement('section');section.dataset.mappedGuidedControls='';
+ const hitSelection=behavior.weaponHitSpell?createWeaponHitSpellSelection({document,root:section,profile:behavior.weaponHitSpell,getContext:()=>({...getWeaponHitContext(),tokens:getTokens()}),onChange}):null;
  let modeSelect=null,recipientSelect=null,nonhostile=null,recipientScope=null,slotLevel=spell.level;
  const boundsNote=document.createElement('p');boundsNote.dataset.mappedEnvironmentBounds='';boundsNote.hidden=true;
  const updateBounds=()=>{const mode=modes.find(row=>row.id===modeSelect?.value),bounds=guidedEnvironmentBounds({mode:{mode},resourceSelection:{level:slotLevel}});boundsNote.hidden=!bounds;boundsNote.textContent=bounds?'Selected '+bounds.shape+' '+bounds.sizeKind+': '+bounds.sizeFeet+' feet; placement range: '+bounds.rangeFeet+' feet. The DM reviews actual placement and environmental changes.':'';};
@@ -56,15 +61,16 @@ export function createMappedGuidedDeclarationControls({root,intentInput,spell,ge
   recipientSelect.addEventListener('change',()=>{recipientScope=scopes.get(recipientSelect.value)||null;onChange();});label.append(recipientSelect);section.append(label);
   const confirm=document.createElement('label');nonhostile=document.createElement('input');nonhostile.type='checkbox';nonhostile.dataset.mappedGuidedNonhostile='';confirm.append(nonhostile,document.createTextNode(' This creature is not hostile; the DM will check eligibility.'));nonhostile.addEventListener('change',onChange);section.append(confirm);
  }
- section.append(boundsNote);section.hidden=!modes.length&&!social;intentInput.parentElement.after(section);
+ section.append(boundsNote);section.hidden=!modes.length&&!social&&!hitSelection;intentInput.parentElement.after(section);
  return {
-  ready:()=>Boolean((!modeSelect||modeSelect.value)&&(!social||recipientScope&&nonhostile.checked)),
-  reason:()=>modeSelect&&!modeSelect.value?'Choose the spell effect before confirming the cast.':social&&(!recipientScope||!nonhostile.checked)?'Choose the creature and confirm it is not hostile.':'',
+  ready:()=>Boolean((!modeSelect||modeSelect.value)&&(!social||recipientScope&&nonhostile.checked)&&(!hitSelection||hitSelection.ready())),
+  hasReviewedWeaponHit:()=>hitSelection?.ready()===true,
+  reason:()=>modeSelect&&!modeSelect.value?'Choose the spell effect before confirming the cast.':social&&(!recipientScope||!nonhostile.checked)?'Choose the creature and confirm it is not hostile.':hitSelection?.reason()||'',
   duration:()=>modes.find(mode=>mode.id===modeSelect?.value)?.duration||null,
   environmentBounds:()=>guidedEnvironmentBounds({mode:{mode:modes.find(row=>row.id===modeSelect?.value)},resourceSelection:{level:slotLevel}}),
   setSlotLevel(level){slotLevel=level;updateBounds();},
-  setDisabled(disabled){for(const control of section.querySelectorAll('select,input'))control.disabled=disabled;},
-  build:options=>buildMappedGuidedDeclaration({spell,...options,tokens:getTokens(),modeId:modeSelect?.value||'',recipientScope,nonhostileConfirmed:nonhostile?.checked===true}),
+  setDisabled(disabled){for(const control of section.querySelectorAll('select,input,button'))control.disabled=disabled;},
+  build:options=>{const hit=hitSelection?.build();return buildMappedGuidedDeclaration({spell,...options,tokens:getTokens(),modeId:modeSelect?.value||'',recipientScope,nonhostileConfirmed:nonhostile?.checked===true,...(hit?{weaponHitSelection:{...getWeaponHitContext(),choice:hit.weaponHitSpellTrigger,immediateHitReviewed:true,originalCostReviewed:true}}:{})});},
   dispose(){section.remove();}
  };
 }

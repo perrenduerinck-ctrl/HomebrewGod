@@ -10,6 +10,8 @@ import {activateGuidedSpellMode,isGuidedSpellCast,decideGuidedSpellCast,stopGuid
 import {decideGuidedEnvironmentCleanup} from './guidedEnvironmentCleanup.js';
 import {prepareGuidedCompanionActivation,prepareGuidedCompanionCleanup} from './guidedCompanionPersistence.js';
 import {prepareWeaponMarkMutation} from './spellWeaponMarkPersistence.js';
+import {prepareWeaponHitSpellMutation} from './spellWeaponHitSpellPersistence.js';
+import {assertExternalHitResolutionReplay} from './spellHitExternalRecords.js';
 import {prepareSpellConsumableActivation} from './spellConsumableCasting.js';
 const copy=cloneFirestoreData;
 const note=value=>typeof value==='string'&&value.trim().length>0&&value.length<=500;
@@ -53,6 +55,7 @@ export async function recordGuidedSpellDecision(d){
    decision={commandId,byUid:d.userUid,...ending,atMillis};
   }else{
    const prior=request.guided.decisions.find(row=>row.commandId===commandId);
+   if(prior)assertExternalHitResolutionReplay(room,request,{...d,commandId});
    if(prior){if(request.guided.mode?.mode.control?.attack?.initial===true&&d.outcome==='resolved'){const receipt=controlledCantripHistory(room).find(row=>row.id===commandId),expected=optionalRollSignature({castId:request.id,targetTokenId:d.targetTokenId||request.targets[0]?.tokenId,summary:String(d.summary||'').trim(),reviewedDistanceFeet:d.reviewedDistanceFeet,reviewedCharacterLevel:d.reviewedCharacterLevel??null});if(!receipt||receipt.intent!==expected)throw Error('This initial hurl command belongs to a different target, range or original level.');}const summary=String(d.summary||'').trim()+(note(d.contextReview)?'\nDM context review: '+d.contextReview.trim():'');const result=decideGuidedSpellCast(request,{commandId,byUid:d.userUid,outcome:d.outcome,summary,reviewedRules:d.reviewedRules,atMillis,...(request.guided.mode?.version===4&&d.outcome==='ongoing'?{quantity:d.quantity}:{})});return {changed:false,...result};}
    if(ending)throw Error('This spell ended. Refresh its duration or concentration tracking before recording an outcome.');
    if(request.sourceTokenId){
@@ -77,6 +80,7 @@ export async function recordGuidedSpellDecision(d){
   const next=result.record,socialRows=await prepareGuidedSocialEvent(tx,{db:d.db,doc:d.doc,roomCode:d.roomCode,room,request,next,userUid:d.userUid,commandId});if(closed.receipt)next.interruption=closed.receipt;
   const companionActivation=await prepareGuidedCompanionActivation(tx,{d,room,actor,request,next});
   const weaponMarkMutation=await prepareWeaponMarkMutation(tx,{d,room,actor,request,next,captureRevision});
+  const weaponHitMutation=await prepareWeaponHitSpellMutation(tx,{d:{...d,commandId},room,actor,request,next,random,captureRevision});
   const consumablePools=prepareSpellConsumableActivation({room,actor,request,next,commandId,userUid:d.userUid,atMillis});
   if(next.guided.status!=='active'&&next.concentration)clearConcentrationForSpell(state,next.spellId,next.concentrationStartedAtMillis);
   state.spellOutcomes=activateGuidedSpellMode(state.spellOutcomes,state.spellOutcomes.findIndex(row=>row.id===request.id),next,{commandId,byUid:d.userUid,atMillis,worldTime:room.worldTime});assertScope();
@@ -85,6 +89,7 @@ export async function recordGuidedSpellDecision(d){
   tx.update(roomRef,{...(controlRows?{controlledCantripEvents:controlRows}:{}),...(socialRows?{socialInfluences:socialRows}:{}),...(consumablePools?{spellConsumablePools:consumablePools}:{}),...(closed.receipt?{castInterruptions:closed.rows}:{}),guidedSpellDecisionRevision:revision+1,updatedAt:d.serverTimestamp()});
   companionActivation?.write();
   weaponMarkMutation?.write();
+  weaponHitMutation?.write();
   return {changed:true,record:copy(next)};
  });
 }

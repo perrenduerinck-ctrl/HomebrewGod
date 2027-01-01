@@ -1,5 +1,5 @@
-export const SPELL_EFFECT_CACHE_VERSION="level1-weapon-marks-20261230";
-export const CHARACTER_MAP_CACHE_VERSION="level1-weapon-marks-20261230";
+export const SPELL_EFFECT_CACHE_VERSION="level1-after-hit-20261231";
+export const CHARACTER_MAP_CACHE_VERSION="level1-after-hit-20261231";
 export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
   "data/levelOneWeaponMarkProfiles.js",
   "spells/spellWeaponHitBonusDice.js",
@@ -261,7 +261,29 @@ export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
   "effects/conditionWakePersistence.js",
   "battleMap/floorSystem.js",
   "battleMap/mapViewIntent.js",
+  "data/levelOneWeaponHitProfiles.js",
+  "effects/afterHitTurnControls.js",
+  "effects/ensnaringEscapeControls.js",
+  "spells/spellAfterHitBonus.js",
+  "spells/spellAfterHitCapture.js",
+  "spells/spellAfterHitEffect.js",
+  "spells/spellEnsnaringActivation.js",
+  "spells/spellEnsnaringEffect.js",
+  "spells/spellEnsnaringEscape.js",
+  "spells/spellEnsnaringEscapePersistence.js",
+  "spells/spellHitTurnPersistence.js",
+  "spells/spellHitTurnTiming.js",
+  "spells/spellOngoingDamageTarget.js",
+  "spells/spellWeaponHitSelection.js",
+  "spells/spellWeaponHitSpellCasting.js",
+  "spells/spellWeaponHitSpellPersistence.js",
+  "spells/spellWeaponHitSpellProfile.js",
+  "spells/spellWeaponHitSpells.js",
+  "combat/externalHitResolution.js",
+  "spells/spellExternalHitTrigger.js",
+  "spells/spellHitExternalRecords.js",
+  "spells/spellHitExternalReview.js"
 ]);
 export const MAP_VIEW_CACHE_VERSION=CHARACTER_MAP_CACHE_VERSION;
-export const CONTROLLED_REPLAY_CACHE_VERSION="level1-weapon-marks-20261230";
+export const CONTROLLED_REPLAY_CACHE_VERSION="level1-after-hit-20261231";
 export function spellEffectCacheVersion(path,fallback){if(path.replace(/^\.\//,'')==='spells/controlledCantripPersistence.js')return CONTROLLED_REPLAY_CACHE_VERSION;if(["app.js","characterCreator/index.js","characterSheet/index.js","tokens/index.js","battleMap/floorSystem.js","battleMap/mapViewIntent.js","tokens/characterMapPlacement.js"].includes(path.replace(/^\.\//,"")))return CHARACTER_MAP_CACHE_VERSION;if(path.replace(/^\.\//,'')==='app.js')return MAP_VIEW_CACHE_VERSION;return SPELL_EFFECT_RELEASE_MODULES.includes(path.replace(/^\.\//,''))?SPELL_EFFECT_CACHE_VERSION:fallback;}

@@ -1,0 +1,11 @@
+import {conditionActorKey} from '../effects/conditionSourceRules.js';
+import {assertEnsnaringHitEffect} from './spellEnsnaringEffect.js';
+import {hitTurnSignature} from './spellHitTurnTiming.js';
+const position=t=>({id:t.id,actorKey:conditionActorKey(t),x:Number.isFinite(t.x)?t.x:null,y:Number.isFinite(t.y)?t.y:null,elevation:Number.isFinite(Number(t.elevation??t.elevationFeet??0))?Number(t.elevation??t.elevationFeet??0):null,sceneId:String(t.sceneId||''),floorId:String(t.floorId||'')});
+export function captureEnsnaringEscapeReview(effect,room,escaper,target){
+ const cap=assertEnsnaringHitEffect(effect),key=conditionActorKey(escaper);
+ if(!escaper?.id||!target?.id||target.id!==cap.targetTokenId||conditionActorKey(target)!==cap.targetActorKey||!/^(characters|monsters):[^/]{1,180}$/.test(key)||[escaper,target].some(t=>t.visibility==='dm'||t.collection==='dmTokens'||t.spellForm||t.type==='object'||t.sourceType==='object'||t.linkedObjectId)||String(escaper.sceneId||'')!==String(target.sceneId||'')||String(escaper.floorId||'')!==String(target.floorId||'')||key.startsWith('characters:')&&key===cap.targetActorKey&&escaper.id!==target.id)throw Error('Choose the actual victim or another public creature in its current body on the same scene and floor.');
+ if(typeof room.worldTime!=='number'||!Number.isFinite(room.worldTime)||room.worldTime<cap.startedAtWorldTime||room.worldTime>=cap.expiresAtWorldTime)throw Error('The original Ensnaring Strike duration ended or needs a clock review.');
+ const turn=room.initiativeState||room.initiative||{};return{version:1,effectId:effect.id,castId:cap.castId,sourceActorKey:cap.sourceActorKey,concentrationStartedAtMillis:cap.concentrationStartedAtMillis,dc:cap.saveDc,ability:'str',skill:'athletics',target:position(target),escaper:position(escaper),mapId:String(room.currentMap?.id||room.currentMapId||''),worldTime:room.worldTime,combatActive:turn.combatActive===true,turnCounter:turn.turnCounter??0,currentCombatantId:turn.currentCombatantId||''};
+}
+export function assertEnsnaringEscapeReview(expected,current){if(!expected||hitTurnSignature(expected)!==hitTurnSignature(current))throw Error('The actual restraint, reach, creatures, map or turn changed. Review this Athletics check again.');}

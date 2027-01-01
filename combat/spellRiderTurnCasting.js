@@ -1,3 +1,4 @@
+import {prepareWeaponHitSpellCastingGuard} from '../spells/spellWeaponHitSpellCasting.js';
 import {validDefenseRequest} from '../spells/spellDefenseRequest.js';
 import {validCharmRequest} from '../spells/spellCharmRequest.js';
 import {validHitPointPoolRequest} from '../spells/spellHitPointPoolRequest.js';
@@ -20,6 +21,7 @@ export async function prepareSpellRiderTurnCastingGuard(transaction,{db,doc,room
  await prepareGuidedCompanionCastingGuard(transaction,{db,doc,roomCode,before,after,actorKind,sourceActorId,room});
  await prepareSpellConsumableCastingGuard(transaction,{db,doc,roomCode,before,after,actorKind,sourceActorId,room});
  await prepareWeaponMarkCastingGuard(transaction,{db,doc,roomCode,before,after,actorKind,sourceActorId,room});
+ await prepareWeaponHitSpellCastingGuard(transaction,{db,doc,roomCode,before,after,actorKind,sourceActorId,room});
  const state=actor=>actorKind==='characters'?actor.combat:actor.spellcasting,previous=new Set((state(before)?.spellOutcomes||[]).map(row=>row?.id)),rows=state(after)?.spellOutcomes||[],source=actorKind+':'+sourceActorId;
  for(let index=0;index<rows.length;index++){
   const request=rows[index],rider=request?.turnTimingVersion!==undefined,ending=request?.saveEnding!==undefined,pool=request?.hitPointPool!==undefined,charm=request?.charm!==undefined,defense=request?.defense!==undefined;if(previous.has(request?.id)||!rider&&!ending&&!pool&&!charm&&!defense)continue;

@@ -69,6 +69,17 @@ export function assertWeaponHitReceipt(room, request, {sourceActorKey,allowUnrol
   if (!reachable.has(current)) throw Error('The protected weapon attack roll changed. Record a DM reaction adjustment before applying damage.');
 }
 
+// DM activation may append one paid after-hit spell to this exact pending hit.
+// Base damage, target, roll and every previously captured bonus remain intact.
+export function appendWeaponHitSpellReceipt(room,before,after,{sourceActorKey}){
+ assertWeaponHitReceipt(room,before,{sourceActorKey});if(before.status!=='pending'||after.status!=='pending'||!before.weaponDamage&&!before.weaponCantrip||!after.weaponDamage&&!after.weaponCantrip||!validWeaponHitDamage(after)||!validWeaponCantripRequest(after)||after.sourceActorKey!==sourceActorKey)throw Error('Attach after-hit damage only to the actual protected pending weapon hit.');
+ const core=request=>{const value=cloneFirestoreData(request);delete value.weaponHitBonuses;delete value.capabilities;delete value.sourceActorKey;return canonical(value);};if(core(before)!==core(after)||before.sourceActorKey&&before.sourceActorKey!==sourceActorKey)throw Error('An after-hit spell cannot replace the original weapon, target or attack.');
+ const previous=before.weaponHitBonuses?.entries||[],next=after.weaponHitBonuses?.entries||[],added=next.at(-1);if(next.length!==previous.length+1||previous.some((row,index)=>canonical(row)!==canonical(next[index]))||added?.capture?.profile?.kind!=='after-hit-spell')throw Error('Preserve every original bonus when appending the paid hit spell.');
+ if(before.weaponHitBonuses){const head=v=>{const {entries,...rest}=v;return canonical(rest);};if(head(before.weaponHitBonuses)!==head(after.weaponHitBonuses))throw Error('Preserve the original hit-time bonus header.');}
+ const expected=[...new Set([...(before.capabilities||[]),'weapon-hit-bonuses-v1'])].sort();if(canonical([...after.capabilities].sort())!==canonical(expected))throw Error('Only the shared captured-bonus capability may be added to this hit.');
+ const rows=cloneFirestoreData(readWeaponHitReceipts(room)),key=receiptKey(before.id,sourceActorKey),index=rows.findIndex(row=>row.key===key);rows[index]={...rows[index],signature:signature(after)};if(new TextEncoder().encode(JSON.stringify(rows)).length>250000)throw Error('Archive the protected weapon-hit history before adding another hit spell.');return rows;
+}
+
 export function weaponDefenseReview(actor = {}, token = {}) {
   const rows = ['damageImmunities', 'damageResistances', 'damageVulnerabilities'].flatMap(field => [actor[field], actor.combat?.[field], actor.derived?.[field], actor.defenses?.[field], token[field]].flatMap(value => Array.isArray(value) ? value : typeof value === 'string' ? value.split(',') : []).map(value => String(value).trim().toLowerCase()).filter(value => value && value !== 'all' && !DAMAGE_TYPES.includes(value)).map(value => [field, value]));
   return {required: rows.length > 0, facts: canonical(rows), descriptions: rows.map(([field, value]) => field + ': ' + value)};

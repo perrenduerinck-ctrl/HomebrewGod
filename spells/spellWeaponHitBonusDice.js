@@ -1,7 +1,7 @@
 import {rollSpellDice,validSavedSpellDiceRoll} from './spellDice.js';
 import {DAMAGE_TYPES} from '../combat/damageResponses.js';
 const exact=(value,keys)=>Boolean(value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key)));
-const valid=(formula,damageType,hitKind)=>typeof formula==='string'&&/^[1-6]d(?:4|6|8|10|12)$/.test(formula)&&DAMAGE_TYPES.includes(damageType)&&['hit','critical'].includes(hitKind);
+const valid=(formula,damageType,hitKind)=>typeof formula==='string'&&/^[1-9]d(?:4|6|8|10|12)$/.test(formula)&&DAMAGE_TYPES.includes(damageType)&&['hit','critical'].includes(hitKind);
 
 // Shared by persistent weapon buffs and quarry marks. These dice never create
 // another attack, action, slot or a second concentration save by themselves.
