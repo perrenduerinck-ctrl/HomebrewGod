@@ -989,7 +989,7 @@ test("spell readiness distinguishes missing Bard choices from invalid spell rule
 });
 
 for(const width of [1366,390])test(`spell-level keyboard focus survives a pending search refresh, width ${width}`,async({page})=>{
- await page.setViewportSize({width,height:900});await openSpellAuditCharacter(page,'wizard');const level=page.locator('[data-cc-spell-level="0"]'),summary=level.locator(':scope > summary');if(!await level.evaluate(el=>el.open))await summary.click();await expect(level).toHaveAttribute('open','');await page.clock.install();await page.clock.pauseAt(new Date());
+ await page.setViewportSize({width,height:900});await openSpellAuditCharacter(page,'wizard');const level=page.locator('[data-cc-spell-level="0"]'),summary=level.locator(':scope > summary');if(!await level.evaluate(el=>el.open))await summary.click();await expect(level).toHaveAttribute('open','');await page.clock.install();await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+1000)));
  await page.locator('#ccDefaultSpellSearch').fill('Ray of Frost');await summary.focus();await page.keyboard.press('Enter');await expect(level).not.toHaveAttribute('open','');await expect(summary).toBeFocused();
  await page.clock.runFor(500);await expect(summary).toBeFocused();await page.keyboard.press('Space');await expect(level).toHaveAttribute('open','');await expect(summary).toBeFocused();
 });
