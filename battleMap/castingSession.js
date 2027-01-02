@@ -277,6 +277,14 @@ export function createSpellCastingSession({
   let projectileTargetIds = [];
   let creatureTargetIds = null;
   let linkedPrimaryTargetId = '';
+  function refreshTurnBuffTargetPhase(){
+    if(!spell||!getSpellBehavior(spell).turnBuff||!target||creatureTargetIds===null)return;
+    // These checked, current in-range creatures are the actual recipients.
+    // Slot-specific counts are still checked by resolvedTarget and confirm.
+    const valid=creatureTargetIds.length>0&&creatureTargetIds.length<=9&&creatureTargetIds.every(id=>target.availableTokens.some(row=>row.id===id));
+    target=Object.freeze({...target,locked:valid,validRange:valid,validTarget:valid,invalidReason:valid?'':'Choose current willing touched creatures in range.'});
+    phase=valid?'target-selected':'previewing';
+  }
   function refreshWeaponMarkTargetPhase(){
     if(!spell||!getSpellBehavior(spell).weaponMark||!target||creatureTargetIds===null)return;
     // Available creatures are rebuilt from current visible, in-range map bodies.
@@ -447,7 +455,7 @@ export function createSpellCastingSession({
     // Retain its explanation until the target changes or the player tries again.
     if (JSON.stringify(previousTarget) !== JSON.stringify(target)) confirmationError = "";
     refreshLinkedTargetPhase(locked);
-    refreshWeaponMarkTargetPhase();
+    refreshWeaponMarkTargetPhase();refreshTurnBuffTargetPhase();
     return getState();
   }
 
@@ -484,7 +492,7 @@ export function createSpellCastingSession({
     return getState();
   }
 
-  function setCreatureTargets(ids=[]){if(['confirming','confirmed','cancelled','idle'].includes(phase))return getState();creatureTargetIds=[...new Set(ids.map(id=>cleanText(id)))];confirmationError='';refreshLinkedTargetPhase();refreshWeaponMarkTargetPhase();return getState();}
+  function setCreatureTargets(ids=[]){if(['confirming','confirmed','cancelled','idle'].includes(phase))return getState();creatureTargetIds=[...new Set(ids.map(id=>cleanText(id)))];confirmationError='';refreshLinkedTargetPhase();refreshWeaponMarkTargetPhase();refreshTurnBuffTargetPhase();return getState();}
   function resolvedTarget(slot) {
     const repeat=getSpellBehavior(spell).repeatAttack;
     if(repeat){const available=target?.availableTokens||[],ids=creatureTargetIds??[],valid=Boolean(target?.repeatAttackPoint)&&ids.length<=1&&ids.every(id=>available.some(row=>row.id===id&&Number.isFinite(row.repeatAttackDistanceFeet)&&row.repeatAttackDistanceFeet<=repeat.reachFeet+1e-6)),reason=!target?.repeatAttackPoint?'Place and lock the spell weapon on the map.':ids.length>1?'Choose at most one creature for the initial spell attack.':valid?'':'The chosen creature is no longer within the weapon’s reach. Choose again, or cast without an initial attack.';return {...target,projectiles:[],targetSelection:{mode:'repeat-attack',max:1,ids,valid,reason,reachFeet:repeat.reachFeet},affectedTokens:available.filter(row=>ids.includes(row.id))};}

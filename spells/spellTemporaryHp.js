@@ -80,7 +80,7 @@ export async function verifyTemporaryHpRoomTime(transaction,{db,doc,roomCode,exp
 }
 
 export function validTemporaryHpGrant(value){
- return Boolean(value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).every(key=>['version','effectId','castId','maximum','expiresAtWorldTime'].includes(key))&&value.version===1&&id(value.effectId)&&id(value.castId)&&amount(value.maximum)&&value.maximum>0&&clock(value.expiresAtWorldTime));
+ return Boolean(value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).every(key=>['version','effectId','castId','maximum','expiresAtWorldTime','turnBuff'].includes(key))&&(value.version===1&&!Object.hasOwn(value,'turnBuff')||value.version===2&&value.turnBuff===true)&&id(value.effectId)&&id(value.castId)&&amount(value.maximum)&&value.maximum>0&&clock(value.expiresAtWorldTime));
 }
 
 export function readTemporaryHpPool(state={}){

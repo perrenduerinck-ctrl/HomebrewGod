@@ -2,13 +2,13 @@ import {optionalRollBonuses,optionalRollPreview,resolveOptionalRollChoice,validO
 import {savingThrowCover,validSavingThrowCover} from './savingThrowCover.js';
 import {savingThrowConsumedEffectIds} from './savingThrowConsumption.js';
 import {getRollDiceModifiers,resolveRollDice,validRecordedRollDice,recordedRollDiceTotal,describeRecordedRollDice} from './rollDiceModifiers.js';
-import {conditionEffects} from '../effects/combatRules.js';
+import {activeCombatEffects} from '../effects/combatRules.js';
 import {resolveRollMode,resolveNumericEffectValue} from '../effects/effectModifiers.js';
 const abilities=new Set(['str','dex','con','int','wis','cha']);
 const finiteBonus=value=>Number.isInteger(value)&&Math.abs(value)<=100;
 export function getSavingThrowContext({ability,actor={},token={},effects=[],bonus=null,coverBonus=0,ignoreCover=false,automaticSuccessConditions=[]}={}) {
  if(!abilities.has(ability))throw new Error('Choose a valid saving throw ability.');
- const cover=savingThrowCover({ability,coverBonus,ignoreCover}),active=[...conditionEffects(actor,token),...effects],conditions=new Set(active.filter(e=>e.type==='condition').map(e=>e.definitionId||e.id));
+ const cover=savingThrowCover({ability,coverBonus,ignoreCover}),active=activeCombatEffects({actor,token,effects}),conditions=new Set(active.filter(e=>e.type==='condition').map(e=>e.definitionId||e.id));
  const automaticFailure=['str','dex'].includes(ability)&&['paralyzed','petrified','stunned','unconscious'].some(id=>conditions.has(id)),base=finiteBonus(bonus)?resolveNumericEffectValue('saving-throw',bonus,active,{ability}):null,total=base===null?null:base+(cover?.appliedBonus||0),notes=automaticFailure?['An active condition automatically fails this '+ability.toUpperCase()+' saving throw.']:[];
  if(cover&&total!==null&&!finiteBonus(total))throw Error('The saving throw bonus including declared cover is outside the supported range.');
  if(cover)notes.push(cover.ignored?'This spell grants no cover benefit on its Dexterity save; declared +'+cover.declaredBonus+' cover adds +0.':'The DM declared a +'+cover.appliedBonus+' cover bonus for this Dexterity save.');

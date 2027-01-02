@@ -1,3 +1,4 @@
+import {turnBuffConditionImmunities} from '../spells/spellTurnBuffProfile.js';
 // Condition provenance is independent of a spell name or token alias.
 const known=new Set(['charmed','frightened']);
 const plain=value=>value&&typeof value==='object'&&!Array.isArray(value);
@@ -73,7 +74,8 @@ export function collectConditionSources({actor={},token={},effects=[],inactiveEf
   if(!inactive.has(row?.id)&&known.has(definitionId)&&!accounted.has(definitionId)&&![...result.values()].some(value=>value.definitionId===definitionId))add(row,definitionId,'legacy:'+definitionId);
  }
  if(result.size>256)throw Error('Too many condition sources to verify. Ask the DM to review active conditions.');
- return [...result.values()];
+ const immune=new Set(turnBuffConditionImmunities(effects.filter(effect=>!inactive.has(effect.id)),{targetActorKey:conditionActorKey(token),tokenId:token.id}));
+ return [...result.values()].filter(row=>!immune.has(row.definitionId));
 }
 
 export function conditionSourceRelation(condition,target={},tokens=[]){

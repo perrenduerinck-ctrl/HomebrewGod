@@ -2538,7 +2538,7 @@
         "manual"
       ],
       "coverage": "manual",
-      "remaining": "Needs temporary/max HP duration, refresh/retaliation rules, and cleanup.",
+      "remaining": "Supported listed results. Choose willing creatures touched during the actual casting, up to one per slot level. Casting spends one Action and the selected resource, starts one-minute concentration, and grants no immediate temporary HP. After the DM records activation, each recipient is immune to frightened and can receive temporary HP equal to the original casting modifier at the start of its own turns. Existing temporary HP never stack; record keep or replace. Untracked or missed turns require an explicit timing review. Ending the original spell removes its immunity and only its remaining owned temporary HP. Other pools and newer concentration are preserved. Private or transformed creatures require separate DM resolution; optional components remain deferred.",
       "warnings": []
     },
     {

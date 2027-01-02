@@ -1,5 +1,5 @@
 import {resolveCharacterSpellcastingStats} from '../spells/spellCastingRules.js';
-import {conditionEffects} from '../effects/combatRules.js';
+import {activeCombatEffects} from '../effects/combatRules.js';
 import {resolveNumericEffectValue,resolveRollMode} from '../effects/effectModifiers.js';
 const abilities=['str','dex','con','int','wis','cha'];
 const bounded=value=>Number.isInteger(value)&&Math.abs(value)<=100;
@@ -34,7 +34,7 @@ export function getCounterspellCheckContext({actor={},kind,spell={},selection={}
  }
  if(!abilities.includes(ability))ability='';
  if(!bounded(baseBonus)){baseBonus=null;needsReview=true;notes.push('Confirm the spellcasting ability-check bonus.');}
- const own=[...conditionEffects(actor,token),...effects],frightened=own.some(effect=>effect.type==='condition'&&(effect.definitionId||effect.id)==='frightened');
+ const own=activeCombatEffects({actor,token,effects}),frightened=own.some(effect=>effect.type==='condition'&&(effect.definitionId||effect.id)==='frightened');
  const active=own.filter(effect=>!(effect.type==='condition'&&(effect.definitionId||effect.id)==='frightened')||fearSourceVisible===true);
  const withoutMode=excluded=>active.map(effect=>({...effect,modifiers:(effect.modifiers||[]).filter(modifier=>modifier.mode!==excluded)}));
  const advantage=resolveRollMode('ability-check',withoutMode('disadvantage'),{ability})==='advantage';

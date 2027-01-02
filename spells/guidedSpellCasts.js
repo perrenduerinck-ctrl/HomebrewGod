@@ -1,3 +1,4 @@
+import {declareTurnBuffSpell,validTurnBuffDeclaration} from './spellTurnBuffDeclaration.js';
 import {declareNextHitSpell,validNextHitDeclaration} from './spellNextHitDeclaration.js';
 import {declareWeaponHitSpell,validWeaponHitSpellDeclaration} from './spellWeaponHitSpells.js';
 import {declareWeaponMark,validWeaponMarkDeclaration} from './spellWeaponMark.js';
@@ -90,7 +91,7 @@ export function decideGuidedSpellRecord(record,{commandId,byUid,outcome,summary,
 }
 
 
-const eventFields=['schemaVersion','kind','id','status','spellId','spellName','slotLevel','sourceTokenId','sourceCollection','sceneId','floorId','mapId','createdAtMillis','targets','damage','healing','temporaryHp','conditions','removesConditions','units','attack','save','concentration','spellDuration','castingContext','sourceActorKey','guided','concentrationStartedAtMillis','resolvedAtMillis','interruption','dismissalReason','environmentCleanup','consumable','weaponMark','weaponHitSpell','nextHitSpell'];
+const eventFields=['schemaVersion','kind','id','status','spellId','spellName','slotLevel','sourceTokenId','sourceCollection','sceneId','floorId','mapId','createdAtMillis','targets','damage','healing','temporaryHp','conditions','removesConditions','units','attack','save','concentration','spellDuration','castingContext','sourceActorKey','guided','concentrationStartedAtMillis','resolvedAtMillis','interruption','dismissalReason','environmentCleanup','consumable','weaponMark','weaponHitSpell','nextHitSpell','turnBuff'];
 const canonical=value=>JSON.stringify(value,(_key,item)=>plain(item)?Object.fromEntries(Object.entries(item).sort(([a],[b])=>a.localeCompare(b))):item);
 const eventStatus=record=>record.status==='awaiting-dm'?'pending':['cancelled','countered','expired'].includes(record.status)?'dismissed':'applied';
 const counter=value=>Number.isSafeInteger(value)&&value>=0;
@@ -112,17 +113,19 @@ export function createGuidedSpellCast(input={}){
  if([2,3].includes(record.mode?.version))event.environmentCleanup=captureGuidedEnvironmentCleanup(record.mode.cleanup);
  if(record.mode?.version===4)event.consumable=captureSpellConsumable(record.mode.mode.consumable);
  if(getSpellBehavior(input.spell).weaponMark)event.weaponMark=declareWeaponMark(getSpellBehavior(input.spell).weaponMark);
+ if(getSpellBehavior(input.spell).turnBuff)event.turnBuff=declareTurnBuffSpell(getSpellBehavior(input.spell).turnBuff,{sourceToken:input.sourceToken,targets:input.targets,...input.turnBuffReview});
  if(getSpellBehavior(input.spell).nextHitSpell)event.nextHitSpell=declareNextHitSpell(getSpellBehavior(input.spell).nextHitSpell);
  if(getSpellBehavior(input.spell).weaponHitSpell)event.weaponHitSpell=declareWeaponHitSpell(getSpellBehavior(input.spell).weaponHitSpell,input.weaponHitSpellTrigger);
  if(!isGuidedSpellCast(event))throw Error('The guided cast declaration is invalid.');return event;
 }
 export function isGuidedSpellCast(event){
- if(!plain(event)||!keys(event,eventFields)||event.schemaVersion!==1||event.kind!=='guided'||!isGuidedSpellRecord(event.guided)||!validGuidedEnvironmentCleanupCapture(event)||!validGuidedCompanionCapture(event)||!validSpellConsumableCapture(event)||!validWeaponMarkDeclaration(event)||!validWeaponHitSpellDeclaration(event)||!validNextHitDeclaration(event))return false;
+ if(!plain(event)||!keys(event,eventFields)||event.schemaVersion!==1||event.kind!=='guided'||!isGuidedSpellRecord(event.guided)||!validGuidedEnvironmentCleanupCapture(event)||!validGuidedCompanionCapture(event)||!validSpellConsumableCapture(event)||!validWeaponMarkDeclaration(event)||!validWeaponHitSpellDeclaration(event)||!validNextHitDeclaration(event)||!validTurnBuffDeclaration(event))return false;
  const record=event.guided,context=record.context;
  return Boolean(event.id===record.id&&event.status===eventStatus(record)&&event.spellId===record.spell.id&&event.spellName===record.spell.name&&event.slotLevel===record.resourceSelection.level&&event.createdAtMillis===record.createdAtMillis&&event.concentration===record.duration.concentration&&event.sourceActorKey===record.source.kind+':'+record.source.id&&['sourceTokenId','sourceCollection','sceneId','floorId','mapId'].every(key=>event[key]===context[key])&&canonical(event.targets)===canonical(record.targets)&&['damage','healing','conditions','removesConditions','units'].every(key=>Array.isArray(event[key])&&event[key].length===0)&&event.temporaryHp===0&&event.attack===null&&event.save===null&&text(event.spellDuration,2000)&&(!record.mode||event.spellDuration===record.mode.mode.duration.label)&&validPublicCastContext(event.castingContext)&&(event.concentrationStartedAtMillis===undefined||time(event.concentrationStartedAtMillis))&&(event.resolvedAtMillis===undefined||time(event.resolvedAtMillis))&&(event.interruption===undefined||plain(event.interruption))&&(event.dismissalReason===undefined||text(event.dismissalReason,500))&&new TextEncoder().encode(JSON.stringify(event)).length<=90000);
 }
 export function decideGuidedSpellCast(event,decision){
  if(!isGuidedSpellCast(event))throw Error('The saved guided cast needs DM review.');
+ if(event.turnBuff&&decision.outcome==='resolved')throw Error('Keep the turn buff active or record no effect; its recipient turns and original ending need their own records.');
  if(event.nextHitSpell&&decision.outcome==='resolved')throw Error('Keep the original next-hit spell active or record no effect; its next eligible hit and ending need their own records.');
  if(event.weaponHitSpell&&decision.outcome==='resolved')throw Error('Keep the original hit spell active or record no effect; its actual damage, saves and ending require their own records.');
  if(event.weaponMark&&decision.outcome==='resolved')throw Error('Keep the quarry active, or record no effect; later hits and its original ending need their own records.');
@@ -182,6 +185,7 @@ export function assertGuidedSpellPayment(event,spell,option,{sourceKind,sourceAc
  if(!isGuidedSpellCast(event)||event.guided.source.kind!==sourceKind||sourceActorId&&event.guided.source.id!==sourceActorId)throw Error('The guided casting source changed.');
  const record=event.guided,behavior=getSpellBehavior(spell);
  const expectedMode=behavior.guidedModes?captureSpellGuidedMode(behavior.guidedModes,record.mode?.mode.id):null;
+ const expectedTurnBuff=behavior.turnBuff||null;if(Boolean(expectedTurnBuff)!==Boolean(event.turnBuff)||expectedTurnBuff&&canonical(expectedTurnBuff)!==canonical(event.turnBuff.profile))throw Error('The original turn-buff rules changed. Review the willing touch recipients before spending.');
  const expectedNextHit=behavior.nextHitSpell||null;if(Boolean(expectedNextHit)!==Boolean(event.nextHitSpell)||expectedNextHit&&canonical(expectedNextHit)!==canonical(event.nextHitSpell.profile))throw Error('The original pre-cast next-hit rules changed. Review this spell before spending.');
  const expectedHitSpell=behavior.weaponHitSpell||null;if(Boolean(expectedHitSpell)!==Boolean(event.weaponHitSpell)||expectedHitSpell&&canonical(expectedHitSpell)!==canonical(event.weaponHitSpell.profile))throw Error('The original after-hit spell profile changed. Review the actual hit before spending.');
  const expectedMark=behavior.weaponMark?declareWeaponMark(behavior.weaponMark):null;if(Boolean(expectedMark)!==Boolean(event.weaponMark)||expectedMark&&canonical(expectedMark)!==canonical(event.weaponMark))throw Error('The original quarry profile changed. Review the spell before spending.');

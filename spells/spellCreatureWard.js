@@ -3,6 +3,7 @@ import {validDefenseReview} from './spellDefenseResolution.js';
 import {creatureWardInteraction} from './spellDefenses.js';
 import {conditionActorKey,conditionEffectMatchesToken} from '../effects/conditionSourceRules.js';
 import {getEffectExpirationReason} from '../effects/effectDuration.js';
+import {turnBuffConditionImmunities} from './spellTurnBuffProfile.js';
 export function creatureWardsForRecipient({actor={},token={},effects=[],context=null}={}){
  const rows=[];
  for(const effect of effects){
@@ -24,6 +25,7 @@ export function creatureWardAttackContext({attacker={},attackerToken={},target={
 }
 
 export function reviewCreatureWardCondition({sourceActor={},sourceToken={},targetActor={},targetToken={},targetEffects=[],conditionId,sourceCreatureType='',sourceReviewNote=''}={}){
+ if(turnBuffConditionImmunities(targetEffects,{targetActorKey:conditionActorKey(targetToken),tokenId:targetToken.id}).includes(conditionId))return {prevented:true,notes:['An active spell makes this creature immune to '+conditionId+'.'],wardEffectIds:[]};
  const wards=creatureWardsForRecipient({actor:targetActor,token:targetToken,effects:targetEffects}).filter(effect=>effect.spell.defense.profile.conditions.includes(conditionId));
  if(!wards.length)return {prevented:false,notes:[],wardEffectIds:[]};
  if(sourceCreatureType&&(typeof sourceReviewNote!=='string'||!sourceReviewNote.trim()||sourceReviewNote.length>1000))throw Error('Record the actual source creature type review before resolving this ward.');

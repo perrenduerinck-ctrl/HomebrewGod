@@ -1,8 +1,8 @@
 # Level 1 playability checklist
 
-[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 7 / Partial: 0 / Playable: 50 / Advanced: 0 / Complete: 0
+[All milestones](../SPELL_LEVEL_MILESTONES.md) · 57 spells · Not Started: 6 / Partial: 0 / Playable: 51 / Advanced: 0 / Complete: 0
 
-**Playable or better: 50/57 (87.7%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
+**Playable or better: 51/57 (89.5%). Fully Complete: 0.0%.** DM-guided resolution is allowed; optional enforcement and polish do not block this milestone.
 
 ## Immediate damage
 
@@ -617,33 +617,34 @@ Reviewed code: [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.
 
 Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellOutcomePersistence.js](../../spells/spellOutcomePersistence.js), [tests/level1-buffs.test.mjs](../../tests/level1-buffs.test.mjs), [spells/selfSpellTargets.js](../../spells/selfSpellTargets.js), [spells/spellTargetLimits.js](../../spells/spellTargetLimits.js), [spells/spellOutcomeProtocol.js](../../spells/spellOutcomeProtocol.js), [tests/level1-target-contracts-emulator.test.mjs](../../tests/level1-target-contracts-emulator.test.mjs). Catalog selector: `getDefaultSpellById("false-life")`.
 
-### Heroism — Not Started
+### Heroism — Playable
 
-- **Present:** Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present.
-- **Resolution:** none. Review: pending-level-review.
-- **Essential blockers:** No spell-specific playable casting/control/cleanup workflow yet.
-- **Deferred automation / optional features:** Implement the exact current/temporary/maximum-HP rules, overlap, refresh/retaliation and cleanup. Typed verbal/somatic component and equipment requirements, with an explicit campaign simplification policy, remain unenforced. Protected private-caster/target execution and records are not equivalent to the public path.
+- **Present:** Actual Action/slot class and public-NPC payment captures original modifier, willing touched recipients and physical payment-time turn cursors. Recorded activation creates one ordinary Effect per recipient: frightened immunity and own-start-turn temporary HP with keep/replace, bounded history, reload and original-only cleanup. Actual typed, ordinary, recurring and delayed damage reconcile ended original Heroism-owned HP before absorption.
+- **Resolution:** mixed. Review: reviewed.
+- **Essential blockers:** None identified in the reviewed essential path; see its DM decisions and limits.
+- **Deferred automation / optional features:** Optional component/equipment enforcement. Rare private/transformed-body interactions and visual polish.
+- **DM decisions and limits:** Private and transformed creatures use separate DM resolution; rare transformed-body overflow is deferred. Untracked or missed recipient turns require an explicit retained DM timing decision.
 
 <details>
 <summary>Essential gameplay evidence</summary>
 
 | Requirement | State | Evidence / not-applicable reason |
 | --- | --- | --- |
-| casting | unreviewed | Spell-specific casting is not implemented. |
-| targeting | unreviewed | Spell-specific targeting is not implemented. |
-| rolls | unreviewed | Spell-specific rolls is not implemented. |
-| damageHealing | unreviewed | Spell-specific damageHealing is not implemented. |
-| effects | unreviewed | Spell-specific effects is not implemented. |
-| resources | unreviewed | Spell-specific resources is not implemented. |
-| actionEconomy | unreviewed | Spell-specific actionEconomy is not implemented. |
-| duration | unreviewed | Spell-specific duration is not implemented. |
-| cleanup | unreviewed | Spell-specific cleanup is not implemented. |
-| persistence | unreviewed | Spell-specific persistence is not implemented. |
-| dmResolution | unreviewed | Spell-specific dmResolution is not implemented. |
+| casting | verified | Actual catalog Bard/Paladin/public-NPC desktop/phone source and built map casts pass; canonical payment captures the original caster, modifier, time, consent and touch. |
+| targeting | dm-guided | Checked current creatures confirm without an unrelated point lock. One willing touch recipient per actual slot level, self/other selection, nine-recipient native case, stale positions/bodies and over-slot rejection pass. The DM confirms actual willingness and reach. |
+| rolls | not-applicable | No attack roll or saving throw applies to Heroism. |
+| damageHealing | verified | No initial HP, damage or healing. Own-start-turn temporary HP uses the original modifier (minimum0), explicit keep/replace, saved physical cursors and no stacking. Current damage paths reconcile ended owned pools before absorption. |
+| effects | verified | Normal per-recipient indexed Effects provide frightened immunity without deleting saved fear. Canonical PC aliases and independent monster bodies retain separate effects and owned HP. |
+| resources | verified | Native ordinary class/NPC slots, owner special-use grant and NPC daily-use payment pass; model innate/at-will cases pass. Higher slots add recipients only. Later grants/ending spend no resource; replay is rejected. |
+| actionEconomy | verified | Actual source/generated Bard/Paladin/NPC map casts spend one Action, preserve the Bonus Action, and use no action for normal own-start-turn grants. Native owner and nine-target casts retain the same action cost. |
+| duration | verified | Original payment-time one-minute concentration and immutable casting modifier survive delayed approval, own-turn grants, reload and stat changes. Ending/replacement/expiry retain the original deadline. |
+| cleanup | verified | Manual child removal and guided whole-cast ending remove normal Effects and only their remaining owned HP. Expiry/missing Effect/replaced concentration are reconciled before damage. Later manual pools and newer concentration survive; ending does not invent healing. |
+| persistence | verified | Twenty focused native-rule cases verify canonical payment, competing DMs, player rejection, SDK preservation, physical bodies, nine recipients and original-only cleanup. Real owner browser synchronization, read-only controls and reload pass on source and built website. |
+| dmResolution | dm-guided | Actual casting consent/touch confirmations and saved DM activation/end forms work. Unknown original modifiers require retained review, and untracked/missed turns require an explicit recorded timing choice. The ordinary history identifies kept/replaced pools. |
 
 </details>
 
-Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js). Catalog selector: `getDefaultSpellById("heroism")`.
+Reviewed code: [data/defaultSpells.js](../../data/defaultSpells.js), [data/spellExecutionRecipes.js](../../data/spellExecutionRecipes.js), [spells/spellBehaviorPresets.js](../../spells/spellBehaviorPresets.js), [spells/guidedSpellCasts.js](../../spells/guidedSpellCasts.js), [spells/guidedSpellPanel.js](../../spells/guidedSpellPanel.js), [spells/guidedSpellPersistence.js](../../spells/guidedSpellPersistence.js), [spells/spellOutcomes.js](../../spells/spellOutcomes.js), [spells/spellTurnBuffCasting.js](../../spells/spellTurnBuffCasting.js), [spells/spellTurnBuffActivation.js](../../spells/spellTurnBuffActivation.js), [spells/spellTurnBuffPersistence.js](../../spells/spellTurnBuffPersistence.js), [spells/spellTemporaryHpLifecycle.js](../../spells/spellTemporaryHpLifecycle.js), [effects/turnBuffControls.js](../../effects/turnBuffControls.js), [app.js](../../app.js), [tests/turn-buff-casting-emulator.test.mjs](../../tests/turn-buff-casting-emulator.test.mjs), [tests/turn-buff-spells.spec.mjs](../../tests/turn-buff-spells.spec.mjs), [spells/spellTurnBuffProfile.js](../../spells/spellTurnBuffProfile.js), [spells/spellTurnBuffDeclaration.js](../../spells/spellTurnBuffDeclaration.js), [spells/spellTurnBuffEffect.js](../../spells/spellTurnBuffEffect.js), [spells/spellTurnBuffTurns.js](../../spells/spellTurnBuffTurns.js), [effects/conditionPersistence.js](../../effects/conditionPersistence.js), [effects/combatRules.js](../../effects/combatRules.js), [effects/conditionSourceRules.js](../../effects/conditionSourceRules.js), [battleMap/castingSession.js](../../battleMap/castingSession.js), [tests/mapped-turn-buff-spells.spec.mjs](../../tests/mapped-turn-buff-spells.spec.mjs), [tests/turn-buff-damage-lifecycle.test.mjs](../../tests/turn-buff-damage-lifecycle.test.mjs). Catalog selector: `getDefaultSpellById("heroism")`.
 
 ## Conditions and creature control
 

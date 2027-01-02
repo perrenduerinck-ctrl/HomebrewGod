@@ -1,3 +1,4 @@
+import {reconcileTurnBuffTemporaryHp} from './spellTemporaryHpLifecycle.js';
 import {cloneFirestoreData} from '../shared/firestoreData.js';
 import {runActorTransaction} from '../combat/actorTransaction.js';
 import {readDelayedDamageSchedules,delayedDamageOpportunity,settleDelayedDamageSchedule} from './spellDelayedDamage.js';
@@ -41,6 +42,7 @@ export async function resolveDelayedDamage(d){
   const split=row.targetActorKey.indexOf(':'),kind=row.targetActorKey.slice(0,split),actorId=row.targetActorKey.slice(split+1),field=kind==='characters'?'combat':'spellcasting',actorRef=doc(db,'rooms',roomCode,kind,actorId),actorSnap=await tx.get(actorRef);
   if(!actorSnap.exists()||actorSnap.data().visibility==='dm'||actorSnap.data()[field]?.activeSpellForm)throw Error('The original affected public creature changed. Resolve its delayed hit with the DM.');
   const actor=copy(actorSnap.data()),context={worldTime:room.worldTime,initiative:room.initiativeState||{},spellTurns:room.spellTurns},effects=await readCombatEffectContext(tx,{db,doc,roomCode,token,context});
+  await reconcileTurnBuffTemporaryHp(tx,{db,doc,roomCode,state:kind==='characters'?(actor.combat||={}):token,targetActorKey:row.targetActorKey,tokenId,context});
   const aliasIds=[...new Set(Array.isArray(d.aliasTokenIds)?d.aliasTokenIds:[])];if(aliasIds.length>64||aliasIds.some(v=>!id(v)))throw Error('Review the bounded public target aliases before applying delayed damage.');
   const aliases=[];if(kind==='characters')for(const aliasId of aliasIds){if(aliasId===tokenId)continue;const ref=doc(db,'rooms',roomCode,'tokens',aliasId),snap=await tx.get(ref);if(snap.exists()&&snap.data().visibility!=='dm'&&!snap.data().spellForm&&key(snap.data())===row.targetActorKey)aliases.push({ref,value:copy(snap.data())});}
   const maximum=kind==='characters'?settleCharacterMaximumHpTarget(actor,token,context):settleTokenMaximumHpTarget(token,{tokenId,worldTime:room.worldTime});if(maximum.needsReview)throw Error(maximum.reason);

@@ -48,7 +48,7 @@ import {openHeldWeaponCastChoice} from './spells/heldWeaponDialog.js';
 import {createWeaponAttackRequest} from './combat/weaponAttackRequests.js';
 import {queueSpellOutcome} from './spells/spellOutcomes.js';
 import {prepareSpellTurnTransition,captureSpellTurnAnchor} from './combat/spellTurnClock.js';
-import {conditionEffects,getCombatActionBlockReason} from './effects/combatRules.js';
+import {activeCombatEffects,getCombatActionBlockReason} from './effects/combatRules.js';
 import {getSpellAreaProfile} from './spells/spellAreas.js';
 import {createSpellOutcomeRequest,getSpellOutcomeSupport} from "./spells/spellOutcomes.js";
 import {createSpellOutcomePanel} from "./spells/spellOutcomePanel.js";
@@ -7714,7 +7714,14 @@ function clearGameplayEffectsForRoomExit() {
 function getGameplayEffectsForToken(tokenId, token = null) {
   const target=token || tokenSystem?.getRoomTokens?.().find(t=>t.id===tokenId);
   const actorKey=conditionActorKey(target);
-  return [...new Map([...conditionEffects(spellOutcomePanelSystem?.getActorForToken(target)||{},target||{}),...gameplayEffectRuntime.getForToken(tokenId).filter(effect=>conditionEffectMatchesToken(effect,target)),...gameplayEffectRuntime.getForActor(actorKey).filter(effect=>conditionEffectMatchesToken(effect,target)),...spellAuraEffects((spellOutcomePanelSystem?.getAreas()||[]).map(e=>e.zone),target)].map(e=>[e.id,e])).values()];
+  const actor=spellOutcomePanelSystem?.getActorForToken(target)||{},effects=[...new Map([...gameplayEffectRuntime.getForToken(tokenId).filter(effect=>conditionEffectMatchesToken(effect,target)),...gameplayEffectRuntime.getForActor(actorKey).filter(effect=>conditionEffectMatchesToken(effect,target)),...spellAuraEffects((spellOutcomePanelSystem?.getAreas()||[]).map(e=>e.zone),target)].map(e=>[e.id,e])).values()];
+  try{return activeCombatEffects({actor,token:target||{},effects});}
+  catch(error){
+    combatActionBarSystem?.setStatus?.(error.message,'warning');
+    // A malformed saved immunity requires review; it cannot silently suppress
+    // fear or crash unrelated map controls. Authoritative commands still reject it.
+    return activeCombatEffects({actor,token:target||{},effects:effects.filter(effect=>effect.spell?.turnBuff===undefined&&!effect.spell?.turnBuffNeedsReview)});
+  }
 }
 
 function getEffectiveTokenStats(token = {}) {
@@ -7754,6 +7761,11 @@ async function resolveBurningSpellTurn(record,choice){
  const roomCode=currentRoomCode,userUid=currentUser.uid,{resolveHitSpellTurn}=await import('./spells/spellHitTurnPersistence.js');if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw Error('The room or account changed.');
  const commandId=crypto.randomUUID(),result=await withOptionalRollChoice(optionalChoice=>resolveHitSpellTurn({db,doc,runTransaction,serverTimestamp,roomCode,userUid,effectId:record.id,commandId,...choice,optionalChoice,aliasTokenIds:(tokenSystem?.getRoomTokens?.()||[]).filter(token=>token.linkedCharacterId&&'characters:'+token.linkedCharacterId===record.spell.targetActorKey&&token.visibility!=='dm').map(token=>token.id),getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''})}),{document});
  if(result?.receipt.passed&&currentRoomCode===roomCode&&currentUser?.uid===userUid)gameplayEffectRuntime.removeEffect(record.id,'burning-save');return result;
+}
+async function resolveTurnBuffAction(record,choice){
+ if(currentIsDM!==true||record.roomCode!==currentRoomCode||!currentUser?.uid)throw Error('Only the current room DM can resolve this recipient turn.');
+ const roomCode=currentRoomCode,userUid=currentUser.uid,{resolveTurnBuffTurn}=await import('./spells/spellTurnBuffPersistence.js');if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw Error('The room or account changed.');
+ return resolveTurnBuffTurn({db,doc,runTransaction,serverTimestamp,roomCode,userUid,effectId:record.id,commandId:crypto.randomUUID(),...choice,aliasTokenIds:(tokenSystem?.getRoomTokens?.()||[]).filter(token=>token.linkedCharacterId&&'characters:'+token.linkedCharacterId===record.spell.targetActorKey&&token.visibility!=='dm').map(token=>token.id),getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''})});
 }
 async function resolveNextHitSpellAction(record,choice){
  if(currentIsDM!==true||record.roomCode!==currentRoomCode||!currentUser?.uid)throw Error('Only the current room DM can record this next-hit result.');
@@ -8596,7 +8608,7 @@ async function beginCharacterSpellTargeting({
           const prepared=shared?(activeMappedGuidedDeclarationControls?.build(options)||buildMappedGuidedDeclaration(options)):null;
           outcomeRequest=shared?createGuidedSpellCast({id:outcomeRequestId,spell,source,sourceToken:{...actualCaster,...(source.kind==='monsters'?{linkedMonsterId:source.id}:{})},targets:prepared.targets,resourceSelection:slot,requesterUid:currentUser.uid,
             castingStats:{ability:slot.spellcastingAbility||(source.kind==='monsters'?String(character?.spellcasting?.ability||'int').toLowerCase():''),modifier:slot.spellcastingModifier??null,saveDc:slot.spellSaveDc??null,attackBonus:slot.spellAttackBonus??null},
-            declaration:prepared.declaration,...(prepared.weaponHitSpellTrigger?{weaponHitSpellTrigger:prepared.weaponHitSpellTrigger}:{}),
+            declaration:prepared.declaration,...(prepared.turnBuffReview?{turnBuffReview:prepared.turnBuffReview}:{}),...(prepared.weaponHitSpellTrigger?{weaponHitSpellTrigger:prepared.weaponHitSpellTrigger}:{}),
             context:{roomCode:currentRoomCode,mapId:currentMapId,sceneId:actualCaster?.sceneId||'',floorId:actualCaster?.floorId||''},castingContext:gameplayEffectContext()}):null;
         }
         activeSpellOutcomeRequestId = outcomeRequest?.id || "";
@@ -12155,6 +12167,8 @@ function initializeApplicationShell() {
     onResolveHitTurn: resolveBurningSpellTurn,
     onResolveEnsnaringEscape: resolveEnsnaringEscapeAction,
     onResolveNextHit: resolveNextHitSpellAction,
+    onResolveTurnBuff: resolveTurnBuffAction,
+    getTurnBuffRecipient: record => {const token=(tokenSystem?.getRoomTokens?.()||[]).find(t=>t.id===record.targetTokenId);return {token,actor:token?spellOutcomePanelSystem?.getActorForToken(token):null};},
     getHitSpellRoom: () => currentRoomData||{},
     onResolveDamageSave: resolveSpellDamageSave,
     onWakeCondition: resolveSleepWakeAction,

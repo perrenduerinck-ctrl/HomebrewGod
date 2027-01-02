@@ -3,7 +3,7 @@
   "updatedAt": "2027-01-01",
   "phase": 2,
   "phaseLabel": "Playable implementation sweep",
-  "releaseState": "LOCAL Playable candidate L1AD:Level1 50Playable0Partial7NotStarted87.7%;catalog101Playable67Partial200NotStarted27.4%;Cantrips45/45;Advanced/Complete0. Wrathful passes57 generated-site journeys and14 related native permission/concurrency/SDK cases, including6 actual map and6 new UI cases.292-module cache cohort preserves historical aliases;298 exact built/source files match;18 targeted journeys pass on the final rebuild and4 final native cases verify physical monster victims and SDK preservation. Release preparation is local, not pushed/live. Searing/Ensnaring PR158 is merged4bda94f4956685a3958820054d14bb444b40c054 after all7exact-head checks; actual-main/deployment run53105673885 is still being verified. Last confirmed live remainsHunterb2135dcf47/57 and98/368 until public verification. Saved/custom/paid content and367 unrelated audit rows are preserved.",
+  "releaseState": "LOCAL checked Heroism Playable candidate:Cantrips45/45;Level1 51Playable0Partial6NotStarted /57 (89.5%);catalog102Playable67Partial199NotStarted /368 (27.7%);Advanced/Complete0. Actual source-map class/NPC desktop/phone and real owner sync pass;20 native-rule cases,46 generated-site cases and13 final Heroism journeys pass. All235 registered source/data/unit commands exercised:229 pass after fixing the null-token action-bar regression(39 targeted cases pass);six unchanged comparisons against the separate pending external local rules copy remain. All27 final rebuilt-runtime journeys pass after that correction;309 exact source/built release files match. Not pushed/live. Current confirmed live Wrathful83d3ea3 remains50/57 and101/368; all8 mainjobs,298 public files,six Wrathful and54 deployed checks pass. Test-only PR160 mergedfe42103 after7checks; actualmainrun53188457969 is running. Saved/custom/paid data and367 unrelated audit rows preserved.",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -179,7 +179,7 @@
       "issue": "A generic manual/expiry removal can leave a stale mirrored condition index on an unlisted token after its Effect record is removed. Ensnaring escape clears supplied public aliases; the broader normal-condition cleanup/read path needs one shared fix rather than per-spell patches."
     }
   ],
-  "nextBatch": "Finish L1AD generated-site/release checks, then remaining Level1 spells:Command, Compelled Duel, Expeditious Retreat, Feather Fall, Find Familiar, Heroism and Sanctuary. Preserve existing separate Dash/falling drafts. Complete Level1 before Level2.",
+  "nextBatch": "Publish the checked Heroism batch, then finish remaining Level1 spells:Command, Compelled Duel, Expeditious Retreat, Feather Fall, Find Familiar and Sanctuary. Preserve separate Dash/falling drafts. Finish Level1 before Level2.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -717,5 +717,5 @@
     }
   ],
   "benchmark": "playable-first-v1",
-  "currentBatch": "L1AD — Wrathful Smite passes canonical and generated-site acceptance; prepare checked release"
+  "currentBatch": "L1AE Heroism release preparation: actual catalog casting, willing touch/self/other targets, Action/resources/upcasting, frightened immunity, own-start-turn temporary HP, keep/replace/history, reload/owner synchronization and original-only cleanup are checked. Confirm the final runtime, push, hosted checks and actual publication before calling it live."
 }

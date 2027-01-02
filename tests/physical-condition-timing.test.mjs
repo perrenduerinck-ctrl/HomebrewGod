@@ -10,7 +10,7 @@ import {normalizeConditionRepeatMetadata as publishedNormalize,conditionRepeatOp
 import {normalizeEffectInstance,serializeEffectInstance} from '../effects/effectModel.js';
 import {conditionEffectMatchesToken,findConditionTargetToken,conditionActorKey,collectConditionSources} from '../effects/conditionSourceRules.js';
 import {readCombatEffectContext} from '../effects/combatEffects.js';
-import {conditionEffects,getCombatActionBlockReason} from '../effects/combatRules.js';
+import {conditionEffects,activeCombatEffects,getCombatActionBlockReason} from '../effects/combatRules.js';
 import {getSavingThrowContext} from '../combat/savingThrows.js';
 import {calculateEffectModifiers} from '../effects/effectModifiers.js';
 
@@ -84,7 +84,7 @@ test('transaction effect reads exclude a condition on the other physical creatur
 test('the actual application effect getter filters shared runtime indexes by physical creature',async()=>{
  const source=await readFile(new URL('../app.js',import.meta.url),'utf8'),body=source.slice(source.indexOf('function getGameplayEffectsForToken('),source.indexOf('\nfunction getEffectiveTokenStats('));
  const one={id:'first-buff',targetTokenId:'first',type:'buff',spell:{targetActorKey:'monsters:ogre'},modifiers:[{kind:'ac',mode:'bonus',value:2}]},two={...one,id:'second-buff',targetTokenId:'second',modifiers:[{kind:'ac',mode:'bonus',value:5}]},records=[one,two];
- const getter=new Function('tokenSystem','conditionActorKey','conditionEffectMatchesToken','conditionEffects','spellOutcomePanelSystem','gameplayEffectRuntime','spellAuraEffects',body+';return getGameplayEffectsForToken;')({getRoomTokens:()=>[first,second]},conditionActorKey,conditionEffectMatchesToken,conditionEffects,{getActorForToken:()=>({spellcasting:{effectConditions:{other:'paralyzed'}}}),getAreas:()=>[]},{getForToken:id=>records.filter(row=>row.targetTokenId===id),getForActor:()=>records},()=>[]);
+ const getter=new Function('tokenSystem','conditionActorKey','conditionEffectMatchesToken','activeCombatEffects','spellOutcomePanelSystem','gameplayEffectRuntime','spellAuraEffects',body+';return getGameplayEffectsForToken;')({getRoomTokens:()=>[first,second]},conditionActorKey,conditionEffectMatchesToken,activeCombatEffects,{getActorForToken:()=>({spellcasting:{effectConditions:{other:'paralyzed'}}}),getAreas:()=>[]},{getForToken:id=>records.filter(row=>row.targetTokenId===id),getForActor:()=>records},()=>[]);
  assert.deepEqual(getter('first').map(row=>row.id),['first-buff']);assert.deepEqual(getter('second').map(row=>row.id),['second-buff']);
  assert.equal(calculateEffectModifiers({base:{ac:10},effects:getter('first')}).ac,12);assert.equal(calculateEffectModifiers({base:{ac:10},effects:getter('second')}).ac,15);
 });

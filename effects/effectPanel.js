@@ -1,8 +1,9 @@
+import {createTurnBuffControls} from './turnBuffControls.js';
 import {createNextHitControls} from './nextHitControls.js';
 import {SPELL_CREATURE_TYPES} from '../spells/spellConditionRules.js';
 import {createAfterHitTurnControls} from './afterHitTurnControls.js';
 import {createEnsnaringEscapeControls} from './ensnaringEscapeControls.js';
-import {conditionEffectMatchesToken} from './conditionSourceRules.js';
+import {conditionEffectMatchesToken,conditionActorKey} from './conditionSourceRules.js';
 import {getEffectExpirationReason} from './effectDuration.js';
 import {spellTurnReviewReason,spellTurnReviewSignature} from './spellTurnReviewModel.js';
 import {conditionRepeatOpportunity,describeConditionRepeatReview} from './conditionRepeatSaves.js';
@@ -27,7 +28,7 @@ function ensureStyles(document) {
   const link = document.createElement("link");
   link.id = "gameplayEffectPanelStyles";
   link.rel = "stylesheet";
-  link.href = new URL("./effectPanel.css?v=level1-next-hit-20270101", import.meta.url).href;
+  link.href = new URL("./effectPanel.css?v=level1-heroism-20270101", import.meta.url).href;
   document.head.append(link);
 }
 
@@ -51,6 +52,8 @@ export function createEffectPanel({
   onResolveHitTurn = null,
   onResolveEnsnaringEscape = null,
   onResolveNextHit = null,
+  onResolveTurnBuff = null,
+  getTurnBuffRecipient = () => null,
   // Panels may mount before the first room snapshot or fixture seed arrives.
   getHitSpellRoom = () => ({}),
   onResolveDamageSave = null,
@@ -235,9 +238,16 @@ export function createEffectPanel({
   function renderWakeHistory(){
     let section=root.querySelector('[data-condition-wake-history]');if(!section){section=document.createElement('details');section.dataset.conditionWakeHistory='';const title=document.createElement('summary');title.textContent='Recorded wake actions';section.append(title);root.append(section);}const rows=(getWakeHistory()||[]).filter(row=>!focusedTokenId||row.targetTokenId===focusedTokenId||row.wakerTokenId===focusedTokenId);section.hidden=getIsDm()!==true||!rows.length;for(const old of section.querySelectorAll('p'))old.remove();for(const row of rows.slice().reverse()){const item=document.createElement('p');item.textContent=(row.wakerName||row.wakerTokenId)+' woke '+(row.targetName||row.targetTokenId)+'. '+(row.actionSpent===true?'Action spent. ':'Action use reviewed outside initiative. ')+(row.note||'');section.append(item);}
   }
+  function renderTurnBuffHistory(){
+    let section=root.querySelector('[data-turn-buff-history]');if(!section){section=document.createElement('details');section.dataset.turnBuffHistory='';const summary=document.createElement('summary');summary.textContent='Recorded Heroism turns';const list=document.createElement('div');list.dataset.turnBuffHistoryList='';section.append(summary,list);root.append(section);}
+    const saved=getHitSpellRoom().turnBuffEvents??[],valid=Array.isArray(saved)&&saved.every(row=>row?.version===1&&typeof row.commandId==='string'&&typeof row.targetTokenId==='string'&&typeof row.targetActorKey==='string'&&Number.isFinite(row.remaining)),list=section.querySelector('[data-turn-buff-history-list]');if(!valid){section.hidden=!getIsDm();list.textContent='Recorded Heroism turn history needs DM review.';return;}
+    const tokenList=getTokens()||[],focus=tokenList.find(t=>t.id===focusedTokenId),rows=saved.filter(row=>!focusedTokenId||row.targetTokenId===focusedTokenId||row.targetActorKey.startsWith('characters:')&&conditionActorKey(focus)===row.targetActorKey);section.hidden=!getIsDm()||!rows.length;const signature=JSON.stringify(rows);if(section.dataset.signature===signature)return;section.dataset.signature=signature;
+    list.replaceChildren(...rows.slice().reverse().map(row=>{const p=document.createElement('p');p.dataset.turnBuffHistoryId=row.commandId;const name=tokenList.find(t=>t.id===row.targetTokenId)?.name||row.targetTokenId;p.textContent='Heroism · '+name+' · '+(row.applied?'replaced the pool':row.amount===0?'no positive HP grant':'kept the existing pool')+'; '+row.remaining+' temporary HP remain.'+(row.reason?' DM timing review: '+row.reason:'')+(row.temporaryHpCleanup?.changed?' The previous spell-owned pool had ended.':'');return p;}));
+  }
   function renderActive() {
     refreshWardSourceReview();
     renderNextHitHistory();
+    renderTurnBuffHistory();
     renderOptionalHistory();
     renderEscapeHistory();
     renderWakeHistory();
@@ -257,7 +267,7 @@ export function createEffectPanel({
     afterHitTurnControls.clear();
     list.replaceChildren(...records.map((record) => {
       const item = document.createElement("article");
-      item.className = "hg-gameplay-effect-card"+((record.spell?.afterHitSpell||record.spell?.nextHitSpell)?' hg-effect-hit-spell':'');
+      item.className = "hg-gameplay-effect-card"+((record.spell?.afterHitSpell||record.spell?.nextHitSpell||record.spell?.turnBuff)?' hg-effect-hit-spell':'');
       const heading = document.createElement("div");
       heading.className = "hg-effect-card-heading";
       const icon = document.createElement("span");
@@ -271,6 +281,8 @@ export function createEffectPanel({
       copy.append(title, detail);
       heading.append(icon, copy);
       item.append(heading);
+      if(record.spell?.turnBuff){const note=document.createElement('p');note.textContent=record.description;item.append(note);if(onResolveTurnBuff){try{const controls=createTurnBuffControls({document,record,getRoomData:getHitSpellRoom,getContext,getRecipient:getTurnBuffRecipient,getIsDm,onResolve:onResolveTurnBuff,onNotice:setStatus,onChange:()=>renderActive()});afterHitTurnControls.set(record.id+':turn-buff',controls);item.append(controls.root);}catch(error){const note=document.createElement('p');note.textContent=error.message;item.append(note);}}}
+      if(record.spell?.turnBuffNeedsReview){const note=document.createElement('p');note.textContent='The original Heroism recipient or turn schedule needs DM review.';item.append(note);}
       if(record.spell?.nextHitSpell){const note=document.createElement('p');note.textContent=record.description;item.append(note);if(record.definitionId==='spell-next-hit-armed'&&onResolveNextHit){const controls=createNextHitControls({document,record,getTokens,getRoomData:getHitSpellRoom,getIsDm,onResolve:onResolveNextHit,onNotice:setStatus,onChange:()=>renderActive()});afterHitTurnControls.set(record.id+':next-hit',controls);item.append(controls.root);}}
       if(record.spell?.nextHitSpellNeedsReview){const note=document.createElement('p');note.textContent='The original next-hit capture needs DM review before another result.';item.append(note);}
       if(record.spell?.afterHitSpell){const note=document.createElement('p');note.textContent=record.description;note.dataset.afterHitSpellRules=record.id;item.append(note);}
