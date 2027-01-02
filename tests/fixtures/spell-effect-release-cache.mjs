@@ -1,5 +1,5 @@
-export const SPELL_EFFECT_CACHE_VERSION="level1-heroism-20270101";
-export const CHARACTER_MAP_CACHE_VERSION="level1-heroism-20270101";
+export const SPELL_EFFECT_CACHE_VERSION="level1-command-20270102";
+export const CHARACTER_MAP_CACHE_VERSION="level1-command-20270102";
 export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
   "data/levelOneWeaponMarkProfiles.js",
   "spells/spellWeaponHitBonusDice.js",
@@ -303,8 +303,24 @@ export const SPELL_EFFECT_RELEASE_MODULES=Object.freeze([
   "spells/spellTurnBuffEffect.js",
   "spells/spellTurnBuffPersistence.js",
   "spells/spellTurnBuffProfile.js",
-  "spells/spellTurnBuffTurns.js"
+  "spells/spellTurnBuffTurns.js",
+  "data/levelOneCommandProfiles.js",
+  "combat/savedSavingThrowValidation.js",
+  "effects/commandControls.js",
+  "spells/spellCommandApprovalControls.js",
+  "spells/spellCommandCasting.js",
+  "spells/spellCommandCastingControls.js",
+  "spells/spellCommandCombat.js",
+  "spells/spellCommandDeclaration.js",
+  "spells/spellCommandDeclarationPersistence.js",
+  "spells/spellCommandProfile.js",
+  "spells/spellCommandRequest.js",
+  "spells/spellCommandSave.js",
+  "spells/spellCommandSavePersistence.js",
+  "spells/spellCommandTurnPersistence.js",
+  "spells/spellCommandTurnRecord.js",
+  "spells/spellCommandTurns.js"
 ]);
 export const MAP_VIEW_CACHE_VERSION=CHARACTER_MAP_CACHE_VERSION;
-export const CONTROLLED_REPLAY_CACHE_VERSION="level1-heroism-20270101";
+export const CONTROLLED_REPLAY_CACHE_VERSION="level1-command-20270102";
 export function spellEffectCacheVersion(path,fallback){if(path.replace(/^\.\//,'')==='spells/controlledCantripPersistence.js')return CONTROLLED_REPLAY_CACHE_VERSION;if(["app.js","characterCreator/index.js","characterSheet/index.js","tokens/index.js","battleMap/floorSystem.js","battleMap/mapViewIntent.js","tokens/characterMapPlacement.js"].includes(path.replace(/^\.\//,"")))return CHARACTER_MAP_CACHE_VERSION;if(path.replace(/^\.\//,'')==='app.js')return MAP_VIEW_CACHE_VERSION;return SPELL_EFFECT_RELEASE_MODULES.includes(path.replace(/^\.\//,''))?SPELL_EFFECT_CACHE_VERSION:fallback;}

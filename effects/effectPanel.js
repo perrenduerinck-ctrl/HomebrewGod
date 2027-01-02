@@ -29,7 +29,7 @@ function ensureStyles(document) {
   const link = document.createElement("link");
   link.id = "gameplayEffectPanelStyles";
   link.rel = "stylesheet";
-  link.href = new URL("./effectPanel.css?v=level1-heroism-20270101", import.meta.url).href;
+  link.href = new URL("./effectPanel.css?v=level1-command-20270102", import.meta.url).href;
   document.head.append(link);
 }
 
