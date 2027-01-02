@@ -107,6 +107,7 @@ export async function applySpellOutcome({db,doc,runTransaction,serverTimestamp,r
   if(!sourceSnap.exists())throw new Error('The spellcaster no longer exists.');capture(sourceSnap);observedSourceRevision=Number(sourceSnap.data().revision)||0;
   const source=clone(sourceSnap.data()),sourceState=stateFor(source,sourceKind);
   const request=(Array.isArray(sourceState.spellOutcomes)?sourceState.spellOutcomes:[]).find(r=>r?.id===requestId);
+  if(request?.command)throw Error('Confirm the original Command declaration, then resolve its recipients and cleanup through its recorded Effects controls.');
   if(!request)throw new Error('This spell result is no longer pending.');
   if(request.kind==='guided')throw new Error('Use the guided spell decision controls to resolve or end this cast.');
   if(request.status!=='pending'){committed={alreadyApplied:true,actors:[],results:request.results||[]};return;}

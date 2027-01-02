@@ -1,3 +1,4 @@
+import {projectCommandEffects} from '../spells/spellCommandCombat.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {chargedProjectileMemory} from './fixtures/charged-projectiles.mjs';
@@ -19,8 +20,9 @@ import {turnBuffMemory as setup} from './fixtures/turn-buffs.mjs';
 
 test('the actual map getter suppresses fear on the real recipient, deduplicates indexes and visibly rejects malformed immunity',async()=>{
  const f=setup(),source=await readFile(new URL('../app.js',import.meta.url),'utf8'),body=source.slice(source.indexOf('function getGameplayEffectsForToken('),source.indexOf('\nfunction getEffectiveTokenStats(')),warnings=[],runtime={getForToken:()=>f.effects,getForActor:()=>f.effects};
- const getter=new Function('tokenSystem','conditionActorKey','conditionEffectMatchesToken','activeCombatEffects','spellOutcomePanelSystem','gameplayEffectRuntime','spellAuraEffects','combatActionBarSystem',body+';return getGameplayEffectsForToken;')({getRoomTokens:()=>[f.target]},conditionActorKey,conditionEffectMatchesToken,activeCombatEffects,{getActorForToken:()=>f.actor,getAreas:()=>[]},runtime,()=>[],{setStatus:message=>warnings.push(message)});
+ const getter=new Function('tokenSystem','conditionActorKey','conditionEffectMatchesToken','activeCombatEffects','spellOutcomePanelSystem','gameplayEffectRuntime','spellAuraEffects','combatActionBarSystem','projectCommandEffects','currentRoomData',body+';return getGameplayEffectsForToken;')({getRoomTokens:()=>[f.target]},conditionActorKey,conditionEffectMatchesToken,activeCombatEffects,{getActorForToken:()=>f.actor,getAreas:()=>[]},runtime,()=>[],{setStatus:message=>warnings.push(message)},projectCommandEffects,{});
  assert.deepEqual(getter(f.target.id).map(e=>e.id),['bravery']);assert.equal(warnings.length,0);f.effects=[f.fear];assert(getter(f.target.id).some(e=>(e.definitionId||e.id)==='frightened'));
+ f.effects=[f.fear,f.bravery,{...f.bravery,id:'malformed-command',spell:{targetActorKey:f.bravery.spell.targetActorKey,commandNeedsReview:true}}];assert.deepEqual(getter(f.target.id).map(e=>e.id),['bravery']);assert.match(warnings.at(-1),/Command/);
  f.effects=[f.fear,normalizeEffectInstance({...f.bravery,spell:{...f.bravery.spell,turnBuff:{...f.bravery.spell.turnBuff,amount:99}}})];assert(getter(f.target.id).some(e=>(e.definitionId||e.id)==='frightened'));assert.match(warnings.at(-1),/review.*turn-buff/i);assert.equal(f.actor.combat.conditions[0],'frightened');
 });
 test('active Heroism suppresses old frightened records and legacy mirrors without changing the saved fear or permanent actor conditions',()=>{

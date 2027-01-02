@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2027-01-01",
+  "updatedAt": "2027-01-02",
   "phase": 2,
   "phaseLabel": "Playable implementation sweep",
-  "releaseState": "LOCAL checked Heroism Playable candidate:Cantrips45/45;Level1 51Playable0Partial6NotStarted /57 (89.5%);catalog102Playable67Partial199NotStarted /368 (27.7%);Advanced/Complete0. Actual source-map class/NPC desktop/phone and real owner sync pass;20 native-rule cases,46 generated-site cases and13 final Heroism journeys pass. All235 registered source/data/unit commands exercised:229 pass after fixing the null-token action-bar regression(39 targeted cases pass);six unchanged comparisons against the separate pending external local rules copy remain. All27 final rebuilt-runtime journeys pass after that correction;309 exact source/built release files match. Not pushed/live. Current confirmed live Wrathful83d3ea3 remains50/57 and101/368; all8 mainjobs,298 public files,six Wrathful and54 deployed checks pass. Test-only PR160 mergedfe42103 after7checks; actualmainrun53188457969 is running. Saved/custom/paid data and367 unrelated audit rows preserved.",
+  "releaseState": "LOCAL unpushed Command Partial candidate. Cantrips45/45;Level1 51Playable1Partial5NotStarted /57(89.5%);catalog102Playable68Partial198NotStarted /368(27.7%);Advanced/Complete0. HeroismPR161 passed all7 exact-head checks and merged as67811d5dc7d1572620ebb0c3bf132cb0117970bc; merge tree837c92f40babd73130f08ef7d02832b0f45ca123 matches the tested candidate. Main run53262025470/deployment/public verification is pending. Last independently CONFIRMEDLIVE fe42103 remains50/57Level1 and101/368catalog after all8main/deploy jobs and298 exact public files. Saved/custom/paid content and367 other audit rows remain intact relative to the Heroism parent.",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -179,7 +179,7 @@
       "issue": "A generic manual/expiry removal can leave a stale mirrored condition index on an unlisted token after its Effect record is removed. Ensnaring escape clears supplied public aliases; the broader normal-condition cleanup/read path needs one shared fix rather than per-spell patches."
     }
   ],
-  "nextBatch": "Publish the checked Heroism batch, then finish remaining Level1 spells:Command, Compelled Duel, Expeditious Retreat, Feather Fall, Find Familiar and Sanctuary. Preserve separate Dash/falling drafts. Finish Level1 before Level2.",
+  "nextBatch": "Finish and release Command, then remaining Level1:Compelled Duel, Expeditious Retreat, Feather Fall, Find Familiar and Sanctuary. Preserve Dash/falling drafts; their backend publication still needs authenticated Firebase project access and reviewed production-rule parity. CompleteLevel1 beforeLevel2.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -717,5 +717,5 @@
     }
   ],
   "benchmark": "playable-first-v1",
-  "currentBatch": "L1AE Heroism release preparation: actual catalog casting, willing touch/self/other targets, Action/resources/upcasting, frightened immunity, own-start-turn temporary HP, keep/replace/history, reload/owner synchronization and original-only cleanup are checked. Confirm the final runtime, push, hosted checks and actual publication before calling it live."
+  "currentBatch": "L1AF Command:36 models,10 native rules/full nine-recipient lifecycle,15 desktop/phone controls and62 shared regressions pass. Local default recipe/word/declaration/save/turn/cleanup candidate remains Partial pending full-map, generated-site, owner synchronization/cancellation and release acceptance."
 }

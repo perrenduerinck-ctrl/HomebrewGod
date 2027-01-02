@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "total": 368,
-  "supportedResults": 97,
-  "manual": 271,
+  "supportedResults": 98,
+  "manual": 270,
   "groups": [
     {
       "id": "direct-damage",
@@ -50,7 +50,7 @@
       "id": "condition-control",
       "label": "Conditions and creature control",
       "total": 42,
-      "supported": 10
+      "supported": 11
     },
     {
       "id": "buff-defense",
@@ -1775,25 +1775,25 @@
       "familyLabel": "Conditions and creature control",
       "shape": "creature",
       "triggers": [
-        "saving throw"
+        "save"
       ],
       "outcomes": [
-        "conditions and creature control"
+        "excludes: undead"
       ],
       "duration": "1 round",
       "concentration": false,
       "scaling": [
-        "fixed / text rules"
+        "slot level"
       ],
       "classes": [
         "cleric",
         "paladin"
       ],
       "presets": [
-        "manual"
+        "save-command"
       ],
-      "coverage": "manual",
-      "remaining": "Needs target restrictions, conditions, repeat saves/contests, and ending triggers.",
+      "coverage": "supported-results",
+      "remaining": "Supported listed results. Record one actual spoken word and its standard or custom meaning. Confirm the original paid declaration before resolving each recipient in Effects. The DM reviews actual sight, understood language, direct harm and creature type, then records one Wisdom save. A failed save takes effect on the original recipient’s next turn, never immediately at casting. Halt and ended-turn restrictions follow the original physical turn. Grovel applies ordinary Prone, which remains until normal standing. Actual safe routes, available movement, dropped possessions, custom meanings and inability require recorded DM decisions using normal map/inventory tools. Missed turns must not be reapplied later.",
       "warnings": []
     },
     {

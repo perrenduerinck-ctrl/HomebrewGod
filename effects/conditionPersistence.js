@@ -25,6 +25,7 @@ import { getSpellcasterBlockReason } from "../spells/spellCastingRules.js";
 export async function prepareConditionMutation(transaction, { db, doc, roomCode, userUid, record, tokenCollection = "tokens", remove = false, serverTimestamp, captureActorRevision = null, automaticReason = "", successfulSave = false, wardSourceReview = null }) {
   const storedSnapshot=await transaction.get(doc(db,'rooms',roomCode,'effects',record.id));
   const stored=storedSnapshot.exists()?normalizeEffectInstance({...storedSnapshot.data(),id:record.id}):null;
+  if(stored?.spell?.commandDeclaration||record.spell?.commandDeclaration)throw Error('Use the recorded Command controls to resolve, correct or clean up the original declaration.');
   if(storedSnapshot.exists()&&!stored)throw Error('This saved condition needs DM review before changing its origin.');
   if(!remove&&stored?.spell?.temporaryHpPool&&(record.sourceId!==stored.sourceId||record.targetTokenId!==stored.targetTokenId||record.spell?.castId!==stored.spell.castId||record.spell?.targetActorKey!==stored.spell.targetActorKey))throw Error('Create a new temporary-HP grant when changing its source or target.');
   if(stored?.spell?.turnBuff){

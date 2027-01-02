@@ -7,8 +7,8 @@
   "currentLevel": 1,
   "total": 368,
   "counts": {
-    "not-started": 199,
-    "partial": 67,
+    "not-started": 198,
+    "partial": 68,
     "playable": 102,
     "advanced": 0,
     "complete": 0
@@ -17,8 +17,8 @@
   "playablePercent": 27.717391304347824,
   "completePercent": 0,
   "dmGuidedWorkflows": 23,
-  "pendingEssentialReviews": 266,
-  "supportedRecipes": 97,
+  "pendingEssentialReviews": 265,
+  "supportedRecipes": 98,
   "levels": [
     {
       "level": 0,
@@ -4513,8 +4513,8 @@
       "label": "Level 1",
       "total": 57,
       "counts": {
-        "not-started": 6,
-        "partial": 0,
+        "not-started": 5,
+        "partial": 1,
         "playable": 51,
         "advanced": 0,
         "complete": 0
@@ -5414,17 +5414,29 @@
         {
           "id": "command",
           "level": 1,
-          "status": "not-started",
+          "status": "partial",
           "group": "condition-control",
-          "catalogFingerprint": "7edbb2f7dec7598f294a8097803cc560e8e3479d232288c026351b4bb9866758",
-          "reviewDepth": "catalog/profile baseline plus narrative-branch review",
+          "catalogFingerprint": "5e79791c137fb9f29f1b02460611be230657369374de027ed3cad1935721ac64",
+          "reviewDepth": "Local isolated next-turn command preset and actual character/public-NPC payment models; default catalog integration pending",
           "implemented": [
-            "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present."
+            "Immutable2014 one-word Command profile, standard/custom DM choice, explicit sight/language/direct-harm and ordinary creature-type eligibility.",
+            "Isolated save-command preset reuses ordinary linked WIS saves and one recipient per slot level, with all-pairs30-foot geometry. A typed capability prevents clients from silently stripping command metadata.",
+            "Actual character/public-NPC payment captures the original word and fresh physical recipient timing, spends one Action/resource and preserves older concentration. Stale positions, bodies, map, DC and injected timing reject before saved writes.",
+            "Physical next-turn waiting/ready/ended/review state does not expire at a new round before the actual recipient acts or reapply a missed order on a later turn.",
+            "DM confirmation stores the original word, actual resource, save DC, targets and physical cursors in ordinary DM-owned per-recipient Effects with a bounded audit receipt. Later editable source proposals do not replace that capture; matching committed receipts recover racing approvals.",
+            "Wisdom saves and eligibility resolve only from the DM-owned declaration. Shared current saving-throw context, extra dice, optional Resistance, one-use consumption, successful-save/no-effect cleanup and recorded external saves are connected.",
+            "Original next-turn controls record actual standard/custom behavior, genuine inability and historical versus current untracked timing. Halt and ended-turn restrictions project through shared combat/movement contexts; Grovel creates ordinary Prone that survives original-only Command cleanup.",
+            "The local catalog candidate, actual one-word casting controls, dedicated declaration approval and Effects save/turn/cleanup controls are connected. Source desktop/phone controls pass; full-map/generated acceptance is still pending."
           ],
           "missingMechanics": [
-            "No spell-specific playable casting/control/cleanup workflow yet."
+            "Complete actual-map default-catalog acceptance for canonical class and public NPC ordinary/upcast casting, reload, original next turn and cleanup.",
+            "Complete generated-site and real owner-client synchronization/cancellation acceptance, final shared regressions, cache cohort, release checks and publication."
           ],
-          "limitations": [],
+          "limitations": [
+            "Actual safe routes/fastest available movement, dropped possessions, custom meanings, shared language, direct harm and inability require explicit recorded DM judgments using normal map/inventory tools.",
+            "Untracked turns need an explicit current-next-turn or already-resolved historical decision; historical orders never apply new behavior on a later turn.",
+            "The default catalog is enabled only in this unpushed local candidate for acceptance testing. Command remains Partial, not Playable."
+          ],
           "sharedBlockers": [],
           "reviewedCode": [
             "data/defaultSpells.js",
@@ -5433,71 +5445,108 @@
             "spells/guidedSpellCasts.js",
             "spells/guidedSpellPanel.js",
             "spells/guidedSpellPersistence.js",
-            "spells/spellOutcomes.js"
+            "spells/spellOutcomes.js",
+            "data/levelOneCommandProfiles.js",
+            "spells/spellCommandProfile.js",
+            "spells/spellCommandTurns.js",
+            "spells/spellCommandRequest.js",
+            "spells/spellCommandCasting.js",
+            "spells/spellOutcomeProtocol.js",
+            "combat/spellRiderTurnCasting.js",
+            "combat/characterCombatCommands.js",
+            "combat/monsterSpellcasting.js",
+            "tests/command-profile-turns.test.mjs",
+            "tests/command-request.test.mjs",
+            "tests/command-casting.test.mjs",
+            "spells/spellCommandDeclaration.js",
+            "spells/spellCommandDeclarationPersistence.js",
+            "effects/effectModel.js",
+            "tests/command-declaration.test.mjs",
+            "tests/command-casting-emulator.test.mjs",
+            "spells/spellCommandSave.js",
+            "spells/spellCommandSavePersistence.js",
+            "spells/spellCommandTurnPersistence.js",
+            "spells/spellCommandTurnRecord.js",
+            "spells/spellCommandCombat.js",
+            "spells/spellCommandCastingControls.js",
+            "spells/spellCommandApprovalControls.js",
+            "effects/commandControls.js",
+            "effects/combatEffects.js",
+            "effects/combatRules.js",
+            "effects/effectPanel.js",
+            "effects/conditionPersistence.js",
+            "combat/savedSavingThrowValidation.js",
+            "combat/savingThrows.js",
+            "spells/spellOutcomePersistence.js",
+            "app.js",
+            "tests/command-saves.test.mjs",
+            "tests/command-next-turn.test.mjs",
+            "tests/command-spells.spec.mjs",
+            "tests/mapped-command.spec.mjs"
           ],
           "guidedJudgmentReviewed": false,
           "previousClassification": "not-started",
           "playability": {
-            "reviewState": "pending-level-review",
-            "resolutionMode": "none",
+            "reviewState": "reviewed",
+            "resolutionMode": "mixed",
             "essentialBlockers": [
-              "No spell-specific playable casting/control/cleanup workflow yet."
+              "Complete actual-map default-catalog acceptance for canonical class and public NPC ordinary/upcast casting, reload, original next turn and cleanup.",
+              "Complete generated-site and real owner-client synchronization/cancellation acceptance, final shared regressions, cache cohort, release checks and publication."
             ],
             "deferredFeatures": [
-              "Implement the actual target eligibility, saves/contests, behavior restrictions and repeat/ending rules.",
-              "Typed verbal component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
-              "Protected private-caster/target execution and records are not equivalent to the public path."
+              "Optional components, equipment enforcement and visual polish.",
+              "Rare private/transformed-body interactions require a separate DM workflow."
             ],
-            "executionPath": "spells/spellOutcomes.js",
+            "executionPath": "spells/spellCommandCasting.js",
             "requirements": {
               "casting": {
                 "state": "unreviewed",
-                "evidence": "Spell-specific casting is not implemented."
+                "evidence": "36 Command models,10 native-rule cases (including full nine-recipient lifecycle),15 source controls/shared UI checks and62 shared-save/turn regressions pass. Actual-map, generated-site and owner-client acceptance is pending; see docs/SPELL_SWEEP_L1AF_COMMAND.md."
               },
               "targeting": {
                 "state": "unreviewed",
-                "evidence": "Spell-specific targeting is not implemented."
+                "evidence": "36 Command models,10 native-rule cases (including full nine-recipient lifecycle),15 source controls/shared UI checks and62 shared-save/turn regressions pass. Actual-map, generated-site and owner-client acceptance is pending; see docs/SPELL_SWEEP_L1AF_COMMAND.md."
               },
               "rolls": {
                 "state": "unreviewed",
-                "evidence": "Spell-specific rolls is not implemented."
+                "evidence": "36 Command models,10 native-rule cases (including full nine-recipient lifecycle),15 source controls/shared UI checks and62 shared-save/turn regressions pass. Actual-map, generated-site and owner-client acceptance is pending; see docs/SPELL_SWEEP_L1AF_COMMAND.md."
               },
               "damageHealing": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific damageHealing is not implemented."
+                "state": "not-applicable",
+                "evidence": "Command deals no damage or healing and casting does not move, damage or knock down its recipients."
               },
               "effects": {
                 "state": "unreviewed",
-                "evidence": "Spell-specific effects is not implemented."
+                "evidence": "36 Command models,10 native-rule cases (including full nine-recipient lifecycle),15 source controls/shared UI checks and62 shared-save/turn regressions pass. Actual-map, generated-site and owner-client acceptance is pending; see docs/SPELL_SWEEP_L1AF_COMMAND.md."
               },
               "resources": {
                 "state": "unreviewed",
-                "evidence": "Spell-specific resources is not implemented."
+                "evidence": "36 Command models,10 native-rule cases (including full nine-recipient lifecycle),15 source controls/shared UI checks and62 shared-save/turn regressions pass. Actual-map, generated-site and owner-client acceptance is pending; see docs/SPELL_SWEEP_L1AF_COMMAND.md."
               },
               "actionEconomy": {
                 "state": "unreviewed",
-                "evidence": "Spell-specific actionEconomy is not implemented."
+                "evidence": "36 Command models,10 native-rule cases (including full nine-recipient lifecycle),15 source controls/shared UI checks and62 shared-save/turn regressions pass. Actual-map, generated-site and owner-client acceptance is pending; see docs/SPELL_SWEEP_L1AF_COMMAND.md."
               },
               "duration": {
                 "state": "unreviewed",
-                "evidence": "Spell-specific duration is not implemented."
+                "evidence": "36 Command models,10 native-rule cases (including full nine-recipient lifecycle),15 source controls/shared UI checks and62 shared-save/turn regressions pass. Actual-map, generated-site and owner-client acceptance is pending; see docs/SPELL_SWEEP_L1AF_COMMAND.md."
               },
               "cleanup": {
                 "state": "unreviewed",
-                "evidence": "Spell-specific cleanup is not implemented."
+                "evidence": "36 Command models,10 native-rule cases (including full nine-recipient lifecycle),15 source controls/shared UI checks and62 shared-save/turn regressions pass. Actual-map, generated-site and owner-client acceptance is pending; see docs/SPELL_SWEEP_L1AF_COMMAND.md."
               },
               "persistence": {
                 "state": "unreviewed",
-                "evidence": "Spell-specific persistence is not implemented."
+                "evidence": "36 Command models,10 native-rule cases (including full nine-recipient lifecycle),15 source controls/shared UI checks and62 shared-save/turn regressions pass. Actual-map, generated-site and owner-client acceptance is pending; see docs/SPELL_SWEEP_L1AF_COMMAND.md."
               },
               "dmResolution": {
                 "state": "unreviewed",
-                "evidence": "Spell-specific dmResolution is not implemented."
+                "evidence": "36 Command models,10 native-rule cases (including full nine-recipient lifecycle),15 source controls/shared UI checks and62 shared-save/turn regressions pass. Actual-map, generated-site and owner-client acceptance is pending; see docs/SPELL_SWEEP_L1AF_COMMAND.md."
               }
             }
           },
           "name": "Command",
-          "recipeSupported": false
+          "recipeSupported": true
         },
         {
           "id": "compelled-duel",

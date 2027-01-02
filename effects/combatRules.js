@@ -19,6 +19,7 @@ export function activeCombatEffects({actor={},token={},effects=[],inactiveEffect
 }
 export function getCombatActionBlockReason({actor={},token={},effects=[],resource='free',inactiveEffectIds=[]}={}) {
  const active=activeCombatEffects({actor,token,effects,inactiveEffectIds});
+ if(active.some(effect=>effect.commandBlocksFreeActions))return 'Command: this creature must halt or has ended its commanded turn. Advance the actual turn before taking another action.';
  const restrictions=calculateEffectModifiers({effects:active});
  const names=[...new Set(active.filter(e=>e.type==='condition').map(e=>e.definitionId||e.id))];
  const detail=names.length?' ('+names.join(', ')+')':'';

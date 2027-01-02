@@ -1,4 +1,5 @@
 import {collectConditionSources,conditionEffectMatchesToken} from './conditionSourceRules.js';
+import {projectCommandEffects} from '../spells/spellCommandCombat.js';
 import {activeCombatEffects} from './combatRules.js';
 import {normalizeEffectInstance} from './effectModel.js';
 import {getEffectExpirationReason} from './effectDuration.js';
@@ -55,7 +56,8 @@ export async function readCombatEffectContext(transaction,{db,doc,roomCode,token
    effects.push(...spellAuraEffects([followSpellArea(zone,caster.data())],token));
   }
  }
- return {knownEffects,effects:activeCombatEffects({actor:actor||{},token,effects,inactiveEffectIds}),inactiveEffectIds,conditionSources:collectConditionSources({actor:actor||{},token,effects,inactiveEffectIds})};
+ const current=projectCommandEffects(effects,{worldTime:context.worldTime,initiativeState:context.initiative,spellTurns:context.spellTurns});
+ return {knownEffects,effects:activeCombatEffects({actor:actor||{},token,effects:current,inactiveEffectIds}),inactiveEffectIds,conditionSources:collectConditionSources({actor:actor||{},token,effects:current,inactiveEffectIds})};
 }
 
 // Existing callers retain the effect-array interface. Source-aware commands use

@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {commandCastingRequest,commandCastingSpell} from './fixtures/command-casting.mjs';
+import {getSpellBehavior} from '../spells/spellBehaviorPresets.js';
+import {validCommandRequest,assertCommandPayment} from '../spells/spellCommandRequest.js';
+import {isSpellOutcomeRequest} from '../spells/spellOutcomes.js';
+test('the isolated command preset uses normal linked WIS saves and retains the actual word without immediate damage or conditions',()=>{
+ for(const slotLevel of[1,2,9]){const f=commandCastingRequest({slotLevel});assert.deepEqual(getSpellBehavior(f.spell).errors,[]);assert(isSpellOutcomeRequest(f.request));assert(validCommandRequest(f.request));assert.equal(f.request.save.ability,'wis');assert.equal(f.request.save.dc,14);assert.equal(f.request.command.choice.word,'Grovel');assert.equal(f.request.targets.length,slotLevel);assert.equal(f.request.maxTargets,slotLevel);for(const field of['damage','healing','conditions','riders','modifiers'])assert.equal(f.request[field]?.length||0,0);assert.equal(f.request.command.recipientTurns.every(row=>row.timing===null),true);assertCommandPayment(f.request,f.spell.id,getSpellBehavior(f.spell).command,{slotLevel,saveDc:14,sourceActorKey:'characters:source',resourceSelection:f.slot});}
+});
+test('extra recipients, multi-word orders and incompatible mixed or changed command rules reject before payment',()=>{
+ assert.throws(()=>commandCastingRequest({slotLevel:1,count:2}));assert.throws(()=>commandCastingRequest({choice:{word:'Fall down',command:'grovel'}}));for(const change of [s=>s.behavior.params.command.concentration=true,s=>s.behavior.params.modifiers=[{kind:'ac',mode:'bonus',value:2}],s=>s.behavior.params.targets.perSlot=2,s=>s.behavior.params.linkedTargets.secondaryRangeFeet=60,s=>s.behavior.presets.push('condition-always')]){const spell=structuredClone(commandCastingSpell());change(spell);assert(getSpellBehavior(spell).errors.length);}
+});
+test('saved command declarations bind real recipients, slot, normal save rules and their original choice',()=>{
+ const {request,spell,slot}=commandCastingRequest({slotLevel:2});for(const change of[r=>r.command.recipientTurns[0].actorKey='characters:other',r=>r.command.choice.word='Two words',r=>r.command.profile.trigger='immediate',r=>r.slotLevel=1,r=>r.save.ability='cha',r=>r.command.recipientTurns[0].timing={version:1,mode:'dm',tokenId:'another'}]){const changed=structuredClone(request);change(changed);assert.equal(validCommandRequest(changed),false);assert.equal(isSpellOutcomeRequest(changed),false);}assert.throws(()=>assertCommandPayment(request,spell.id,getSpellBehavior(spell).command,{slotLevel:2,saveDc:18,sourceActorKey:'characters:source',resourceSelection:slot}));const stripped=structuredClone(request);delete stripped.command;assert.throws(()=>assertCommandPayment(stripped,spell.id,getSpellBehavior(spell).command,{slotLevel:2,saveDc:14,sourceActorKey:'characters:source',resourceSelection:slot}));assert(validCommandRequest({}), 'Unrelated saved spells retain their existing validation.');
+});
