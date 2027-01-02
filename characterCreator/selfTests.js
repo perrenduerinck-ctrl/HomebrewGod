@@ -9261,6 +9261,7 @@ export function runCharacterCreatorSelfTests(context) {
             }
           ).length,
         animalFriendshipUpcasting: DEFAULT_SPELLS.some((spell) => spell.id === 'animal-friendship' && /one additional beast/.test(spell.higherLevelDescription) && spell.higherLevelDescription === spell.scaling.higherLevelDescription),
+        heroismUpcasting: DEFAULT_SPELLS.some((spell) => spell.id === 'heroism' && /Each slot level above 1st adds one willing touched creature/.test(spell.higherLevelDescription) && spell.higherLevelDescription === spell.scaling.higherLevelDescription),
         synchronized:
           DEFAULT_SPELLS.every(
             (spell) => {
@@ -9274,8 +9275,9 @@ export function runCharacterCreatorSelfTests(context) {
           )
       },
       {
-        higherLevelSpells: 104,
+        higherLevelSpells: 105,
         animalFriendshipUpcasting: true,
+        heroismUpcasting: true,
         synchronized: true
       }
     );
