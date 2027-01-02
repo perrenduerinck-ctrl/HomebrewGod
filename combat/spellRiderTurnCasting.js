@@ -1,3 +1,4 @@
+import {prepareCommandCastingGuard} from '../spells/spellCommandCasting.js';
 import {prepareTurnBuffCastingGuard} from '../spells/spellTurnBuffCasting.js';
 import {prepareNextHitCastingGuard} from '../spells/spellNextHitCasting.js';
 import {prepareWeaponHitSpellCastingGuard} from '../spells/spellWeaponHitSpellCasting.js';
@@ -19,6 +20,7 @@ const id=value=>typeof value==='string'&&value.length>0&&value.length<=180&&!val
 // A later result uses this payment-time cursor instead of recapturing a turn.
 // Stored save endings also start their duration at payment, not preview time.
 export async function prepareSpellRiderTurnCastingGuard(transaction,{db,doc,roomCode,before={},after={},actorKind='characters',sourceActorId='',token,room={}}={}){
+ await prepareCommandCastingGuard(transaction,{db,doc,roomCode,before,after,actorKind,sourceActorId,room});
  await prepareOutlineCastingGuard(transaction,{db,doc,roomCode,before,after,actorKind,sourceActorId,token,room});
  await prepareGuidedCompanionCastingGuard(transaction,{db,doc,roomCode,before,after,actorKind,sourceActorId,room});
  await prepareSpellConsumableCastingGuard(transaction,{db,doc,roomCode,before,after,actorKind,sourceActorId,room});

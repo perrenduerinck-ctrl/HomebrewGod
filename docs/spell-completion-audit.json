@@ -7,18 +7,18 @@
   "currentLevel": 1,
   "total": 368,
   "counts": {
-    "not-started": 199,
+    "not-started": 198,
     "partial": 67,
-    "playable": 102,
+    "playable": 103,
     "advanced": 0,
     "complete": 0
   },
-  "playableOrBetter": 102,
-  "playablePercent": 27.717391304347824,
+  "playableOrBetter": 103,
+  "playablePercent": 27.98913043478261,
   "completePercent": 0,
   "dmGuidedWorkflows": 23,
-  "pendingEssentialReviews": 266,
-  "supportedRecipes": 97,
+  "pendingEssentialReviews": 265,
+  "supportedRecipes": 98,
   "levels": [
     {
       "level": 0,
@@ -4513,14 +4513,14 @@
       "label": "Level 1",
       "total": 57,
       "counts": {
-        "not-started": 6,
+        "not-started": 5,
         "partial": 0,
-        "playable": 51,
+        "playable": 52,
         "advanced": 0,
         "complete": 0
       },
-      "playableOrBetter": 51,
-      "playablePercent": 89.47368421052632,
+      "playableOrBetter": 52,
+      "playablePercent": 91.2280701754386,
       "completePercent": 0,
       "ready": false,
       "spells": [
@@ -5414,17 +5414,26 @@
         {
           "id": "command",
           "level": 1,
-          "status": "not-started",
+          "status": "playable",
           "group": "condition-control",
-          "catalogFingerprint": "7edbb2f7dec7598f294a8097803cc560e8e3479d232288c026351b4bb9866758",
-          "reviewDepth": "catalog/profile baseline plus narrative-branch review",
+          "catalogFingerprint": "5e79791c137fb9f29f1b02460611be230657369374de027ed3cad1935721ac64",
+          "reviewDepth": "Actual catalog canonical class/public-NPC and real owner source/generated map acceptance, original world declaration/save/next-turn control and native security/resource/cleanup verification",
           "implemented": [
-            "Catalog/class-access data, animation assets and the generic guided-declaration framework are retained; no executable spell-specific mechanical recipe is present."
+            "Immutable2014 one-word Command profile, standard/custom DM choice, explicit sight/language/direct-harm and ordinary creature-type eligibility.",
+            "Isolated save-command preset reuses ordinary linked WIS saves and one recipient per slot level, with all-pairs30-foot geometry. A typed capability prevents clients from silently stripping command metadata.",
+            "Actual character/public-NPC payment captures the original word and fresh physical recipient timing, spends one Action/resource and preserves older concentration. Stale positions, bodies, map, DC and injected timing reject before saved writes.",
+            "Physical next-turn waiting/ready/ended/review state does not expire at a new round before the actual recipient acts or reapply a missed order on a later turn.",
+            "DM confirmation stores the original word, actual resource, save DC, targets and physical cursors in ordinary DM-owned per-recipient Effects with a bounded audit receipt. Later editable source proposals do not replace that capture; matching committed receipts recover racing approvals.",
+            "Wisdom saves and eligibility resolve only from the DM-owned declaration. Shared current saving-throw context, extra dice, optional Resistance, one-use consumption, successful-save/no-effect cleanup and recorded external saves are connected.",
+            "Original next-turn controls record actual standard/custom behavior, genuine inability and historical versus current untracked timing. Halt and ended-turn restrictions project through shared combat/movement contexts; Grovel creates ordinary Prone that survives original-only Command cleanup.",
+            "The actual catalog one-word casting, dedicated declaration approval and Effects save/turn/cleanup controls pass desktop/phone ordinary/upcast class and public-NPC maps plus a separate real-owner cancellation/synchronization/read-only/reload journey on source and generated websites."
           ],
-          "missingMechanics": [
-            "No spell-specific playable casting/control/cleanup workflow yet."
+          "missingMechanics": [],
+          "limitations": [
+            "Safe routes, fastest available movement/Dash, dropped possessions, custom word meanings, language, direct harm and actual ability to comply require recorded DM judgments using normal map/inventory tools; these physical/story outcomes are not invented automatically.",
+            "Missing or restarted physical turn history requires a recorded current-next-turn versus historical decision. Historical orders apply nothing new; untracked turn endings are explicitly cleaned by the DM.",
+            "Rare private/transformed-body interactions require a separate DM workflow. Optional component/equipment enforcement and visual polish remain deferred."
           ],
-          "limitations": [],
           "sharedBlockers": [],
           "reviewedCode": [
             "data/defaultSpells.js",
@@ -5433,71 +5442,105 @@
             "spells/guidedSpellCasts.js",
             "spells/guidedSpellPanel.js",
             "spells/guidedSpellPersistence.js",
-            "spells/spellOutcomes.js"
+            "spells/spellOutcomes.js",
+            "data/levelOneCommandProfiles.js",
+            "spells/spellCommandProfile.js",
+            "spells/spellCommandTurns.js",
+            "spells/spellCommandRequest.js",
+            "spells/spellCommandCasting.js",
+            "spells/spellOutcomeProtocol.js",
+            "combat/spellRiderTurnCasting.js",
+            "combat/characterCombatCommands.js",
+            "combat/monsterSpellcasting.js",
+            "tests/command-profile-turns.test.mjs",
+            "tests/command-request.test.mjs",
+            "tests/command-casting.test.mjs",
+            "spells/spellCommandDeclaration.js",
+            "spells/spellCommandDeclarationPersistence.js",
+            "effects/effectModel.js",
+            "tests/command-declaration.test.mjs",
+            "tests/command-casting-emulator.test.mjs",
+            "spells/spellCommandSave.js",
+            "spells/spellCommandSavePersistence.js",
+            "spells/spellCommandTurnPersistence.js",
+            "spells/spellCommandTurnRecord.js",
+            "spells/spellCommandCombat.js",
+            "spells/spellCommandCastingControls.js",
+            "spells/spellCommandApprovalControls.js",
+            "effects/commandControls.js",
+            "effects/combatEffects.js",
+            "effects/combatRules.js",
+            "effects/effectPanel.js",
+            "effects/conditionPersistence.js",
+            "combat/savedSavingThrowValidation.js",
+            "combat/savingThrows.js",
+            "spells/spellOutcomePersistence.js",
+            "app.js",
+            "tests/command-saves.test.mjs",
+            "tests/command-next-turn.test.mjs",
+            "tests/command-spells.spec.mjs",
+            "tests/mapped-command.spec.mjs"
           ],
-          "guidedJudgmentReviewed": false,
+          "guidedJudgmentReviewed": true,
           "previousClassification": "not-started",
           "playability": {
-            "reviewState": "pending-level-review",
-            "resolutionMode": "none",
-            "essentialBlockers": [
-              "No spell-specific playable casting/control/cleanup workflow yet."
-            ],
+            "reviewState": "reviewed",
+            "resolutionMode": "mixed",
+            "essentialBlockers": [],
             "deferredFeatures": [
-              "Implement the actual target eligibility, saves/contests, behavior restrictions and repeat/ending rules.",
-              "Typed verbal component and equipment requirements, with an explicit campaign simplification policy, remain unenforced.",
-              "Protected private-caster/target execution and records are not equivalent to the public path."
+              "Optional components, equipment enforcement and visual polish.",
+              "Rare private/transformed-body interactions require a separate DM workflow."
             ],
-            "executionPath": "spells/spellOutcomes.js",
+            "executionPath": "spells/spellCommandDeclarationPersistence.js",
             "requirements": {
               "casting": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific casting is not implemented."
+                "state": "verified",
+                "evidence": "Actual catalog canonical Cleric/public-NPC desktop/phone Action/slot casts, ordinary/upcast targets and real-owner pre-payment cancellation pass on source and generated websites. New captures retain one actual word and its reviewed meaning."
               },
               "targeting": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific targeting is not implemented."
+                "state": "dm-guided",
+                "evidence": "Current linked physical creatures enforce60-foot caster range, all-pairs30-foot range and one recipient per slot; native nine-recipient lifecycle passes. The DM records actual caster sight, understood language, creature type and direct harm. Undead/ineligible recipients make no save and leave no effect."
               },
               "rolls": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific rolls is not implemented."
+                "state": "verified",
+                "evidence": "WIS saves use only the confirmed DM-owned original DC and recipient, shared current modifiers/conditions, optional Resistance and one-use consumption. Success cleans only this Command; failure awaits the original next turn. External saves record no invented dice, and unknown bonuses require an actual DM review."
               },
               "damageHealing": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific damageHealing is not implemented."
+                "state": "not-applicable",
+                "evidence": "Command deals no damage or healing. Casting and save failure do not immediately move a creature, drop possessions or knock it Prone."
               },
               "effects": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific effects is not implemented."
+                "state": "dm-guided",
+                "evidence": "Normal indexed world Effects retain the original word, save and turn. Halt and ended-turn restrictions project through ordinary action/movement contexts without Incapacitated or concentration loss. Grovel applies ordinary Prone on its actual next turn, retained after Command cleanup. Actual routes, drops, custom meanings and inability use explicit saved DM decisions."
               },
               "resources": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific resources is not implemented."
+                "state": "verified",
+                "evidence": "Canonical character/public-NPC ordinary/upcast payment spends one actual resource, captures the exact selection and preserves older Bless concentration. Later declaration/save/turn/cleanup spend no additional slot. Replay/tamper/race and full ninth-slot lifecycle checks pass."
               },
               "actionEconomy": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific actionEconomy is not implemented."
+                "state": "verified",
+                "evidence": "Source/generated actual map casting spends one Action and preserves the Bonus Action; real-owner cancellation before payment spends neither. Captured-turn Halt/finished behavior blocks actions, bonus/reactions/free actions and movement only on that turn; this is not Incapacitated."
               },
               "duration": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific duration is not implemented."
+                "state": "dm-guided",
+                "evidence": "Original payment-time physical recipient starts/ends survive approval delay and reload; a new round does not expire the spell before the real next turn. Waiting cannot execute, ended/missed turns cannot be replayed later, and untracked current/historical timing requires an explicit saved DM decision."
               },
               "cleanup": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific cleanup is not implemented."
+                "state": "verified",
+                "evidence": "Ineligibility, successful save, inability, original turn cleanup and explicit corrections remove only this Command and its actor/token/alias indexes. Normal Prone, unrelated conditions, HP and concentration survive. Generic outcome/effect editing cannot bypass the dedicated decision flow."
               },
               "persistence": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific persistence is not implemented."
+                "state": "verified",
+                "evidence": "Final25 native Command/Heroism/SDK cases pass, including Command world capture versus owner proposal edits, fake-DM rejection, two-client saves/turns, original resources and all nine recipients through save/turn/cleanup. Five actual source map and47 generated shared journeys include independent owner synchronization/read-only/reload/cleanup."
               },
               "dmResolution": {
-                "state": "unreviewed",
-                "evidence": "Spell-specific dmResolution is not implemented."
+                "state": "dm-guided",
+                "evidence": "Actual casting/declaration/save/turn/cleanup controls record the original word and genuine recipient facts, behavior, inability or correction with bounded notes and readable bounded history. Custom and standard movement/drop decisions remain honest DM workflows using normal map/inventory tools."
               }
             }
           },
           "name": "Command",
-          "recipeSupported": false
+          "recipeSupported": true
         },
         {
           "id": "compelled-duel",

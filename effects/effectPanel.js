@@ -1,4 +1,5 @@
 import {createTurnBuffControls} from './turnBuffControls.js';
+import {createCommandControls} from './commandControls.js';
 import {createNextHitControls} from './nextHitControls.js';
 import {SPELL_CREATURE_TYPES} from '../spells/spellConditionRules.js';
 import {createAfterHitTurnControls} from './afterHitTurnControls.js';
@@ -28,7 +29,7 @@ function ensureStyles(document) {
   const link = document.createElement("link");
   link.id = "gameplayEffectPanelStyles";
   link.rel = "stylesheet";
-  link.href = new URL("./effectPanel.css?v=level1-heroism-20270101", import.meta.url).href;
+  link.href = new URL("./effectPanel.css?v=level1-command-20270102", import.meta.url).href;
   document.head.append(link);
 }
 
@@ -53,6 +54,8 @@ export function createEffectPanel({
   onResolveEnsnaringEscape = null,
   onResolveNextHit = null,
   onResolveTurnBuff = null,
+  onResolveCommandSave = null,
+  onResolveCommandTurn = null,
   getTurnBuffRecipient = () => null,
   // Panels may mount before the first room snapshot or fixture seed arrives.
   getHitSpellRoom = () => ({}),
@@ -244,7 +247,14 @@ export function createEffectPanel({
     const tokenList=getTokens()||[],focus=tokenList.find(t=>t.id===focusedTokenId),rows=saved.filter(row=>!focusedTokenId||row.targetTokenId===focusedTokenId||row.targetActorKey.startsWith('characters:')&&conditionActorKey(focus)===row.targetActorKey);section.hidden=!getIsDm()||!rows.length;const signature=JSON.stringify(rows);if(section.dataset.signature===signature)return;section.dataset.signature=signature;
     list.replaceChildren(...rows.slice().reverse().map(row=>{const p=document.createElement('p');p.dataset.turnBuffHistoryId=row.commandId;const name=tokenList.find(t=>t.id===row.targetTokenId)?.name||row.targetTokenId;p.textContent='Heroism · '+name+' · '+(row.applied?'replaced the pool':row.amount===0?'no positive HP grant':'kept the existing pool')+'; '+row.remaining+' temporary HP remain.'+(row.reason?' DM timing review: '+row.reason:'')+(row.temporaryHpCleanup?.changed?' The previous spell-owned pool had ended.':'');return p;}));
   }
+  function renderCommandHistory(){
+    let section=root.querySelector('[data-command-history]');if(!section){section=document.createElement('details');section.dataset.commandHistory='';const title=document.createElement('summary');title.textContent='Recorded Command decisions';const list=document.createElement('div');list.dataset.commandHistoryList='';section.append(title,list);root.append(section);}
+    const saved=getHitSpellRoom().commandEvents??[],list=section.querySelector('[data-command-history-list]');if(!Array.isArray(saved)||saved.length>64||saved.some(row=>!row||row.version!==1||typeof row.word!=='string'||!(['declaration','dismissal','save','turn'].includes(row.kind))||['declaration','dismissal'].includes(row.kind)&&(!row.resourceSelection||typeof row.note!=='string')||row.kind==='save'&&(!row.save||typeof row.save.eligible!=='boolean'||row.save.eligible&&!row.save.roll)||row.kind==='turn'&&typeof row.summary!=='string')){section.hidden=!getIsDm();list.textContent='Recorded Command history needs DM review.';return;}
+    const rows=saved.filter(row=>row?.version===1&&(!focusedTokenId||row.targetTokenId===focusedTokenId||row.targetTokenIds?.includes(focusedTokenId)));section.hidden=!getIsDm()||!rows.length;const signature=JSON.stringify(rows);if(section.dataset.signature===signature)return;section.dataset.signature=signature;
+    list.replaceChildren(...rows.slice().reverse().map(row=>{const p=document.createElement('p');p.dataset.commandHistoryId=row.id;const target=getTokens().find(t=>t.id===row.targetTokenId)?.name||row.targetTokenId||'original recipients';p.textContent='Command: '+row.word+' · '+(['declaration','dismissal'].includes(row.kind)?(row.kind==='dismissal'?'Dismissed original cast; retained ':'Confirmed original ')+row.resourceSelection.kind+' level '+row.resourceSelection.level+' and Action. '+row.note:row.kind==='save'?target+' · '+(row.save.eligible?'Wisdom '+(row.save.roll.total??'external '+row.save.roll.outcome)+'; '+(row.ended?'no ongoing Command.':'awaiting original next turn.'):'ineligible; no save or effect.')+' '+row.save.note:target+' · '+row.operation+' · '+row.summary+(row.proneEffectId?' Ordinary Prone remains after Command ends.':''));return p;}));
+  }
   function renderActive() {
+    renderCommandHistory();
     refreshWardSourceReview();
     renderNextHitHistory();
     renderTurnBuffHistory();
@@ -267,7 +277,7 @@ export function createEffectPanel({
     afterHitTurnControls.clear();
     list.replaceChildren(...records.map((record) => {
       const item = document.createElement("article");
-      item.className = "hg-gameplay-effect-card"+((record.spell?.afterHitSpell||record.spell?.nextHitSpell||record.spell?.turnBuff)?' hg-effect-hit-spell':'');
+      item.className = "hg-gameplay-effect-card"+((record.spell?.afterHitSpell||record.spell?.nextHitSpell||record.spell?.turnBuff||record.spell?.commandDeclaration)?' hg-effect-hit-spell':'');
       const heading = document.createElement("div");
       heading.className = "hg-effect-card-heading";
       const icon = document.createElement("span");
@@ -281,6 +291,8 @@ export function createEffectPanel({
       copy.append(title, detail);
       heading.append(icon, copy);
       item.append(heading);
+      if(record.spell?.commandDeclaration&&onResolveCommandSave&&onResolveCommandTurn){try{const controls=createCommandControls({document,record,getRoomData:getHitSpellRoom,getRecipient:getTurnBuffRecipient,getIsDm,onSave:onResolveCommandSave,onTurn:onResolveCommandTurn,onNotice:setStatus,onChange:()=>renderActive()});afterHitTurnControls.set(record.id+':command',controls);item.append(controls.root);}catch(error){const note=document.createElement('p');note.textContent=error.message;item.append(note);}}
+      if(record.spell?.commandNeedsReview){const note=document.createElement('p');note.textContent='The original Command declaration, save or turn record needs explicit DM review.';item.append(note);}
       if(record.spell?.turnBuff){const note=document.createElement('p');note.textContent=record.description;item.append(note);if(onResolveTurnBuff){try{const controls=createTurnBuffControls({document,record,getRoomData:getHitSpellRoom,getContext,getRecipient:getTurnBuffRecipient,getIsDm,onResolve:onResolveTurnBuff,onNotice:setStatus,onChange:()=>renderActive()});afterHitTurnControls.set(record.id+':turn-buff',controls);item.append(controls.root);}catch(error){const note=document.createElement('p');note.textContent=error.message;item.append(note);}}}
       if(record.spell?.turnBuffNeedsReview){const note=document.createElement('p');note.textContent='The original Heroism recipient or turn schedule needs DM review.';item.append(note);}
       if(record.spell?.nextHitSpell){const note=document.createElement('p');note.textContent=record.description;item.append(note);if(record.definitionId==='spell-next-hit-armed'&&onResolveNextHit){const controls=createNextHitControls({document,record,getTokens,getRoomData:getHitSpellRoom,getIsDm,onResolve:onResolveNextHit,onNotice:setStatus,onChange:()=>renderActive()});afterHitTurnControls.set(record.id+':next-hit',controls);item.append(controls.root);}}
@@ -302,7 +314,8 @@ export function createEffectPanel({
       if(record.spell?.optionalBonusNeedsReview){const note=document.createElement('p');note.textContent='This saved one-use bonus needs DM review.';item.append(note);}
       if(record.spell?.optionalBonus){const note=document.createElement('p');note.textContent='One optional d'+record.spell.optionalBonus.die+' on one '+record.spell.optionalBonus.kind+'. Choose before or after rolling; using it ends the spell.';item.append(note);if(onUseOptionalBonus){const use=document.createElement('button');use.type='button';use.dataset.optionalBonusUse=record.id;use.textContent='Use on '+record.spell.optionalBonus.kind;use.disabled=getIsDm()!==true;use.addEventListener('click',async()=>{if(getIsDm()!==true)return;const room=getRoomCode(),user=getUserId();use.disabled=true;try{const saved=await onUseOptionalBonus(record);if(saved&&room===getRoomCode()&&user===getUserId()){setStatus('Recorded '+record.name+' check: '+(saved.roll.total===null?'automatic failure':saved.roll.total)+'.');renderActive();}}catch(error){if(room===getRoomCode()&&user===getUserId())setStatus(error.message);}finally{use.disabled=getIsDm()!==true;}});item.append(use);}}
       remove.textContent = "Remove";
-      remove.disabled = getIsDm() !== true;
+      remove.disabled = getIsDm() !== true||Boolean(record.spell?.commandDeclaration);
+      if(record.spell?.commandDeclaration){remove.textContent='Use recorded Command cleanup above';}
       remove.addEventListener("click", async () => {
         try {
           if (onRemove) await onRemove(record);

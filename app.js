@@ -49,6 +49,8 @@ import {createWeaponAttackRequest} from './combat/weaponAttackRequests.js';
 import {queueSpellOutcome} from './spells/spellOutcomes.js';
 import {prepareSpellTurnTransition,captureSpellTurnAnchor} from './combat/spellTurnClock.js';
 import {activeCombatEffects,getCombatActionBlockReason} from './effects/combatRules.js';
+import {projectCommandEffects} from './spells/spellCommandCombat.js';
+import {createCommandCastingControls} from './spells/spellCommandCastingControls.js';
 import {getSpellAreaProfile} from './spells/spellAreas.js';
 import {createSpellOutcomeRequest,getSpellOutcomeSupport} from "./spells/spellOutcomes.js";
 import {createSpellOutcomePanel} from "./spells/spellOutcomePanel.js";
@@ -879,6 +881,7 @@ let lastSpellPreviewVfxEvent = null;
 let lastSpellPreviewVfxResult = null;
 let activeGuidedSpellDeclaration = null;
 let activeMappedGuidedDeclarationControls = null;
+let activeCommandCastingControls = null;
 let activeSpellCastingSession = null;
 let activeSpellCastingCasterPoint = null;
 let activeSpellCastingCasterElevationFeet = 0;
@@ -6550,8 +6553,9 @@ function renderSpellCastingPanel() {
   if (!visible) return;
   if(E.spellCastingAimToggle){const aiming=E.spellCastingPanel.classList.contains('is-aiming');E.spellCastingAimToggle.textContent=aiming?'Show casting controls':'Choose targets on map';E.spellCastingAimToggle.setAttribute('aria-expanded',String(!aiming));}
   const behavior=getSpellOutcomeSupport(sessionState.spell),guided=behavior.errors.length===0&&!behavior.supported&&behavior.presets.length===1&&behavior.presets[0]==='manual';
-  const guidedReady=!guided||activeMappedGuidedDeclarationControls?.ready()!==false;
+  const guidedReady=(!guided||activeMappedGuidedDeclarationControls?.ready()!==false)&&(!behavior.command||activeCommandCastingControls?.ready()===true);
   activeMappedGuidedDeclarationControls?.setDisabled(['confirming','confirmed'].includes(sessionState.phase));
+  activeCommandCastingControls?.setDisabled(['confirming','confirmed'].includes(sessionState.phase));
   if(E.spellCastingIntentLabel){E.spellCastingIntentLabel.hidden=!guided;const publicIntent=isPublicGuidedSpellContext({sourceToken:sessionState.casterToken,targets:(sessionState.target?.affectedTokens||[]).map(token=>(tokenSystem?.getRoomTokens?.()||[]).find(row=>row.id===token.id)).filter(Boolean)});text(E.spellCastingIntentLabel.querySelector('span'),publicIntent?'Intended effect, shared with the room (optional)':'DM note for this private cast (not recorded)');}
   if(E.spellCastingIntentInput)E.spellCastingIntentInput.disabled=['confirming','confirmed'].includes(sessionState.phase);
 
@@ -6697,7 +6701,7 @@ function renderSpellCastingPanel() {
   }
 
   if (E.confirmSpellCastButton) {
-    if(!guidedReady&&!['confirming','confirmed'].includes(sessionState.phase))text(E.spellCastingInstructions,activeMappedGuidedDeclarationControls.reason());
+    if(!guidedReady&&!['confirming','confirmed'].includes(sessionState.phase))text(E.spellCastingInstructions,behavior.command?activeCommandCastingControls?.reason():activeMappedGuidedDeclarationControls.reason());
     E.confirmSpellCastButton.disabled =
       !sessionState.canConfirm || !guidedReady || castPreview?.targetSelection?.valid===false || castPreview?.projectiles?.some((entry) => !entry.valid) ||
       sessionState.phase === "confirming";
@@ -6862,6 +6866,7 @@ function cancelActiveSpellCasting({
 } = {}) {
   activeGuidedSpellDeclaration?.cancel();activeGuidedSpellDeclaration=null;
   activeMappedGuidedDeclarationControls?.dispose();activeMappedGuidedDeclarationControls=null;
+  activeCommandCastingControls?.dispose();activeCommandCastingControls=null;
   const sessionState =
     activeSpellCastingSession?.getState();
 
@@ -7715,12 +7720,15 @@ function getGameplayEffectsForToken(tokenId, token = null) {
   const target=token || tokenSystem?.getRoomTokens?.().find(t=>t.id===tokenId);
   const actorKey=conditionActorKey(target);
   const actor=spellOutcomePanelSystem?.getActorForToken(target)||{},effects=[...new Map([...gameplayEffectRuntime.getForToken(tokenId).filter(effect=>conditionEffectMatchesToken(effect,target)),...gameplayEffectRuntime.getForActor(actorKey).filter(effect=>conditionEffectMatchesToken(effect,target)),...spellAuraEffects((spellOutcomePanelSystem?.getAreas()||[]).map(e=>e.zone),target)].map(e=>[e.id,e])).values()];
-  try{return activeCombatEffects({actor,token:target||{},effects});}
+  let projected;
+  try{projected=projectCommandEffects(effects,currentRoomData||{});}
+  catch(error){combatActionBarSystem?.setStatus?.(error.message,'warning');projected=projectCommandEffects(effects.filter(effect=>effect.spell?.commandDeclaration===undefined&&!effect.spell?.commandNeedsReview),currentRoomData||{});}
+  try{return activeCombatEffects({actor,token:target||{},effects:projected});}
   catch(error){
     combatActionBarSystem?.setStatus?.(error.message,'warning');
     // A malformed saved immunity requires review; it cannot silently suppress
     // fear or crash unrelated map controls. Authoritative commands still reject it.
-    return activeCombatEffects({actor,token:target||{},effects:effects.filter(effect=>effect.spell?.turnBuff===undefined&&!effect.spell?.turnBuffNeedsReview)});
+    return activeCombatEffects({actor,token:target||{},effects:projected.filter(effect=>effect.spell?.turnBuff===undefined&&!effect.spell?.turnBuffNeedsReview)});
   }
 }
 
@@ -7766,6 +7774,18 @@ async function resolveTurnBuffAction(record,choice){
  if(currentIsDM!==true||record.roomCode!==currentRoomCode||!currentUser?.uid)throw Error('Only the current room DM can resolve this recipient turn.');
  const roomCode=currentRoomCode,userUid=currentUser.uid,{resolveTurnBuffTurn}=await import('./spells/spellTurnBuffPersistence.js');if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw Error('The room or account changed.');
  return resolveTurnBuffTurn({db,doc,runTransaction,serverTimestamp,roomCode,userUid,effectId:record.id,commandId:crypto.randomUUID(),...choice,aliasTokenIds:(tokenSystem?.getRoomTokens?.()||[]).filter(token=>token.linkedCharacterId&&'characters:'+token.linkedCharacterId===record.spell.targetActorKey&&token.visibility!=='dm').map(token=>token.id),getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''})});
+}
+async function resolveCommandSaveAction(record,choice){
+ if(currentIsDM!==true||record.roomCode!==currentRoomCode||!currentUser?.uid)throw Error('Only the current room DM can resolve this original Command.');
+ const roomCode=currentRoomCode,userUid=currentUser.uid,{resolveCommandSave}=await import('./spells/spellCommandSavePersistence.js'),decisionId=crypto.randomUUID();if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw Error('The room or account changed.');
+ const result=await withOptionalRollChoice(optionalChoice=>resolveCommandSave({db,doc,runTransaction,serverTimestamp,roomCode,userUid,effectId:record.id,decisionId,...choice,optionalChoice,aliasTokenIds:(tokenSystem?.getRoomTokens?.()||[]).filter(token=>token.linkedCharacterId&&'characters:'+token.linkedCharacterId===record.spell.targetActorKey&&token.visibility!=='dm').map(token=>token.id),getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''})}),{document});
+ if(result?.receipt.ended&&currentRoomCode===roomCode&&currentUser?.uid===userUid)gameplayEffectRuntime.removeEffect(record.id,'command-save');return result;
+}
+async function resolveCommandTurnAction(record,choice){
+ if(currentIsDM!==true||record.roomCode!==currentRoomCode||!currentUser?.uid)throw Error('Only the current room DM can resolve this original commanded turn.');
+ const roomCode=currentRoomCode,userUid=currentUser.uid,{resolveCommandTurn}=await import('./spells/spellCommandTurnPersistence.js');if(currentRoomCode!==roomCode||currentUser?.uid!==userUid)throw Error('The room or account changed.');
+ const result=await resolveCommandTurn({db,doc,runTransaction,serverTimestamp,roomCode,userUid,effectId:record.id,decisionId:crypto.randomUUID(),...choice,aliasTokenIds:(tokenSystem?.getRoomTokens?.()||[]).filter(token=>token.linkedCharacterId&&'characters:'+token.linkedCharacterId===record.spell.targetActorKey&&token.visibility!=='dm').map(token=>token.id),getCurrentScope:()=>({roomCode:currentRoomCode,userUid:currentUser?.uid||''})});
+ if(result?.receipt.ended&&currentRoomCode===roomCode&&currentUser?.uid===userUid)gameplayEffectRuntime.removeEffect(record.id,'command-turn');return result;
 }
 async function resolveNextHitSpellAction(record,choice){
  if(currentIsDM!==true||record.roomCode!==currentRoomCode||!currentUser?.uid)throw Error('Only the current room DM can record this next-hit result.');
@@ -8582,6 +8602,7 @@ async function beginCharacterSpellTargeting({
   activeSpellOutcomeRequestId = "";
   E.spellCastingPanel?.classList.remove("is-aiming");
   if(E.spellCastingIntentInput)E.spellCastingIntentInput.value="";
+  const commandProfile=getSpellOutcomeSupport(spell).command;if(commandProfile)activeCommandCastingControls=createCommandCastingControls({document,root:E.spellCastingPanel,profile:commandProfile,onChange:renderSpellCastingPanel});
   if(isPublicGuidedSpellContext({source:character,sourceToken:linkedToken}))activeMappedGuidedDeclarationControls=createMappedGuidedDeclarationControls({root:E.spellCastingPanel,intentInput:E.spellCastingIntentInput,spell,getTokens:()=>tokenSystem?.getRoomTokens?.()||[],getWeaponHitContext:()=>{const sourceToken=(tokenSystem?.getRoomTokens?.()||[]).find(row=>row.id===linkedToken?.id),latest=(characterCreatorSystem?.getState?.().characterCache||[]).find(row=>row.id===characterId)||character;return{room:currentRoomData,sourceToken,requests:(sourceToken?.linkedCharacterId?latest?.combat:latest?.spellcasting)?.spellOutcomes||[]};},onChange:renderSpellCastingPanel});
   spellOutcomePanelSystem?.collapse();
   activeSpellCastingSession =
@@ -8595,7 +8616,7 @@ async function beginCharacterSpellTargeting({
           tokens: tokenSystem?.getRoomTokens?.() || [],
           characterLevel: effectiveCastingLevel,
           ...defaultSpellcastingStats, castingContext: gameplayEffectContext(), mapId: currentMapId,
-          areaMetrics: getSpellMapMetrics()
+          areaMetrics: getSpellMapMetrics(),commandChoice:activeCommandCastingControls?.value()??null
         }) : null;
         const behavior=getSpellOutcomeSupport(spell);
         if(currentRoomCode&&currentUser?.uid&&!behavior.supported&&behavior.errors.length===0&&behavior.presets.length===1&&behavior.presets[0]==='manual'){
@@ -12168,6 +12189,8 @@ function initializeApplicationShell() {
     onResolveEnsnaringEscape: resolveEnsnaringEscapeAction,
     onResolveNextHit: resolveNextHitSpellAction,
     onResolveTurnBuff: resolveTurnBuffAction,
+    onResolveCommandSave: resolveCommandSaveAction,
+    onResolveCommandTurn: resolveCommandTurnAction,
     getTurnBuffRecipient: record => {const token=(tokenSystem?.getRoomTokens?.()||[]).find(t=>t.id===record.targetTokenId);return {token,actor:token?spellOutcomePanelSystem?.getActorForToken(token):null};},
     getHitSpellRoom: () => currentRoomData||{},
     onResolveDamageSave: resolveSpellDamageSave,

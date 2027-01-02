@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2027-01-01",
+  "updatedAt": "2027-01-02",
   "phase": 2,
   "phaseLabel": "Playable implementation sweep",
-  "releaseState": "LOCAL checked Heroism Playable candidate:Cantrips45/45;Level1 51Playable0Partial6NotStarted /57 (89.5%);catalog102Playable67Partial199NotStarted /368 (27.7%);Advanced/Complete0. Actual source-map class/NPC desktop/phone and real owner sync pass;20 native-rule cases,46 generated-site cases and13 final Heroism journeys pass. All235 registered source/data/unit commands exercised:229 pass after fixing the null-token action-bar regression(39 targeted cases pass);six unchanged comparisons against the separate pending external local rules copy remain. All27 final rebuilt-runtime journeys pass after that correction;309 exact source/built release files match. Not pushed/live. Current confirmed live Wrathful83d3ea3 remains50/57 and101/368; all8 mainjobs,298 public files,six Wrathful and54 deployed checks pass. Test-only PR160 mergedfe42103 after7checks; actualmainrun53188457969 is running. Saved/custom/paid data and367 unrelated audit rows preserved.",
+  "releaseState": "CHECKED Command follow-up for PR162; not confirmed live. Counterspell confirmation, exact-word interruption fingerprints and recorded dismissal now pass71 model/cache/interruptions,8 desktop/phone controls,27 authenticated multiplayer cases and49 generated-site journeys. New push/exact-head checks, guarded merge, main deployment and independent public checks remain required. Cantrips45/45;Level1 52Playable0Partial5NotStarted /57(91.2%);catalog103Playable67Partial198NotStarted /368(28.0%);Advanced/Complete0. Heroism remains CONFIRMED LIVE at67811d5dc7d1572620ebb0c3bf132cb0117970bc withall8main/deploy checks,309 exact public files and6 public journeys; live counts51/57Level1 and102/368catalog. Only Command audit row changes;367 others and saved/custom/paid content preserved.",
   "baseline": "368 unique catalog IDs at c4bc262; 0 Complete, 115 Partial, 13 DM-guided, 240 Not started; 83 result recipes. These are lifecycle classifications, not a claim that every partial spell has a usable implementation.",
   "auditFindings": [
     "Existing level checklists already enumerate every catalog spell and exact missing mechanics. Reuse that review; do not repeat a whole-catalog audit after each batch.",
@@ -179,7 +179,7 @@
       "issue": "A generic manual/expiry removal can leave a stale mirrored condition index on an unlisted token after its Effect record is removed. Ensnaring escape clears supplied public aliases; the broader normal-condition cleanup/read path needs one shared fix rather than per-spell patches."
     }
   ],
-  "nextBatch": "Publish the checked Heroism batch, then finish remaining Level1 spells:Command, Compelled Duel, Expeditious Retreat, Feather Fall, Find Familiar and Sanctuary. Preserve separate Dash/falling drafts. Finish Level1 before Level2.",
+  "nextBatch": "Release checked Command, then remaining Level1:Compelled Duel,Expeditious Retreat,Feather Fall,Find Familiar,Sanctuary. Preserve Dash/falling drafts; their backend publication still needs authenticated Firebase project access and reviewed production-rule parity. Finish Level1 before Level2.",
   "batchHistory": [
     {
       "id": "C01 — area targeting",
@@ -717,5 +717,5 @@
     }
   ],
   "benchmark": "playable-first-v1",
-  "currentBatch": "L1AE Heroism release preparation: actual catalog casting, willing touch/self/other targets, Action/resources/upcasting, frightened immunity, own-start-turn temporary HP, keep/replace/history, reload/owner synchronization and original-only cleanup are checked. Confirm the final runtime, push, hosted checks and actual publication before calling it live."
+  "currentBatch": "L1AF Command Playable locally:37 Command models,5 cache contracts,25 final shared native cases,5 actual source map/owner journeys and47 generated gameplay journeys pass.319-module cache cohort preserves all8135 prior aliases;325 source/built files match. Release preparation/checks/publication are pending."
 }

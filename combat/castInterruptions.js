@@ -47,6 +47,7 @@ export function castInterruptionSignature(request) {
   if(request.selfOnlyVersion!==undefined)fields.push(['self-only',request.selfOnlyVersion,request.sourceActorKey]);
   if(request.optionalBonus!==undefined)fields.push(['optional-bonus',request.optionalBonus,request.sourceActorKey]);
   if(request.casterExclusionVersion!==undefined)fields.push(['caster-exclusion',request.casterExclusionVersion,request.sourceActorKey]);
+  if(request.command!==undefined)fields.push(['command-next-turn',request.command,request.sourceActorKey]);
   const extensions=Object.fromEntries(['defense','charm','hitPointPool','hitPointPoolArea','poolTurnTimingVersion','terrainTrigger','saveRules','targetFacts','turnTimingVersion','riderActivationVersion','targetLimit','recovery','delayedDamage','targetScopeVersion','maximumHpDamage','conditionalDamage','temporaryHpPool','temporaryHpRoll','healingPool','damageChoices','declaredDamageChoices','targetTypeEffects','stabilization','capabilities','followUps','movementDamage','terrain','linkedTargets','periodicHealing','repeatAttack'].filter(key=>request[key]!==undefined).map(key=>[key,request[key]]));
   if(Object.keys(extensions).length)fields.push(['spell-result-extensions',{schemaVersion:request.schemaVersion,...extensions}]);
   return canonical(fields);

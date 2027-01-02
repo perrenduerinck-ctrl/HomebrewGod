@@ -1,3 +1,4 @@
+import {normalizeCommandDeclarationMetadata} from '../spells/spellCommandDeclaration.js';
 import {normalizeNextHitMetadata} from '../spells/spellNextHitCapture.js';
 import {normalizeTurnBuffMetadata} from '../spells/spellTurnBuffProfile.js';
 import {normalizeTurnBuffTiming} from '../spells/spellTurnBuffTurns.js';
@@ -186,6 +187,7 @@ export function normalizeEffectInstance(value = {}) {
       ...normalizeOutlineMetadata(spell),
       ...normalizeAfterHitSpellMetadata(spell),
       ...normalizeNextHitMetadata(spell),
+      ...normalizeCommandDeclarationMetadata(spell),
       ...normalizeTurnBuffMetadata(spell),
       ...normalizeTurnBuffTiming(spell),
       ...normalizeSocialCheckMetadata(spell),
